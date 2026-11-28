@@ -162,6 +162,19 @@ public:
      * @return Swap file path inside the matching root's swap tree or hashed under the project cache.
      */
     juce::File getSwapFile (const juce::File& file, juce::StringRef extension) const;
+
+    /**
+     * @brief Returns the swap file path for @p file with @p extension and creates its parent directory.
+     *
+     * Establishes the parent directory invariant at the path owner so write jobs never fail on a
+     * missing directory, while getSwapFile() stays read-only for lookup callers.
+     *
+     * @param file       Source file whose swap path is requested.
+     * @param extension  Swap file extension (such as files::lingSwap or files::lingSymbols).
+     * @return Swap file path whose parent directory exists on disk.
+     */
+    juce::File getOrCreateSwapFile (const juce::File& file, juce::StringRef extension) const;
+
     /**
      * @brief Tells whether @p file equals or lies beneath any directory in @p roots.
      *

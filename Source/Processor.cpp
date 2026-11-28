@@ -1183,12 +1183,10 @@ void Processor::IndexJob::addMessage (void* context, const char* messageText)
 void Processor::addJob (const juce::ValueTree& row, int rowIndex)
 {
     const auto family { static_cast<int> (row[Id::family]) };
-    const auto swapFile { model.getSwapFile (juce::File { row[Id::path].toString() }, files::lingSwap) };
+    const auto swapFile { model.getOrCreateSwapFile (juce::File { row[Id::path].toString() }, files::lingSwap) };
     const auto buffers { model.state.getChildWithName (jam::Format::toType (Id::buffers)) };
     const auto buffer { buffers.getChildWithProperty (Id::path, row[Id::path].toString()) };
     const auto text { buffer.isValid() ? std::optional<juce::String> { buffer[Id::text].toString() } : std::nullopt };
-
-    swapFile.getParentDirectory().createDirectory();
 
     setJob (parseJobs, nextParseJobs, rowIndex, std::make_unique<ParseJob> (*this, rowIndex, row[Id::path].toString(), swapFile, index.languages.at (family), static_cast<juce::int64> (model.state.getChildWithProperty (Id::family, family)[Id::hash]), family, text));
     setIndexed (rowIndex);
@@ -1221,7 +1219,7 @@ void Processor::addIndexJob (juce::ValueTree row, int rowIndex)
 
     row.removeProperty (Id::message, nullptr);
 
-    nextIndexJobs.addOrReplace (rowIndex, std::make_unique<IndexJob> (*this, rowIndex, row[Id::path].toString(), row[Id::directory].toString(), std::move (arguments), hash, model.getSwapFile (juce::File { row[Id::path].toString() }, files::lingSymbols), static_cast<juce::int64> (model.state.getChildWithProperty (Id::family, family)[Id::hash]), index.languages.at (family), family, std::move (bufferPaths), std::move (bufferTexts), index.unitOwners));
+    nextIndexJobs.addOrReplace (rowIndex, std::make_unique<IndexJob> (*this, rowIndex, row[Id::path].toString(), row[Id::directory].toString(), std::move (arguments), hash, model.getOrCreateSwapFile (juce::File { row[Id::path].toString() }, files::lingSymbols), static_cast<juce::int64> (model.state.getChildWithProperty (Id::family, family)[Id::hash]), index.languages.at (family), family, std::move (bufferPaths), std::move (bufferTexts), index.unitOwners));
     setUnitIndexed (row, rowIndex);
     setIndexed();
 }

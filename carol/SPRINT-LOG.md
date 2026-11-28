@@ -114,6 +114,36 @@
 <!-- The entry format is in /log (commands/log.md). It is the only source. -->
 <!-- Sprint entries go here, written by PRIMARY agents -->
 
+## Sprint 24: Establish swap file parent directory invariant in LINGModel::getOrCreateSwapFile ✅
+
+**Date:** 2026-11-29
+**Duration:** 00:20
+
+### Agents Participated
+- Primary: TELECASTER — verified `RFC-symbols-swap-parent-directory.md`, traced regression to `def7b81`, implemented `LINGModel::getOrCreateSwapFile`, updated `Processor::addJob` and `Processor::addIndexJob`, ran solo contract audit, verified runtime fix on cold cache directory, added Doxygen block, and logged Sprint 24.
+
+### Files Modified (3 total)
+- `Source/LINGModel.h:166-176` — declare `LINGModel::getOrCreateSwapFile` and add Doxygen documentation.
+- `Source/LINGModel.cpp:206-213` — implement `LINGModel::getOrCreateSwapFile` to create the swap parent directory and assert `wasOk()`, keeping `getSwapFile` read-only.
+- `Source/Processor.cpp:1186,1222` — switch `Processor::addJob` and `Processor::addIndexJob` to `model.getOrCreateSwapFile` and remove manual `createDirectory()` from `Processor::addJob`.
+
+### Alignment Check
+- [x] BLESSED principles followed
+- [x] NAMES.md adhered
+- [x] MANIFESTO.md principles applied
+
+### Problems Solved
+- **Missing `.symbols` swap parent directory (`-32803: swap file not written: ...: No such file or directory`):** Commit `def7b81` moved `files::lingSwap` to `<swap>/<relative>` while `files::lingSymbols` stayed under `<swap>/<projectName>/<relative>`. `Processor::addJob` created the parent directory for `.swap` only, so `.symbols` writes failed deterministically for any new `<projectName>` hash or subdirectory. Added `LINGModel::getOrCreateSwapFile` on the path owner (`LINGModel`'s existing `get` / `getOrCreate` family) and switched both write callers to it. Verified `~/.local/bin/ling` (built 2026-11-29 05:59) creates `tit/.cache/ling/f511b7292c3b0a4a/Source/{Main,TITView}.cpp.symbols`, and verified cold deletion of `.cache/ling/d66d8864576bde42` followed by `ling documentSymbol project-info.md Source/Client.cpp` exits 0 and writes `.cache/ling/d66d8864576bde42/Source/Client.cpp.symbols` (1,209,185 bytes). Doxygen check on `Source/LINGModel.h` produces zero warnings for `getOrCreateSwapFile`.
+
+### State for Continuation
+- None — sprint fully closed, nothing open.
+
+### Debts Paid
+- None
+
+### Debts Deferred
+- None
+
 ## Sprint 23: Restore repeated-reference goToDefinition by removing suppressRedundantReferences ✅
 
 **Date:** 2026-11-27
@@ -247,65 +277,6 @@
 ### State for Continuation
 - Build `ling` (`cast cast/spell.md`) to regenerate `Builds/languages/core/JuceHeader.h`, rebuild `liblanguageCore.a` and `liblanguage.dylib`, and verify the full macOS build passes.
 - Working tree also carries regenerated `CMakeLists.txt:138-139` (`juce-posix-file-hook.patch`, `juce-sha256-hook.patch`) from prior `cast` run.
-
-### Debts Paid
-- None
-
-### Debts Deferred
-- None
-
-## Sprint 19: Loud failed units, swap write results, manifest of the requested file, open-buffer index fix on `clang-cl`, and one libclang owner ✅
-
-**Date:** 2026-11-24
-**Duration:** 01:40
-
-### Agents Participated
-- COUNSELOR: Consumed `RFC-mcp-empty-responses-and-manifest-cwd.md`, wrote and executed `PLAN-failed-unit-index-and-manifest-routing.md` (approved through ExitPlanMode), validated each Engineer return at file:line, filtered 11 Auditor findings (9 accepted in full, 1 in part, 1 rejected), found the cause of RFC Open Question 4, and logged Sprint 19. One violation: the plan file was written and one Engineer was dispatched before plan mode was off. ARCHITECT reported it, and it was corrected at once.
-- Pathfinder (`haiku`): Framework Inventory, two builds through cast, runtime tests (scratch projects, ling, END), whatdbg reproduction of the daemon end, proof of the open-buffer failure, doxygen pass.
-- Engineer (`haiku`): Steps 1 to 6, the libclang owner, `Query::getCommand`, the accepted audit findings, `Source/HELP.md`.
-- Auditor (`opus`): One audit after the runtime test (`NEEDS_WORK`, 11 findings).
-
-### Files Modified (32 total: 31 in `ling`, 1 in `jam`)
-- `language/cLang/language.cast:442-519` — `LibClang::path`, `getOrCreateLibClang`: one owner of each loaded libclang. `IndexSession` shares it.
-- `language/cLang/language.cast:678-686, 733-760, 764-801` — failure constants, `index` sends the cause through `addMessage`, `addUnits` uses `getOrCreateLibClang`.
-- `language/cLang/language.cast` — blocks `getInvocationEnd`, `addDeclaration`, `getIndexFailures`, `applyToTranslationUnit` (null unit), `addContextPass`, `indexSource` (`saveFailure`).
-- `language/cLang/construction.md:526-537, 603-614` — `## indexFailures`. `argumentRemovals` row `--`.
-- `language/cLang/spell.md:248-250, 344-346` — entries of the two new blocks.
-- `cast/text.md:20` — `failSwapWrite`. `cast/readiness.md:17-23, 33` — `findReferences`, `goToImplementation`, `incomingCalls`, `rename` need `Id::files`; `prepareCallHierarchy`, `outgoingCalls` need `Id::dependencies`.
-- `Source/generated/HashMaps.h`, `Source/generated/Text.h`, `CMakeLists.txt` — written by cast.
-- `Source/SymbolDocument.{h,cpp}` — `Builder::writeSwapFile` replaces `buildToSwap` and returns `juce::Result`.
-- `Source/Index.{h,cpp}` — `writeSwapFile` returns `juce::Result`; `addBindings (rowIndex, temporary, ...)` releases the mapping before the replace; `removeDocuments` releases each symbol document; `loadedLanguages`.
-- `Source/Query.{h,cpp}` — `setError` with a message text, `getCommand`.
-- `Source/Processor.{h,cpp}` — `IndexJob::result` as `juce::Result`, `IndexJob::addMessage`, `temporary`, `getScope`, `getUnitRows`, `getFailedRows`, `getMessage`, `addIndexJobs (request)`, `bufferEvents`, `RequestFailed` answer, diagnostics before the waiting requests.
-- `Source/LINGModel.{h,cpp}`, `Source/Main.cpp` — `LINGModel::getManifestFile`.
-- `Source/Client.{h,cpp}` — `state`, `requests`, `connectionMade`, `sendRequest`, `setMessage`. `Source/Relay.{h,cpp}`, `Source/Operation.{h,cpp}` — use them.
-- `Source/ToolClient.{h,cpp}` (new) — one daemon connection of the MCP server. `Source/ToolRelay.{h,cpp}` — routes each request to the client of its manifest.
-- `Source/HELP.md` — manifest routing, failed units, messages, readiness, `addMessage`.
-- `CLAUDE.md` — Sprint 19 state.
-- `../jam/jam_syntax_tree/document/jam_LanguageInterface.h:59-63, 80, 147` — `addMessage` also reports an index failure.
-
-### Alignment Check
-- [x] BLESSED principles followed
-- [x] NAMES.md adhered
-- [x] MANIFESTO.md principles applied
-
-### Problems Solved
-- **A failed unit stayed failed and gave an empty answer (RFC 1, 2, 3):** the row `message` is the one failure record. The next request that needs the unit runs its index again. When it fails again, the request gets error `-32803` with one `path: message` line for each unit. MCP gets `isError: true`, and the CLI exits with 1.
-- **Cause of the 10 failed units at 21:44 (RFC Open Question 4):** with an open editor buffer, the index goes through `parseTranslationUnit2FullArgv`, and libclang appends its flags after the last argument. The `clang-cl` compile database ends with `-- <source>`, so each flag became an input file, and libclang answered `CXError_ASTReadError`. Proven with two scratch projects that differ only in `--`. The row `--` in `argumentRemovals` removes it. The condition and target flags of `getContextCommandLine` were after `--` too.
-- **Swap write failures without a signal:** stream and replace results are read. The old symbols file is unmapped before the replace.
-- **The daemon ended after an index with a second libclang path:** whatdbg showed an access violation in an unloaded `libclang.dll` from `LdrShutdownThread`. `getOrCreateLibClang` keeps each loaded library for the life of the language, and `loadedLanguages` keeps each language until the pool ends. Six rounds of the same test kept one PID.
-- **`workspaceSymbol HWNDComponentPeer` empty (RFC Open Question 5):** `addDeclaration` read a macro invocation with no semicolon together with the next `namespace juce {`. `getInvocationEnd` ends the invocation.
-- **MCP in another folder had no index (RFC 4):** each request with a file goes to the daemon of the manifest above that file.
-- **Audit:** findings 1, 2, 4, 5, 6, 8, 9, 10, 11 resolved, finding 7 resolved except the ignored `bool` (`juce_Files_windows.cpp:457-473` keeps each failure in the status that is read). Finding 3 (reconnect after a lost daemon) rejected: `LINGModel.cpp:43-49` keeps the build hash for the process, so a client that reconnects after a binary replacement waits for a port file that no daemon writes.
-
-### State for Continuation
-- Build: `cast cast/spell.md --no-sign` exited 0 with no warning. Installed `ling 0.0.1 (41587de)`, 19850240 bytes, 2026-11-24 03:56. The version names HEAD of the build time, which is the commit before this work.
-- Runtime check of that binary: open-buffer index passes; ling `workspaceSymbol` answers with no failed unit (321 s cold); END `workspaceSymbol` answers with no failed unit (352 s cold; 238 s with the first build of this sprint, where the context passes failed because of `--`); MCP from `~/.carol` answers for a ling file; LSP initialize, didOpen, hover, shutdown, exit code 0.
-- Verify on macOS: build and index. No macOS run was made.
-- A new ling binary ends each running daemon (`Server.cpp:139-143`), and the MCP and LSP processes of open sessions end with it (`Client.cpp:66-71`). Restart the MCP server of each open session.
-- Check `jam::StdioServer` when its stdout is a regular file: two MCP answers written to a file started at the same offset. A pipe gives complete lines.
-- Regenerate the doxygen XML of `ling` and `jam`.
-- `D:\ling-mapped-experiment` is an empty folder from a cancelled experiment. The harness holds its removal for a permission prompt.
 
 ### Debts Paid
 - None

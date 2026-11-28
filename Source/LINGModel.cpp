@@ -203,6 +203,15 @@ juce::File LINGModel::getSwapFile (const juce::File& file, juce::StringRef exten
     return getCacheDirectory (manifest, jam::Strings::getView (toolchainArgument)).getChildFile (jam::Format::toFileName (jam::Strings::fromView (name), extension));
 }
 
+juce::File LINGModel::getOrCreateSwapFile (const juce::File& file, juce::StringRef extension) const
+{
+    const auto swapFile { getSwapFile (file, extension) };
+    [[maybe_unused]] const auto isCreated { swapFile.getParentDirectory().createDirectory() };
+
+    jassert (isCreated.wasOk());
+    return swapFile;
+}
+
 bool LINGModel::isWithinRoots (const jam::Array<juce::File>& roots, const juce::File& file)
 {
     return roots.isEmpty() or std::any_of (roots.begin(), roots.end(), [&file] (const juce::File& root)
