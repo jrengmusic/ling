@@ -406,9 +406,9 @@ endif()
 
 file(GLOB CAST_BINARY_FILES CONFIGURE_DEPENDS
 Source/tools.json
-language/cLang/spell.md
-language/cLang/language.cast
-language/cLang/construction.md
+language/cLang/cast/spell.md
+language/cLang/cast/language.cast
+language/cLang/cast/construction.md
 ../jam/cast/syntax_tree.md
 ../jam/cast/core.md
 cast/lsp.md

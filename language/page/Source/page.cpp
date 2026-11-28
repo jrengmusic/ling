@@ -1,95 +1,19 @@
-```juce-header
-#pragma once
+/*******************************************************************************
+                        Codegen Annotated Source of Truth
+————————————————————————————————————————————————————————————————————————————————
 
-#include <juce_core/juce_core.h>
-#include <juce_data_structures/juce_data_structures.h>
-#include <juce_events/juce_events.h>
-#include <juce_graphics/juce_graphics.h>
-#include <juce_gui_basics/juce_gui_basics.h>
-#include <jam_core/jam_core.h>
-#include <jam_tui/jam_tui.h>
-#include <generated/jam_SyntaxTree.h>
-#include "BinaryData.h"
-```
+            ░░████████████░░████████████░░████████████░░████████████
+            ░░████  ░░████░░████  ░░████░░████  ░░████    ░░████
+            ░░████        ░░████  ░░████░░████            ░░████
+            ░░████        ░░████████████░░████████████    ░░████
+            ░░████        ░░████  ░░████        ░░████    ░░████
+            ░░████  ░░████░░████  ░░████░░████  ░░████    ░░████
+            ░░████████████░░████  ░░████░░████████████    ░░████
 
-```cmake
-cmake_minimum_required (VERSION 3.25)
+————————————————————————————————————————————————————————————————————————————————
+                         FOR YOUR EYES ONLY, DO NOT EDIT
+********************************************************************************/
 
-set (CMAKE_CXX_STANDARD 17)
-set (CMAKE_CXX_STANDARD_REQUIRED ON)
-set (CMAKE_CXX_EXTENSIONS OFF)
-set (CMAKE_BUILD_TYPE Release CACHE STRING "")
-set (CMAKE_C_VISIBILITY_PRESET hidden)
-set (CMAKE_CXX_VISIBILITY_PRESET hidden)
-set (CMAKE_VISIBILITY_INLINES_HIDDEN ON)
-set (CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
-
-project (page LANGUAGES C CXX)
-
-find_program(CAST_CCACHE ccache NO_CACHE REQUIRED)
-get_property(CAST_LANGUAGES GLOBAL PROPERTY ENABLED_LANGUAGES)
-
-foreach(CAST_LANGUAGE ${CAST_LANGUAGES})
-    set(CMAKE_${CAST_LANGUAGE}_COMPILER_LAUNCHER "${CAST_CCACHE}")
-endforeach()
-
-set (CAST_JUCE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../../../../../JUCE")
-set (CAST_USER_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../../../../jam")
-set (CAST_JUCE_VERSION 8.0.17)
-
-:::patched-juce:::
-
-set (CAST_USER_MODULES
-jam_core
-jam_document
-jam_markdown
-jam_freetype
-jam_graphics
-jam_data_structures
-jam_web
-jam_style
-jam_gui
-jam_mermaid_diagram
-jam_markdown_graphics
-jam_terminal
-jam_tui
-)
-
-foreach (CAST_MODULE ${CAST_USER_MODULES})
-    juce_add_module ("${CAST_USER_MODULE_PATH}/${CAST_MODULE}")
-endforeach ()
-
-juce_add_binary_data (pageData NAMESPACE "BinaryData" SOURCES style.css page.css)
-set_target_properties (pageData PROPERTIES POSITION_INDEPENDENT_CODE ON)
-
-add_library (page SHARED page.cpp)
-
-set (CAST_COMPILE_DEFINITIONS
-DONT_SET_USING_JUCE_NAMESPACE=1
-JUCE_DONT_DECLARE_PROJECTINFO=1
-JUCE_STRICT_REFCOUNTEDPOINTER=1
-JUCE_WEB_BROWSER=0
-JUCE_USE_CURL=0
-"$<$<PLATFORM_ID:Windows>:WIN32_LEAN_AND_MEAN=1>"
-"$<$<PLATFORM_ID:Windows>:NOMINMAX=1>"
-"$<$<PLATFORM_ID:Windows>:_WIN32_IE=0x0A00>"
-"$<$<PLATFORM_ID:Windows>:JUCE_CORE_INCLUDE_NATIVE_HEADERS=1>"
-"$<$<PLATFORM_ID:Windows>:JUCE_GRAPHICS_INCLUDE_DIRECT2D_HELPERS=1>"
-"$<$<PLATFORM_ID:Windows>:JUCE_CORE_INCLUDE_COM_SMART_PTR=1>"
-HAVE_FREETYPE
-"$<$<NOT:$<PLATFORM_ID:Windows>>:HAVE_UNISTD_H>"
-)
-
-target_compile_definitions (page PRIVATE ${CAST_COMPILE_DEFINITIONS})
-target_include_directories (page PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} "${CAST_USER_MODULE_PATH}" "${CAST_USER_MODULE_PATH}/jam_freetype/freetype/include" "${CAST_JUCE_PATH}/modules/juce_graphics/fonts/harfbuzz")
-target_link_libraries (page PRIVATE
-    ${CAST_USER_MODULES}
-    pageData
-    juce::juce_recommended_config_flags
-)
-```
-
-```source
 #include <JuceHeader.h>
 
 static constexpr std::string_view baseSheet { "style.css" };
@@ -314,4 +238,3 @@ int ling_run_page (std::string_view text, const jam::Document::Tokens& tokens, c
 
     return 0;
 }
-```

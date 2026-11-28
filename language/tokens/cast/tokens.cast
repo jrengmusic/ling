@@ -170,19 +170,3 @@ extern "C" const char* const* ling_get_languages()
 ```tail
 }
 ```
-```cmake
-cmake_minimum_required (VERSION 3.20)
-set (CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
-set (CMAKE_OSX_DEPLOYMENT_TARGET "11.0")
-project (tokens LANGUAGES CXX)
-
-set (CMAKE_CXX_STANDARD 17)
-set (CMAKE_CXX_STANDARD_REQUIRED ON)
-set (CMAKE_CXX_EXTENSIONS OFF)
-set (CMAKE_BUILD_TYPE Release CACHE STRING "")
-set (CMAKE_CXX_VISIBILITY_PRESET hidden)
-set (CMAKE_VISIBILITY_INLINES_HIDDEN ON)
-
-add_library (tokens SHARED tokens.cpp)
-target_include_directories (tokens PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
-```

@@ -99,13 +99,13 @@ Every field is a complete literal; nothing downstream derives, concatenates, or 
 +-----------------------------+-----------------------------------------------+--------------------------------------------------+
 | installDirectoryWindows     | $PROFILE\\.local\\bin                         | Windows installer default directory              |
 +-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| languageManifest            | language/cLang/spell.md                       | Manifest of the language ling carries            |
+| languageManifest            | language/cLang/cast/spell.md                  | Manifest of the language ling carries            |
 +-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| languageCoreManifest        | language/core/spell.md                        | Manifest of the carried library of the languages |
+| languageCoreManifest        | language/core/cast/spell.md                   | Manifest of the carried library of the languages |
 +-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| pageManifest                | language/page/spell.md                        | Manifest of the carried page library             |
+| pageManifest                | language/page/cast/spell.md                   | Manifest of the carried page library             |
 +-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| tokensManifest              | language/tokens/spell.md                      | Manifest of the carried token library            |
+| tokensManifest              | language/tokens/cast/spell.md                 | Manifest of the carried token library            |
 +-----------------------------+-----------------------------------------------+--------------------------------------------------+
 
 ## juce module
@@ -239,9 +239,9 @@ Every field is a complete literal; nothing downstream derives, concatenates, or 
 | name                 | value                                                                      | description                                               |
 +======================+============================================================================+===========================================================+
 | tools                | Source/tools.json                                                          | MCP tool list, embedded as BinaryData                     |
-| languageSpell        | language/cLang/spell.md                                                    | Default spell of the embedded language                    |
-| languageTemplate     | language/cLang/language.cast                                               | Default template of the embedded language                 |
-| languageConstruction | language/cLang/construction.md                                             | Default construction tables of the embedded language      |
+| languageSpell        | language/cLang/cast/spell.md                                               | Default spell of the embedded language                    |
+| languageTemplate     | language/cLang/cast/language.cast                                          | Default template of the embedded language                 |
+| languageConstruction | language/cLang/cast/construction.md                                        | Default construction tables of the embedded language      |
 | syntaxTree           | ../jam/cast/syntax_tree.md                                                 | Syntax tables of the embedded language                    |
 | core                 | ../jam/cast/core.md                                                        | Character and token tables of the embedded language       |
 | lsp                  | cast/lsp.md                                                                | LSP value tables of the embedded language                 |

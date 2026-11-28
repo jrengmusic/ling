@@ -142,40 +142,33 @@ namespace files
 
 /** @brief File, folder, and variable names that ling reads or writes, such as the help and the language files. */
 
-const juce::String archiveExtension           { juce::String::fromUTF8 ("zip") };
-const juce::String castJuceCache              { juce::String::fromUTF8 (".cache/cast/juce") };
-const juce::String castJuceLocalCache         { juce::String::fromUTF8 ("cast/juce") };
-const juce::String core                       { juce::String::fromUTF8 ("core.md") };
-const juce::String defaultLanguage            { juce::String::fromUTF8 ("cLang") };
-const juce::String language                   { juce::String::fromUTF8 ("language") };
-const juce::String languageConstruction       { juce::String::fromUTF8 ("construction.md") };
-const juce::String languageCore               { juce::String::fromUTF8 ("core") };
-const juce::String languageCoreHeader         { juce::String::fromUTF8 ("ling_LanguageCore.h") };
-const juce::String languageCoreLibrary        { juce::String::fromUTF8 ("build/liblanguageCore.a") };
-const juce::String languageCoreLibraryWindows { juce::String::fromUTF8 ("build/languageCore.lib") };
-const juce::String languageInterface          { juce::String::fromUTF8 ("jam_LanguageInterface.h") };
-const juce::String languageLibrary            { juce::String::fromUTF8 ("build/liblanguage.dylib") };
-const juce::String languageLibraryWindows     { juce::String::fromUTF8 ("build/language.dll") };
-const juce::String languageSpell              { juce::String::fromUTF8 ("spell.md") };
-const juce::String languageTemplate           { juce::String::fromUTF8 ("language.cast") };
-const juce::String pageLibrary                { juce::String::fromUTF8 ("build/libpage.dylib") };
-const juce::String pageLibraryWindows         { juce::String::fromUTF8 ("build/page.dll") };
-const juce::String tokensLibrary              { juce::String::fromUTF8 ("build/libtokens.dylib") };
-const juce::String tokensLibraryWindows       { juce::String::fromUTF8 ("build/tokens.dll") };
-const juce::String lingCache                  { juce::String::fromUTF8 (".cache/ling") };
-const juce::String lingConfig                 { juce::String::fromUTF8 (".config/ling") };
-const juce::String lingHelp                   { juce::String::fromUTF8 ("HELP.frame") };
-const juce::String lingLocalCache             { juce::String::fromUTF8 ("ling") };
-const juce::String lingPort                   { juce::String::fromUTF8 ("port") };
-const juce::String lingSwap                   { juce::String::fromUTF8 ("swap") };
-const juce::String lingSymbols                { juce::String::fromUTF8 ("symbols") };
-const juce::String lingTools                  { juce::String::fromUTF8 ("tools.json") };
-const juce::String lsp                        { juce::String::fromUTF8 ("lsp.md") };
-const juce::String screenErase                { juce::String::fromUTF8 ("erase.frame") };
-const juce::String sourceDirectoryVariable    { juce::String::fromUTF8 ("${CMAKE_CURRENT_SOURCE_DIR}") };
-const juce::String syntaxTree                 { juce::String::fromUTF8 ("syntax_tree.md") };
-const juce::String userModulePathVariable     { juce::String::fromUTF8 ("${CAST_USER_MODULE_PATH}") };
-const juce::String userModulesInfo            { juce::String::fromUTF8 ("user-modules-info.md") };
+const juce::String archiveExtension        { juce::String::fromUTF8 ("zip") };
+const juce::String castJuceCache           { juce::String::fromUTF8 (".cache/cast/juce") };
+const juce::String castJuceLocalCache      { juce::String::fromUTF8 ("cast/juce") };
+const juce::String core                    { juce::String::fromUTF8 ("core.md") };
+const juce::String defaultLanguage         { juce::String::fromUTF8 ("cLang") };
+const juce::String language                { juce::String::fromUTF8 ("language") };
+const juce::String languageConstruction    { juce::String::fromUTF8 ("construction.md") };
+const juce::String languageCore            { juce::String::fromUTF8 ("core") };
+const juce::String languageInterface       { juce::String::fromUTF8 ("jam_LanguageInterface.h") };
+const juce::String languageLibrary         { juce::String::fromUTF8 ("build/liblanguage.dylib") };
+const juce::String languageLibraryWindows  { juce::String::fromUTF8 ("build/language.dll") };
+const juce::String languageSpell           { juce::String::fromUTF8 ("spell.md") };
+const juce::String languageTemplate        { juce::String::fromUTF8 ("language.cast") };
+const juce::String lingCache               { juce::String::fromUTF8 (".cache/ling") };
+const juce::String lingConfig              { juce::String::fromUTF8 (".config/ling") };
+const juce::String lingHelp                { juce::String::fromUTF8 ("HELP.frame") };
+const juce::String lingLocalCache          { juce::String::fromUTF8 ("ling") };
+const juce::String lingPort                { juce::String::fromUTF8 ("port") };
+const juce::String lingSwap                { juce::String::fromUTF8 ("swap") };
+const juce::String lingSymbols             { juce::String::fromUTF8 ("symbols") };
+const juce::String lingTools               { juce::String::fromUTF8 ("tools.json") };
+const juce::String lsp                     { juce::String::fromUTF8 ("lsp.md") };
+const juce::String screenErase             { juce::String::fromUTF8 ("erase.frame") };
+const juce::String sourceDirectoryVariable { juce::String::fromUTF8 ("${CMAKE_CURRENT_SOURCE_DIR}") };
+const juce::String syntaxTree              { juce::String::fromUTF8 ("syntax_tree.md") };
+const juce::String userModulePathVariable  { juce::String::fromUTF8 ("${CAST_USER_MODULE_PATH}") };
+const juce::String userModulesInfo         { juce::String::fromUTF8 ("user-modules-info.md") };
 
 /**______________________________END OF NAMESPACE______________________________*/
 }// namespace files
