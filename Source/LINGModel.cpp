@@ -245,8 +245,18 @@ void LINGModel::valueTreeChildAdded (juce::ValueTree& parentTree, juce::ValueTre
         }
 
         if (const auto* paths { childWhichHasBeenAdded[Id::buildFiles].getArray() }; paths != nullptr)
+        {
             for (const auto& path : *paths)
-                watcher.addFolder (juce::File { path.toString() }.getParentDirectory());
+            {
+                auto folder { juce::File { path.toString() }.getParentDirectory() };
+
+                while (not folder.isDirectory() and folder != folder.getParentDirectory())
+                    folder = folder.getParentDirectory();
+
+                if (folder.isDirectory())
+                    watcher.addFolder (folder);
+            }
+        }
     }
     else if (childWhichHasBeenAdded.hasType (jam::Format::toType (Id::language)) and childWhichHasBeenAdded.hasProperty (Id::path))
     {

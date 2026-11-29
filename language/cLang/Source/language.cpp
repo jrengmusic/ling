@@ -453,10 +453,10 @@ namespace ToolchainWord
     static constexpr const char* const argumentsKey              { "\"arguments\"" };
     static constexpr const char* const messageSeparator          { ": " };
     static constexpr const char* const unitNotFound              { "unit file not found" };
-    static constexpr const char* const compilerManifestNotFound  { "compiler manifest not found" };
-    static constexpr const char* const compilerManifestInvalid   { "compiler manifest is not valid" };
-    static constexpr const char* const dependenciesNotFound      { "dependencies not found" };
-    static constexpr const char* const toolchainFailed           { "toolchain command failed" };
+    static constexpr const char* const compilerManifestNotFound  { "no build found - build the project so ling can index it" };
+    static constexpr const char* const compilerManifestInvalid   { "compiler manifest is not valid - rebuild the project" };
+    static constexpr const char* const dependenciesNotFound      { "dependencies not found - rebuild the project" };
+    static constexpr const char* const toolchainFailed           { "no build found - build the project so ling can index it" };
     static constexpr const char* const moduleDeclarationBegin    { "BEGIN_JUCE_MODULE_DECLARATION" };
     static constexpr const char* const moduleDeclarationEnd      { "END_JUCE_MODULE_DECLARATION" };
     static constexpr const char* const moduleIdField             { "ID:" };
@@ -7105,6 +7105,8 @@ private:
             const auto buildDirectory { getNormalPath ((std::filesystem::path (directory) / std::string (getFlagValue (row + 1, row + argumentCount, ToolchainWord::flagBuildDirectory))).string()) };
             const auto compilerManifest { getNormalPath ((std::filesystem::path (buildDirectory) / ToolchainWord::compilerManifest).string()) };
 
+            callbacks.addBuildFile (callbacks.context, compilerManifest.c_str());
+
             if (std::filesystem::exists (compilerManifest))
             {
                 int errorCode { 0 };
@@ -7114,8 +7116,6 @@ private:
                 {
                     const std::unique_ptr<void, decltype (LibClang::disposeCompileCommands)> compileCommands { libclang.getAllCompileCommands (database.get()), libclang.disposeCompileCommands };
 
-                    callbacks.addBuildFile (callbacks.context, compilerManifest.c_str());
-
                     for (unsigned commandIndex { 0 }; commandIndex < libclang.getCompileCommandsSize (compileCommands.get()); ++commandIndex)
                         addUnitCommand (texts, unitRows, unitArguments, paths, libclang, installDirectory, sdkPath, libclang.getCompileCommand (compileCommands.get(), commandIndex), callbacks);
                 }
@@ -7123,7 +7123,7 @@ private:
                     callbacks.addMessage (callbacks.context, (compilerManifest + ToolchainWord::messageSeparator + ToolchainWord::compilerManifestInvalid).c_str());
             }
             else
-                callbacks.addMessage (callbacks.context, (compilerManifest + ToolchainWord::messageSeparator + ToolchainWord::compilerManifestNotFound).c_str());
+                callbacks.addMessage (callbacks.context, ToolchainWord::compilerManifestNotFound);
         }
     }
 
@@ -7223,27 +7223,31 @@ private:
     static void addDependencies (const char* const* row, int argumentCount, const char* directory, ling::Texts& texts, const ling::Words& unitRows, const ling::TextMap& outputs, ling::WordLists& dependencies, const LanguageCallbacks& callbacks)
     {
         const auto buildDirectory { getNormalPath ((std::filesystem::path (directory) / std::string (getFlagValue (row + 1, row + argumentCount, ToolchainWord::flagDependencyDirectory))).string()) };
-        std::string commandLine { getQuoted (row[0]) };
 
-        for (int position { 1 }; position < argumentCount; ++position)
-            commandLine += static_cast<char> (Chars::space) + getQuoted (std::string_view (row[position - 1]).compare (ToolchainWord::flagDependencyDirectory) == 0 ? buildDirectory : std::string (row[position]));
+        callbacks.addBuildFile (callbacks.context, getNormalPath ((std::filesystem::path (buildDirectory) / ToolchainWord::dependencyRecord).string()).c_str());
 
-        commandLine += static_cast<char> (Chars::space) + std::string (ToolchainWord::dependencyFlag);
-
-        if (const auto output { getCommandOutput (commandLine, directory) }; output.has_value())
+        if (unitRows.size() > 0)
         {
-            for (std::size_t position { 0 }; position < output->size();)
-                position = addRecord (texts, dependencies, *output, position, buildDirectory, outputs);
+            std::string commandLine { getQuoted (row[0]) };
 
-            for (int unit { 0 }; unit < unitRows.size() / unitStride; ++unit)
-                if (not dependencies.contains (static_cast<unsigned long long> (unit)))
-                    callbacks.addMessage (callbacks.context, (std::string (texts.get (ling::HalfWords::unpackFirst (unitRows.at (unit * unitStride)))) + ToolchainWord::messageSeparator + ToolchainWord::dependenciesNotFound).c_str());
+            for (int position { 1 }; position < argumentCount; ++position)
+                commandLine += static_cast<char> (Chars::space) + getQuoted (std::string_view (row[position - 1]).compare (ToolchainWord::flagDependencyDirectory) == 0 ? buildDirectory : std::string (row[position]));
 
-            callbacks.addBuildFile (callbacks.context, getNormalPath ((std::filesystem::path (buildDirectory) / ToolchainWord::dependencyRecord).string()).c_str());
-        }
-        else
-        {
-            callbacks.addMessage (callbacks.context, (commandLine + ToolchainWord::messageSeparator + ToolchainWord::toolchainFailed).c_str());
+            commandLine += static_cast<char> (Chars::space) + std::string (ToolchainWord::dependencyFlag);
+
+            if (const auto output { getCommandOutput (commandLine, directory) }; output.has_value())
+            {
+                for (std::size_t position { 0 }; position < output->size();)
+                    position = addRecord (texts, dependencies, *output, position, buildDirectory, outputs);
+
+                for (int unit { 0 }; unit < unitRows.size() / unitStride; ++unit)
+                    if (not dependencies.contains (static_cast<unsigned long long> (unit)))
+                        callbacks.addMessage (callbacks.context, (std::string (texts.get (ling::HalfWords::unpackFirst (unitRows.at (unit * unitStride)))) + ToolchainWord::messageSeparator + ToolchainWord::dependenciesNotFound).c_str());
+            }
+            else
+            {
+                callbacks.addMessage (callbacks.context, ToolchainWord::toolchainFailed);
+            }
         }
     }
 

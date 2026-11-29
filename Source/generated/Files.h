@@ -28,10 +28,17 @@ namespace files
 /** @brief File, folder, and variable names that ling reads or writes, such as the help and the language files. */
 
 extern const juce::String archiveExtension;       ///< Extension of the language archives in the binary data.
+extern const juce::String buildLog;               ///< Build log written by Ninja inside a lane build folder.
 extern const juce::String castJuceCache;          ///< Cache folder of the patched JUCE of cast below the home folder.
 extern const juce::String castJuceLocalCache;     ///< Cache folder of the patched JUCE of cast in %LOCALAPPDATA%.
+extern const juce::String compilerManifest;       ///< Compilation database written by CMake inside a lane build folder.
 extern const juce::String core;                   ///< Character and token table file of a language build.
+extern const juce::String debugLane;              ///< Fallback toolchain lane when no lane has a build.
 extern const juce::String defaultLanguage;        ///< Name of the language whose files LING embeds.
+extern const juce::String dependencyRecord;       ///< Dependency log written by Ninja inside a lane build folder.
+extern const juce::String flagBuildDirectory;     ///< CMake flag naming the build folder of a toolchain lane.
+extern const juce::String flagDependencyDirectory;///< Ninja flag naming the build folder of a toolchain lane.
+extern const juce::String ninjaCommand;           ///< Build tool command in ## toolchain rows.
 extern const juce::String language;               ///< Folder of the language folders, below the config folder and below the cache folder.
 extern const juce::String languageConstruction;   ///< Construction table file of a language.
 extern const juce::String languageCore;           ///< Folder of the carried library in the language archives.

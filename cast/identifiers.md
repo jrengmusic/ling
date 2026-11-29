@@ -25,7 +25,6 @@
 | @id  | buildFiles           | `buildFiles`           |             |
 | @id  | cancel               | `cancel`               |             |
 | @id  | cast                 | `cast`                 |             |
-| @id  | children             | `children`             |             |
 | @id  | cmake                | `cmake`                |             |
 | @id  | coalesce             | `coalesce`             |             |
 | @id  | codeAction           | `codeAction`           |             |

@@ -126,12 +126,15 @@ private:
     /**
      * @brief Builds the toolchain child for @p toolchainArgument and appends pattern rows from @p manifest.
      *
-     * Sets Id::message on the returned tree when a non-empty @p toolchainArgument matches no row.
+     * When @p toolchainArgument is empty, selects the newest built lane (by @c .ninja_log mtime with
+     * @c compile_commands.json present), else @c debug, else the default lane. Always attaches
+     * @c Id::buildFiles for all declared lanes and delegates lane and build validation to
+     * Validator::isValidBuild(), setting @c Id::message on failure.
      *
      * @param manifest           Parsed manifest markdown document.
-     * @param toolchainArgument  Toolchain flag selecting matching toolchain rows, or empty.
-     * @param manifestFile       Manifest file used to resolve pattern-row directories.
-     * @return An Id::toolchain ValueTree containing matching command rows and pattern rows.
+     * @param toolchainArgument  Explicit toolchain flag selecting matching toolchain rows, or empty for automatic selection.
+     * @param manifestFile       Manifest file used to resolve build and pattern-row directories.
+     * @return An Id::toolchain ValueTree containing matching command rows, pattern rows, and Id::buildFiles.
      */
     static juce::ValueTree getToolchain (const jam::MarkdownDocument& manifest, const juce::String& toolchainArgument, const juce::File& manifestFile);
 

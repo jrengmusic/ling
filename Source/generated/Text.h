@@ -30,8 +30,14 @@ struct Diagnostics
 {
     static constexpr const char* const failNotFound             { "not found"                                                       };///< A file argument that does not exist.
     static constexpr const char* const failFlagUnknown          { "unknown flag"                                                    };///< Not --help or --version, or a rejected argument after the manifest.
+    static constexpr const char* const failIndexAlias           { "unknown index alias"                                             };///< An @alias cell in a manifest table that ## index does not declare.
+    static constexpr const char* const failPatternColumn        { "pattern column not declared"                                     };///< A glob or binary table lacks a required header column.
+    static constexpr const char* const failPatternEmpty         { "pattern value is empty"                                          };///< A glob or binary table row has an empty required cell.
     static constexpr const char* const failToolchainArgument    { "toolchain argument not declared"                                 };///< A --\<word\> CLI argument matched no toolchain row's argument column.
     static constexpr const char* const failToolchainColumn      { "toolchain column not declared"                                   };///< A ## toolchain table's header row declares no command or flag column.
+    static constexpr const char* const failToolchainFlag        { "toolchain build directory flag missing"                          };///< A cmake or ninja toolchain row lacks its -B or -C directory flag.
+    static constexpr const char* const failNoBuild              { "no build found - build the project so ling can index it"         };///< Selected toolchain lane lacks compile_commands.json or .ninja_deps.
+    static constexpr const char* const failBuildManifestInvalid { "compile_commands.json is not valid - rebuild the project"        };///< Selected toolchain lane compile_commands.json failed JSON parsing.
     static constexpr const char* const failDaemonStart          { "daemon did not start"                                            };///< A daemon that did not start.
     static constexpr const char* const failDaemonLost           { "daemon connection lost"                                          };///< A connection to the daemon that ended before the result.
     static constexpr const char* const failDaemonTimeout        { "daemon timeout must be a positive integer"                       };///< A ## daemon timeout cell is not a positive integer.

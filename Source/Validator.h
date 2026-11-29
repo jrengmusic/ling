@@ -4,19 +4,19 @@
 
 /**
  * @struct Validator
- * @brief The validator of a LING manifest: the markdown rules, the toolchain column rule, and the daemon settings rule.
+ * @brief The validator of a LING manifest: markdown, index aliases, pattern tables, toolchain rules, daemon settings, and build readiness.
  *
- * Validates toolchain table headers and positive integer daemon settings.
+ * Enforces all manifest and build-lane contracts once at the boundary so downstream consumers
+ * can trust validated state without defensive checks.
  */
 struct Validator : jam::MarkdownValidator
 {
     /**
-     * @brief Adds the markdown rules, the toolchain rule, and the daemon rule to the rule set.
+     * @brief Adds all manifest validation rules to @p rules.
      *
-     * The toolchain rule fails each toolchain table whose header row has no
-     * command column or no flag column. The daemon rule fails each timeout and
-     * threads row whose value is not a positive integer in canonical decimal form:
-     * no sign, no leading zero, and no space.
+     * Validates markdown structure, @c \@alias references against the index table, required
+     * pattern-table columns and non-empty cells, toolchain columns and @c ninja @c -C flags,
+     * and positive canonical decimal integers for daemon @c timeout, @c threads, and @c coalesce.
      *
      * @param rules  The rule set that receives the entries.
      */
@@ -28,4 +28,24 @@ struct Validator : jam::MarkdownValidator
      * @return The rule set of the manifest validator.
      */
     const Rules& getRules() const override;
+
+    /**
+     * @brief Extracts the argument token immediately following @p flagName in @p flags.
+     *
+     * @param flags     Shell-quoted command flag string.
+     * @param flagName  Flag token to locate (such as @c -B or @c -C).
+     * @return The following argument value, or an empty string when @p flagName is absent.
+     */
+    static juce::String getFlagValue (const juce::String& flags, const juce::String& flagName);
+
+    /**
+     * @brief Validates explicit toolchain lane declaration and build readiness (compile_commands.json and .ninja_deps) for @p selectedLane.
+     *
+     * @param manifest           Parsed manifest markdown document.
+     * @param project            Project root directory used to resolve relative build folders.
+     * @param toolchainArgument  Explicit --\<word\> argument passed by the client, or empty for automatic lane selection.
+     * @param selectedLane       Effective lane selected for indexing.
+     * @return juce::Result::ok() when the lane is declared and built, or a plain-language failure.
+     */
+    static juce::Result isValidBuild (const jam::MarkdownDocument& manifest, const juce::File& project, const juce::String& toolchainArgument, const juce::String& selectedLane);
 };

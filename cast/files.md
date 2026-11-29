@@ -16,10 +16,17 @@
 | name                    | type    | value                         | description                                                                         |
 +=========================+=========+===============================+=====================================================================================+
 | archiveExtension        | @string | `zip`                         | Extension of the language archives in the binary data.                              |
+| buildLog                | @string | `.ninja_log`                  | Build log written by Ninja inside a lane build folder.                              |
 | castJuceCache           | @string | `.cache/cast/juce`            | Cache folder of the patched JUCE of cast below the home folder.                     |
 | castJuceLocalCache      | @string | `cast/juce`                   | Cache folder of the patched JUCE of cast in %LOCALAPPDATA%.                         |
+| compilerManifest        | @string | `compile_commands.json`       | Compilation database written by CMake inside a lane build folder.                   |
 | core                    | @string | `core.md`                     | Character and token table file of a language build.                                 |
+| debugLane               | @string | `debug`                       | Fallback toolchain lane when no lane has a build.                                   |
 | defaultLanguage         | @string | `cLang`                       | Name of the language whose files LING embeds.                                       |
+| dependencyRecord        | @string | `.ninja_deps`                 | Dependency log written by Ninja inside a lane build folder.                         |
+| flagBuildDirectory      | @string | `-B`                          | CMake flag naming the build folder of a toolchain lane.                             |
+| flagDependencyDirectory | @string | `-C`                          | Ninja flag naming the build folder of a toolchain lane.                             |
+| ninjaCommand            | @string | `ninja`                       | Build tool command in ## toolchain rows.                                            |
 | language                | @string | `language`                    | Folder of the language folders, below the config folder and below the cache folder. |
 | languageConstruction    | @string | `construction.md`             | Construction table file of a language.                                              |
 | languageCore            | @string | `core`                        | Folder of the carried library in the language archives.                             |

@@ -38,7 +38,11 @@ public:
     /** @brief Default idle daemon timeout in milliseconds when the manifest sets none or fails validation. */
     static constexpr int defaultTimeoutMs { 60000 };
 
-    /** @brief Default worker thread count used at Processor startup and when the manifest sets none or fails validation. */
+    /**
+     * @brief Returns the default worker thread count used at Processor startup and when the manifest sets none or fails validation.
+     *
+     * @return Default worker thread count.
+     */
     static int getDefaultThreads();
 
     /** @brief Coalescing window in milliseconds for merging repeated watcher events on the same file. */
@@ -198,9 +202,9 @@ private:
     /**
      * @brief Adds watched folders when Id::files or Id::language children are added.
      *
-     * For Id::files, watches existing parent directories of file rows and parent
-     * directories of Id::buildFiles entries. For Id::language with Id::path,
-     * watches the language directory.
+     * For Id::files, watches existing parent directories of file rows and walks each
+     * Id::buildFiles entry up to its nearest existing ancestor directory before watching.
+     * For Id::language with Id::path, watches the language directory.
      *
      * @param parentTree              Tree receiving the child.
      * @param childWhichHasBeenAdded  Added child tree.

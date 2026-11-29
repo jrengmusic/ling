@@ -101,13 +101,13 @@ private:
 
     private:
         /**
-         * @brief Tells whether the files tree exists with build files and zero file rows.
+         * @brief Tells whether the files tree exists with build files, zero file rows, and no Id::message.
          *
-         * @return @c true when files exist with @c Id::buildFiles and zero children.
+         * @return @c true when files exist with @c Id::buildFiles, zero children, and no @c Id::message.
          */
         bool hasEmptyFiles() const;
         /**
-         * @brief Broadcasts no-port status and starts the idle timer when an empty files tree arrives.
+         * @brief Broadcasts no-port status when an empty files tree without Id::message arrives and starts the idle timer.
          *
          * @param parentTree              Parent tree receiving the child.
          * @param childWhichHasBeenAdded  Added child tree.

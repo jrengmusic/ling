@@ -217,33 +217,118 @@ juce::ValueTree Manifest::getRoots (const jam::MarkdownDocument& manifest, const
     return roots;
 }
 
-juce::ValueTree Manifest::getToolchain (const jam::MarkdownDocument& manifest, const juce::String& toolchainArgument, const juce::File& manifestFile)
+static juce::File getLaneBuildDirectory (const jam::MarkdownDocument& manifest, const jam::MarkdownDocument::Element& row, const juce::File& project)
 {
-    juce::ValueTree toolchain { jam::Format::toType (Id::toolchain) };
-    const auto tables (manifest.getTables (Id::toolchain));
-    const auto isToolchainRow { [&manifest, &toolchainArgument] (const jam::MarkdownDocument::Element* row) { return manifest.getTableValue (*row, Id::argument).compare (toolchainArgument) == 0; } };
+    if (manifest.getTableValue (row, Id::command).compare (Id::cmake.toString()) == 0)
+    {
+        const auto directoryFlag { Validator::getFlagValue (manifest.getTableValue (row, Id::flag), files::flagBuildDirectory) };
 
-    for (const auto* table : tables)
+        if (directoryFlag.isNotEmpty())
+            return project.getChildFile (directoryFlag);
+    }
+
+    return {};
+}
+
+static juce::Array<juce::var> getLaneBuildFiles (const jam::MarkdownDocument& manifest, const juce::File& project)
+{
+    juce::Array<juce::var> buildFiles;
+
+    for (const auto* table : manifest.getTables (Id::toolchain))
     {
         for (const auto* row : manifest.getTableRows (*table))
         {
-            if (isToolchainRow (row))
+            if (const auto buildDirectory { getLaneBuildDirectory (manifest, *row, project) }; buildDirectory != juce::File {})
             {
-                juce::ValueTree toolchainRow { jam::Format::toType (Id::row) };
-
-                toolchainRow.setProperty (Id::command, manifest.getTableValue (*row, Id::command), nullptr);
-                toolchainRow.setProperty (Id::flag, manifest.getTableValue (*row, Id::flag), nullptr);
-                toolchain.appendChild (toolchainRow, nullptr);
+                buildFiles.addIfNotAlreadyThere (buildDirectory.getChildFile (files::compilerManifest).getFullPathName());
+                buildFiles.addIfNotAlreadyThere (buildDirectory.getChildFile (files::dependencyRecord).getFullPathName());
+                buildFiles.addIfNotAlreadyThere (buildDirectory.getChildFile (files::buildLog).getFullPathName());
             }
         }
     }
 
-    if (toolchainArgument.isNotEmpty() and std::none_of (tables.begin(), tables.end(), [&manifest, &isToolchainRow] (const jam::MarkdownDocument::Element* table)
-                                                          {
-                                                              const auto rows (manifest.getTableRows (*table));
-                                                              return std::any_of (rows.begin(), rows.end(), isToolchainRow);
-                                                          }))
-        toolchain.setProperty (Id::message, toolchainArgument + Id::diagnosticSeparator + text::Diagnostics::failToolchainArgument, nullptr);
+    return buildFiles;
+}
+
+static bool hasNewerBuild (const juce::File& buildDirectory, bool hasBuiltLane, juce::Time& newestTime)
+{
+    if (buildDirectory == juce::File {})
+        return false;
+
+    const auto compilerManifest { buildDirectory.getChildFile (files::compilerManifest) };
+    const auto buildLog { buildDirectory.getChildFile (files::buildLog) };
+
+    if (compilerManifest.existsAsFile() and buildLog.existsAsFile())
+    {
+        if (const auto logTime { buildLog.getLastModificationTime() }; not hasBuiltLane or logTime > newestTime)
+        {
+            newestTime = logTime;
+            return true;
+        }
+    }
+
+    return false;
+}
+
+static juce::String getToolchainArgument (const jam::MarkdownDocument& manifest, const juce::File& project)
+{
+    jam::Strings lanes;
+    juce::String newestLane;
+    juce::Time newestTime;
+    bool hasBuiltLane { false };
+
+    for (const auto* table : manifest.getTables (Id::toolchain))
+    {
+        for (const auto* row : manifest.getTableRows (*table))
+        {
+            const auto lane { manifest.getTableValue (*row, Id::argument) };
+
+            lanes.addIfNotAlreadyThere (lane, false);
+
+            if (hasNewerBuild (getLaneBuildDirectory (manifest, *row, project), hasBuiltLane, newestTime))
+            {
+                hasBuiltLane = true;
+                newestLane = lane;
+            }
+        }
+    }
+
+    if (hasBuiltLane)
+        return newestLane;
+
+    return lanes.indexOf (files::debugLane, false, 0) >= 0 ? files::debugLane : juce::String {};
+}
+
+juce::ValueTree Manifest::getToolchain (const jam::MarkdownDocument& manifest, const juce::String& toolchainArgument, const juce::File& manifestFile)
+{
+    juce::ValueTree toolchain { jam::Format::toType (Id::toolchain) };
+    const auto project { LINGModel::getProjectDirectory (manifestFile) };
+    const auto selectedArgument { toolchainArgument.isEmpty() ? getToolchainArgument (manifest, project) : toolchainArgument };
+    const auto buildResult { Validator::isValidBuild (manifest, project, toolchainArgument, selectedArgument) };
+
+    toolchain.setProperty (Id::buildFiles, getLaneBuildFiles (manifest, project), nullptr);
+
+    if (buildResult.wasOk())
+    {
+        for (const auto* table : manifest.getTables (Id::toolchain))
+        {
+            for (const auto* row : manifest.getTableRows (*table))
+            {
+                if (manifest.getTableValue (*row, Id::argument).compare (selectedArgument) == 0)
+                {
+                    juce::ValueTree toolchainRow { jam::Format::toType (Id::row) };
+
+                    toolchainRow.setProperty (Id::command, manifest.getTableValue (*row, Id::command), nullptr);
+                    toolchainRow.setProperty (Id::flag, manifest.getTableValue (*row, Id::flag), nullptr);
+                    toolchain.appendChild (toolchainRow, nullptr);
+                }
+            }
+        }
+    }
+    else
+    {
+        toolchain.setProperty (Id::message, buildResult.getErrorMessage(), nullptr);
+    }
 
     addPatternRows (toolchain, manifest, manifestFile);
 

@@ -325,66 +325,66 @@
 
 ## toolchainWords
 
-| name                      | value                                      |
-| ------------------------- | ------------------------------------------ |
-| installDirectoryPrefix    | `InstalledDir:`                            |
-| versionFlag               | `--version`                                |
-| workingDirectoryFlag      | `-working-directory`                       |
-| precompiledSuffix         | `.pch`                                     |
-| sdkIncludeDirectory       | `usr/include`                              |
-| sdkFrameworkDirectory     | `System/Library/Frameworks`                |
-| frameworkSuffix           | `.framework`                               |
-| templateParameterSpelling | `type-parameter-`                          |
-| frameworkHeaders          | `Headers`                                  |
-| conditionalDirective      | `if`                                       |
-| errorDirective            | `error`                                    |
-| includeWord               | `includ`                                   |
-| outputFlag                | `-o`                                       |
-| precompiledEmitFlag       | `-emit-pch`                                |
-| compilerManifestCommand   | `cmake`                                    |
-| flagBuildDirectory        | `-B`                                       |
-| compilerManifest          | `compile_commands.json`                    |
-| dependencyCommand         | `ninja`                                    |
-| flagDependencyDirectory   | `-C`                                       |
-| dependencyFlag            | `-t deps`                                  |
-| dependencyHead            | `: #deps`                                  |
-| dependencyRecord          | `.ninja_deps`                              |
-| architectureFlag          | `-arch`                                    |
-| architecturePrefix        | `-Xarch_`                                  |
-| architectureArm64         | `arm64`                                    |
-| architectureX64           | `x86_64`                                   |
-| frontendFlag              | `-Xclang`                                  |
-| includeFlag               | `-include`                                 |
-| precompiledIncludeFlag    | `-include-pch`                             |
-| noValidatePrecompiledFlag | `-fno-validate-pch`                        |
-| outputPrefix              | `/Fo`                                      |
-| clangDriverPrefix         | `/clang:`                                  |
-| clangClDriver             | `clang-cl`                                 |
-| commandKey                | `"command"`                                |
-| argumentsKey              | `"arguments"`                              |
-| messageSeparator          | `: `                                       |
-| unitNotFound              | `unit file not found`                      |
-| compilerManifestNotFound  | `compiler manifest not found`              |
-| compilerManifestInvalid   | `compiler manifest is not valid`           |
-| dependenciesNotFound      | `dependencies not found`                   |
-| toolchainFailed           | `toolchain command failed`                 |
-| moduleDeclarationBegin    | `BEGIN_JUCE_MODULE_DECLARATION`            |
-| moduleDeclarationEnd      | `END_JUCE_MODULE_DECLARATION`              |
-| moduleIdField             | `ID:`                                      |
-| moduleDependenciesField   | `dependencies:`                            |
-| moduleStandardField       | `minimumCppStandard:`                      |
-| moduleAvailableDefine     | `-DJUCE_MODULE_AVAILABLE_`                 |
-| moduleAvailableValue      | `=1`                                       |
-| defineFlag                | `-D`                                       |
-| undefineFlag              | `-U`                                       |
-| definedOperator           | `defined`                                  |
-| endDirective              | `endif`                                    |
-| moduleSettingsDefine      | `-DJUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1` |
-| juceModulePrefix          | `juce_`                                    |
-| standardFlag              | `-std=c++`                                 |
-| includeDirectoryFlag      | `-I`                                       |
-| headerExtension           | `.h`                                       |
-| dependencySeparators      | `, `                                       |
+| name                      | value                                                     |
+| ------------------------- | --------------------------------------------------------- |
+| installDirectoryPrefix    | `InstalledDir:`                                           |
+| versionFlag               | `--version`                                               |
+| workingDirectoryFlag      | `-working-directory`                                      |
+| precompiledSuffix         | `.pch`                                                    |
+| sdkIncludeDirectory       | `usr/include`                                             |
+| sdkFrameworkDirectory     | `System/Library/Frameworks`                               |
+| frameworkSuffix           | `.framework`                                              |
+| templateParameterSpelling | `type-parameter-`                                         |
+| frameworkHeaders          | `Headers`                                                 |
+| conditionalDirective      | `if`                                                      |
+| errorDirective            | `error`                                                   |
+| includeWord               | `includ`                                                  |
+| outputFlag                | `-o`                                                      |
+| precompiledEmitFlag       | `-emit-pch`                                               |
+| compilerManifestCommand   | `cmake`                                                   |
+| flagBuildDirectory        | `-B`                                                      |
+| compilerManifest          | `compile_commands.json`                                   |
+| dependencyCommand         | `ninja`                                                   |
+| flagDependencyDirectory   | `-C`                                                      |
+| dependencyFlag            | `-t deps`                                                 |
+| dependencyHead            | `: #deps`                                                 |
+| dependencyRecord          | `.ninja_deps`                                             |
+| architectureFlag          | `-arch`                                                   |
+| architecturePrefix        | `-Xarch_`                                                 |
+| architectureArm64         | `arm64`                                                   |
+| architectureX64           | `x86_64`                                                  |
+| frontendFlag              | `-Xclang`                                                 |
+| includeFlag               | `-include`                                                |
+| precompiledIncludeFlag    | `-include-pch`                                            |
+| noValidatePrecompiledFlag | `-fno-validate-pch`                                       |
+| outputPrefix              | `/Fo`                                                     |
+| clangDriverPrefix         | `/clang:`                                                 |
+| clangClDriver             | `clang-cl`                                                |
+| commandKey                | `"command"`                                               |
+| argumentsKey              | `"arguments"`                                             |
+| messageSeparator          | `: `                                                      |
+| unitNotFound              | `unit file not found`                                     |
+| compilerManifestNotFound  | `no build found - build the project so ling can index it` |
+| compilerManifestInvalid   | `compiler manifest is not valid - rebuild the project`    |
+| dependenciesNotFound      | `dependencies not found - rebuild the project`            |
+| toolchainFailed           | `no build found - build the project so ling can index it` |
+| moduleDeclarationBegin    | `BEGIN_JUCE_MODULE_DECLARATION`                           |
+| moduleDeclarationEnd      | `END_JUCE_MODULE_DECLARATION`                             |
+| moduleIdField             | `ID:`                                                     |
+| moduleDependenciesField   | `dependencies:`                                           |
+| moduleStandardField       | `minimumCppStandard:`                                     |
+| moduleAvailableDefine     | `-DJUCE_MODULE_AVAILABLE_`                                |
+| moduleAvailableValue      | `=1`                                                      |
+| defineFlag                | `-D`                                                      |
+| undefineFlag              | `-U`                                                      |
+| definedOperator           | `defined`                                                 |
+| endDirective              | `endif`                                                   |
+| moduleSettingsDefine      | `-DJUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1`                |
+| juceModulePrefix          | `juce_`                                                   |
+| standardFlag              | `-std=c++`                                                |
+| includeDirectoryFlag      | `-I`                                                      |
+| headerExtension           | `.h`                                                      |
+| dependencySeparators      | `, `                                                      |
 
 ## toolchainValues
 

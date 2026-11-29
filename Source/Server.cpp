@@ -86,14 +86,14 @@ bool Server::Workspace::hasEmptyFiles() const
 {
     const auto files { model.state.getChildWithName (jam::Format::toType (Id::files)) };
 
-    return files.isValid() and files.hasProperty (Id::buildFiles) and files.getNumChildren() == 0;
+    return files.isValid() and files.hasProperty (Id::buildFiles) and files.getNumChildren() == 0 and not files.hasProperty (Id::message);
 }
 
 void Server::Workspace::valueTreeChildAdded (juce::ValueTree& parentTree, juce::ValueTree& childWhichHasBeenAdded)
 {
     if (parentTree == model.state and childWhichHasBeenAdded.hasType (jam::Format::toType (Id::files)))
     {
-        if (childWhichHasBeenAdded.getNumChildren() == 0)
+        if (childWhichHasBeenAdded.getNumChildren() == 0 and not childWhichHasBeenAdded.hasProperty (Id::message))
             owner.broadcast (state, getNoPortNotification());
 
         if (state.getNumChildren() == 0)

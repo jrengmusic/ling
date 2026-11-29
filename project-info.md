@@ -273,7 +273,7 @@ Every field is a complete literal; nothing downstream derives, concatenates, or 
 +----------+---------+----------------------------------------------------------------------------+
 | debug    | cast    | ../jam/cast/spell.md                                                       |
 +----------+---------+----------------------------------------------------------------------------+
-| debug    | cmake   | -P languageBundle.cmake                                                    |
+| debug    | cmake   | -DCAST_LANE=debug -P languageBundle.cmake                                  |
 +----------+---------+----------------------------------------------------------------------------+
 | debug    | cmake   | -S . -B Builds/Debug -G Ninja -DCMAKE_BUILD_TYPE=Debug                     |
 +----------+---------+----------------------------------------------------------------------------+
@@ -281,7 +281,7 @@ Every field is a complete literal; nothing downstream derives, concatenates, or 
 +----------+---------+----------------------------------------------------------------------------+
 | no-sign  | cast    | ../jam/cast/spell.md                                                       |
 +----------+---------+----------------------------------------------------------------------------+
-| no-sign  | cmake   | -P languageBundle.cmake                                                    |
+| no-sign  | cmake   | -DCAST_LANE=no-sign -P languageBundle.cmake                                |
 +----------+---------+----------------------------------------------------------------------------+
 | no-sign  | cmake   | -S . -B Builds/Release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCAST_SIGN=OFF |
 +----------+---------+----------------------------------------------------------------------------+

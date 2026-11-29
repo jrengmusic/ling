@@ -188,7 +188,7 @@ The `## index` table maps each alias in the `alias` column to a value in the `sy
 
 The `## toolchain` table has the columns `argument`, `command`, and `flag`. The manifest fails validation when the table lacks the `command` or the `flag` column.
 
-A row with an empty `argument` belongs to the default flow. `--<word>` selects the rows whose `argument` is `<word>`. When a word is given, the rows with an empty `argument` are not used.
+A row with an empty `argument` belongs to the default flow. `--<word>` selects the rows whose `argument` is `<word>`. When no word is given, ling selects the lane whose build folder holds `compile_commands.json` and the newest `.ninja_log`; when no lane has a build, ling selects `debug` if declared, otherwise the default flow.
 
 ling passes the `command` and `flag` of each row to each language. Each language reads the rows that it handles.
 

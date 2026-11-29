@@ -411,7 +411,9 @@ private:
     }
 
     /**
-     * @brief Resolves symbol records at (@p element, @p tokenIndex) and visits each matching declaration.
+     * @brief Resolves symbol records at (@p element, @p tokenIndex) and visits each unique symbol's declarations once.
+     *
+     * Deduplicates resolved @c record.symbol identifiers before invoking applyToSymbolDeclarations().
      *
      * @tparam Function   Callable taking (int pathIndex, const jam::Document&, const jam::Document::Element&, int tokenIndex).
      * @param pathIndex   Path index of @p document in @p index.
@@ -424,9 +426,15 @@ private:
     template <typename Function>
     void applyToDeclarations (int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Function& function, const Index& index) const
     {
-        applyToSymbols (pathIndex, document, element, tokenIndex, [this, &function, &index] (const SymbolDocument::SymbolRecord& record)
+        jam::HashSet<juce::int64> seenSymbols;
+
+        applyToSymbols (pathIndex, document, element, tokenIndex, [this, &function, &index, &seenSymbols] (const SymbolDocument::SymbolRecord& record)
         {
-            applyToSymbolDeclarations (record.symbol, function, index);
+            if (not seenSymbols.contains (record.symbol))
+            {
+                seenSymbols.insert (record.symbol);
+                applyToSymbolDeclarations (record.symbol, function, index);
+            }
         }, index);
     }
 

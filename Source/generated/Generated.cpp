@@ -33,7 +33,6 @@ namespace Id
     const juce::Identifier buildFiles           { juce::String::fromUTF8 ("buildFiles") };
     const juce::Identifier cancel               { juce::String::fromUTF8 ("cancel") };
     const juce::Identifier cast                 { juce::String::fromUTF8 ("cast") };
-    const juce::Identifier children             { juce::String::fromUTF8 ("children") };
     const juce::Identifier cmake                { juce::String::fromUTF8 ("cmake") };
     const juce::Identifier coalesce             { juce::String::fromUTF8 ("coalesce") };
     const juce::Identifier codeAction           { juce::String::fromUTF8 ("codeAction") };
@@ -143,10 +142,17 @@ namespace files
 /** @brief File, folder, and variable names that ling reads or writes, such as the help and the language files. */
 
 const juce::String archiveExtension        { juce::String::fromUTF8 ("zip") };
+const juce::String buildLog                { juce::String::fromUTF8 (".ninja_log") };
 const juce::String castJuceCache           { juce::String::fromUTF8 (".cache/cast/juce") };
 const juce::String castJuceLocalCache      { juce::String::fromUTF8 ("cast/juce") };
+const juce::String compilerManifest        { juce::String::fromUTF8 ("compile_commands.json") };
 const juce::String core                    { juce::String::fromUTF8 ("core.md") };
+const juce::String debugLane               { juce::String::fromUTF8 ("debug") };
 const juce::String defaultLanguage         { juce::String::fromUTF8 ("cLang") };
+const juce::String dependencyRecord        { juce::String::fromUTF8 (".ninja_deps") };
+const juce::String flagBuildDirectory      { juce::String::fromUTF8 ("-B") };
+const juce::String flagDependencyDirectory { juce::String::fromUTF8 ("-C") };
+const juce::String ninjaCommand            { juce::String::fromUTF8 ("ninja") };
 const juce::String language                { juce::String::fromUTF8 ("language") };
 const juce::String languageConstruction    { juce::String::fromUTF8 ("construction.md") };
 const juce::String languageCore            { juce::String::fromUTF8 ("core") };

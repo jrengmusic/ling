@@ -237,6 +237,14 @@ private:
     juce::String getMessage (const jam::Array<int>& rows) const;
 
     /**
+     * @brief Returns the failure text for @p request from failed unit rows or from a unit-list message on Id::files.
+     *
+     * @param request  The request row to check.
+     * @return The joined failure text, or empty when no failure applies to @p request.
+     */
+    juce::String getRequestError (const juce::ValueTree& request) const;
+
+    /**
      * @brief Marks the target unit requested and moves its blocking parse and index jobs to the front of @c pool.
      *
      * @param request  Waiting request row whose target file determines which jobs to prioritize.
@@ -609,8 +617,10 @@ private:
          * @param languagesToUse       Snapshot of loaded languages by family.
          * @param familiesToUse        Extension-to-family map built from registered languages.
          * @param rootsToUse           Project root directories filtering stored dependencies.
+         * @param buildFilesToUse      Lane build file paths watched for manifest reload.
+         * @param messagesToUse        Initial validation messages carried from the toolchain.
          */
-        UnitsJob (Processor& ownerToUse, jam::Array<char> argumentsToUse, jam::Array<int> argumentCountsToUse, const juce::String& directoryToUse, const juce::String& cacheDirectoryToUse, jam::HashMap<int, std::shared_ptr<const Language>> languagesToUse, jam::HashMap<juce::String, int> familiesToUse, jam::Array<juce::File> rootsToUse);
+        UnitsJob (Processor& ownerToUse, jam::Array<char> argumentsToUse, jam::Array<int> argumentCountsToUse, const juce::String& directoryToUse, const juce::String& cacheDirectoryToUse, jam::HashMap<int, std::shared_ptr<const Language>> languagesToUse, jam::HashMap<juce::String, int> familiesToUse, jam::Array<juce::File> rootsToUse, juce::Array<juce::var> buildFilesToUse, jam::Strings messagesToUse);
 
         /**
          * @brief Invokes addUnits() for each language, stores buildFiles, catches boundary exceptions, and signals @c owner.
@@ -703,6 +713,7 @@ private:
         juce::ValueTree files { jam::Format::toType (Id::files) };///< Discovered files tree applied to @c model on completion.
         jam::Strings paths;///< Deduplicated file paths indexed in row order of @c files.
         juce::Array<juce::var> buildFiles;///< Build system files collected via addBuildFile().
+        jam::Strings messages;///< Deduplicated unit-list messages collected via addMessage().
         std::atomic<bool> isFinished { false };///< Release-stored completion flag read by handleAsyncUpdate().
     };
 
@@ -821,14 +832,22 @@ private:
     void addIndexJobs();
 
     /**
-     * @brief Queues the IndexJobs of the failed unit rows of @p request, and of their failed prerequisites.
+     * @brief Queues IndexJobs for unindexed, failed, or stale unit rows of @p request and their prerequisites.
      *
-     * For each row of getFailedRows(), each prerequisite that holds Id::message is queued first.
-     * Then the row itself is queued through addIndexJob().
+     * For each unit row of @p request that is unindexed, carries Id::message, or is stale, queues
+     * prerequisite producer units through addPrerequisiteJobs() and then requests the unit itself.
      *
-     * @param request  The request row whose failed unit rows are queued again.
+     * @param request  The request row whose unit rows are checked and queued.
      */
     void addIndexJobs (const juce::ValueTree& request);
+
+    /**
+     * @brief Queues unindexed, failed, or stale prerequisite producer units of @p unit.
+     *
+     * @param files  The Id::files ValueTree holding all unit rows.
+     * @param unit   The consumer unit row whose Id::prerequisites are checked.
+     */
+    void addPrerequisiteJobs (const juce::ValueTree& files, const juce::ValueTree& unit);
 
     /**
      * @brief Marks unit @p unitRow requested and queues an IndexJob when ready to index.
@@ -915,7 +934,10 @@ private:
      */
     bool isUnitStale (const juce::ValueTree& unit, int unitIndex) const;
     /**
-     * @brief Re-queues an IndexJob after a disk edit when the unit is stale and active.
+     * @brief Re-queues an IndexJob and its prerequisites after a disk edit when the unit is stale and active.
+     *
+     * Considers a unit active when it is requested, has an open editor buffer, or already has
+     * bindings in @c index.symbolDocuments.
      *
      * @param unit              Translation unit row.
      * @param unitIndex         Index of @p unit in the files child.

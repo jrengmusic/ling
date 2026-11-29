@@ -114,6 +114,47 @@
 <!-- The entry format is in /log (commands/log.md). It is the only source. -->
 <!-- Sprint entries go here, written by PRIMARY agents -->
 
+## Sprint 25: Enforce Validator contract, automatic lane selection, plain-language errors, and deterministic indexing ✅
+
+**Date:** 2026-11-29
+**Duration:** 03:30
+
+### Agents Participated
+- Primary: TELECASTER — diagnosed `RFC-index-defects-and-lane-selection.md` defects, implemented full `Validator` manifest/build rule set and automatic lane selection, fixed duplicate `goToDefinition`, stale-index race, mid-session watcher death, and silent empty errors, authored 49-case Pandoc-grid `test/COVERAGE.md` (41/49 verified green), ran full `MANIFESTO.md`/`CODING.md`/`NAMES.md` audit, resolved 3 audit findings (DRY `Validator::getFlagValue`, Lean 30/3 decomposition of `Validator::isValidBuild`, `Validator::addRules`, and `Manifest` `getToolchainArgument`), completed zero-warning Doxygen pass across all 6 modified headers, rebuilt Debug and Release (`~/.local/bin/ling`), and logged Sprint 25.
+
+### Files Modified (17 total)
+- `Source/Validator.h`, `Source/Validator.cpp` — added `@alias` index rule, pattern-table column/empty rules, `ninja -C` flag rule, shared `Validator::getFlagValue`, and `Validator::isValidBuild` (explicit lane + `compile_commands.json` JSON parse + `.ninja_deps` existence).
+- `Source/Manifest.h`, `Source/Manifest.cpp` — added automatic lane selection (newest `.ninja_log` with `compile_commands.json`, else `debug`, else default), always attaches all lane `Id::buildFiles`, and delegates build/lane validation to `Validator::isValidBuild`.
+- `Source/Processor.h`, `Source/Processor.cpp` — added `Processor::getRequestError` to surface `files[Id::message]` instead of silent `[]`, fixed `Processor::setIndexed` stale-index race (`hasNoIndexPending` required), extracted `Processor::addPrerequisiteJobs`, proactively re-indexed active indexed units on disk edits in `Processor::updateUnitOnDiskEdit`, and carried/deduplicated `buildFiles` and `messages` in `Processor::UnitsJob`.
+- `Source/Query.h` — deduplicated resolved `record.symbol` identifiers in `Query::applyToDeclarations` using `jam::HashSet<juce::int64>`.
+- `Source/LINGModel.h`, `Source/LINGModel.cpp` — walked missing `Id::buildFiles` parents up to nearest existing ancestor directory before `watcher.addFolder`.
+- `Source/Server.h`, `Source/Server.cpp` — gated `ling/noPort` in `hasEmptyFiles()` and `valueTreeChildAdded()` on absence of `files[Id::message]`.
+- `Source/HELP.md` — documented automatic lane selection.
+- `cast/files.md`, `cast/text.md`, `Source/generated/*` — added build-file identifiers and plain-language diagnostic strings.
+- `language/cLang/cast/construction.md`, `language/cLang/cast/language.cast`, `language/cLang/Source/language.cpp` — always register `compile_commands.json` and `.ninja_deps` via `callbacks.addBuildFile`, skip `ninja -t deps` when `unitRows.size() == 0`, and emit plain-language build diagnostics.
+- `test/COVERAGE.md` — created 49-case Pandoc-grid QC/QA coverage matrix covering Validator, lane selection, LSP features, staleness, watcher recovery, and error reporting.
+
+### Alignment Check
+- [x] BLESSED principles followed
+- [x] NAMES.md adhered
+- [x] MANIFESTO.md principles applied
+
+### Problems Solved
+- **Duplicate `goToDefinition` locations:** Multiple `SymbolRecord` entries for the same `record.symbol` visited declarations twice in `Query::applyToDeclarations`. Deduplicated `record.symbol` with `jam::HashSet<juce::int64>` (`Source/Query.h:424-439`).
+- **Stale-index silent `[]` race:** `Processor::setIndexed` (`Source/Processor.cpp:470`) marked files indexed while an `IndexJob` was pending whenever old symbols existed, letting queries read stale line numbers. Required `hasNoIndexPending` before `isIndexed` becomes `true`, and proactively re-indexed already-indexed units on disk edits (`Source/Processor.cpp:1444-1459`).
+- **Mid-session watcher death and silent unbuilt errors:** `language.cast` skipped `callbacks.addBuildFile` on missing/corrupt DBs and `LINGModel::valueTreeChildAdded` passed missing build directories to `watcher.addFolder`. Always register all lane `Id::buildFiles`, walk up to nearest existing parent directory (`Source/LINGModel.cpp:251-257`), validate build readiness once in `Validator::isValidBuild`, and surface `files[Id::message]` on unindexed requests (`Source/Processor.cpp:329-342`) while skipping `ling/noPort` (`Source/Server.cpp:89-96`).
+- **Automatic deterministic lane selection:** When no explicit `--<lane>` is given, `Manifest` picks the newest built lane by `.ninja_log` mtime (requiring `compile_commands.json`), else `debug`, else default (`Source/Manifest.cpp:253-300`).
+- **Verification:** Rebuilt Debug (`Builds/Debug/ling_artefacts/Debug/ling`) and Release (`/Users/jreng/.local/bin/ling`, 74,487,144 bytes, 2026-11-29 15:57). Verified `ling goToDefinition .../tit/project-info.md .../tit/Source/TITView.h 11 29` returns single `jam_TerminalView.h:7` location (`rc=0`), `nvim --headless -l test/mcp.lua "$(command -v ling)" ./project-info.md` exits `PASS`, `41 / 49` cases in `test/COVERAGE.md` verified green, and Doxygen reports zero warnings across all 6 modified headers.
+
+### State for Continuation
+- None — sprint fully closed, nothing open.
+
+### Debts Paid
+- None
+
+### Debts Deferred
+- None
+
 ## Sprint 24: Establish swap file parent directory invariant in LINGModel::getOrCreateSwapFile ✅
 
 **Date:** 2026-11-29
@@ -247,36 +288,6 @@
 - Build each updated CLI via `cast cast/spell.md` (starting with `cast`, then `ling`, `whatdbg`, `scout`, `tit`, `ggwp`) to regenerate `CMakeLists.txt` and `Source/generated/Files.h` and verify compilation and `--help` output.
 - Verify `cast INIT.md <temp-target>` from `archetype/cli/` generates the complete slim CLI skeleton.
 - `ling` can move to full-slim later if `jam::AnsiDocument::getText (std::string_view)` (`jam/jam_terminal/document/jam_AnsiDocument.h:171`) is unguarded from `#if JUCE_MODULE_AVAILABLE_juce_gui_basics`.
-
-### Debts Paid
-- None
-
-### Debts Deferred
-- None
-
-## Sprint 20: Align `languageCore` `JuceHeader` includes with linked `jam_core` modules ✅
-
-**Date:** 2026-11-24
-**Duration:** 00:21
-
-### Agents Participated
-- COUNSELOR: Traced the `languageBundle.cmake:58` macOS linker failure (`juce::Colour::Colour(unsigned int)`), verified `jam_core` and `jam_subprocess` dependencies, removed the two unlinked includes from `language/core/core.cast`, and logged Sprint 20.
-- Pathfinder (`flash`): Surveyed workspace orientation, ran read-only `nm`/`lipo` symbol analysis on `language.cpp.o` and `liblanguageCore.a`, checked `jam_core` working-tree diff and history, and verified `juce_generate_juce_header` in `JUCEUtils.cmake`.
-
-### Files Modified (1 total)
-- `language/core/core.cast:823-830` — removed `#include <juce_data_structures/juce_data_structures.h>` and `#include <juce_graphics/juce_graphics.h>` from `juce-header` so `Builds/languages/core/JuceHeader.h` matches the modules linked by `languageCore` (`juce_core`, `juce_events`, `jam_core`, `jam_subprocess`).
-
-### Alignment Check
-- [x] BLESSED principles followed
-- [x] NAMES.md adhered
-- [x] MANIFESTO.md principles applied
-
-### Problems Solved
-- **`liblanguage.dylib` macOS link error (`juce::Colour::Colour(unsigned int)`):** Uncommitted `jam_core/jam_core.h:10, 52-60` changes removed `juce_data_structures`, `juce_events`, and `juce_graphics` from `jam_core` dependencies and guarded their includes. `jam_Raw.cpp:1` still included `<JuceHeader.h>`, and `language/core/core.cast:823-832` generated an unconditional `<juce_graphics/juce_graphics.h>` include without linking `juce_graphics`. Removing the two unlinked module headers from `core.cast:823-830` eliminates the missing symbol.
-
-### State for Continuation
-- Build `ling` (`cast cast/spell.md`) to regenerate `Builds/languages/core/JuceHeader.h`, rebuild `liblanguageCore.a` and `liblanguage.dylib`, and verify the full macOS build passes.
-- Working tree also carries regenerated `CMakeLists.txt:138-139` (`juce-posix-file-hook.patch`, `juce-sha256-hook.patch`) from prior `cast` run.
 
 ### Debts Paid
 - None

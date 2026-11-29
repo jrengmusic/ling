@@ -37,7 +37,6 @@ extern const juce::Identifier build;
 extern const juce::Identifier buildFiles;
 extern const juce::Identifier cancel;
 extern const juce::Identifier cast;
-extern const juce::Identifier children;
 extern const juce::Identifier cmake;
 extern const juce::Identifier coalesce;
 extern const juce::Identifier codeAction;
