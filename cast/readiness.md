@@ -31,4 +31,5 @@
 | Id::codeAction           | Id::file         |
 | Id::typeDefinition       | Id::dependencies |
 | Id::rename               | Id::files        |
+| Id::impact               | Id::files        |
 +--------------------------+------------------+

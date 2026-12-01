@@ -24,6 +24,7 @@ namespace Id
 /** @brief LING vocabulary — the words of the ling command line and of the state tree. */
 
     const juce::Identifier addSymbols           { juce::String::fromUTF8 ("addSymbols") };
+    const juce::Identifier affected             { juce::String::fromUTF8 ("affected") };
     const juce::Identifier argument             { juce::String::fromUTF8 ("argument") };
     const juce::Identifier arguments            { juce::String::fromUTF8 ("arguments") };
     const juce::Identifier binary               { juce::String::fromUTF8 ("binary") };
@@ -63,12 +64,14 @@ namespace Id
     const juce::Identifier help                 { juce::String::fromUTF8 ("help") };
     const juce::Identifier hover                { juce::String::fromUTF8 ("hover") };
     const juce::Identifier hovers               { juce::String::fromUTF8 ("hovers") };
+    const juce::Identifier impact               { juce::String::fromUTF8 ("impact") };
     const juce::Identifier incomingCalls        { juce::String::fromUTF8 ("incomingCalls") };
     const juce::Identifier initialized          { juce::String::fromUTF8 ("initialized") };
     const juce::Identifier inlayHint            { juce::String::fromUTF8 ("inlayHint") };
     const juce::Identifier inlayHints           { juce::String::fromUTF8 ("inlayHints") };
     const juce::Identifier isIndexed            { juce::String::fromUTF8 ("isIndexed") };
     const juce::Identifier isInitialized        { juce::String::fromUTF8 ("isInitialized") };
+    const juce::Identifier isParsed             { juce::String::fromUTF8 ("isParsed") };
     const juce::Identifier isRequested          { juce::String::fromUTF8 ("isRequested") };
     const juce::Identifier isShutDown           { juce::String::fromUTF8 ("isShutDown") };
     const juce::Identifier jobCount             { juce::String::fromUTF8 ("jobCount") };
@@ -108,6 +111,7 @@ namespace Id
     const juce::Identifier schema               { juce::String::fromUTF8 ("schema") };
     const juce::Identifier scope                { juce::String::fromUTF8 ("scope") };
     const juce::Identifier selectionRange       { juce::String::fromUTF8 ("selectionRange") };
+    const juce::Identifier semantic             { juce::String::fromUTF8 ("semantic") };
     const juce::Identifier semanticTokens       { juce::String::fromUTF8 ("semanticTokens") };
     const juce::Identifier semanticTokensRange  { juce::String::fromUTF8 ("semanticTokensRange") };
     const juce::Identifier setBuffer            { juce::String::fromUTF8 ("setBuffer") };
@@ -123,8 +127,10 @@ namespace Id
     const juce::Identifier switchSourceHeader   { juce::String::fromUTF8 ("switchSourceHeader") };
     const juce::Identifier symbol               { juce::String::fromUTF8 ("symbol") };
     const juce::Identifier symbols              { juce::String::fromUTF8 ("symbols") };
+    const juce::Identifier syntactic            { juce::String::fromUTF8 ("syntactic") };
     const juce::Identifier textObject           { juce::String::fromUTF8 ("textObject") };
     const juce::Identifier threads              { juce::String::fromUTF8 ("threads") };
+    const juce::Identifier tier                 { juce::String::fromUTF8 ("tier") };
     const juce::Identifier timeout              { juce::String::fromUTF8 ("timeout") };
     const juce::Identifier toolchain            { juce::String::fromUTF8 ("toolchain") };
     const juce::Identifier toolchainArgument    { juce::String::fromUTF8 ("toolchainArgument") };

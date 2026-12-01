@@ -22,7 +22,11 @@
             "description": "Column, from 1, in UTF-16 code units."
           }
         },
-        "required": ["file", "line", "column"],
+        "required": [
+          "file",
+          "line",
+          "column"
+        ],
         "additionalProperties": false
       },
       "annotations": {
@@ -51,7 +55,11 @@
             "description": "Column, from 1, in UTF-16 code units."
           }
         },
-        "required": ["file", "line", "column"],
+        "required": [
+          "file",
+          "line",
+          "column"
+        ],
         "additionalProperties": false
       },
       "annotations": {
@@ -80,7 +88,11 @@
             "description": "Column, from 1, in UTF-16 code units."
           }
         },
-        "required": ["file", "line", "column"],
+        "required": [
+          "file",
+          "line",
+          "column"
+        ],
         "additionalProperties": false
       },
       "annotations": {
@@ -109,7 +121,11 @@
             "description": "Column, from 1, in UTF-16 code units."
           }
         },
-        "required": ["file", "line", "column"],
+        "required": [
+          "file",
+          "line",
+          "column"
+        ],
         "additionalProperties": false
       },
       "annotations": {
@@ -138,7 +154,11 @@
             "description": "Column, from 1, in UTF-16 code units."
           }
         },
-        "required": ["file", "line", "column"],
+        "required": [
+          "file",
+          "line",
+          "column"
+        ],
         "additionalProperties": false
       },
       "annotations": {
@@ -167,7 +187,11 @@
             "description": "Column, from 1, in UTF-16 code units."
           }
         },
-        "required": ["file", "line", "column"],
+        "required": [
+          "file",
+          "line",
+          "column"
+        ],
         "additionalProperties": false
       },
       "annotations": {
@@ -196,7 +220,11 @@
             "description": "Column, from 1, in UTF-16 code units."
           }
         },
-        "required": ["file", "line", "column"],
+        "required": [
+          "file",
+          "line",
+          "column"
+        ],
         "additionalProperties": false
       },
       "annotations": {
@@ -225,7 +253,11 @@
             "description": "Column, from 1, in UTF-16 code units."
           }
         },
-        "required": ["file", "line", "column"],
+        "required": [
+          "file",
+          "line",
+          "column"
+        ],
         "additionalProperties": false
       },
       "annotations": {
@@ -244,7 +276,9 @@
             "description": "Source file path, absolute or relative to the working folder of the server."
           }
         },
-        "required": ["file"],
+        "required": [
+          "file"
+        ],
         "additionalProperties": false
       },
       "annotations": {
@@ -263,7 +297,9 @@
             "description": "Source file path, absolute or relative to the working folder of the server."
           }
         },
-        "required": ["file"],
+        "required": [
+          "file"
+        ],
         "additionalProperties": false
       },
       "annotations": {
@@ -282,7 +318,9 @@
             "description": "Source file path, absolute or relative to the working folder of the server."
           }
         },
-        "required": ["file"],
+        "required": [
+          "file"
+        ],
         "additionalProperties": false
       },
       "annotations": {
@@ -301,7 +339,9 @@
             "description": "Source file path, absolute or relative to the working folder of the server."
           }
         },
-        "required": ["file"],
+        "required": [
+          "file"
+        ],
         "additionalProperties": false
       },
       "annotations": {
@@ -320,7 +360,42 @@
             "description": "Fuzzy symbol query."
           }
         },
-        "required": ["query"],
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },
+    {
+      "name": "impact",
+      "title": "Impact analysis",
+      "description": "Transitive 2-hop callers and referencing declarations of the symbol at the position: {tier, affected: [{name, kind, uri, range, selectionRange, depth}]}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "Source file path, absolute or relative to the working folder of the server."
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Line number, from 1."
+          },
+          "column": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Column, from 1, in UTF-16 code units."
+          }
+        },
+        "required": [
+          "file",
+          "line",
+          "column"
+        ],
         "additionalProperties": false
       },
       "annotations": {

@@ -211,6 +211,14 @@ public:
     void outgoingCalls (juce::ValueTree& request, const Index& index) const;
 
     /**
+     * @brief Writes the 2-hop transitive impact set (callers and referencing declarations) for the symbol at the request position, with provenance tier.
+     *
+     * @param request  The request row. Its arguments give the file and the position.
+     * @param index    The index that holds the documents and the symbol maps.
+     */
+    void impact (juce::ValueTree& request, const Index& index) const;
+
+    /**
      * @brief Returns the index in paths of the file that a request names.
      *
      * The file argument resolves against the folder of the client. The request
@@ -874,6 +882,29 @@ private:
      * @return Parent element enclosing the call, or nullptr.
      */
     static const jam::Document::Element* getCaller (const Index& index, const Occurrence& occurrence);
+
+    /**
+     * @brief Walks upward from @p element to find the nearest enclosing declaration below document root.
+     *
+     * @param document  Parsed document owning @p element.
+     * @param element   Starting reference or call element.
+     * @param index     The index providing language roles.
+     * @return Nearest enclosing declaration element, or nullptr when none exists.
+     */
+    static const jam::Document::Element* getEnclosingDeclaration (const jam::Document& document, const jam::Document::Element& element, const Index& index);
+
+    /**
+     * @brief Appends bounded 2-hop transitive affected declaration entries for the symbol at (@p element, @p tokenIndex).
+     *
+     * @param entries     JSON array buffer receiving affected item objects.
+     * @param pathIndex   Path index of @p document.
+     * @param document    Parsed document owning @p element.
+     * @param element     Target element at request position.
+     * @param tokenIndex  Name-token index inside @p element.
+     * @param index       The index holding references and documents.
+     * @param encoding    Negotiated LSP position encoding.
+     */
+    void appendImpact (juce::MemoryBlock& entries, int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index, std::string_view encoding) const;
 
     /**
      * @brief Groups incoming call references to @p symbol by contiguous caller runs and appends CallHierarchyIncomingCall entries.

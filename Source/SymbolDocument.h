@@ -20,6 +20,14 @@ public:
     /** @brief Sentinel parent index for top-level outline entries. */
     static constexpr int noParent { -1 };
 
+    /** @brief Provenance tier of a SymbolDocument index buffer. */
+    enum class Tier : uint32_t
+    {
+        none = 0,
+        syntactic = 1,
+        semantic = 2
+    };
+
     /**
      * @struct Span
      * @brief Non-owning typed view over a contiguous slice of records inside a SymbolDocument buffer.
@@ -70,7 +78,7 @@ public:
         int32_t family { 0 };///< Language family identifier of the translation unit.
         uint32_t versionOffset { 0 };///< Byte offset of the producer version string in the string pool.
         uint32_t versionLength { 0 };///< Byte length of the producer version string.
-        uint32_t reserved { 0 };///< Alignment padding reserved for future header fields.
+        uint32_t tier { 0 };///< Provenance tier of the serialized index (Tier).
         uint64_t filesOffset { 0 };///< Byte offset of the FileEntry table.
         uint32_t filesCount { 0 };///< Total number of FileEntry records.
         uint32_t filesPadding { 0 };///< Alignment padding for filesCount.
@@ -369,7 +377,7 @@ public:
          * @return ok when the write succeeds. Otherwise the text is text::Diagnostics::failSwapWrite,
          *         the full path of swapFile, and the system error text, separated by Id::diagnosticSeparator.
          */
-        juce::Result writeSwapFile (const juce::File& swapFile, juce::int64 hash, juce::int64 languageHash, int family) const;
+        juce::Result writeSwapFile (const juce::File& swapFile, juce::int64 hash, juce::int64 languageHash, int family, Tier tier = Tier::semantic) const;
 
         /**
          * @brief Serializes the built tables into an owned memory block and wraps it in a SymbolDocument.
@@ -379,7 +387,7 @@ public:
          * @param family        Language family identifier.
          * @return In-memory SymbolDocument owning the serialized bytes.
          */
-        std::unique_ptr<SymbolDocument> buildInMemory (juce::int64 hash, juce::int64 languageHash, int family) const;
+        std::unique_ptr<SymbolDocument> buildInMemory (juce::int64 hash, juce::int64 languageHash, int family, Tier tier = Tier::semantic) const;
 
     private:
         struct FileBuilder
@@ -397,7 +405,7 @@ public:
 
         std::pair<uint32_t, uint32_t> addString (std::string_view text);
         std::string_view getString (uint32_t offset, uint32_t length) const noexcept;
-        juce::MemoryBlock serialize (juce::int64 hash, juce::int64 languageHash, int family) const;
+        juce::MemoryBlock serialize (juce::int64 hash, juce::int64 languageHash, int family, Tier tier) const;
 
         jam::Array<FileBuilder> files;
         jam::Array<int64_t> typeSymbols;
@@ -499,12 +507,19 @@ public:
      */
     juce::int64 getHash() const noexcept;
 
+    /**
+     * @brief Returns the provenance tier stored in the binary header.
+     *
+     * @return Tier value from Header::tier.
+     */
+    Tier getTier() const noexcept;
+
 private:
     struct Access {};
 
     static constexpr uint32_t fileMagic { 0x4c494e47 };
     /** @brief Binary format version written by Builder::serialize() and checked by isValidBuffer(). */
-    static constexpr uint32_t currentFormatVersion { 2 };
+    static constexpr uint32_t currentFormatVersion { 3 };
     static constexpr uint64_t sectionAlignment { 8 };
 
 public:

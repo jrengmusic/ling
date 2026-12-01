@@ -173,6 +173,7 @@ void Processor::registerEvents()
     events.add (Id::rename, [this] (const juce::Identifier&, juce::ValueTree& request) { query.rename (request, index); });
     events.add (Id::typeDefinition, [this] (const juce::Identifier&, juce::ValueTree& request) { query.typeDefinition (request, index); });
     events.add (Id::codeAction, [this] (const juce::Identifier&, juce::ValueTree& request) { query.codeAction (request, index); });
+    events.add (Id::impact, [this] (const juce::Identifier&, juce::ValueTree& request) { query.impact (request, index); });
 
     bufferEvents.add (Id::setBuffer, [this] (const juce::Identifier&, juce::ValueTree& request) { setBuffer (request); });
     bufferEvents.add (Id::removeBuffer, [this] (const juce::Identifier&, juce::ValueTree& request) { removeBuffer (request); });
@@ -192,6 +193,11 @@ void Processor::registerEvents()
     {
         if (tree.hasType (jam::Format::toType (Id::language)))
             setLanguageHash (tree);
+    });
+    propertyEvents.add (Id::isParsed, [this] (const juce::Identifier&, juce::ValueTree& tree)
+    {
+        if (static_cast<bool> (tree[Id::isParsed]))
+            runRequests();
     });
     propertyEvents.add (Id::isIndexed, [this] (const juce::Identifier&, juce::ValueTree& tree)
     {
@@ -341,15 +347,31 @@ juce::String Processor::getRequestError (const juce::ValueTree& request) const
     return {};
 }
 
+bool Processor::isStrictCommand (const juce::Identifier& command)
+{
+    static const jam::HashSet<juce::Identifier> strictCommands {
+        Id::rename,
+        Id::codeAction,
+        Id::diagnostics,
+        Id::publishDiagnostics,
+        Id::inlayHint,
+        Id::completion,
+        Id::typeDefinition
+    };
+
+    return strictCommands.contains (command);
+}
+
 bool Processor::isRequestReady (const juce::ValueTree& request) const
 {
     const auto files { model.state.getChildWithName (jam::Format::toType (Id::files)) };
-    const auto hasIndexedDependencies { [this, &files] (const juce::String& path)
+    const auto readinessProperty { isStrictCommand (Query::getCommand (request)) ? Id::isIndexed : Id::isParsed };
+    const auto hasReadyDependencies { [this, &files, &readinessProperty] (const juce::String& path)
     {
         if (const auto unitRow { index.unitOwners->getRow (path) }; unitRow != Index::UnitOwners::noRow)
         {
             if (const auto* dependencies { files.getChild (unitRow)[Id::dependencies].getArray() }; dependencies != nullptr)
-                return std::all_of (dependencies->begin(), dependencies->end(), [&files] (const juce::var& dependency) { return static_cast<bool> (files.getChild (static_cast<int> (dependency))[Id::isIndexed]); });
+                return std::all_of (dependencies->begin(), dependencies->end(), [&files, &readinessProperty] (const juce::var& dependency) { return static_cast<bool> (files.getChild (static_cast<int> (dependency))[readinessProperty]); });
         }
 
         return true;
@@ -360,10 +382,10 @@ bool Processor::isRequestReady (const juce::ValueTree& request) const
     {
         const auto path { Query::getFile (request).getFullPathName() };
 
-        return static_cast<bool> (files.getChild (index.pathRows.at (path))[Id::isIndexed]) and (scope == Id::file or hasIndexedDependencies (path));
+        return static_cast<bool> (files.getChild (index.pathRows.at (path))[readinessProperty]) and (scope == Id::file or hasReadyDependencies (path));
     }
 
-    return static_cast<bool> (files[Id::isIndexed]);
+    return static_cast<bool> (files[readinessProperty]);
 }
 
 void Processor::moveRequestJobsToFront (const juce::ValueTree& request)
@@ -456,20 +478,22 @@ void Processor::setIndexed (int rowIndex)
 {
     const auto files { model.state.getChildWithName (jam::Format::toType (Id::files)) };
     auto row { files.getChild (rowIndex) };
-    bool isIndexed { not parseJobs.contains (rowIndex) and not nextParseJobs.contains (rowIndex) };
+    const bool isParsed { not parseJobs.contains (rowIndex) and not nextParseJobs.contains (rowIndex) };
+    bool isIndexed { isParsed };
 
     if (const auto unitRow { index.unitOwners->getRow (row[Id::path].toString()) }; unitRow != Index::UnitOwners::noRow)
     {
         const auto unitTree { files.getChild (unitRow) };
         const auto unitFamily { static_cast<int> (unitTree[Id::family]) };
         const auto unitPathIndex { index.paths.indexOf (unitTree[Id::path].toString(), false, 0) };
-        const bool hasSymbols { index.symbolDocuments.contains (unitPathIndex) };
+        const bool hasSymbols { index.symbolDocuments.contains (unitPathIndex) and index.symbolDocuments.at (unitPathIndex)->getTier() == SymbolDocument::Tier::semantic };
         const bool hasNoIndexPending { not indexJobs.contains (unitRow) and not nextIndexJobs.contains (unitRow) };
         const bool needsIndex { index.languages.contains (unitFamily) and index.languages.at (unitFamily)->hasIndex() };
 
         isIndexed = isIndexed and hasNoIndexPending and (hasSymbols or unitTree.hasProperty (Id::message) or not needsIndex);
     }
 
+    row.setProperty (Id::isParsed, isParsed, nullptr);
     row.setProperty (Id::isIndexed, isIndexed, nullptr);
 }
 
@@ -497,24 +521,29 @@ void Processor::setUnitIndexed (const juce::ValueTree& unit, int unitIndex)
 void Processor::setIndexed()
 {
     auto files { model.state.getChildWithName (jam::Format::toType (Id::files)) };
-    const auto areAllRowsIndexed { [&files]
+    const auto areAllRowsReady { [&files] (const juce::Identifier& readinessProperty)
     {
         for (int rowIndex { 0 }; rowIndex < files.getNumChildren(); ++rowIndex)
-            if (not static_cast<bool> (files.getChild (rowIndex)[Id::isIndexed]))
+            if (not static_cast<bool> (files.getChild (rowIndex)[readinessProperty]))
                 return false;
 
         return true;
-    }() };
+    } };
+    const bool isToolchainValid { model.state.getChildWithName (jam::Format::toType (Id::toolchain)).isValid() };
+    const bool isParseIdle { parseJobs.empty() and nextParseJobs.empty() and unitsJobs.empty() and nextUnitsJobs.empty() };
+
+    files.setProperty (Id::isParsed,
+                       isToolchainValid
+                           and isParseIdle
+                           and areAllRowsReady (Id::isParsed),
+                       nullptr);
 
     files.setProperty (Id::isIndexed,
-                       model.state.getChildWithName (jam::Format::toType (Id::toolchain)).isValid()
-                           and parseJobs.empty()
-                           and nextParseJobs.empty()
+                       isToolchainValid
+                           and isParseIdle
                            and indexJobs.empty()
                            and nextIndexJobs.empty()
-                           and unitsJobs.empty()
-                           and nextUnitsJobs.empty()
-                           and areAllRowsIndexed,
+                           and areAllRowsReady (Id::isIndexed),
                        nullptr);
 
     const int pendingJobs { static_cast<int> (parseJobs.size() + nextParseJobs.size() + indexJobs.size() + nextIndexJobs.size() + unitsJobs.size() + nextUnitsJobs.size()) };
@@ -1433,7 +1462,8 @@ bool Processor::isUnitStale (const juce::ValueTree& unit, int unitIndex) const
     {
         const auto& [boundPathIndex, symbolDocument] { *bound };
 
-        return symbolDocument->getHash() != getUnitStamp (unit, unitIndex, getArguments (unit));
+        return symbolDocument->getTier() != SymbolDocument::Tier::semantic
+            or symbolDocument->getHash() != getUnitStamp (unit, unitIndex, getArguments (unit));
     }
 
     return true;
@@ -1445,7 +1475,8 @@ void Processor::updateUnitOnDiskEdit (const juce::ValueTree& unit, int unitIndex
 
     const auto family { static_cast<int> (unit[Id::family]) };
     const auto unitPathIndex { index.paths.indexOf (unit[Id::path].toString(), false, 0) };
-    const bool isActiveUnit { static_cast<bool> (unit[Id::isRequested]) or hasOpenBuffer (unit) or index.symbolDocuments.contains (unitPathIndex) };
+    const bool hasSemanticSymbols { index.symbolDocuments.contains (unitPathIndex) and index.symbolDocuments.at (unitPathIndex)->getTier() == SymbolDocument::Tier::semantic };
+    const bool isActiveUnit { static_cast<bool> (unit[Id::isRequested]) or hasOpenBuffer (unit) or hasSemanticSymbols };
 
     if (isUnitStale (unit, unitIndex)
         and not hasParseJob (unit, unitIndex, finishedRowIndex)

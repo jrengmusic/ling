@@ -269,6 +269,14 @@ public:
     const SymbolDocument& getSymbolDocument (int pathIndex) const;
 
     /**
+     * @brief Returns the provenance tier of the file at @p pathIndex, or Tier::none when unbound.
+     *
+     * @param pathIndex  Path index in paths.
+     * @return Provenance tier of the bound SymbolDocument, or Tier::none.
+     */
+    SymbolDocument::Tier getTier (int pathIndex) const noexcept;
+
+    /**
      * @brief Converts byte @p offset in @p document to a 0-based character column under @p encoding.
      *
      * @param document  Document owning the source bytes.
@@ -533,6 +541,12 @@ private:
      * @return @c true when the unit keeps its arguments and still owns every bound file.
      */
     bool isUnitRetained (int unitPathIndex, const juce::ValueTree& files) const;
+
+    /** @brief Binds a single-file syntactic SymbolDocument without downgrading an existing semantic binding. */
+    void addSyntacticBindings (int unitPathIndex, std::unique_ptr<SymbolDocument> symbolDocument);
+
+    /** @brief Binds a compiler-accurate semantic SymbolDocument, atomically promoting any syntactic bindings. */
+    void addSemanticBindings (int rowIndex, int unitPathIndex, std::unique_ptr<SymbolDocument> symbolDocument);
 
     /** @brief Unregisters all symbolFiles and symbol tables contributed by unit @p unitPathIndex. */
     void removeBindings (int unitPathIndex);

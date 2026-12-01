@@ -9,6 +9,9 @@ bool Index::isUnitRetained (int unitPathIndex, const juce::ValueTree& files) con
 {
     const auto unitPath { paths.at (unitPathIndex) };
 
+    if (symbolDocuments.at (unitPathIndex)->getTier() == SymbolDocument::Tier::syntactic)
+        return pathRows.contains (unitPath);
+
     if (const auto rowEntry { pathRows.find (unitPath) }; rowEntry != pathRows.end())
     {
         const auto& [entryPath, unitRow] { *rowEntry };
@@ -269,6 +272,47 @@ void Index::addBindings (int rowIndex, std::unique_ptr<SymbolDocument> symbolDoc
     const auto row { model.state.getChildWithName (jam::Format::toType (Id::files)).getChild (rowIndex) };
     const auto unitPathIndex { getOrCreatePathIndex (row[Id::path].toString()) };
 
+    if (symbolDocument->getTier() == SymbolDocument::Tier::syntactic)
+        addSyntacticBindings (unitPathIndex, std::move (symbolDocument));
+    else
+        addSemanticBindings (rowIndex, unitPathIndex, std::move (symbolDocument));
+}
+
+void Index::addSyntacticBindings (int unitPathIndex, std::unique_ptr<SymbolDocument> symbolDocument)
+{
+    if (getTier (unitPathIndex) != SymbolDocument::Tier::semantic)
+    {
+        if (const auto stored { symbolDocuments.find (unitPathIndex) }; stored != symbolDocuments.end())
+        {
+            const auto& [storedPathIndex, storedDocument] { *stored };
+
+            if (storedDocument->getTier() == SymbolDocument::Tier::syntactic)
+                removeBindings (unitPathIndex);
+        }
+
+        for (const auto& file : symbolDocument->getFiles())
+        {
+            const auto path { juce::File { jam::Strings::fromView (symbolDocument->getString (file.pathOffset, file.pathLength)) }.getFullPathName() };
+            const auto pathIndex { getOrCreatePathIndex (path) };
+
+            if (getTier (pathIndex) != SymbolDocument::Tier::semantic)
+            {
+                if (symbolFiles.contains (pathIndex))
+                    removeSymbols (pathIndex);
+
+                symbolFiles.addOrReplace (pathIndex, std::make_pair (unitPathIndex, &file));
+                addSymbols (pathIndex, *symbolDocument, file);
+            }
+        }
+
+        symbolDocuments.addOrReplace (unitPathIndex, std::move (symbolDocument));
+    }
+}
+
+void Index::addSemanticBindings (int rowIndex, int unitPathIndex, std::unique_ptr<SymbolDocument> symbolDocument)
+{
+    const auto row { model.state.getChildWithName (jam::Format::toType (Id::files)).getChild (rowIndex) };
+
     removeBindings (unitPathIndex);
 
     const juce::File directory { row[Id::directory].toString() };
@@ -278,12 +322,29 @@ void Index::addBindings (int rowIndex, std::unique_ptr<SymbolDocument> symbolDoc
         const auto path { directory.getChildFile (jam::Strings::fromView (symbolDocument->getString (file.pathOffset, file.pathLength))).getFullPathName() };
         const auto pathIndex { getOrCreatePathIndex (path) };
         const auto ownerRow { unitOwners->getRow (path) };
-        const bool isOwner { ownerRow != UnitOwners::noRow ? ownerRow == rowIndex : not symbolFiles.contains (pathIndex) };
+        const bool isOwner { ownerRow != UnitOwners::noRow ? ownerRow == rowIndex : (not symbolFiles.contains (pathIndex) or getTier (pathIndex) == SymbolDocument::Tier::syntactic) };
 
         if (isOwner)
         {
-            if (symbolFiles.contains (pathIndex))
+            if (const auto existing { symbolFiles.find (pathIndex) }; existing != symbolFiles.end())
+            {
+                const auto& [existingPathIndex, existingUnitFile] { *existing };
+                const auto& [previousUnitPathIndex, previousFile] { existingUnitFile };
+
                 removeSymbols (pathIndex);
+
+                if (previousUnitPathIndex != unitPathIndex)
+                {
+                    if (const auto previousDocument { symbolDocuments.find (previousUnitPathIndex) }; previousDocument != symbolDocuments.end())
+                    {
+                        const auto& [documentPathIndex, document] { *previousDocument };
+
+                        if (document->getTier() == SymbolDocument::Tier::syntactic)
+                            symbolDocuments.erase (previousUnitPathIndex);
+                    }
+                }
+            }
+
             symbolFiles.addOrReplace (pathIndex, std::make_pair (unitPathIndex, &file));
             addSymbols (pathIndex, *symbolDocument, file);
         }
@@ -626,6 +687,19 @@ const SymbolDocument& Index::getSymbolDocument (int pathIndex) const
     const auto& [unitPathIndex, file] { symbolFiles.at (pathIndex) };
 
     return *symbolDocuments.at (unitPathIndex);
+}
+
+SymbolDocument::Tier Index::getTier (int pathIndex) const noexcept
+{
+    if (const auto stored { symbolFiles.find (pathIndex) }; stored != symbolFiles.end())
+    {
+        const auto& [storedPathIndex, unitFile] { *stored };
+        const auto& [unitPathIndex, file] { unitFile };
+
+        return symbolDocuments.at (unitPathIndex)->getTier();
+    }
+
+    return SymbolDocument::Tier::none;
 }
 
 void Index::addSymbols (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file)

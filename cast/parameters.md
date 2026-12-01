@@ -20,6 +20,7 @@
 | Id::typeDefinition       | Id::position |
 | Id::documentHighlight    | Id::position |
 | Id::rename               | Id::position |
+| Id::impact               | Id::position |
 | Id::codeAction           | Id::range    |
 | Id::documentSymbol       | Id::file     |
 | Id::switchSourceHeader   | Id::file     |

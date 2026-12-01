@@ -1435,3 +1435,118 @@ void Query::outgoingCalls (juce::ValueTree& request, const Index& index) const
         }, index, encoding);
     });
 }
+
+const jam::Document::Element* Query::getEnclosingDeclaration (const jam::Document& document, const jam::Document::Element& element, const Index& index)
+{
+    for (const auto* ancestor { element.parent }; ancestor != nullptr and ancestor->parent != nullptr; ancestor = ancestor->parent)
+        if (index.hasRole (document, *ancestor, jam::LanguageRole::declaration))
+            return ancestor;
+
+    return nullptr;
+}
+
+void Query::appendImpact (juce::MemoryBlock& entries, int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index, std::string_view encoding) const
+{
+    static constexpr int maxDepth { 2 };
+    static constexpr int maxAffected { 64 };
+
+    jam::HashSet<juce::int64> visitedSymbols;
+    jam::HashSet<const jam::Document::Element*> visitedElements;
+    jam::Array<std::pair<juce::int64, int>> queue;
+    int affectedCount { 0 };
+
+    applyToSymbols (pathIndex, document, element, tokenIndex, [&visitedSymbols, &queue] (const SymbolDocument::SymbolRecord& record)
+    {
+        if (const auto [entry, isInserted] { visitedSymbols.insert (record.symbol) }; isInserted)
+            queue.add ({ record.symbol, 0 });
+    }, index);
+
+    for (int queueIndex { 0 }; queueIndex < queue.size() and affectedCount < maxAffected; ++queueIndex)
+    {
+        const auto [currentSymbol, currentDepth] { queue.at (queueIndex) };
+
+        if (currentDepth < maxDepth)
+        {
+            const auto nextDepth { currentDepth + 1 };
+
+            if (const auto entry { index.references.find (currentSymbol) }; entry != index.references.end())
+            {
+                const auto& [referenceSymbol, symbolReferences] { *entry };
+
+                index.applyToOccurrences (symbolReferences, [&index, &entries, &visitedSymbols, &visitedElements, &queue, &affectedCount, nextDepth, encoding] (int referenceIndex, const jam::Document& referenceDocument, const jam::Document::Element& reference, int, const SymbolDocument::SymbolRecord&)
+                {
+                    if (affectedCount < maxAffected)
+                    {
+                        if (const auto* enclosing { getEnclosingDeclaration (referenceDocument, reference, index) }; enclosing != nullptr)
+                        {
+                            if (const auto [elementEntry, isElementInserted] { visitedElements.insert (enclosing) }; isElementInserted)
+                            {
+                                const auto enclosingTokenIndex { getLastTokenIndex (*enclosing) };
+                                const auto& token { enclosing->get<jam::Document::Tokens> (Id::nameTokens)->at (enclosingTokenIndex) };
+
+                                jam::JsonWriter::appendSeparator (entries);
+                                jam::JsonWriter::appendObject (entries, [&index, referenceIndex, &referenceDocument, enclosing, &token, nextDepth, encoding] (juce::MemoryBlock& members)
+                                {
+                                    jam::JsonWriter::appendKey (members, lsp::Member::name);
+                                    jam::JsonWriter::appendString (members, referenceDocument.getView (token));
+
+                                    jam::JsonWriter::appendKey (members, lsp::Member::type);
+                                    jam::Format::appendDecimal (members, index.getSymbolType (referenceDocument, *enclosing));
+
+                                    jam::JsonWriter::appendKey (members, lsp::Member::uri);
+                                    appendUri (members, juce::File (index.paths.at (referenceIndex)));
+
+                                    jam::JsonWriter::appendKey (members, lsp::Member::range);
+                                    appendRange (members, referenceDocument, token.span.getStart(), token.span.getEnd(), encoding);
+
+                                    jam::JsonWriter::appendKey (members, lsp::Member::selectionRange);
+                                    appendRange (members, referenceDocument, token.span.getStart(), token.span.getEnd(), encoding);
+
+                                    jam::JsonWriter::appendKey (members, jam::Strings::getView (Id::depth.toString()));
+                                    jam::Format::appendDecimal (members, nextDepth);
+                                });
+
+                                ++affectedCount;
+
+                                if (nextDepth < maxDepth)
+                                {
+                                    index.applyToRecords (referenceIndex, referenceDocument, *enclosing, enclosingTokenIndex, [&visitedSymbols, &queue, nextDepth] (const SymbolDocument::SymbolRecord& callerRecord)
+                                    {
+                                        if (const auto [symbolEntry, isSymbolInserted] { visitedSymbols.insert (callerRecord.symbol) }; isSymbolInserted)
+                                            queue.add ({ callerRecord.symbol, nextDepth });
+                                    });
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+    }
+}
+
+void Query::impact (juce::ValueTree& request, const Index& index) const
+{
+    const auto& encodingText { request[Id::positionEncoding].toString() };
+    const auto encoding { jam::Strings::getView (encodingText) };
+    const auto files { index.model.state.getChildWithName (jam::Format::toType (Id::files)) };
+    const auto tierIdentifier { static_cast<bool> (files[Id::isIndexed]) ? Id::semantic : Id::syntactic };
+
+    setResult (request, [this, &index, &request, &tierIdentifier, encoding] (juce::MemoryBlock& message)
+    {
+        jam::JsonWriter::appendObject (message, [this, &index, &request, &tierIdentifier, encoding] (juce::MemoryBlock& members)
+        {
+            jam::JsonWriter::appendKey (members, jam::Strings::getView (Id::tier.toString()));
+            jam::JsonWriter::appendString (members, jam::Strings::getView (tierIdentifier.toString()));
+
+            jam::JsonWriter::appendKey (members, jam::Strings::getView (Id::affected.toString()));
+            jam::JsonWriter::appendArray (members, [this, &index, &request, encoding] (juce::MemoryBlock& entries)
+            {
+                applyToPosition (request, [this, &index, &entries, encoding] (int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex)
+                {
+                    appendImpact (entries, pathIndex, document, element, tokenIndex, index, encoding);
+                }, index, encoding);
+            });
+        });
+    });
+}

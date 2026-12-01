@@ -193,6 +193,14 @@ private:
      * @param request  The request row to check against map::Readiness scope rules.
      * @return @c true when the request can run immediately.
      */
+    /**
+     * @brief Tells whether @p command requires full compiler-accurate semantic indexing before running.
+     *
+     * @param command  Request command identifier.
+     * @return @c true for strict-lane commands, @c false for fast-lane syntactic commands.
+     */
+    static bool isStrictCommand (const juce::Identifier& command);
+
     bool isRequestReady (const juce::ValueTree& request) const;
 
     /**

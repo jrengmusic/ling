@@ -136,6 +136,18 @@ public:
     std::unique_ptr<SymbolDocument> getSymbols (const jam::Document& document, const juce::String& path) const override;
 
 private:
+    enum class SyntacticGroup : std::uint64_t
+    {
+        symbol = 1,
+        callable = 2
+    };
+
+    static juce::int64 getSyntacticSymbol (SyntacticGroup group, std::string_view name) noexcept;
+    void addRecords (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, const jam::Document::Element& element) const;
+    void addOutlines (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, const jam::Array<const jam::Document::Element*>& declarations) const;
+    void addOutline (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, const jam::Document::Element& element, const jam::HashMap<const jam::Document::Element*, int>& declarationIndices) const;
+    static int getParentIndex (const jam::Document::Element& element, const jam::HashMap<const jam::Document::Element*, int>& declarationIndices);
+
     std::shared_ptr<const jam::LanguageLibrary> library;///< Loaded dynamic language library backing this adapter.
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LibraryLanguage)

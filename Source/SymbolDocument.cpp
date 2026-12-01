@@ -292,7 +292,7 @@ std::string_view SymbolDocument::Builder::getString (uint32_t offset, uint32_t l
     return std::string_view { stringPool.data() + offset, length };
 }
 
-juce::MemoryBlock SymbolDocument::Builder::serialize (juce::int64 hash, juce::int64 languageHash, int family) const
+juce::MemoryBlock SymbolDocument::Builder::serialize (juce::int64 hash, juce::int64 languageHash, int family, Tier tier) const
 {
     Header header {};
     const std::string_view versionView { ProjectInfo::versionString };
@@ -302,6 +302,7 @@ juce::MemoryBlock SymbolDocument::Builder::serialize (juce::int64 hash, juce::in
     header.hash = hash;
     header.languageHash = languageHash;
     header.family = family;
+    header.tier = static_cast<uint32_t> (tier);
     header.filesCount = static_cast<uint32_t> (files.size());
     header.typeSymbolsCount = static_cast<uint32_t> (typeSymbols.size());
 
@@ -426,9 +427,9 @@ juce::MemoryBlock SymbolDocument::Builder::serialize (juce::int64 hash, juce::in
     return bytes;
 }
 
-juce::Result SymbolDocument::Builder::writeSwapFile (const juce::File& swapFile, juce::int64 hash, juce::int64 languageHash, int family) const
+juce::Result SymbolDocument::Builder::writeSwapFile (const juce::File& swapFile, juce::int64 hash, juce::int64 languageHash, int family, Tier tier) const
 {
-    const auto bytes { serialize (hash, languageHash, family) };
+    const auto bytes { serialize (hash, languageHash, family, tier) };
     juce::FileOutputStream stream { swapFile };
 
     if (stream.openedOk())
@@ -443,9 +444,9 @@ juce::Result SymbolDocument::Builder::writeSwapFile (const juce::File& swapFile,
                           : juce::Result::fail (juce::String (text::Diagnostics::failSwapWrite) + Id::diagnosticSeparator + swapFile.getFullPathName() + Id::diagnosticSeparator + status.getErrorMessage());
 }
 
-std::unique_ptr<SymbolDocument> SymbolDocument::Builder::buildInMemory (juce::int64 hash, juce::int64 languageHash, int family) const
+std::unique_ptr<SymbolDocument> SymbolDocument::Builder::buildInMemory (juce::int64 hash, juce::int64 languageHash, int family, Tier tier) const
 {
-    return std::make_unique<SymbolDocument> (Access {}, serialize (hash, languageHash, family));
+    return std::make_unique<SymbolDocument> (Access {}, serialize (hash, languageHash, family, tier));
 }
 
 SymbolDocument::SymbolDocument (Access, std::unique_ptr<juce::MemoryMappedFile> mappedFile)
@@ -475,7 +476,8 @@ bool SymbolDocument::isValidBuffer (const uint8_t* data, size_t size, juce::int6
         or header.totalBytes != static_cast<uint64_t> (size)
         or header.hash != hash
         or header.languageHash != languageHash
-        or header.family != family)
+        or header.family != family
+        or header.tier > static_cast<uint32_t> (Tier::semantic))
         return false;
 
     const auto totalBytes { header.totalBytes };
@@ -579,6 +581,11 @@ SymbolDocument::Header SymbolDocument::getHeader() const noexcept
 juce::int64 SymbolDocument::getHash() const noexcept
 {
     return getHeader().hash;
+}
+
+SymbolDocument::Tier SymbolDocument::getTier() const noexcept
+{
+    return static_cast<Tier> (getHeader().tier);
 }
 
 SymbolDocument::Span<SymbolDocument::FileEntry> SymbolDocument::getFiles() const noexcept

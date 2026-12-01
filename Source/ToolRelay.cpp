@@ -31,7 +31,7 @@ ToolRelay::ToolRelay (LINGModel& newModel, const juce::File& newManifestFile, co
     for (const auto& command : { Id::goToDefinition, Id::findReferences, Id::hover, Id::completion,
                                  Id::goToImplementation, Id::prepareCallHierarchy, Id::incomingCalls, Id::outgoingCalls,
                                  Id::documentSymbol, Id::switchSourceHeader, Id::inlayHint, Id::diagnostics,
-                                 Id::workspaceSymbol })
+                                 Id::workspaceSymbol, Id::impact })
     {
         server.addTool (jam::Strings::getView (command.toString()),
                         [this] (const juce::Identifier& name, const juce::String& requestId, const jam::JsonDocument& document, const jam::Document::Element& arguments)

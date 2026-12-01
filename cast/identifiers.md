@@ -16,6 +16,7 @@
 | type | name                 | value                  | description |
 +======+======================+========================+=============+
 | @id  | addSymbols           | `addSymbols`           |             |
+| @id  | affected             | `affected`             |             |
 | @id  | argument             | `argument`             |             |
 | @id  | arguments            | `arguments`            |             |
 | @id  | binary               | `binary`               |             |
@@ -55,12 +56,14 @@
 | @id  | help                 | `help`                 |             |
 | @id  | hover                | `hover`                |             |
 | @id  | hovers               | `hovers`               |             |
+| @id  | impact               | `impact`               |             |
 | @id  | incomingCalls        | `incomingCalls`        |             |
 | @id  | initialized          | `initialized`          |             |
 | @id  | inlayHint            | `inlayHint`            |             |
 | @id  | inlayHints           | `inlayHints`           |             |
 | @id  | isIndexed            | `isIndexed`            |             |
 | @id  | isInitialized        | `isInitialized`        |             |
+| @id  | isParsed             | `isParsed`             |             |
 | @id  | isRequested          | `isRequested`          |             |
 | @id  | isShutDown           | `isShutDown`           |             |
 | @id  | jobCount             | `jobCount`             |             |
@@ -100,6 +103,7 @@
 | @id  | schema               | `schema`               |             |
 | @id  | scope                | `scope`                |             |
 | @id  | selectionRange       | `selectionRange`       |             |
+| @id  | semantic             | `semantic`             |             |
 | @id  | semanticTokens       | `semanticTokens`       |             |
 | @id  | semanticTokensRange  | `semanticTokensRange`  |             |
 | @id  | setBuffer            | `setBuffer`            |             |
@@ -115,8 +119,10 @@
 | @id  | switchSourceHeader   | `switchSourceHeader`   |             |
 | @id  | symbol               | `symbol`               |             |
 | @id  | symbols              | `symbols`              |             |
+| @id  | syntactic            | `syntactic`            |             |
 | @id  | textObject           | `textObject`           |             |
 | @id  | threads              | `threads`              |             |
+| @id  | tier                 | `tier`                 |             |
 | @id  | timeout              | `timeout`              |             |
 | @id  | toolchain            | `toolchain`            |             |
 | @id  | toolchainArgument    | `toolchainArgument`    |             |

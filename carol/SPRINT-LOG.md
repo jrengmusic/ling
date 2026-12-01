@@ -114,6 +114,44 @@
 <!-- The entry format is in /log (commands/log.md). It is the only source. -->
 <!-- Sprint entries go here, written by PRIMARY agents -->
 
+## Sprint 26: Instantaneous syntactic indexing buffer, atomic semantic promotion, and 1-call impact ✅
+
+**Date:** 2026-12-02
+**Duration:** 01:15
+
+### Agents Participated
+- Primary: ORACLE / TELECASTER — benchmarked `codegraph` 1.6.7 vs `ling` on `jam` and `caroline`, extracted clean-room isomorphic patterns (provenance tier, single-pass syntactic extraction, bounded 2-hop impact BFS), implemented Layer-1 syntactic indexing with atomic Layer-2 semantic promotion under `MANIFESTO.md`/`CODING.md`/`NAMES.md`, built via `cast cast/spell.md --no-sign` with zero warnings, verified `test/mcp.lua` and cold stale-index promotion, and logged Sprint 26.
+
+### Files Modified (19 total)
+- `Source/SymbolDocument.h:22-30,90,418-420`, `Source/SymbolDocument.cpp:305,400,451,488` — added `SymbolDocument::Tier` (`none`, `syntactic`, `semantic`), repurposed `Header::reserved` to `Header::tier`, bumped `currentFormatVersion` to `3`, and added `getTier()`.
+- `Source/Index.h:280-288,522-527`, `Source/Index.cpp:10-14,264-340,636-646` — enforced monotonic promotion in `Index::addBindings` (`addSyntacticBindings` never downgrades `Tier::semantic`; `addSemanticBindings` atomically replaces `Tier::syntactic` and frees superseded single-file syntactic buffers), retained syntactic documents in `isUnitRetained`, and added `Index::getTier`.
+- `Source/LibraryLanguage.h:122-135`, `Source/LibraryLanguage.cpp:10-19,93-218` — implemented single-pass `LibraryLanguage::getSymbols` and wired `LibraryLanguage::parse` to emit `Tier::syntactic` records and outlines with `SyntacticGroup::symbol` vs `SyntacticGroup::callable` Wyhash disambiguation.
+- `Source/Processor.h:170-177`, `Source/Processor.cpp:181,197-201,346-384,485-558,1470-1490` — added `isStrictCommand` lookup table, split `isRequestReady` into fast-lane (`Id::isParsed`) vs strict-lane (`Id::isIndexed`), wired `Id::isParsed` property updates and `Id::impact` event dispatch, and restricted `isUnitStale` / `updateUnitOnDiskEdit` / `setIndexed` semantic checks to `Tier::semantic`.
+- `Source/Query.h:216-223,609-630`, `Source/Query.cpp:1441-1551` — added `Query::impact` (bounded 2-hop transitive BFS over `Index::references`, max 64 affected declarations, returning `{tier, affected}` with `tier` read from SSOT `files[Id::isIndexed]`).
+- `Source/ToolRelay.cpp:31`, `Source/tools.json:287-318` — registered `impact` MCP tool (14 total tools).
+- `cast/identifiers.md`, `cast/parameters.md`, `cast/readiness.md`, `Source/generated/*` — added `affected`, `impact`, `isParsed`, `semantic`, `syntactic`, `tier` identifiers and `Id::impact` parameter/readiness entries.
+- `test/baseline/mcp.txt` (gitignored) — updated expected MCP tool count from `13` to `14`.
+
+### Alignment Check
+- [x] BLESSED principles followed
+- [x] NAMES.md adhered
+- [x] MANIFESTO.md principles applied
+
+### Problems Solved
+- **>60 s stale-index block on read-only queries:** `Processor::isRequestReady` previously blocked all navigation queries until full `libclang` `IndexJob` passes completed. Added single-pass `Tier::syntactic` extraction in `LibraryLanguage::getSymbols` (already called by `ParseJob`), split readiness into fast-lane (`Id::isParsed`) vs strict-lane (`Id::isIndexed`), and enforced monotonic promotion in `Index::addBindings` so `Tier::semantic` atomically replaces `Tier::syntactic` with zero shadow store. Verified on cold stale-index `ling`: `goToDefinition` answered in `97.1 ms`, `impact` answered in `16.0 ms` (`tier="syntactic"`), and background `IndexJob` promoted to `tier="semantic"` in `6.0 s` (`8.9 ms` query, `7/7` unique declarations).
+- **Constructor-vs-type shadowing in syntactic mode:** Separated syntactic `Wyhash` symbol IDs into `SyntacticGroup::symbol` vs `SyntacticGroup::callable` so constructors never shadow class/struct types.
+- **Multi-hop caller traversal overhead:** Added 1-call `impact` MCP tool executing a deterministic 2-hop BFS over `Index::references` bounded to 64 affected declarations.
+- **Verification:** `cast cast/spell.md --no-sign` exited `0` with zero compiler and zero linker warnings; `nvim --headless -l test/mcp.lua` passed (`14` tools).
+
+### State for Continuation
+- None — sprint fully closed, nothing open.
+
+### Debts Paid
+- None
+
+### Debts Deferred
+- None
+
 ## Sprint 25: Enforce Validator contract, automatic lane selection, plain-language errors, and deterministic indexing ✅
 
 **Date:** 2026-11-29
@@ -249,45 +287,6 @@
 
 ### State for Continuation
 - None — sprint fully closed, nothing open.
-
-### Debts Paid
-- None
-
-### Debts Deferred
-- None
-
-## Sprint 21: Adopt slim CLI module layout and build-time HelpFrames in archetype and JAM CLIs ✅
-
-**Date:** 2026-11-25
-**Duration:** 01:06
-
-### Agents Participated
-- COUNSELOR: Audited `saw` and `jam` slim linking mechanics, mapped per-CLI runtime module dependencies across all JAM CLIs and `archetype/cli`, validated all Engineer outputs against CONTRACT, fixed two minor `archetype/cli` alignment/constant issues, and logged Sprint 21.
-- Pathfinder (`flash`): Surveyed `saw`, `jam`, `archetype/cli`, and every CLI under `~/Documents/Poems/dev/` for `HELP.md`, `jam::TerminalPage`, `## binary`, `cast/files.md`, and runtime module usage.
-- Engineer (`flash`): Implemented the slim + `*_HelpFrames` pattern in `archetype/cli`, `whatdbg`, `scout`, `tit` (full slim) and `ling`, `cast`, `ggwp` (partial slim).
-
-### Files Modified (47 total across 7 repositories)
-- `archetype/cli/cast/cmake.cast:105-290` — added `## program user module`, Apple `CAST_CORE_FRAMEWORKS` stripping, `CAST_HELP_MODULES`, `## program module` target linking, `*_HelpDocuments`, `*_HelpFrames`, and separated `## help` from runtime `## binary`.
-- `archetype/cli/init.cast:104-632`, `archetype/cli/INIT.md:1-67`, `archetype/ARCHETYPE.md:96-284`, and stubs `archetype/cli/cast/files.md`, `archetype/cli/help/HelpFrames.cpp`, `archetype/cli/Source/HELP.md`, `archetype/cli/Source/Main.cpp` — added slim CLI tables, macros, linker flags, and cookie-cutter skeleton outputs.
-- `whatdbg/{project-info.md,cast/cmake.cast,cast/spell.md,cast/files.md,help/HelpFrames.cpp,Source/Main.cpp}` — switched to full-slim `whatdbg_HelpFrames` with `JUCE_USE_FOUNDATION=0` and pre-rendered `HELP.frame`.
-- `scout/{project-info.md,cast/cmake.cast,cast/spell.md,cast/files.md,help/HelpFrames.cpp,Source/Main.cpp}` — switched to full-slim `scout_HelpFrames` with `JUCE_USE_FOUNDATION=0` and pre-rendered `HELP.frame` / `erase.frame`.
-- `tit/{project-info.md,cast/cmake.cast,cast/spell.md,cast/files.md,help/HelpFrames.cpp,Source/Main.cpp}` — switched to full-slim `titc_HelpFrames` with `JUCE_USE_FOUNDATION=0` and pre-rendered `HELP.frame` / `erase.frame`.
-- `ling/{project-info.md,cast/cmake.cast,cast/spell.md,cast/files.md,help/HelpFrames.cpp,Source/Main.cpp}` — switched to partial-slim `ling_HelpFrames` (kept `juce_gui_basics` for `jam::AnsiDocument::getText` at `Source/Processor.cpp:834,850`; dropped `jam_tui`, `jam_gui`, `jam_markdown_graphics`, `jam_markdown`, `jam_animation`, `jam_web`, `jam_mermaid_diagram`, `juce_audio_processors`) and pre-rendered `HELP.frame` / `erase.frame`.
-- `cast/{project-info.md,cast/cmake.cast,cast/spell.md,cast/files.md,help/HelpFrames.cpp,Source/main.cpp}` — switched to partial-slim `cast_HelpFrames` (dropped `jam_tui`, `jam_gui`, `jam_markdown_graphics`, `jam_pdf`, `jam_animation`, `jam_web`, `jam_mermaid_diagram`, `jam_terminal`) and pre-rendered `HELP.frame` / `erase.frame`.
-- `ggwp/{project-info.md,cast/cmake.cast,cast/spell.md,cast/files.md,help/HelpFrames.cpp,Source/Main.cpp}` — switched to partial-slim `ggwp_HelpFrames` (dropped `jam_tui`, `jam_gui`, `jam_markdown_graphics`, `jam_animation`, `jam_web`, `jam_mermaid_diagram`, `jam_terminal`, `jam_profiler`, `jam_subprocess`, `juce_audio_processors`) and pre-rendered `HELP.frame` / `erase.frame`.
-
-### Alignment Check
-- [x] BLESSED principles followed
-- [x] NAMES.md adhered
-- [x] MANIFESTO.md principles applied
-
-### Problems Solved
-- **GUI/FreeType bloat in JAM CLIs:** Moved `jam::TerminalPage` (`jam::TextEditor`) help rendering into build-time `*_HelpFrames` helper targets and separated `## help` from runtime `## binary`, enabling full-slim builds (`JUCE_USE_FOUNDATION=0`, zero Apple GUI/Foundation frameworks) in `archetype/cli`, `whatdbg`, `scout`, and `tit`, and partial-slim builds in `ling`, `cast`, and `ggwp` (`stamp` skipped per ARCHITECT ruling).
-
-### State for Continuation
-- Build each updated CLI via `cast cast/spell.md` (starting with `cast`, then `ling`, `whatdbg`, `scout`, `tit`, `ggwp`) to regenerate `CMakeLists.txt` and `Source/generated/Files.h` and verify compilation and `--help` output.
-- Verify `cast INIT.md <temp-target>` from `archetype/cli/` generates the complete slim CLI skeleton.
-- `ling` can move to full-slim later if `jam::AnsiDocument::getText (std::string_view)` (`jam/jam_terminal/document/jam_AnsiDocument.h:171`) is unguarded from `#if JUCE_MODULE_AVAILABLE_juce_gui_basics`.
 
 ### Debts Paid
 - None
