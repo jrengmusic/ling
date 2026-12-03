@@ -11,55 +11,46 @@
         <name>model</name>
         <qualifiedname>ToolRelay::model</qualifiedname>
         <briefdescription>
-<para>Shared model passed to each <ref refid="class_tool_client" kindref="compound">ToolClient</ref> created by <ref refid="class_tool_relay_1a43b55a3d754854a833386fcbfff0b039" kindref="member">getOrCreateClient()</ref>. </para>
+<para>Shared model passed to each <ref refid="class_tool_client" kindref="compound">ToolClient</ref> created by getOrCreateClient(). </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="ToolRelay.h" line="92" column="15" bodyfile="ToolRelay.h" bodystart="92" bodyend="-1"/>
-        <referencedby refid="class_tool_relay_1a43b55a3d754854a833386fcbfff0b039" compoundref="_tool_relay_8cpp" startline="92" endline="104">getOrCreateClient</referencedby>
-        <referencedby refid="class_tool_relay_1af8bb4cda7d466810b39250c737206d3d" compoundref="_tool_relay_8cpp" startline="25" endline="59">ToolRelay</referencedby>
+        <location file="Source/ToolRelay.h" line="92" column="15" bodyfile="Source/ToolRelay.h" bodystart="92" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_tool_relay_1a5ff7682b9a867a89153265aa012f8dc7" prot="private" static="no" mutable="no">
-        <type>const <ref refid="classjuce_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::File</ref></type>
+        <type>const juce::File</type>
         <definition>const juce::File ToolRelay::manifestFile</definition>
         <argsstring></argsstring>
         <name>manifestFile</name>
         <qualifiedname>ToolRelay::manifestFile</qualifiedname>
         <briefdescription>
-<para>The default manifest. </para>
+<para>The default manifest. <ref refid="class_tool_relay_1a3cb108fe641f86e8bd045c52f5d93ac4" kindref="member">start()</ref> creates its client, and getManifestFile() returns it when no other manifest applies. </para>
         </briefdescription>
         <detaileddescription>
-<para><ref refid="class_tool_relay_1a3cb108fe641f86e8bd045c52f5d93ac4" kindref="member">start()</ref> creates its client, and <ref refid="class_tool_relay_1ad9e71b27e87b146f95bc35a9e057ef9b" kindref="member">getManifestFile()</ref> returns it when no other manifest applies. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="ToolRelay.h" line="95" column="22" bodyfile="ToolRelay.h" bodystart="95" bodyend="-1"/>
-        <referencedby refid="class_tool_relay_1ad9e71b27e87b146f95bc35a9e057ef9b" compoundref="_tool_relay_8cpp" startline="79" endline="90">getManifestFile</referencedby>
-        <referencedby refid="class_tool_relay_1a3cb108fe641f86e8bd045c52f5d93ac4" compoundref="_tool_relay_8cpp" startline="61" endline="65">start</referencedby>
-        <referencedby refid="class_tool_relay_1af8bb4cda7d466810b39250c737206d3d" compoundref="_tool_relay_8cpp" startline="25" endline="59">ToolRelay</referencedby>
+        <location file="Source/ToolRelay.h" line="95" column="22" bodyfile="Source/ToolRelay.h" bodystart="95" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_tool_relay_1ae25417b4b90a0464d645cc7a2e7390c2" prot="private" static="no" mutable="no">
-        <type>const <ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref></type>
+        <type>const juce::String</type>
         <definition>const juce::String ToolRelay::manifestName</definition>
         <argsstring></argsstring>
         <name>manifestName</name>
         <qualifiedname>ToolRelay::manifestName</qualifiedname>
         <briefdescription>
-<para>The file name that a request manifest must have. </para>
+<para>The file name that a request manifest must have. getManifestFile() searches upward for it. </para>
         </briefdescription>
         <detaileddescription>
-<para><ref refid="class_tool_relay_1ad9e71b27e87b146f95bc35a9e057ef9b" kindref="member">getManifestFile()</ref> searches upward for it. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="ToolRelay.h" line="98" column="24" bodyfile="ToolRelay.h" bodystart="98" bodyend="-1"/>
-        <referencedby refid="class_tool_relay_1ad9e71b27e87b146f95bc35a9e057ef9b" compoundref="_tool_relay_8cpp" startline="79" endline="90">getManifestFile</referencedby>
-        <referencedby refid="class_tool_relay_1af8bb4cda7d466810b39250c737206d3d" compoundref="_tool_relay_8cpp" startline="25" endline="59">ToolRelay</referencedby>
+        <location file="Source/ToolRelay.h" line="98" column="24" bodyfile="Source/ToolRelay.h" bodystart="98" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_tool_relay_1a331af7e18ab9edc35059f072434d3b62" prot="private" static="no" mutable="no">
-        <type>const <ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref></type>
+        <type>const juce::String</type>
         <definition>const juce::String ToolRelay::toolchainArgument</definition>
         <argsstring></argsstring>
         <name>toolchainArgument</name>
@@ -71,31 +62,26 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="ToolRelay.h" line="101" column="24" bodyfile="ToolRelay.h" bodystart="101" bodyend="-1"/>
-        <referencedby refid="class_tool_relay_1a43b55a3d754854a833386fcbfff0b039" compoundref="_tool_relay_8cpp" startline="92" endline="104">getOrCreateClient</referencedby>
-        <referencedby refid="class_tool_relay_1af8bb4cda7d466810b39250c737206d3d" compoundref="_tool_relay_8cpp" startline="25" endline="59">ToolRelay</referencedby>
+        <location file="Source/ToolRelay.h" line="101" column="24" bodyfile="Source/ToolRelay.h" bodystart="101" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_tool_relay_1a53b8a891ea4392aefbdb5c53f3540fb1" prot="private" static="no" mutable="no">
-        <type><ref refid="classjam_1_1ModelContextServer" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::ModelContextServer</ref></type>
+        <type>jam::ModelContextServer</type>
         <definition>jam::ModelContextServer ToolRelay::server</definition>
         <argsstring></argsstring>
         <name>server</name>
         <qualifiedname>ToolRelay::server</qualifiedname>
-        <initializer>{ BinaryData::getString (<ref refid="namespacefiles_1a213be59ca49dea3ad8560bb14e07a7ca" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">files::lingTools</ref>).toStdString(), ProjectInfo::projectName, ProjectInfo::versionString }</initializer>
+        <initializer>{ BinaryData::getString (files::lingTools).toStdString(), ProjectInfo::projectName, ProjectInfo::versionString }</initializer>
         <briefdescription>
-<para>MCP server exposing the tools from <computeroutput><ref refid="namespacefiles_1a213be59ca49dea3ad8560bb14e07a7ca" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">files::lingTools</ref></computeroutput> over standard input and output. </para>
+<para>MCP server exposing the tools from <computeroutput>files::lingTools</computeroutput> over standard input and output. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="ToolRelay.h" line="104" column="29" bodyfile="ToolRelay.h" bodystart="104" bodyend="104"/>
-        <referencedby refid="class_tool_relay_1a43b55a3d754854a833386fcbfff0b039" compoundref="_tool_relay_8cpp" startline="92" endline="104">getOrCreateClient</referencedby>
-        <referencedby refid="class_tool_relay_1a3cb108fe641f86e8bd045c52f5d93ac4" compoundref="_tool_relay_8cpp" startline="61" endline="65">start</referencedby>
-        <referencedby refid="class_tool_relay_1af8bb4cda7d466810b39250c737206d3d" compoundref="_tool_relay_8cpp" startline="25" endline="59">ToolRelay</referencedby>
+        <location file="Source/ToolRelay.h" line="104" column="29" bodyfile="Source/ToolRelay.h" bodystart="104" bodyend="104"/>
       </memberdef>
       <memberdef kind="variable" id="class_tool_relay_1afca50d7b904221ae8dd023f15e68bd28" prot="private" static="no" mutable="no">
-        <type><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; <ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref>, std::unique_ptr&lt; <ref refid="class_tool_client" kindref="compound">ToolClient</ref> &gt; &gt;</type>
+        <type>jam::HashMap&lt; juce::String, std::unique_ptr&lt; <ref refid="class_tool_client" kindref="compound">ToolClient</ref> &gt; &gt;</type>
         <definition>jam::HashMap&lt;juce::String, std::unique_ptr&lt;ToolClient&gt; &gt; ToolRelay::clients</definition>
         <argsstring></argsstring>
         <name>clients</name>
@@ -107,9 +93,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="ToolRelay.h" line="107" column="18" bodyfile="ToolRelay.h" bodystart="107" bodyend="-1"/>
-        <referencedby refid="class_tool_relay_1a43b55a3d754854a833386fcbfff0b039" compoundref="_tool_relay_8cpp" startline="92" endline="104">getOrCreateClient</referencedby>
-        <referencedby refid="class_tool_relay_1af8bb4cda7d466810b39250c737206d3d" compoundref="_tool_relay_8cpp" startline="25" endline="59">ToolRelay</referencedby>
+        <location file="Source/ToolRelay.h" line="107" column="18" bodyfile="Source/ToolRelay.h" bodystart="107" bodyend="-1"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
@@ -124,22 +108,22 @@
           <declname>newModel</declname>
         </param>
         <param>
-          <type>const <ref refid="classjuce_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::File</ref> &amp;</type>
+          <type>const juce::File &amp;</type>
           <declname>newManifestFile</declname>
         </param>
         <param>
-          <type>const <ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref> &amp;</type>
+          <type>const juce::String &amp;</type>
           <declname>newManifestName</declname>
         </param>
         <param>
-          <type>const <ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref> &amp;</type>
+          <type>const juce::String &amp;</type>
           <declname>newToolchainArgument</declname>
         </param>
         <briefdescription>
 <para>Creates the tool relay for a manifest and binds the MCP server handlers. </para>
         </briefdescription>
         <detaileddescription>
-<para>Registers each query tool on <computeroutput>server</computeroutput>. Sets <computeroutput>onInputClosed</computeroutput> to quit with success and <computeroutput>onCancelled</computeroutput> to queue an <ref refid="namespaceId_1a2ba0292ed68c0023b7b4a381b1dd9ffa" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::cancel</ref> row on each client.</para>
+<para>Registers each query tool on <computeroutput>server</computeroutput>. Sets <computeroutput>onInputClosed</computeroutput> to quit with success and <computeroutput>onCancelled</computeroutput> to queue an Id::cancel row on each client.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>newModel</parametername>
@@ -153,7 +137,7 @@
 <parametername>newManifestFile</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The default manifest. <ref refid="class_tool_relay_1a3cb108fe641f86e8bd045c52f5d93ac4" kindref="member">start()</ref> creates its client. <ref refid="class_tool_relay_1ad9e71b27e87b146f95bc35a9e057ef9b" kindref="member">getManifestFile()</ref> returns it for a query, or when no manifest is found. </para>
+<para>The default manifest. <ref refid="class_tool_relay_1a3cb108fe641f86e8bd045c52f5d93ac4" kindref="member">start()</ref> creates its client. getManifestFile() returns it for a query, or when no manifest is found. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -177,37 +161,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="ToolRelay.h" line="33" column="5" bodyfile="ToolRelay.cpp" bodystart="25" bodyend="59"/>
-        <references refid="classjam_1_1ModelContextServer_1a6b4e0780a7e9daf249128cf7fd5d9288">jam::ModelContextServer::addTool</references>
-        <references refid="namespaceId_1a2ba0292ed68c0023b7b4a381b1dd9ffa" compoundref="_generated_8cpp" startline="34" endline="34">Id::cancel</references>
-        <references refid="class_tool_relay_1afca50d7b904221ae8dd023f15e68bd28" compoundref="_tool_relay_8h" startline="107">clients</references>
-        <references refid="namespaceId_1a90d09a1fe12817bae48b3de26a581099" compoundref="_generated_8cpp" startline="41" endline="41">Id::completion</references>
-        <references refid="namespaceId_1a2107cf267116a0b24ec9915fde2a636d" compoundref="_generated_8cpp" startline="48" endline="48">Id::diagnostics</references>
-        <references refid="namespaceId_1a9947284b24de3386df57b1c5b2501c85" compoundref="_generated_8cpp" startline="50" endline="50">Id::documentSymbol</references>
-        <references refid="namespaceId_1abbdc178885bde82b89d9f4a5ad555b4b" compoundref="_generated_8cpp" startline="57" endline="57">Id::findReferences</references>
-        <references refid="classjuce_1_1JUCEApplicationBase_1ad202ba9fc825300b11c0d768da48b52a">juce::JUCEApplicationBase::getInstance</references>
-        <references refid="classjam_1_1Strings_1adfb32d159be94dc4a4004c50be876e3c">jam::Strings::getView</references>
-        <references refid="namespaceId_1ac94961d3bdd8b9a52a6a4fb7bf47e68d" compoundref="_generated_8cpp" startline="61" endline="61">Id::goToDefinition</references>
-        <references refid="namespaceId_1a01a15e6c02065e9f26cad3e82689a311" compoundref="_generated_8cpp" startline="62" endline="62">Id::goToImplementation</references>
-        <references refid="namespaceId_1ac2cff7c4729de94f8f46197b096b895c" compoundref="_generated_8cpp" startline="65" endline="65">Id::hover</references>
-        <references refid="namespaceId_1a3f6204ca8d39b2591e10dc6cf112e0fc">Id::id</references>
-        <references refid="namespaceId_1a0188ba472fb95d66c840ffeb2cf0b460" compoundref="_generated_8cpp" startline="67" endline="67">Id::incomingCalls</references>
-        <references refid="namespaceId_1a5627a3cf285528d261f135996ef65349" compoundref="_generated_8cpp" startline="69" endline="69">Id::inlayHint</references>
-        <references refid="class_tool_relay_1a5ff7682b9a867a89153265aa012f8dc7" compoundref="_tool_relay_8h" startline="95">manifestFile</references>
-        <references refid="class_tool_relay_1ae25417b4b90a0464d645cc7a2e7390c2" compoundref="_tool_relay_8h" startline="98">manifestName</references>
-        <references refid="class_tool_relay_1a09ddf610b7d4dfe7a4c57520a5795910" compoundref="_tool_relay_8h" startline="92">model</references>
-        <references refid="classjam_1_1ModelContextServer_1a4a939d38220e84411e40d2bd121872ea">jam::ModelContextServer::onCancelled</references>
-        <references refid="classjam_1_1ModelContextServer_1a08a05921de93a1e2554999d3af9bc301">jam::ModelContextServer::onInputClosed</references>
-        <references refid="namespaceId_1aaa63db3dc0cf7bf93d73c441cf7be14b" compoundref="_generated_8cpp" startline="85" endline="85">Id::outgoingCalls</references>
-        <references refid="namespaceId_1a5823d8e8ab4b40ba52db4306a987d867" compoundref="_generated_8cpp" startline="94" endline="94">Id::prepareCallHierarchy</references>
-        <references refid="classjuce_1_1JUCEApplicationBase_1ae2ba9b90c02361717d997aa26861f2c4">juce::JUCEApplicationBase::quit</references>
-        <references refid="class_tool_relay_1a53b8a891ea4392aefbdb5c53f3540fb1" compoundref="_tool_relay_8h" startline="104" endline="104">server</references>
-        <references refid="classjuce_1_1JUCEApplicationBase_1aa718d56bbc1c7d7271aedbc378eeaffe">juce::JUCEApplicationBase::setApplicationReturnValue</references>
-        <references refid="namespaceId_1a4209a7067c7eb245097a18e748ef7ae5" compoundref="_generated_8cpp" startline="124" endline="124">Id::switchSourceHeader</references>
-        <references refid="class_tool_relay_1a331af7e18ab9edc35059f072434d3b62" compoundref="_tool_relay_8h" startline="101">toolchainArgument</references>
-        <references refid="classjuce_1_1Identifier_1ab6f0db1de2c36cacd1a9d7280f73aeeb">juce::Identifier::toString</references>
-        <references refid="structjam_1_1Format_1ab2a4d1f99713c10e63ece15ecf38b4a7">jam::Format::toType</references>
-        <references refid="namespaceId_1aa6860c2ad4c8ac830e4fc0ae63fafd30" compoundref="_generated_8cpp" startline="135" endline="135">Id::workspaceSymbol</references>
+        <location file="Source/ToolRelay.h" line="33" column="5"/>
       </memberdef>
       <memberdef kind="function" id="class_tool_relay_1a3cb108fe641f86e8bd045c52f5d93ac4" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -223,11 +177,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="ToolRelay.h" line="40" column="10" bodyfile="ToolRelay.cpp" bodystart="61" bodyend="65"/>
-        <references refid="class_tool_relay_1a43b55a3d754854a833386fcbfff0b039" compoundref="_tool_relay_8cpp" startline="92" endline="104">getOrCreateClient</references>
-        <references refid="class_tool_relay_1a5ff7682b9a867a89153265aa012f8dc7" compoundref="_tool_relay_8h" startline="95">manifestFile</references>
-        <references refid="class_tool_relay_1a53b8a891ea4392aefbdb5c53f3540fb1" compoundref="_tool_relay_8h" startline="104" endline="104">server</references>
-        <references refid="classjam_1_1ModelContextServer_1aa0eb82852771dedf50908123617f27e5">jam::ModelContextServer::start</references>
+        <location file="Source/ToolRelay.h" line="40" column="10"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-func">
@@ -238,30 +188,30 @@
         <name>addRequest</name>
         <qualifiedname>ToolRelay::addRequest</qualifiedname>
         <param>
-          <type>const <ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref> &amp;</type>
+          <type>const juce::String &amp;</type>
           <declname>requestId</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref> &amp;</type>
+          <type>const jam::JsonDocument &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const jam::Document::Element &amp;</type>
           <declname>arguments</declname>
         </param>
         <param>
-          <type>const <ref refid="classjuce_1_1Identifier" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::Identifier</ref> &amp;</type>
+          <type>const juce::Identifier &amp;</type>
           <declname>command</declname>
         </param>
         <param>
-          <type>const <ref refid="classjuce_1_1Identifier" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::Identifier</ref> &amp;</type>
+          <type>const juce::Identifier &amp;</type>
           <declname>shape</declname>
         </param>
         <briefdescription>
-<para>Builds an <ref refid="namespaceId_1af4e71980bee2a5365b2626999eb5bf71" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::request</ref> row for a tool call, and adds it to the client of the manifest that <ref refid="class_tool_relay_1ad9e71b27e87b146f95bc35a9e057ef9b" kindref="member">getManifestFile()</ref> returns for it. </para>
+<para>Builds an Id::request row for a tool call, and adds it to the client of the manifest that getManifestFile() returns for it. </para>
         </briefdescription>
         <detaileddescription>
-<para>Sets <ref refid="namespaceId_1a80b970ccf73d53a6f802c46bf9e9782b" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::positionEncoding</ref> to <ref refid="structlsp_1_1_position_encoding_type_1ac06c7e442ba986f346c40b67bdd41f21" kindref="member">lsp::PositionEncodingType::UTF16</ref>. Stores the current working directory in <ref refid="namespaceId_1a6669c6bd053caa80ea2d789eddc0de47" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::directory</ref>, so the daemon resolves relative file paths against it.</para>
+<para>Sets Id::positionEncoding to lsp::PositionEncodingType::UTF16. Stores the current working directory in Id::directory, so the daemon resolves relative file paths against it.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>requestId</parametername>
@@ -299,7 +249,7 @@
 <parametername>shape</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The argument shape identifier from <ref refid="class_query_1a252aeb46bd682380187e9d183c5d5697" kindref="member">Query::getArgumentShape()</ref>. </para>
+<para>The argument shape identifier from <ref refid="class_query_1a984b538cf436f1a879c9819d5e57e632" kindref="member">Query::getArgumentShape()</ref>. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -307,42 +257,27 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="ToolRelay.h" line="55" column="10" bodyfile="ToolRelay.cpp" bodystart="67" bodyend="77"/>
-        <references refid="class_tool_client_1ad2e3bdd4213a0add24939c0ba5c65511" compoundref="_tool_client_8cpp" startline="16" endline="19">ToolClient::addRequest</references>
-        <references refid="namespaceId_1a2333fa49126557436eb1441faf72fd4f" compoundref="_generated_8cpp" startline="28" endline="28">Id::arguments</references>
-        <references refid="namespaceId_1a1538a142ed265f60c8fcf1703a106a7d">Id::command</references>
-        <references refid="namespaceId_1a6669c6bd053caa80ea2d789eddc0de47">Id::directory</references>
-        <references refid="classjam_1_1Strings_1aca02ec79e3d857bca6f9647dce6415fc">jam::Strings::fromView</references>
-        <references refid="classjuce_1_1File_1af57a7a6e83fbd4a6b048e7d0010d7279">juce::File::getCurrentWorkingDirectory</references>
-        <references refid="class_tool_relay_1ad9e71b27e87b146f95bc35a9e057ef9b" compoundref="_tool_relay_8cpp" startline="79" endline="90">getManifestFile</references>
-        <references refid="class_tool_relay_1a43b55a3d754854a833386fcbfff0b039" compoundref="_tool_relay_8cpp" startline="92" endline="104">getOrCreateClient</references>
-        <references refid="class_tool_relay_1ad5825d369f06afc7c187d7c8bc1c6b90" compoundref="_tool_relay_8cpp" startline="3" endline="23">getRequestArguments</references>
-        <references refid="namespaceId_1a3f6204ca8d39b2591e10dc6cf112e0fc">Id::id</references>
-        <references refid="namespaceId_1a80b970ccf73d53a6f802c46bf9e9782b" compoundref="_generated_8cpp" startline="93" endline="93">Id::positionEncoding</references>
-        <references refid="namespaceId_1af4e71980bee2a5365b2626999eb5bf71" compoundref="_generated_8cpp" startline="103" endline="103">Id::request</references>
-        <references refid="classjuce_1_1Identifier_1ab6f0db1de2c36cacd1a9d7280f73aeeb">juce::Identifier::toString</references>
-        <references refid="structjam_1_1Format_1ab2a4d1f99713c10e63ece15ecf38b4a7">jam::Format::toType</references>
-        <references refid="structlsp_1_1_position_encoding_type_1ac06c7e442ba986f346c40b67bdd41f21" compoundref="_lsp_8h" startline="267" endline="267">lsp::PositionEncodingType::UTF16</references>
+        <location file="Source/ToolRelay.h" line="55" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_tool_relay_1ad9e71b27e87b146f95bc35a9e057ef9b" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
-        <type><ref refid="classjuce_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::File</ref></type>
+        <type>juce::File</type>
         <definition>juce::File ToolRelay::getManifestFile</definition>
         <argsstring>(const juce::ValueTree &amp;request, const juce::Identifier &amp;shape) const</argsstring>
         <name>getManifestFile</name>
         <qualifiedname>ToolRelay::getManifestFile</qualifiedname>
         <param>
-          <type>const <ref refid="classjuce_1_1ValueTree" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::ValueTree</ref> &amp;</type>
+          <type>const juce::ValueTree &amp;</type>
           <declname>request</declname>
         </param>
         <param>
-          <type>const <ref refid="classjuce_1_1Identifier" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::Identifier</ref> &amp;</type>
+          <type>const juce::Identifier &amp;</type>
           <declname>shape</declname>
         </param>
         <briefdescription>
 <para>Returns the manifest of a request: the manifest found upward from the folder of its file, or manifestFile. </para>
         </briefdescription>
         <detaileddescription>
-<para>A query request has no file, so it always gets manifestFile. For any other shape, the parent folder of the request file is searched by <ref refid="class_l_i_n_g_model_1a7d97175aa992c53560192ced5e382194" kindref="member">LINGModel::getManifestFile()</ref> for manifestName. When no manifest is found, manifestFile is returned.</para>
+<para>A query request has no file, so it always gets manifestFile. For any other shape, the parent folder of the request file is searched by <ref refid="class_l_i_n_g_model_1acc3cb69e722d55dcb8a1bbb11057cbd1" kindref="member">LINGModel::getManifestFile()</ref> for manifestName. When no manifest is found, manifestFile is returned.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>request</parametername>
@@ -356,7 +291,7 @@
 <parametername>shape</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The argument shape identifier from <ref refid="class_query_1a252aeb46bd682380187e9d183c5d5697" kindref="member">Query::getArgumentShape()</ref>. </para>
+<para>The argument shape identifier from <ref refid="class_query_1a984b538cf436f1a879c9819d5e57e632" kindref="member">Query::getArgumentShape()</ref>. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -366,13 +301,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="ToolRelay.h" line="81" column="16" bodyfile="ToolRelay.cpp" bodystart="79" bodyend="90"/>
-        <references refid="class_query_1a2436862865adf7b1e292b123205f154a" compoundref="_query_8cpp" startline="124" endline="127">Query::getFile</references>
-        <references refid="class_l_i_n_g_model_1a7d97175aa992c53560192ced5e382194" compoundref="_l_i_n_g_model_8cpp" startline="127" endline="139">LINGModel::getManifestFile</references>
-        <references refid="class_tool_relay_1a5ff7682b9a867a89153265aa012f8dc7" compoundref="_tool_relay_8h" startline="95">manifestFile</references>
-        <references refid="class_tool_relay_1ae25417b4b90a0464d645cc7a2e7390c2" compoundref="_tool_relay_8h" startline="98">manifestName</references>
-        <references refid="namespaceId_1a92ee26540762f8c4f2b057e5a12e5cea" compoundref="_generated_8cpp" startline="99" endline="99">Id::query</references>
-        <referencedby refid="class_tool_relay_1a3bfb62ecc062c74bdfab260ef720b363" compoundref="_tool_relay_8cpp" startline="67" endline="77">addRequest</referencedby>
+        <location file="Source/ToolRelay.h" line="81" column="16"/>
       </memberdef>
       <memberdef kind="function" id="class_tool_relay_1a43b55a3d754854a833386fcbfff0b039" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type><ref refid="class_tool_client" kindref="compound">ToolClient</ref> &amp;</type>
@@ -381,7 +310,7 @@
         <name>getOrCreateClient</name>
         <qualifiedname>ToolRelay::getOrCreateClient</qualifiedname>
         <param>
-          <type>const <ref refid="classjuce_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::File</ref> &amp;</type>
+          <type>const juce::File &amp;</type>
           <declname>requestManifest</declname>
         </param>
         <briefdescription>
@@ -403,41 +332,33 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="ToolRelay.h" line="89" column="16" bodyfile="ToolRelay.cpp" bodystart="92" bodyend="104"/>
-        <references refid="class_tool_relay_1afca50d7b904221ae8dd023f15e68bd28" compoundref="_tool_relay_8h" startline="107">clients</references>
-        <references refid="classjuce_1_1File_1a515fa016b189068f365cc875e241e2a1">juce::File::getFullPathName</references>
-        <references refid="class_tool_relay_1a09ddf610b7d4dfe7a4c57520a5795910" compoundref="_tool_relay_8h" startline="92">model</references>
-        <references refid="class_tool_relay_1a53b8a891ea4392aefbdb5c53f3540fb1" compoundref="_tool_relay_8h" startline="104" endline="104">server</references>
-        <references refid="class_tool_relay_1a331af7e18ab9edc35059f072434d3b62" compoundref="_tool_relay_8h" startline="101">toolchainArgument</references>
-        <references refid="classjam_1_1HashMap_1af3ef015438ac55ee2401cb66441ae4f5">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::try_emplace</references>
-        <referencedby refid="class_tool_relay_1a3bfb62ecc062c74bdfab260ef720b363" compoundref="_tool_relay_8cpp" startline="67" endline="77">addRequest</referencedby>
-        <referencedby refid="class_tool_relay_1a3cb108fe641f86e8bd045c52f5d93ac4" compoundref="_tool_relay_8cpp" startline="61" endline="65">start</referencedby>
+        <location file="Source/ToolRelay.h" line="89" column="16"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-static-func">
-      <memberdef kind="function" id="class_tool_relay_1ad5825d369f06afc7c187d7c8bc1c6b90" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type><ref refid="classjuce_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::Array</ref>&lt; <ref refid="classjuce_1_1var" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::var</ref> &gt;</type>
-        <definition>juce::Array&lt; juce::var &gt; ToolRelay::getRequestArguments</definition>
+      <memberdef kind="function" id="class_tool_relay_1af6fed180582a45aac17134aafd97c9fe" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>juce::Array&lt; juce::var &gt;</type>
+        <definition>static juce::Array&lt; juce::var &gt; ToolRelay::getRequestArguments</definition>
         <argsstring>(const jam::JsonDocument &amp;document, const jam::Document::Element &amp;arguments, const juce::Identifier &amp;shape)</argsstring>
         <name>getRequestArguments</name>
         <qualifiedname>ToolRelay::getRequestArguments</qualifiedname>
         <param>
-          <type>const <ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref> &amp;</type>
+          <type>const jam::JsonDocument &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const jam::Document::Element &amp;</type>
           <declname>arguments</declname>
         </param>
         <param>
-          <type>const <ref refid="classjuce_1_1Identifier" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::Identifier</ref> &amp;</type>
+          <type>const juce::Identifier &amp;</type>
           <declname>shape</declname>
         </param>
         <briefdescription>
 <para>Extracts the positional argument array of a request row from MCP tool arguments. </para>
         </briefdescription>
         <detaileddescription>
-<para>Packs file, line, and column for <ref refid="namespaceId_1ab2bf6f9d792fef11eb68e5fed089504f" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::position</ref>. Packs file for <ref refid="namespaceId_1a5d963020f2ab66034cf12eef33500c62" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::file</ref>, and query for <ref refid="namespaceId_1a92ee26540762f8c4f2b057e5a12e5cea" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::query</ref>. Returns an empty array for any other shape.</para>
+<para>Packs file, line, and column for Id::position. Packs file for Id::file, and query for Id::query. Returns an empty array for any other shape.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>document</parametername>
@@ -469,21 +390,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="ToolRelay.h" line="68" column="24" bodyfile="ToolRelay.cpp" bodystart="3" bodyend="23"/>
-        <references refid="classjuce_1_1Array_1a76b59834b9d3d5b654f27dbaf2d6c09f">juce::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse, int minimumAllocatedSize &gt;::add</references>
-        <references refid="namespaceId_1af2239fe8341ea76506105b6ce8f3b749" compoundref="_generated_8cpp" startline="40" endline="40">Id::column</references>
-        <references refid="namespaceId_1a5d963020f2ab66034cf12eef33500c62">Id::file</references>
-        <references refid="classjam_1_1Strings_1aca02ec79e3d857bca6f9647dce6415fc">jam::Strings::fromView</references>
-        <references refid="structjam_1_1JsonDocument_1a0dd2a6e56f40f9f1a2e8378ae1aa9f53">jam::JsonDocument::get</references>
-        <references refid="structjam_1_1Format_1ac6d60225b9512e5eefcf599b068f2a6f">jam::Format::getNumber</references>
-        <references refid="structjam_1_1JsonDocument_1a5eb8a33f1c8c115198cc926e1c03c90f">jam::JsonDocument::getString</references>
-        <references refid="structjam_1_1Document_1a87bb9275594c8b0da70139d14782597d">jam::Document::getView</references>
-        <references refid="classjam_1_1Strings_1adfb32d159be94dc4a4004c50be876e3c">jam::Strings::getView</references>
-        <references refid="namespaceId_1a9acf3e231e632c1b02ad3a0d4c0fc008">Id::line</references>
-        <references refid="namespaceId_1ab2bf6f9d792fef11eb68e5fed089504f">Id::position</references>
-        <references refid="namespaceId_1a92ee26540762f8c4f2b057e5a12e5cea" compoundref="_generated_8cpp" startline="99" endline="99">Id::query</references>
-        <references refid="classjuce_1_1Identifier_1ab6f0db1de2c36cacd1a9d7280f73aeeb">juce::Identifier::toString</references>
-        <referencedby refid="class_tool_relay_1a3bfb62ecc062c74bdfab260ef720b363" compoundref="_tool_relay_8cpp" startline="67" endline="77">addRequest</referencedby>
+        <location file="Source/ToolRelay.h" line="68" column="24"/>
       </memberdef>
     </sectiondef>
     <briefdescription>
@@ -492,533 +399,13 @@
     <detaileddescription>
 <para>The clients are keyed by the full path name of their manifest. The relay exposes the declared tools through an MCP server and translates each call into a request row. It queues cancel rows for cancelled requests. Each daemon reply goes back to the MCP caller as a tool result or a tool error. Daemon showMessage notifications update the model message. </para>
     </detaileddescription>
-    <collaborationgraph>
-      <node id="2">
-        <label>LINGModel</label>
-        <link refid="class_l_i_n_g_model"/>
-        <childnode refid="3" relation="public-inheritance">
-        </childnode>
-        <childnode refid="12" relation="private-inheritance">
-        </childnode>
-      </node>
-      <node id="1">
-        <label>ToolRelay</label>
-        <link refid="class_tool_relay"/>
-        <childnode refid="2" relation="usage">
-          <edgelabel>model</edgelabel>
-        </childnode>
-        <childnode refid="13" relation="usage">
-          <edgelabel>manifestFile</edgelabel>
-        </childnode>
-        <childnode refid="14" relation="usage">
-          <edgelabel>manifestName</edgelabel>
-          <edgelabel>toolchainArgument</edgelabel>
-        </childnode>
-        <childnode refid="15" relation="usage">
-          <edgelabel>server</edgelabel>
-        </childnode>
-        <childnode refid="66" relation="usage">
-          <edgelabel>clients</edgelabel>
-        </childnode>
-      </node>
-      <node id="5">
-        <label>jam::AnyMap&lt; typename TypeOfCriticalSectionToUse &gt;</label>
-        <link refid="classjam_1_1AnyMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="6" relation="public-inheritance">
-        </childnode>
-        <childnode refid="7" relation="usage">
-          <edgelabel>entries</edgelabel>
-        </childnode>
-        <childnode refid="8" relation="usage">
-          <edgelabel>types</edgelabel>
-        </childnode>
-      </node>
-      <node id="40">
-        <label>jam::Array&lt; jam::Document::Property&lt; Value &gt; &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="6" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="46">
-        <label>jam::Array&lt; jam::Document::Token &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="6" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="23">
-        <label>jam::Array&lt; juce::String &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="6" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="37">
-        <label>jam::Array&lt; size_t &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="6" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="45">
-        <label>jam::Array&lt; std::pair&lt; jam::Document::Element *, int &gt; &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="6" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="41">
-        <label>jam::Array&lt; std::tuple&lt; size_t, int, int &gt; &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="6" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="33">
-        <label>jam::Array&lt; std::unique_ptr&lt; ObjectClass &gt; &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="6" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="17">
-        <label>jam::Array&lt; std::unique_ptr&lt; jam::JsonDocument &gt; &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="6" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="47">
-        <label>jam::Array&lt; std::variant&lt; int, std::string &gt; &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="6" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="31">
-        <label>jam::Document</label>
-        <link refid="structjam_1_1Document" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="32" relation="usage">
-          <edgelabel>elements</edgelabel>
-        </childnode>
-        <childnode refid="34" relation="usage">
-          <edgelabel>arena</edgelabel>
-        </childnode>
-        <childnode refid="27" relation="usage">
-          <edgelabel>source</edgelabel>
-        </childnode>
-        <childnode refid="37" relation="usage">
-          <edgelabel>lineOffsets</edgelabel>
-        </childnode>
-        <childnode refid="38" relation="usage">
-          <edgelabel>root</edgelabel>
-        </childnode>
-        <childnode refid="41" relation="usage">
-          <edgelabel>nameTokens</edgelabel>
-        </childnode>
-      </node>
-      <node id="38">
-        <label>jam::Document::Element</label>
-        <link refid="structjam_1_1Document_1_1Element" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="39" relation="usage">
-          <edgelabel>id</edgelabel>
-        </childnode>
-        <childnode refid="38" relation="usage">
-          <edgelabel>firstChild</edgelabel>
-          <edgelabel>lastChild</edgelabel>
-          <edgelabel>nextSibling</edgelabel>
-          <edgelabel>parent</edgelabel>
-          <edgelabel>previousSibling</edgelabel>
-        </childnode>
-        <childnode refid="40" relation="usage">
-          <edgelabel>properties</edgelabel>
-        </childnode>
-      </node>
-      <node id="12">
-        <label>jam::File::Watcher::Listener</label>
-      </node>
-      <node id="49">
-        <label>jam::Function::Map&lt; juce::Identifier, jam::Function::pointerCapacity, void(const jam::JsonDocument &amp;, const jam::Document::Element &amp;)&gt;</label>
-        <link refid="structjam_1_1Function_1_1Map" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="25" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="48">
-        <label>jam::Function::Map&lt; juce::Identifier, jam::Function::pointerCapacity, void(const jam::JsonDocument &amp;, const jam::Document::Element &amp;, const jam::Document::Token &amp;)&gt;</label>
-        <link refid="structjam_1_1Function_1_1Map" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="25" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="50">
-        <label>jam::Function::Map&lt; juce::Identifier, jam::Function::pointerCapacity, void(const juce::String &amp;, const jam::JsonDocument &amp;, const jam::Document::Element &amp;)&gt;</label>
-        <link refid="structjam_1_1Function_1_1Map" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="25" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="26">
-        <label>jam::Function::Map&lt; std::string_view, jam::Function::pointerCapacity, juce::Result(int, const Document::Element &amp;, const Document::Token &amp;, const juce::String &amp;, const JsonDocument &amp;, const Document::Element &amp;, const Document::Token &amp;, const juce::String &amp;, jam::Array&lt; juce::String &gt; &amp;, EvaluationPath &amp;, Annotations &amp;)&gt;</label>
-        <link refid="structjam_1_1Function_1_1Map" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="25" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="24">
-        <label>jam::Function::Map&lt; std::string_view, jam::Function::pointerCapacity, void(int, const Document::Element &amp;, const Document::Token &amp;, const Document::Element &amp;, const Document::Token &amp;, const juce::String &amp;)&gt;</label>
-        <link refid="structjam_1_1Function_1_1Map" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="25" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="25">
-        <label>jam::HashMap&lt; KeyType, std::variant&lt; Overload&lt; KeyType, capacity, Signatures &gt;::Slot... &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="21">
-        <label>jam::HashMap&lt; const jam::Document::Token *, jam::RegExp &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="18">
-        <label>jam::HashMap&lt; const jam::Document::Token *, juce::String &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="8">
-        <label>jam::HashMap&lt; juce::Identifier, jam::AnyMap::Trait &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="11">
-        <label>jam::HashMap&lt; juce::Identifier, jam::HashMap&lt; juce::Identifier, std::unique_ptr&lt; ParameterAdapter &gt; &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="7">
-        <label>jam::HashMap&lt; juce::Identifier, std::unique_ptr&lt; void, Deleter &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="20">
-        <label>jam::HashMap&lt; juce::String, const jam::Document::Token * &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="22">
-        <label>jam::HashMap&lt; juce::String, jam::Array&lt; juce::String &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="19">
-        <label>jam::HashMap&lt; juce::String, std::tuple&lt; int, const jam::Document::Element *, const jam::Document::Token * &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="66">
-        <label>jam::HashMap&lt; juce::String, std::unique_ptr&lt; ToolClient &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="30">
-        <label>jam::JsonDocument</label>
-        <link refid="structjam_1_1JsonDocument" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="31" relation="public-inheritance">
-        </childnode>
-        <childnode refid="42" relation="usage">
-          <edgelabel>byteClasses</edgelabel>
-          <edgelabel>escapes</edgelabel>
-          <edgelabel>laxNumberBytes</edgelabel>
-        </childnode>
-        <childnode refid="39" relation="usage">
-          <edgelabel>failedRule</edgelabel>
-        </childnode>
-        <childnode refid="45" relation="usage">
-          <edgelabel>containers</edgelabel>
-        </childnode>
-        <childnode refid="46" relation="usage">
-          <edgelabel>pending</edgelabel>
-        </childnode>
-        <childnode refid="47" relation="usage">
-          <edgelabel>failurePath</edgelabel>
-        </childnode>
-        <childnode refid="38" relation="usage">
-          <edgelabel>committedChild</edgelabel>
-        </childnode>
-      </node>
-      <node id="16">
-        <label>jam::JsonSchema</label>
-        <link refid="classjam_1_1JsonSchema" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="17" relation="usage">
-          <edgelabel>documents</edgelabel>
-        </childnode>
-        <childnode refid="18" relation="usage">
-          <edgelabel>baseUris</edgelabel>
-        </childnode>
-        <childnode refid="19" relation="usage">
-          <edgelabel>locations</edgelabel>
-        </childnode>
-        <childnode refid="20" relation="usage">
-          <edgelabel>dynamicAnchors</edgelabel>
-        </childnode>
-        <childnode refid="21" relation="usage">
-          <edgelabel>patterns</edgelabel>
-        </childnode>
-        <childnode refid="22" relation="usage">
-          <edgelabel>vocabularies</edgelabel>
-        </childnode>
-        <childnode refid="23" relation="usage">
-          <edgelabel>unsupportedDialects</edgelabel>
-        </childnode>
-        <childnode refid="24" relation="usage">
-          <edgelabel>keywordIndexing</edgelabel>
-        </childnode>
-        <childnode refid="26" relation="usage">
-          <edgelabel>applicatorEvaluation</edgelabel>
-          <edgelabel>coreEvaluation</edgelabel>
-          <edgelabel>unevaluatedEvaluation</edgelabel>
-          <edgelabel>validationEvaluation</edgelabel>
-        </childnode>
-        <childnode refid="27" relation="usage">
-          <edgelabel>failureSeparator</edgelabel>
-        </childnode>
-      </node>
-      <node id="42">
-        <label>jam::LookupTable&lt; int, int, 256 &gt;</label>
-        <link refid="structjam_1_1LookupTable" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="43" relation="usage">
-          <edgelabel>defaultValue</edgelabel>
-        </childnode>
-        <childnode refid="44" relation="usage">
-          <edgelabel>slots</edgelabel>
-        </childnode>
-      </node>
-      <node id="3">
-        <label>jam::Model</label>
-        <link refid="classjam_1_1Model" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="4" relation="public-inheritance">
-        </childnode>
-        <childnode refid="5" relation="usage">
-          <edgelabel>params</edgelabel>
-        </childnode>
-        <childnode refid="9" relation="usage">
-          <edgelabel>state</edgelabel>
-        </childnode>
-        <childnode refid="10" relation="usage">
-          <edgelabel>valueTreeChanging</edgelabel>
-        </childnode>
-        <childnode refid="11" relation="usage">
-          <edgelabel>adapters</edgelabel>
-        </childnode>
-      </node>
-      <node id="51">
-        <label>jam::Model::ParameterAttachment</label>
-        <link refid="classjam_1_1Model_1_1ParameterAttachment" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="52" relation="private-inheritance">
-        </childnode>
-        <childnode refid="53" relation="private-inheritance">
-        </childnode>
-        <childnode refid="54" relation="usage">
-          <edgelabel>parameter</edgelabel>
-        </childnode>
-        <childnode refid="57" relation="usage">
-          <edgelabel>lastValue</edgelabel>
-        </childnode>
-      </node>
-      <node id="15">
-        <label>jam::ModelContextServer</label>
-        <link refid="classjam_1_1ModelContextServer" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="4" relation="private-inheritance">
-        </childnode>
-        <childnode refid="3" relation="usage">
-          <edgelabel>model</edgelabel>
-        </childnode>
-        <childnode refid="9" relation="usage">
-          <edgelabel>messages</edgelabel>
-          <edgelabel>requests</edgelabel>
-        </childnode>
-        <childnode refid="16" relation="usage">
-          <edgelabel>schemas</edgelabel>
-        </childnode>
-        <childnode refid="29" relation="usage">
-          <edgelabel>emptyArguments</edgelabel>
-        </childnode>
-        <childnode refid="14" relation="usage">
-          <edgelabel>serverName</edgelabel>
-          <edgelabel>serverVersion</edgelabel>
-        </childnode>
-        <childnode refid="48" relation="usage">
-          <edgelabel>requestMethods</edgelabel>
-        </childnode>
-        <childnode refid="49" relation="usage">
-          <edgelabel>notificationMethods</edgelabel>
-        </childnode>
-        <childnode refid="50" relation="usage">
-          <edgelabel>calls</edgelabel>
-        </childnode>
-        <childnode refid="51" relation="usage">
-          <edgelabel>isOpenAttachment</edgelabel>
-          <edgelabel>numMessagesAttachment</edgelabel>
-        </childnode>
-        <childnode refid="58" relation="usage">
-          <edgelabel>stdio</edgelabel>
-        </childnode>
-        <childnode refid="27" relation="usage">
-          <edgelabel>toolUriPrefix</edgelabel>
-        </childnode>
-      </node>
-      <node id="32">
-        <label>jam::Owner&lt; jam::Document::Element &gt;</label>
-        <link refid="classjam_1_1Owner" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="33" relation="usage">
-          <edgelabel>entries</edgelabel>
-        </childnode>
-      </node>
-      <node id="54">
-        <label>jam::ParameterBase</label>
-        <link refid="structjam_1_1ParameterBase" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="39" relation="usage">
-          <edgelabel>id</edgelabel>
-          <edgelabel>propertyId</edgelabel>
-        </childnode>
-        <childnode refid="55" relation="usage">
-          <edgelabel>needsUpdate</edgelabel>
-        </childnode>
-        <childnode refid="10" relation="usage">
-          <edgelabel>listenerLock</edgelabel>
-        </childnode>
-        <childnode refid="56" relation="usage">
-          <edgelabel>listeners</edgelabel>
-        </childnode>
-      </node>
-      <node id="52">
-        <label>jam::ParameterBase::Listener</label>
-        <link refid="structjam_1_1ParameterBase_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="58">
-        <label>jam::StdioServer</label>
-        <link refid="classjam_1_1StdioServer" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="59" relation="public-inheritance">
-        </childnode>
-        <childnode refid="60" relation="usage">
-          <edgelabel>input</edgelabel>
-          <edgelabel>output</edgelabel>
-        </childnode>
-        <childnode refid="64" relation="usage">
-          <edgelabel>reader</edgelabel>
-        </childnode>
-      </node>
-      <node id="65">
-        <label>jam::StdioServer::Native</label>
-        <link refid="structjam_1_1StdioServer_1_1Native" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="60">
-        <label>jam::TerminalFIFO</label>
-        <link refid="classjam_1_1TerminalFIFO" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="59" relation="public-inheritance">
-        </childnode>
-        <childnode refid="61" relation="usage">
-          <edgelabel>fifo</edgelabel>
-        </childnode>
-        <childnode refid="62" relation="usage">
-          <edgelabel>native</edgelabel>
-        </childnode>
-      </node>
-      <node id="63">
-        <label>jam::TerminalFIFO::Native</label>
-        <link refid="structjam_1_1TerminalFIFO_1_1Native" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="43">
-        <label>jam::Value</label>
-        <link refid="structjam_1_1Value" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="61">
-        <label>juce::AbstractFifo</label>
-        <link refid="classjuce_1_1AbstractFifo" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="56">
-        <label>juce::Array&lt; jam::ParameterBase::Listener * &gt;</label>
-        <link refid="classjuce_1_1Array" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="53">
-        <label>juce::AsyncUpdater</label>
-        <link refid="classjuce_1_1AsyncUpdater" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="10">
-        <label>juce::CriticalSection</label>
-        <link refid="classjuce_1_1CriticalSection" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="6">
-        <label>juce::DummyCriticalSection</label>
-        <link refid="classjuce_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="13">
-        <label>juce::File</label>
-        <link refid="classjuce_1_1File" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="39">
-        <label>juce::Identifier</label>
-        <link refid="classjuce_1_1Identifier" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-        <childnode refid="39" relation="usage">
-          <edgelabel>null</edgelabel>
-        </childnode>
-      </node>
-      <node id="59">
-        <label>juce::OutputStream</label>
-        <link refid="classjuce_1_1OutputStream" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="14">
-        <label>juce::String</label>
-        <link refid="classjuce_1_1String" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="9">
-        <label>juce::ValueTree</label>
-        <link refid="classjuce_1_1ValueTree" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="4">
-        <label>juce::ValueTree::Listener</label>
-        <link refid="classjuce_1_1ValueTree_1_1Listener" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="57">
-        <label>juce::var</label>
-        <link refid="classjuce_1_1var" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="44">
-        <label>std::array&lt; jam::Value, static_cast&lt; size_t &gt;(Capacity)&gt;</label>
-        <childnode refid="43" relation="usage">
-          <edgelabel>elements</edgelabel>
-        </childnode>
-      </node>
-      <node id="55">
-        <label>std::atomic&lt; bool &gt;</label>
-      </node>
-      <node id="36">
-        <label>std::basic_string&lt; Char &gt;</label>
-      </node>
-      <node id="28">
-        <label>std::basic_string_view&lt; Char &gt;</label>
-      </node>
-      <node id="35">
-        <label>std::string</label>
-        <childnode refid="36" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="27">
-        <label>std::string_view</label>
-        <childnode refid="28" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="29">
-        <label>std::unique_ptr&lt; jam::JsonDocument &gt;</label>
-        <childnode refid="30" relation="usage">
-          <edgelabel>ptr</edgelabel>
-        </childnode>
-      </node>
-      <node id="64">
-        <label>std::unique_ptr&lt; jam::StdioServer::Native &gt;</label>
-        <childnode refid="65" relation="usage">
-          <edgelabel>ptr</edgelabel>
-        </childnode>
-      </node>
-      <node id="62">
-        <label>std::unique_ptr&lt; jam::TerminalFIFO::Native &gt;</label>
-        <childnode refid="63" relation="usage">
-          <edgelabel>ptr</edgelabel>
-        </childnode>
-      </node>
-      <node id="34">
-        <label>std::unique_ptr&lt; std::string &gt;</label>
-        <childnode refid="35" relation="usage">
-          <edgelabel>ptr</edgelabel>
-        </childnode>
-      </node>
-    </collaborationgraph>
-    <location file="ToolRelay.h" line="19" column="1" bodyfile="ToolRelay.h" bodystart="20" bodyend="110"/>
+    <location file="Source/ToolRelay.h" line="19" column="1" bodyfile="Source/ToolRelay.h" bodystart="20" bodyend="110"/>
     <listofallmembers>
       <member refid="class_tool_relay_1a3bfb62ecc062c74bdfab260ef720b363" prot="private" virt="non-virtual"><scope>ToolRelay</scope><name>addRequest</name></member>
       <member refid="class_tool_relay_1afca50d7b904221ae8dd023f15e68bd28" prot="private" virt="non-virtual"><scope>ToolRelay</scope><name>clients</name></member>
       <member refid="class_tool_relay_1ad9e71b27e87b146f95bc35a9e057ef9b" prot="private" virt="non-virtual"><scope>ToolRelay</scope><name>getManifestFile</name></member>
       <member refid="class_tool_relay_1a43b55a3d754854a833386fcbfff0b039" prot="private" virt="non-virtual"><scope>ToolRelay</scope><name>getOrCreateClient</name></member>
-      <member refid="class_tool_relay_1ad5825d369f06afc7c187d7c8bc1c6b90" prot="private" virt="non-virtual"><scope>ToolRelay</scope><name>getRequestArguments</name></member>
+      <member refid="class_tool_relay_1af6fed180582a45aac17134aafd97c9fe" prot="private" virt="non-virtual"><scope>ToolRelay</scope><name>getRequestArguments</name></member>
       <member refid="class_tool_relay_1a5ff7682b9a867a89153265aa012f8dc7" prot="private" virt="non-virtual"><scope>ToolRelay</scope><name>manifestFile</name></member>
       <member refid="class_tool_relay_1ae25417b4b90a0464d645cc7a2e7390c2" prot="private" virt="non-virtual"><scope>ToolRelay</scope><name>manifestName</name></member>
       <member refid="class_tool_relay_1a09ddf610b7d4dfe7a4c57520a5795910" prot="private" virt="non-virtual"><scope>ToolRelay</scope><name>model</name></member>

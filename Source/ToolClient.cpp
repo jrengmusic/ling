@@ -31,6 +31,7 @@ void ToolClient::messageReceived (const juce::MemoryBlock& reply)
     else if (document->contains (root, lsp::Member::result))
     {
         const auto id { jam::Strings::fromView (document->getView (document->get (root, lsp::Member::id))) };
+        pendingRequests.erase (id.toStdString());
         const auto& resultToken { document->get (root, lsp::Member::result) };
         const auto* resultElement { document->getChildByToken (root, resultToken) };
         const auto resultView { resultElement != nullptr ? document->getView (resultElement->get<jam::Document::Tokens> (Id::range)->at (0))
@@ -41,10 +42,28 @@ void ToolClient::messageReceived (const juce::MemoryBlock& reply)
     else if (document->contains (root, lsp::Member::error))
     {
         const auto id { jam::Strings::fromView (document->getView (document->get (root, lsp::Member::id))) };
+        pendingRequests.erase (id.toStdString());
         const auto& error { *document->getChildByToken (root, document->get (root, lsp::Member::error)) };
 
         server.sendToolError (id, document->getString (document->get (error, lsp::Member::message)));
     }
+}
+
+void ToolClient::connectionLost()
+{
+    for (const auto& id : pendingRequests)
+        server.sendToolError (jam::Strings::fromView (id), text::Diagnostics::failDaemonLost);
+
+    pendingRequests.clear();
+    reconnect();
+}
+
+void ToolClient::sendRequest (const juce::ValueTree& row)
+{
+    if (row.hasType (jam::Format::toType (Id::request)) and row.hasProperty (Id::id))
+        pendingRequests.emplace (row[Id::id].toString().toStdString());
+
+    Client::sendRequest (row);
 }
 
 void ToolClient::valueTreeChildAdded (juce::ValueTree& parentTree, juce::ValueTree& childWhichHasBeenAdded)

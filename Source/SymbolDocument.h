@@ -374,6 +374,7 @@ public:
          * @param hash          Content hash of the unit inputs.
          * @param languageHash  Hash of the producing language library.
          * @param family        Language family identifier.
+         * @param tier          Indexing tier recorded in the swap header.
          * @return ok when the write succeeds. Otherwise the text is text::Diagnostics::failSwapWrite,
          *         the full path of swapFile, and the system error text, separated by Id::diagnosticSeparator.
          */
@@ -385,6 +386,7 @@ public:
          * @param hash          Content hash of the unit inputs.
          * @param languageHash  Hash of the producing language library.
          * @param family        Language family identifier.
+         * @param tier          Indexing tier recorded in the document header.
          * @return In-memory SymbolDocument owning the serialized bytes.
          */
         std::unique_ptr<SymbolDocument> buildInMemory (juce::int64 hash, juce::int64 languageHash, int family, Tier tier = Tier::semantic) const;

@@ -59,16 +59,24 @@ private:
      */
     void fileChanged (const juce::File& file, jam::File::Watcher::Event event) override;
 
+protected:
     /**
      * @brief Sets the failure message, sets the exit code to failure, and quits, when the daemon connection ends.
+     *
+     * Persistent relays override this to call reconnect() instead of quitting.
      */
     void connectionLost() override;
 
-protected:
+    /**
+     * @brief Re-attaches the port-file watcher and reconnects to or respawns the daemon.
+     */
+    void reconnect();
+
     /**
      * @brief Sends @c Id::manifest and @c Id::toolchainArgument, then flushes all queued rows in @c requests.
      */
     void connectionMade() override;
+
     /**
      * @brief Sends a request row to the daemon connection, and removes the row from the requests.
      *
@@ -76,7 +84,7 @@ protected:
      *
      * @param row  The request row to send.
      */
-    void sendRequest (const juce::ValueTree& row);
+    virtual void sendRequest (const juce::ValueTree& row);
 
     /**
      * @brief Forwards a showMessage notification to model.setMessage(). Other methods are ignored.

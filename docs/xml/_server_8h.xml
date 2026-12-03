@@ -3,250 +3,163 @@
   <compounddef id="_server_8h" kind="file" language="C++">
     <compoundname>Server.h</compoundname>
     <includes local="no">JuceHeader.h</includes>
-    <includes refid="_generated_8h" local="yes">generated/Generated.h</includes>
+    <includes local="yes">generated/Generated.h</includes>
     <includes refid="_l_i_n_g_model_8h" local="yes">LINGModel.h</includes>
     <includes refid="_connection_8h" local="yes">Connection.h</includes>
     <includes refid="_manifest_8h" local="yes">Manifest.h</includes>
     <includes refid="_processor_8h" local="yes">Processor.h</includes>
     <includes refid="_query_8h" local="yes">Query.h</includes>
-    <includedby refid="_client_8h" local="yes">Client.h</includedby>
-    <includedby refid="_main_8cpp" local="yes">Main.cpp</includedby>
-    <includedby refid="_server_8cpp" local="yes">Server.cpp</includedby>
+    <includedby refid="_client_8h" local="yes">Source/Client.h</includedby>
     <incdepgraph>
-      <node id="11">
+      <node id="5">
         <label>Connection.h</label>
-        <link refid="_connection_8h"/>
+        <link refid="_connection_8h_source"/>
         <childnode refid="2" relation="include">
         </childnode>
         <childnode refid="3" relation="include">
-        </childnode>
-        <childnode refid="12" relation="include">
-        </childnode>
-      </node>
-      <node id="13">
-        <label>Index.h</label>
-        <link refid="_index_8h"/>
-        <childnode refid="2" relation="include">
-        </childnode>
-        <childnode refid="3" relation="include">
-        </childnode>
-        <childnode refid="10" relation="include">
-        </childnode>
-        <childnode refid="14" relation="include">
-        </childnode>
-        <childnode refid="15" relation="include">
-        </childnode>
-        <childnode refid="16" relation="include">
-        </childnode>
-      </node>
-      <node id="10">
-        <label>LINGModel.h</label>
-        <link refid="_l_i_n_g_model_8h"/>
-        <childnode refid="2" relation="include">
-        </childnode>
-        <childnode refid="3" relation="include">
-        </childnode>
-      </node>
-      <node id="15">
-        <label>Language.h</label>
-        <link refid="_language_8h"/>
-        <childnode refid="2" relation="include">
-        </childnode>
-        <childnode refid="14" relation="include">
-        </childnode>
-      </node>
-      <node id="17">
-        <label>Manifest.h</label>
-        <link refid="_manifest_8h"/>
-        <childnode refid="2" relation="include">
-        </childnode>
-        <childnode refid="3" relation="include">
-        </childnode>
-        <childnode refid="10" relation="include">
-        </childnode>
-      </node>
-      <node id="18">
-        <label>Processor.h</label>
-        <link refid="_processor_8h"/>
-        <childnode refid="2" relation="include">
-        </childnode>
-        <childnode refid="3" relation="include">
-        </childnode>
-        <childnode refid="10" relation="include">
-        </childnode>
-        <childnode refid="13" relation="include">
-        </childnode>
-        <childnode refid="12" relation="include">
-        </childnode>
-        <childnode refid="15" relation="include">
-        </childnode>
-      </node>
-      <node id="12">
-        <label>Query.h</label>
-        <link refid="_query_8h"/>
-        <childnode refid="13" relation="include">
-        </childnode>
-      </node>
-      <node id="1">
-        <label>Server.h</label>
-        <link refid="_server_8h"/>
-        <childnode refid="2" relation="include">
-        </childnode>
-        <childnode refid="3" relation="include">
-        </childnode>
-        <childnode refid="10" relation="include">
-        </childnode>
-        <childnode refid="11" relation="include">
-        </childnode>
-        <childnode refid="17" relation="include">
-        </childnode>
-        <childnode refid="18" relation="include">
-        </childnode>
-        <childnode refid="12" relation="include">
-        </childnode>
-      </node>
-      <node id="16">
-        <label>SwapValidator.h</label>
-        <link refid="_swap_validator_8h"/>
-        <childnode refid="2" relation="include">
-        </childnode>
-        <childnode refid="3" relation="include">
-        </childnode>
-      </node>
-      <node id="14">
-        <label>SymbolDocument.h</label>
-        <link refid="_symbol_document_8h"/>
-        <childnode refid="2" relation="include">
-        </childnode>
-        <childnode refid="3" relation="include">
-        </childnode>
-      </node>
-      <node id="7">
-        <label>Files.h</label>
-        <link refid="_files_8h"/>
-      </node>
-      <node id="3">
-        <label>generated/Generated.h</label>
-        <link refid="_generated_8h"/>
-        <childnode refid="4" relation="include">
-        </childnode>
-        <childnode refid="5" relation="include">
         </childnode>
         <childnode refid="6" relation="include">
         </childnode>
-        <childnode refid="7" relation="include">
+      </node>
+      <node id="7">
+        <label>Index.h</label>
+        <link refid="_index_8h_source"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
         </childnode>
         <childnode refid="8" relation="include">
         </childnode>
         <childnode refid="9" relation="include">
         </childnode>
-      </node>
-      <node id="9">
-        <label>HashMaps.h</label>
-        <link refid="_hash_maps_8h"/>
-      </node>
-      <node id="5">
-        <label>Identifiers.h</label>
-        <link refid="_identifiers_8h"/>
-      </node>
-      <node id="8">
-        <label>Lsp.h</label>
-        <link refid="_lsp_8h"/>
+        <childnode refid="10" relation="include">
+        </childnode>
       </node>
       <node id="4">
-        <label>ProjectInfo.h</label>
-        <link refid="_project_info_8h"/>
+        <label>LINGModel.h</label>
+        <link refid="_l_i_n_g_model_8h_source"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+        <childnode refid="3" relation="include">
+        </childnode>
+      </node>
+      <node id="9">
+        <label>Language.h</label>
+        <link refid="_language_8h_source"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+        <childnode refid="8" relation="include">
+        </childnode>
+      </node>
+      <node id="11">
+        <label>Manifest.h</label>
+        <link refid="_manifest_8h_source"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+      </node>
+      <node id="12">
+        <label>Processor.h</label>
+        <link refid="_processor_8h_source"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="7" relation="include">
+        </childnode>
+        <childnode refid="6" relation="include">
+        </childnode>
+        <childnode refid="9" relation="include">
+        </childnode>
       </node>
       <node id="6">
-        <label>Text.h</label>
-        <link refid="_text_8h"/>
+        <label>Query.h</label>
+        <link refid="_query_8h_source"/>
+        <childnode refid="7" relation="include">
+        </childnode>
+      </node>
+      <node id="1">
+        <label>Source/Server.h</label>
+        <link refid="_server_8h"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="5" relation="include">
+        </childnode>
+        <childnode refid="11" relation="include">
+        </childnode>
+        <childnode refid="12" relation="include">
+        </childnode>
+        <childnode refid="6" relation="include">
+        </childnode>
+      </node>
+      <node id="10">
+        <label>SwapValidator.h</label>
+        <link refid="_swap_validator_8h_source"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+        <childnode refid="3" relation="include">
+        </childnode>
+      </node>
+      <node id="8">
+        <label>SymbolDocument.h</label>
+        <link refid="_symbol_document_8h_source"/>
+        <childnode refid="2" relation="include">
+        </childnode>
+        <childnode refid="3" relation="include">
+        </childnode>
       </node>
       <node id="2">
         <label>JuceHeader.h</label>
       </node>
+      <node id="3">
+        <label>generated/Generated.h</label>
+      </node>
     </incdepgraph>
     <invincdepgraph>
-      <node id="3">
-        <label>Client.cpp</label>
-        <link refid="_client_8cpp"/>
-      </node>
       <node id="2">
-        <label>Client.h</label>
-        <link refid="_client_8h"/>
+        <label>Source/Client.h</label>
+        <link refid="_client_8h_source"/>
         <childnode refid="3" relation="include">
         </childnode>
         <childnode refid="4" relation="include">
         </childnode>
-        <childnode refid="7" relation="include">
-        </childnode>
-        <childnode refid="9" relation="include">
+        <childnode refid="5" relation="include">
         </childnode>
       </node>
-      <node id="5">
-        <label>Main.cpp</label>
-        <link refid="_main_8cpp"/>
-      </node>
-      <node id="6">
-        <label>Operation.cpp</label>
-        <link refid="_operation_8cpp"/>
+      <node id="3">
+        <label>Source/Operation.h</label>
+        <link refid="_operation_8h_source"/>
       </node>
       <node id="4">
-        <label>Operation.h</label>
-        <link refid="_operation_8h"/>
-        <childnode refid="5" relation="include">
-        </childnode>
-        <childnode refid="6" relation="include">
-        </childnode>
-      </node>
-      <node id="8">
-        <label>Relay.cpp</label>
-        <link refid="_relay_8cpp"/>
-      </node>
-      <node id="7">
-        <label>Relay.h</label>
+        <label>Source/Relay.h</label>
         <link refid="_relay_8h"/>
-        <childnode refid="5" relation="include">
-        </childnode>
-        <childnode refid="8" relation="include">
-        </childnode>
-      </node>
-      <node id="13">
-        <label>Server.cpp</label>
-        <link refid="_server_8cpp"/>
       </node>
       <node id="1">
-        <label>Server.h</label>
+        <label>Source/Server.h</label>
         <link refid="_server_8h"/>
         <childnode refid="2" relation="include">
         </childnode>
-        <childnode refid="5" relation="include">
-        </childnode>
-        <childnode refid="13" relation="include">
-        </childnode>
       </node>
-      <node id="10">
-        <label>ToolClient.cpp</label>
-        <link refid="_tool_client_8cpp"/>
-      </node>
-      <node id="9">
-        <label>ToolClient.h</label>
+      <node id="5">
+        <label>Source/ToolClient.h</label>
         <link refid="_tool_client_8h"/>
-        <childnode refid="10" relation="include">
-        </childnode>
-        <childnode refid="11" relation="include">
+        <childnode refid="6" relation="include">
         </childnode>
       </node>
-      <node id="12">
-        <label>ToolRelay.cpp</label>
-        <link refid="_tool_relay_8cpp"/>
-      </node>
-      <node id="11">
-        <label>ToolRelay.h</label>
+      <node id="6">
+        <label>Source/ToolRelay.h</label>
         <link refid="_tool_relay_8h"/>
-        <childnode refid="5" relation="include">
-        </childnode>
-        <childnode refid="12" relation="include">
-        </childnode>
       </node>
     </invincdepgraph>
     <innerclass refid="class_server" prot="public">Server</innerclass>
@@ -258,79 +171,79 @@
     <programlisting>
 <codeline lineno="1"><highlight class="preprocessor">#pragma<sp/>once</highlight><highlight class="normal"></highlight></codeline>
 <codeline lineno="2"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&lt;JuceHeader.h&gt;</highlight><highlight class="normal"></highlight></codeline>
-<codeline lineno="3"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;<ref refid="_generated_8h" kindref="compound">generated/Generated.h</ref>&quot;</highlight><highlight class="normal"></highlight></codeline>
-<codeline lineno="4"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;<ref refid="_l_i_n_g_model_8h" kindref="compound">LINGModel.h</ref>&quot;</highlight><highlight class="normal"></highlight></codeline>
-<codeline lineno="5"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;<ref refid="_connection_8h" kindref="compound">Connection.h</ref>&quot;</highlight><highlight class="normal"></highlight></codeline>
-<codeline lineno="6"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;<ref refid="_manifest_8h" kindref="compound">Manifest.h</ref>&quot;</highlight><highlight class="normal"></highlight></codeline>
-<codeline lineno="7"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;<ref refid="_processor_8h" kindref="compound">Processor.h</ref>&quot;</highlight><highlight class="normal"></highlight></codeline>
-<codeline lineno="8"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;<ref refid="_query_8h" kindref="compound">Query.h</ref>&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="3"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;generated/Generated.h&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="4"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;LINGModel.h&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="5"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;Connection.h&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="6"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;Manifest.h&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="7"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;Processor.h&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="8"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;Query.h&quot;</highlight><highlight class="normal"></highlight></codeline>
 <codeline lineno="9"><highlight class="normal"></highlight></codeline>
-<codeline lineno="19" refid="class_server" refkind="compound"><highlight class="normal"></highlight><highlight class="keyword">class<sp/></highlight><highlight class="normal"><ref refid="class_server_1ad5ec9462b520e59f7ea831e157ee5e59" kindref="member">Server</ref><sp/>:<sp/></highlight><highlight class="keyword">public</highlight><highlight class="normal"><sp/><ref refid="classjuce_1_1InterprocessConnectionServer" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::InterprocessConnectionServer</ref>,</highlight></codeline>
-<codeline lineno="20"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">private</highlight><highlight class="normal"><sp/><ref refid="classjuce_1_1Timer" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::Timer</ref>,</highlight></codeline>
+<codeline lineno="19" refid="class_server" refkind="compound"><highlight class="normal"></highlight><highlight class="keyword">class<sp/></highlight><highlight class="normal"><ref refid="class_server_1ad5ec9462b520e59f7ea831e157ee5e59" kindref="member">Server</ref><sp/>:<sp/></highlight><highlight class="keyword">public</highlight><highlight class="normal"><sp/>juce::InterprocessConnectionServer,</highlight></codeline>
+<codeline lineno="20"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">private</highlight><highlight class="normal"><sp/>juce::Timer,</highlight></codeline>
 <codeline lineno="21"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">private</highlight><highlight class="normal"><sp/>jam::File::Watcher::Listener</highlight></codeline>
 <codeline lineno="22"><highlight class="normal">{</highlight></codeline>
 <codeline lineno="23"><highlight class="normal"></highlight><highlight class="keyword">public</highlight><highlight class="normal">:</highlight></codeline>
-<codeline lineno="25"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="class_server_1ad5ec9462b520e59f7ea831e157ee5e59" kindref="member">Server</ref>();</highlight></codeline>
+<codeline lineno="25" refid="class_server_1ad5ec9462b520e59f7ea831e157ee5e59" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="class_server_1ad5ec9462b520e59f7ea831e157ee5e59" kindref="member">Server</ref>();</highlight></codeline>
 <codeline lineno="26"><highlight class="normal"></highlight></codeline>
-<codeline lineno="28"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="class_server_1ad5ec9462b520e59f7ea831e157ee5e59" kindref="member">~Server</ref>()<sp/></highlight><highlight class="keyword">override</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="28" refid="class_server_1af575d2e7efe3b7130dcbffc2c163f5e6" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="class_server_1af575d2e7efe3b7130dcbffc2c163f5e6" kindref="member">~Server</ref>()<sp/></highlight><highlight class="keyword">override</highlight><highlight class="normal">;</highlight></codeline>
 <codeline lineno="29"><highlight class="normal"></highlight></codeline>
-<codeline lineno="36"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_server_1a7eac07d2582fa01c2671362efa955b31" kindref="member">start</ref>();</highlight></codeline>
+<codeline lineno="36" refid="class_server_1a7eac07d2582fa01c2671362efa955b31" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_server_1a7eac07d2582fa01c2671362efa955b31" kindref="member">start</ref>();</highlight></codeline>
 <codeline lineno="37"><highlight class="normal"></highlight></codeline>
-<codeline lineno="46"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/><ref refid="classjuce_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::File</ref><sp/><ref refid="class_server_1a96b83a5a39e2bdb4432c7f7fdb1dde27" kindref="member">getPortFile</ref>();</highlight></codeline>
+<codeline lineno="46" refid="class_server_1ad5a08b3091f224c3bac283f85833c65d" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>juce::File<sp/><ref refid="class_server_1ad5a08b3091f224c3bac283f85833c65d" kindref="member">getPortFile</ref>();</highlight></codeline>
 <codeline lineno="47"><highlight class="normal"></highlight></codeline>
 <codeline lineno="49" refid="class_server_1ac65d04b24db4f4357641cc5e16bb2c3b" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="class_server_1ac65d04b24db4f4357641cc5e16bb2c3b" kindref="member">noPort</ref><sp/>{<sp/>-1<sp/>};</highlight></codeline>
 <codeline lineno="51" refid="class_server_1a11c934b229822184f97ed031ea91930a" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/>std::string_view<sp/><ref refid="class_server_1a11c934b229822184f97ed031ea91930a" kindref="member">noPortMethod</ref><sp/>{<sp/></highlight><highlight class="stringliteral">&quot;ling/noPort&quot;</highlight><highlight class="normal"><sp/>};</highlight></codeline>
 <codeline lineno="52"><highlight class="normal"></highlight></codeline>
 <codeline lineno="53"><highlight class="normal"></highlight><highlight class="keyword">private</highlight><highlight class="normal">:</highlight></codeline>
-<codeline lineno="62" refid="class_server_1_1_workspace" refkind="compound"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">class<sp/></highlight><highlight class="normal"><ref refid="class_server_1_1_workspace_1a75901651c089f868283458432faadbc8" kindref="member">Workspace</ref><sp/>:<sp/></highlight><highlight class="keyword">private</highlight><highlight class="normal"><sp/><ref refid="classjuce_1_1Timer" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::Timer</ref>,</highlight></codeline>
-<codeline lineno="63"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">private</highlight><highlight class="normal"><sp/><ref refid="classjuce_1_1ValueTree_1_1Listener" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::ValueTree::Listener</ref></highlight></codeline>
+<codeline lineno="62"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">class<sp/></highlight><highlight class="normal">Workspace<sp/>:<sp/></highlight><highlight class="keyword">private</highlight><highlight class="normal"><sp/>juce::Timer,</highlight></codeline>
+<codeline lineno="63"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">private</highlight><highlight class="normal"><sp/>juce::ValueTree::Listener</highlight></codeline>
 <codeline lineno="64"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight></codeline>
 <codeline lineno="65"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">public</highlight><highlight class="normal">:</highlight></codeline>
-<codeline lineno="74"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="class_server_1_1_workspace_1a75901651c089f868283458432faadbc8" kindref="member">Workspace</ref><sp/>(<ref refid="class_server_1ad5ec9462b520e59f7ea831e157ee5e59" kindref="member">Server</ref>&amp;<sp/>newOwner,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref>&amp;<sp/>newKey,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="classjuce_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::File</ref>&amp;<sp/>manifestFile,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref>&amp;<sp/>toolchainArgument);</highlight></codeline>
-<codeline lineno="76"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="class_server_1_1_workspace_1a75901651c089f868283458432faadbc8" kindref="member">~Workspace</ref>()<sp/></highlight><highlight class="keyword">override</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="74"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>Workspace<sp/>(<ref refid="class_server" kindref="compound">Server</ref>&amp;<sp/>newOwner,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>juce::String&amp;<sp/>newKey,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>juce::File&amp;<sp/>manifestFile,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>juce::String&amp;<sp/>toolchainArgument);</highlight></codeline>
+<codeline lineno="76"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>~Workspace()<sp/></highlight><highlight class="keyword">override</highlight><highlight class="normal">;</highlight></codeline>
 <codeline lineno="77"><highlight class="normal"></highlight></codeline>
-<codeline lineno="84"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="class_server_1_1_workspace_1aea972c8f0b8b7471783fbc8725350885" kindref="member">hasConnection</ref><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="classjuce_1_1ValueTree" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::ValueTree</ref>&amp;<sp/>connectionState)<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
-<codeline lineno="94"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_server_1_1_workspace_1ae04c1474157bd824533af4aad7c00f4d" kindref="member">addConnection</ref><sp/>(<ref refid="class_connection" kindref="compound">Connection</ref>&amp;<sp/>connection,<sp/><ref refid="classjuce_1_1ValueTree" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::ValueTree</ref>&amp;<sp/>connectionState);</highlight></codeline>
-<codeline lineno="100"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_server_1_1_workspace_1a19f44662df6e0cb812890778a1550b62" kindref="member">removeConnection</ref><sp/>(<ref refid="classjuce_1_1ValueTree" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::ValueTree</ref>&amp;<sp/>connectionState);</highlight></codeline>
+<codeline lineno="84"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/>hasConnection<sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>juce::ValueTree&amp;<sp/>connectionState)<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="94"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>addConnection<sp/>(<ref refid="class_connection" kindref="compound">Connection</ref>&amp;<sp/>connection,<sp/>juce::ValueTree&amp;<sp/>connectionState);</highlight></codeline>
+<codeline lineno="100"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>removeConnection<sp/>(juce::ValueTree&amp;<sp/>connectionState);</highlight></codeline>
 <codeline lineno="101"><highlight class="normal"></highlight></codeline>
 <codeline lineno="102"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">private</highlight><highlight class="normal">:</highlight></codeline>
-<codeline lineno="108"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="class_server_1_1_workspace_1a2f048a6ba7b153db63ea12f315fae653" kindref="member">hasEmptyFiles</ref>()<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
-<codeline lineno="115"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_server_1_1_workspace_1a099b6feb603033cfb003faa39997fa64" kindref="member">valueTreeChildAdded</ref><sp/>(<ref refid="classjuce_1_1ValueTree" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::ValueTree</ref>&amp;<sp/>parentTree,<sp/><ref refid="classjuce_1_1ValueTree" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::ValueTree</ref>&amp;<sp/>childWhichHasBeenAdded)<sp/></highlight><highlight class="keyword">override</highlight><highlight class="normal">;</highlight></codeline>
-<codeline lineno="117"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_server_1_1_workspace_1af3d1fd0f9f4530e02a6d9f554dddc618" kindref="member">timerCallback</ref>()<sp/></highlight><highlight class="keyword">override</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="108"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/>hasEmptyFiles()<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="115"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>valueTreeChildAdded<sp/>(juce::ValueTree&amp;<sp/>parentTree,<sp/>juce::ValueTree&amp;<sp/>childWhichHasBeenAdded)<sp/></highlight><highlight class="keyword">override</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="117"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>timerCallback()<sp/></highlight><highlight class="keyword">override</highlight><highlight class="normal">;</highlight></codeline>
 <codeline lineno="118"><highlight class="normal"></highlight></codeline>
-<codeline lineno="120" refid="class_server_1_1_workspace_1a0e05db1401d3778469e7a3491819993b" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="class_server_1ad5ec9462b520e59f7ea831e157ee5e59" kindref="member">Server</ref>&amp;<sp/><ref refid="class_server_1_1_workspace_1a0e05db1401d3778469e7a3491819993b" kindref="member">owner</ref>;</highlight></codeline>
-<codeline lineno="122" refid="class_server_1_1_workspace_1afca25f599bf2bebe53cae15b9666ac0b" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref><sp/><ref refid="class_server_1_1_workspace_1afca25f599bf2bebe53cae15b9666ac0b" kindref="member">key</ref>;</highlight></codeline>
-<codeline lineno="124" refid="class_server_1_1_workspace_1ae22e78c1f9be4714178083459b3c4e5b" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="class_l_i_n_g_model" kindref="compound">LINGModel</ref><sp/><ref refid="class_server_1_1_workspace_1ae22e78c1f9be4714178083459b3c4e5b" kindref="member">model</ref>;</highlight></codeline>
-<codeline lineno="126" refid="class_server_1_1_workspace_1ad2f36cad3d5ad9938014cfcbf86db1ef" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="class_processor" kindref="compound">Processor</ref><sp/><ref refid="class_server_1_1_workspace_1ad2f36cad3d5ad9938014cfcbf86db1ef" kindref="member">processor</ref><sp/>{<sp/><ref refid="class_server_1_1_workspace_1ae22e78c1f9be4714178083459b3c4e5b" kindref="member">model</ref>,<sp/><ref refid="class_server_1_1_workspace_1a0e05db1401d3778469e7a3491819993b" kindref="member">owner</ref>.<ref refid="class_server_1aa04d2fbafd0aa0dbc24c9cca0feb58f9" kindref="member">pool</ref><sp/>};</highlight></codeline>
-<codeline lineno="128" refid="class_server_1_1_workspace_1a964c828a47892feac403fdda4641a2d0" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="class_manifest" kindref="compound">Manifest</ref><sp/><ref refid="class_server_1_1_workspace_1a964c828a47892feac403fdda4641a2d0" kindref="member">manifest</ref><sp/>{<sp/><ref refid="class_server_1_1_workspace_1ae22e78c1f9be4714178083459b3c4e5b" kindref="member">model</ref><sp/>};</highlight></codeline>
-<codeline lineno="130" refid="class_server_1_1_workspace_1aefeb075fc189c4e995008243323064ef" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="classjuce_1_1ValueTree" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::ValueTree</ref><sp/><ref refid="class_server_1_1_workspace_1aefeb075fc189c4e995008243323064ef" kindref="member">state</ref><sp/>{<sp/><ref refid="class_server_1_1_workspace_1ae22e78c1f9be4714178083459b3c4e5b" kindref="member">model</ref>.state.getChildWithName<sp/>(<ref refid="structjam_1_1Format_1ab2a4d1f99713c10e63ece15ecf38b4a7" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Format::toType</ref><sp/>(<ref refid="namespaceId_1a743670993dd005f0f872a89a5d009560" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::connections</ref>))<sp/>};</highlight></codeline>
-<codeline lineno="132" refid="class_server_1_1_workspace_1a07e732cf1c70db9d70b367cc6434e084" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="classjam_1_1Model_1_1ParameterAttachment" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Model::ParameterAttachment</ref><sp/><ref refid="class_server_1_1_workspace_1a07e732cf1c70db9d70b367cc6434e084" kindref="member">message</ref>;</highlight></codeline>
-<codeline lineno="134" refid="class_server_1_1_workspace_1aca2a60563598c4a7dcc3ee9208c29920" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="classjam_1_1Model_1_1ParameterAttachment" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Model::ParameterAttachment</ref><sp/><ref refid="class_server_1_1_workspace_1aca2a60563598c4a7dcc3ee9208c29920" kindref="member">progress</ref>;</highlight></codeline>
+<codeline lineno="120"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="class_server" kindref="compound">Server</ref>&amp;<sp/>owner;</highlight></codeline>
+<codeline lineno="122"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>juce::String<sp/>key;</highlight></codeline>
+<codeline lineno="124"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="class_l_i_n_g_model" kindref="compound">LINGModel</ref><sp/>model;</highlight></codeline>
+<codeline lineno="126"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="class_processor" kindref="compound">Processor</ref><sp/>processor<sp/>{<sp/>model,<sp/>owner.pool<sp/>};</highlight></codeline>
+<codeline lineno="128"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>Manifest<sp/>manifest<sp/>{<sp/>model<sp/>};</highlight></codeline>
+<codeline lineno="130"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>juce::ValueTree<sp/>state<sp/>{<sp/>model.state.getChildWithName<sp/>(jam::Format::toType<sp/>(Id::connections))<sp/>};</highlight></codeline>
+<codeline lineno="132"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>jam::Model::ParameterAttachment<sp/>message;</highlight></codeline>
+<codeline lineno="134"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>jam::Model::ParameterAttachment<sp/>progress;</highlight></codeline>
 <codeline lineno="135"><highlight class="normal"></highlight></codeline>
-<codeline lineno="136"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="juce__PlatformDefs_8h_1a851b02724a8158a7f746c66b5758b3dd" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR</ref><sp/>(<ref refid="class_server_1_1_workspace_1a75901651c089f868283458432faadbc8" kindref="member">Workspace</ref>)</highlight></codeline>
+<codeline lineno="136"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR<sp/>(Workspace)</highlight></codeline>
 <codeline lineno="137"><highlight class="normal"><sp/><sp/><sp/><sp/>};</highlight></codeline>
 <codeline lineno="138"><highlight class="normal"></highlight></codeline>
-<codeline lineno="144"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjuce_1_1InterprocessConnection" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::InterprocessConnection</ref>*<sp/><ref refid="class_server_1a8804924ac4a75abb23c93872f0f896b7" kindref="member">createConnectionObject</ref>()<sp/></highlight><highlight class="keyword">override</highlight><highlight class="normal">;</highlight></codeline>
-<codeline lineno="146"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_server_1a408f595457a668bacb8c44ac186bfaf0" kindref="member">timerCallback</ref>()<sp/></highlight><highlight class="keyword">override</highlight><highlight class="normal">;</highlight></codeline>
-<codeline lineno="153"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_server_1a81198eb3988a03f8c574be1706ab23c4" kindref="member">fileChanged</ref><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="classjuce_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::File</ref>&amp;<sp/>file,<sp/>jam::File::Watcher::Event<sp/>event)<sp/></highlight><highlight class="keyword">override</highlight><highlight class="normal">;</highlight></codeline>
-<codeline lineno="162"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_server_1a0c352b60fb21ab56b8b7db9eafe2d2d1" kindref="member">attachConnection</ref><sp/>(<ref refid="class_connection" kindref="compound">Connection</ref>&amp;<sp/>connection,<sp/><ref refid="classjuce_1_1ValueTree" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::ValueTree</ref>&amp;<sp/>connectionState,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="classjuce_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::File</ref>&amp;<sp/>manifestFile,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref>&amp;<sp/>toolchainArgument);</highlight></codeline>
-<codeline lineno="168"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_server_1a2da981058848784dcd272b67b2a023af" kindref="member">detachConnection</ref><sp/>(<ref refid="classjuce_1_1ValueTree" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::ValueTree</ref>&amp;<sp/>connectionState);</highlight></codeline>
-<codeline lineno="174"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_server_1a75094f925674b42fa95d928383602865" kindref="member">removeWorkspace</ref><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref>&amp;<sp/>key);</highlight></codeline>
-<codeline lineno="181"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_server_1a9fac6a259fa2693c5fb71572fde89493" kindref="member">broadcast</ref><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="classjuce_1_1ValueTree" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::ValueTree</ref>&amp;<sp/>workspaceConnections,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="classjuce_1_1MemoryBlock" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::MemoryBlock</ref>&amp;<sp/>message);</highlight></codeline>
+<codeline lineno="144"><highlight class="normal"><sp/><sp/><sp/><sp/>juce::InterprocessConnection*<sp/>createConnectionObject()<sp/></highlight><highlight class="keyword">override</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="146"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>timerCallback()<sp/></highlight><highlight class="keyword">override</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="153"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>fileChanged<sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>juce::File&amp;<sp/>file,<sp/>jam::File::Watcher::Event<sp/>event)<sp/></highlight><highlight class="keyword">override</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="162"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>attachConnection<sp/>(Connection&amp;<sp/>connection,<sp/>juce::ValueTree&amp;<sp/>connectionState,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>juce::File&amp;<sp/>manifestFile,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>juce::String&amp;<sp/>toolchainArgument);</highlight></codeline>
+<codeline lineno="168"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>detachConnection<sp/>(juce::ValueTree&amp;<sp/>connectionState);</highlight></codeline>
+<codeline lineno="174"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>removeWorkspace<sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>juce::String&amp;<sp/>key);</highlight></codeline>
+<codeline lineno="181"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/>broadcast<sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>juce::ValueTree&amp;<sp/>workspaceConnections,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>juce::MemoryBlock&amp;<sp/>message);</highlight></codeline>
 <codeline lineno="182"><highlight class="normal"></highlight></codeline>
-<codeline lineno="191"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/><ref refid="classjuce_1_1MemoryBlock" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::MemoryBlock</ref><sp/><ref refid="class_server_1aece7f9ddae369cfc938b0504dd93bb0e" kindref="member">getProgress</ref><sp/>(std::string_view<sp/>progressType,<sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pendingJobs,<sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>totalJobs);</highlight></codeline>
-<codeline lineno="197"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/><ref refid="classjuce_1_1MemoryBlock" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::MemoryBlock</ref><sp/><ref refid="class_server_1a210746af8a9222772566da1a457084a9" kindref="member">getNoPortNotification</ref>();</highlight></codeline>
+<codeline lineno="191"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>juce::MemoryBlock<sp/>getProgress<sp/>(std::string_view<sp/>progressType,<sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pendingJobs,<sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>totalJobs);</highlight></codeline>
+<codeline lineno="197"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/>juce::MemoryBlock<sp/>getNoPortNotification();</highlight></codeline>
 <codeline lineno="198"><highlight class="normal"></highlight></codeline>
-<codeline lineno="200" refid="class_server_1a30ea9ecd4c1f78867e08840da331d0df" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="class_server_1a30ea9ecd4c1f78867e08840da331d0df" kindref="member">anyPort</ref><sp/>{<sp/>0<sp/>};</highlight></codeline>
+<codeline lineno="200"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>anyPort<sp/>{<sp/>0<sp/>};</highlight></codeline>
 <codeline lineno="201"><highlight class="normal"></highlight></codeline>
-<codeline lineno="203" refid="class_server_1aa04d2fbafd0aa0dbc24c9cca0feb58f9" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/>std::shared_ptr&lt;juce::ThreadPool&gt;<sp/><ref refid="class_server_1aa04d2fbafd0aa0dbc24c9cca0feb58f9" kindref="member">pool</ref><sp/>{<sp/>std::make_shared&lt;juce::ThreadPool&gt;<sp/>(<ref refid="class_processor_1add7290d676571d2262b8e1adf5558deb" kindref="member">Processor::getPoolOptions</ref><sp/>(<ref refid="class_l_i_n_g_model_1a4093bd2465a3c37aeb3e0dc419c31a5b" kindref="member">LINGModel::getDefaultThreads</ref>()))<sp/>};</highlight></codeline>
-<codeline lineno="205" refid="class_server_1a9358ae9611025b66a48de17018769268" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;juce::String, std::unique_ptr&lt;Workspace&gt;</ref>&gt;<sp/><ref refid="class_server_1a9358ae9611025b66a48de17018769268" kindref="member">workspaces</ref>;</highlight></codeline>
-<codeline lineno="207" refid="class_server_1a3a2a4962b7e0ad2886a6ff7bb27b6479" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1Owner" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Owner&lt;Connection&gt;</ref><sp/><ref refid="class_server_1a3a2a4962b7e0ad2886a6ff7bb27b6479" kindref="member">connections</ref>;</highlight></codeline>
-<codeline lineno="209" refid="class_server_1ada6a7e2fbb9f1bd3ac8b7e6da017382c" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/>jam::File::Watcher<sp/><ref refid="class_server_1ada6a7e2fbb9f1bd3ac8b7e6da017382c" kindref="member">watcher</ref>;</highlight></codeline>
+<codeline lineno="203"><highlight class="normal"><sp/><sp/><sp/><sp/>std::shared_ptr&lt;juce::ThreadPool&gt;<sp/>pool<sp/>{<sp/>std::make_shared&lt;juce::ThreadPool&gt;<sp/>(<ref refid="class_processor_1a4e3a68aef6bbc142b764fab29983b96a" kindref="member">Processor::getPoolOptions</ref><sp/>(<ref refid="class_l_i_n_g_model_1a373e082ce14e4d57cec117b1277e40bf" kindref="member">LINGModel::getDefaultThreads</ref>()))<sp/>};</highlight></codeline>
+<codeline lineno="205"><highlight class="normal"><sp/><sp/><sp/><sp/>jam::HashMap&lt;juce::String,<sp/>std::unique_ptr&lt;Workspace&gt;&gt;<sp/>workspaces;</highlight></codeline>
+<codeline lineno="207"><highlight class="normal"><sp/><sp/><sp/><sp/>jam::Owner&lt;Connection&gt;<sp/>connections;</highlight></codeline>
+<codeline lineno="209"><highlight class="normal"><sp/><sp/><sp/><sp/>jam::File::Watcher<sp/>watcher;</highlight></codeline>
 <codeline lineno="210"><highlight class="normal"></highlight></codeline>
-<codeline lineno="211"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="juce__PlatformDefs_8h_1a851b02724a8158a7f746c66b5758b3dd" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR</ref><sp/>(<ref refid="class_server_1ad5ec9462b520e59f7ea831e157ee5e59" kindref="member">Server</ref>)</highlight></codeline>
+<codeline lineno="211"><highlight class="normal"><sp/><sp/><sp/><sp/>JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR<sp/>(<ref refid="class_server_1ad5ec9462b520e59f7ea831e157ee5e59" kindref="member">Server</ref>)</highlight></codeline>
 <codeline lineno="212"><highlight class="normal">};</highlight></codeline>
     </programlisting>
-    <location file="Server.h"/>
+    <location file="Source/Server.h"/>
   </compounddef>
 </doxygen>

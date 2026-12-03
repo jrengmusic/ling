@@ -193,6 +193,8 @@ private:
      * @param request  The request row to check against map::Readiness scope rules.
      * @return @c true when the request can run immediately.
      */
+    bool isRequestReady (const juce::ValueTree& request) const;
+
     /**
      * @brief Tells whether @p command requires full compiler-accurate semantic indexing before running.
      *
@@ -200,8 +202,6 @@ private:
      * @return @c true for strict-lane commands, @c false for fast-lane syntactic commands.
      */
     static bool isStrictCommand (const juce::Identifier& command);
-
-    bool isRequestReady (const juce::ValueTree& request) const;
 
     /**
      * @brief Returns the readiness scope of the command of @p request.
@@ -725,103 +725,8 @@ private:
         std::atomic<bool> isFinished { false };///< Release-stored completion flag read by handleAsyncUpdate().
     };
 
-    /**
-     * @brief The removeJob timeout that waits until the job leaves the pool.
-     *
-     * A negative timeout never expires, so the call returns after the job ends.
-     */
-    static constexpr int waitForJob { -1 };
-
-    /**
-     * @brief The removeJob timeout that does not wait.
-     *
-     * A running job is signalled when interruptIfRunning is set, and it stays in the pool.
-     */
-    static constexpr int noWait { 0 };
-
     /** @brief Sentinel row index passed to hasParseJob() when no file row is excluded. */
     static constexpr int noRow { -1 };
-
-    /**
-     * @brief Starts a job for a row, or queues it behind the running job of that row.
-     *
-     * @tparam Job      The job type (ParseJob, IndexJob, or UnitsJob).
-     * @param jobs      Running jobs keyed by row index.
-     * @param nextJobs  Queued jobs keyed by row index.
-     * @param rowIndex  Index of the row owning the job.
-     * @param newJob    New job to run or queue.
-     */
-    template <typename Job>
-    void setJob (jam::HashMap<int, std::unique_ptr<Job>>& jobs, jam::HashMap<int, std::unique_ptr<Job>>& nextJobs, int rowIndex, std::unique_ptr<Job> newJob)
-    {
-        if (const auto running { jobs.find (rowIndex) }; running != jobs.end())
-        {
-            auto& [runningRow, runningJob] { *running };
-
-            if (pool->removeJob (runningJob.get(), true, noWait))
-            {
-                nextJobs.erase (rowIndex);
-                runningJob = std::move (newJob);
-                pool->addJob (runningJob.get(), false);
-            }
-            else
-            {
-                nextJobs.addOrReplace (rowIndex, std::move (newJob));
-            }
-        }
-        else
-        {
-            jobs.addOrReplace (rowIndex, std::move (newJob));
-            pool->addJob (jobs.at (rowIndex).get(), false);
-        }
-    }
-
-    /**
-     * @brief Removes the finished job of @p rowIndex and starts its queued replacement when present.
-     *
-     * @tparam Job      The job type (ParseJob, IndexJob, or UnitsJob).
-     * @param jobs      Running jobs keyed by row index.
-     * @param nextJobs  Queued jobs keyed by row index.
-     * @param rowIndex  Index of the row whose job finished.
-     */
-    template <typename Job>
-    void removeJob (jam::HashMap<int, std::unique_ptr<Job>>& jobs, jam::HashMap<int, std::unique_ptr<Job>>& nextJobs, int rowIndex)
-    {
-        pool->removeJob (jobs.at (rowIndex).get(), true, waitForJob);
-
-        if (const auto queued { nextJobs.find (rowIndex) }; queued != nextJobs.end())
-        {
-            auto& [queuedRow, queuedJob] { *queued };
-
-            jobs.addOrReplace (rowIndex, std::move (queuedJob));
-            nextJobs.erase (queued);
-            pool->addJob (jobs.at (rowIndex).get(), false);
-        }
-        else
-        {
-            jobs.erase (rowIndex);
-        }
-    }
-
-    /**
-     * @brief Returns sorted row indices of jobs in @p jobs whose @c isFinished flag is set.
-     *
-     * @tparam Job  The job type (ParseJob, IndexJob, or UnitsJob).
-     * @param jobs  Active jobs keyed by row index.
-     * @return Ascending array of finished row indices.
-     */
-    template <typename Job>
-    static jam::Array<int> getFinishedRows (const jam::HashMap<int, std::unique_ptr<Job>>& jobs)
-    {
-        jam::Array<int> rows;
-
-        for (const auto& [rowIndex, job] : jobs)
-            if (job->isFinished.load (std::memory_order_acquire))
-                rows.add (rowIndex);
-
-        std::sort (rows.begin(), rows.end());
-        return rows;
-    }
 
     /**
      * @brief Queues an IndexJob for unit @p row at @p rowIndex, and signals any running IndexJob of that row to stop.
@@ -988,10 +893,7 @@ private:
     Query query;
 
     /** @brief Active ParseJob instances keyed by file row index. */
-    jam::HashMap<int, std::unique_ptr<ParseJob>> parseJobs;
-
-    /** @brief Queued replacement ParseJob instances waiting for active jobs on the same row index. */
-    jam::HashMap<int, std::unique_ptr<ParseJob>> nextParseJobs;
+    jam::ThreadPoolJobs<ParseJob> parseJobs;
 
     /** @brief Active IndexJob instances keyed by unit row index. */
     jam::HashMap<int, std::unique_ptr<IndexJob>> indexJobs;
@@ -1000,10 +902,7 @@ private:
     jam::HashMap<int, std::unique_ptr<IndexJob>> nextIndexJobs;
 
     /** @brief Active UnitsJob instances keyed by toolchain child index. */
-    jam::HashMap<int, std::unique_ptr<UnitsJob>> unitsJobs;
-
-    /** @brief Queued replacement UnitsJob instances keyed by toolchain child index. */
-    jam::HashMap<int, std::unique_ptr<UnitsJob>> nextUnitsJobs;
+    jam::ThreadPoolJobs<UnitsJob> unitsJobs;
 
     /** @brief Thread pool owned by this processor when no shared pool is injected. */
     std::shared_ptr<juce::ThreadPool> ownedPool;

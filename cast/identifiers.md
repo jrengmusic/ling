@@ -52,7 +52,6 @@
 | @id  | getFiles             | `getFiles`             |             |
 | @id  | goToDefinition       | `goToDefinition`       |             |
 | @id  | goToImplementation   | `goToImplementation`   |             |
-| @id  | hash                 | `hash`                 |             |
 | @id  | help                 | `help`                 |             |
 | @id  | hover                | `hover`                |             |
 | @id  | hovers               | `hovers`               |             |

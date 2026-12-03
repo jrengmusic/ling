@@ -10,6 +10,7 @@ Manifest::Manifest (LINGModel& newModel)
 Manifest::~Manifest()
 {
     model.removeListener (this);
+    manifestJobs.removeAllJobs (pool);
 }
 
 void Manifest::valueTreePropertyChanged (juce::ValueTree& tree, const juce::Identifier& property)
@@ -82,28 +83,7 @@ static jam::Strings getPatchFiles (const juce::File& userModules)
 
 void Manifest::addJob()
 {
-    static constexpr int noWait { 0 };
-
-    auto newJob { std::make_unique<ManifestJob> (*this, model.state[Id::manifest].toString(), model.state[Id::toolchainArgument].toString()) };
-
-    if (job != nullptr)
-    {
-        if (pool.removeJob (job.get(), true, noWait))
-        {
-            nextJob.reset();
-            job = std::move (newJob);
-            pool.addJob (job.get(), false);
-        }
-        else
-        {
-            nextJob = std::move (newJob);
-        }
-    }
-    else
-    {
-        job = std::move (newJob);
-        pool.addJob (job.get(), false);
-    }
+    manifestJobs.setJob (pool, manifestRow, std::make_unique<ManifestJob> (*this, model.state[Id::manifest].toString(), model.state[Id::toolchainArgument].toString()));
 }
 
 Manifest::ManifestJob::ManifestJob (Manifest& ownerToUse, const juce::String& manifestPathToUse, const juce::String& toolchainArgumentToUse)
@@ -151,18 +131,15 @@ juce::ThreadPoolJob::JobStatus Manifest::ManifestJob::runJob()
 
 void Manifest::handleAsyncUpdate()
 {
-    static constexpr int waitForJob { -1 };
-
-    if (job != nullptr and job->isFinished.load (std::memory_order_acquire))
+    for (const auto row : manifestJobs.getFinishedRows())
     {
-        if (nextJob == nullptr)
-            setToolchain (job->toolchain, job->roots, job->timeout, job->threads, job->coalesce);
+        if (not manifestJobs.hasNextJob (row))
+        {
+            const auto& job { manifestJobs.getJob (row) };
+            setToolchain (job.toolchain, job.roots, job.timeout, job.threads, job.coalesce);
+        }
 
-        pool.removeJob (job.get(), true, waitForJob);
-        job = std::move (nextJob);
-
-        if (job != nullptr)
-            pool.addJob (job.get(), false);
+        manifestJobs.removeJob (pool, row);
     }
 }
 

@@ -331,6 +331,8 @@ namespace Chars
     static constexpr const char* const byteOrderMark          { "\xef\xbb\xbf" };
     static constexpr const char* const triangleDown           { "\xe2\x96\xbe" };
     static constexpr const char* const triangleRight          { "\xe2\x96\xb8" };
+    static constexpr const char* const triangleUp             { "\xe2\x96\xb4" };
+    static constexpr const char* const triangleLeft           { "\xe2\x97\x82" };
     static constexpr const char* const carriageReturnNewline  { "\r\n" };
     static constexpr const char* const cdataClose             { "]]>" };
     static constexpr const char* const cdataOpen              { "<![CDATA[" };

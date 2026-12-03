@@ -117,6 +117,18 @@ void Relay::start()
     jassert (isOpen);
     juce::ignoreUnused (isOpen);
 }
+void Relay::connectionLost()
+{
+    if (isSessionActive())
+    {
+        juce::ValueTree connection { jam::Format::toType (Id::connection) };
+
+        connection.setProperty (Id::positionEncoding, messages[Id::positionEncoding], nullptr);
+        requests.addChild (connection, 0, nullptr);
+    }
+
+    reconnect();
+}
 
 void Relay::messageReceived (const juce::MemoryBlock& reply)
 {

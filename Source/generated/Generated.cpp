@@ -60,7 +60,6 @@ namespace Id
     const juce::Identifier getFiles             { juce::String::fromUTF8 ("getFiles") };
     const juce::Identifier goToDefinition       { juce::String::fromUTF8 ("goToDefinition") };
     const juce::Identifier goToImplementation   { juce::String::fromUTF8 ("goToImplementation") };
-    const juce::Identifier hash                 { juce::String::fromUTF8 ("hash") };
     const juce::Identifier help                 { juce::String::fromUTF8 ("help") };
     const juce::Identifier hover                { juce::String::fromUTF8 ("hover") };
     const juce::Identifier hovers               { juce::String::fromUTF8 ("hovers") };

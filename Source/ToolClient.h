@@ -73,6 +73,18 @@ private:
     void valueTreePropertyChanged (juce::ValueTree& tree, const juce::Identifier& property) override;
 
     /**
+     * @brief Fails in-flight MCP requests and reconnects to the daemon without closing the MCP stdio pipe.
+     */
+    void connectionLost() override;
+
+    /**
+     * @brief Tracks an identified request as in-flight before forwarding it to the daemon.
+     *
+     * @param row  The request or cancel row to send.
+     */
+    void sendRequest (const juce::ValueTree& row) override;
+
+    /**
      * @brief Sends an `isError: true` tool error when @p row is an identified request, then removes @p row.
      *
      * Formats the error text from @c text::Diagnostics::failNoDaemon and @c manifestFile
@@ -84,6 +96,9 @@ private:
 
     /** @brief The MCP server that receives each result and tool error of this client. */
     jam::ModelContextServer& server;
+
+    /** @brief Request identifiers currently awaiting a daemon reply. */
+    jam::HashSet<std::string> pendingRequests;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ToolClient)
 };

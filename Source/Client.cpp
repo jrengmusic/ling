@@ -78,6 +78,12 @@ void Client::connectionLost()
     juce::JUCEApplicationBase::quit();
 }
 
+void Client::reconnect()
+{
+    watcher.addListener (this);
+    start();
+}
+
 void Client::connectionMade()
 {
     juce::ValueTree connection { jam::Format::toType (Id::connection) };

@@ -44,6 +44,11 @@ public:
 
 private:
     /**
+     * @brief Prepends active position encoding if initialized and reconnects to the daemon without closing the LSP stdio pipe.
+     */
+    void connectionLost() override;
+
+    /**
      * @brief Writes a daemon reply to the standard output as one frame.
      *
      * @param reply  The reply bytes. They form the body of the frame.

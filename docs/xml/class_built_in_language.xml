@@ -27,8 +27,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="241" column="26" bodyfile="BuiltInLanguage.h" bodystart="241" bodyend="241"/>
-        <referencedby refid="class_built_in_language_1a2c9129f7d2681f60bbf7caa35f039a5b" compoundref="_built_in_language_8h" startline="180" endline="183">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getSemanticModifiers</referencedby>
+        <location file="Source/BuiltInLanguage.h" line="241" column="26" bodyfile="Source/BuiltInLanguage.h" bodystart="241" bodyend="241"/>
       </memberdef>
       <memberdef kind="variable" id="class_built_in_language_1a2e9a4db2c617a56b1a64368389ae7b45" prot="private" static="yes" constexpr="yes" mutable="no">
         <type>int</type>
@@ -44,13 +43,12 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="242" column="26" bodyfile="BuiltInLanguage.h" bodystart="242" bodyend="242"/>
-        <referencedby refid="class_built_in_language_1ae95ee532859c01b62bc306f962b92a51" compoundref="_built_in_language_8h" startline="385" endline="400">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addOutline</referencedby>
+        <location file="Source/BuiltInLanguage.h" line="242" column="26" bodyfile="Source/BuiltInLanguage.h" bodystart="242" bodyend="242"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-attrib">
       <memberdef kind="variable" id="class_built_in_language_1ae26f80b21d62c5b223e44557fa40e26f" prot="private" static="no" mutable="no">
-        <type>const <ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref></type>
+        <type>const juce::String</type>
         <definition>const juce::String BuiltInLanguage&lt; Elements, TokenTypes &gt;::extension</definition>
         <argsstring></argsstring>
         <name>extension</name>
@@ -62,9 +60,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="244" column="24" bodyfile="BuiltInLanguage.h" bodystart="244" bodyend="-1"/>
-        <referencedby refid="class_built_in_language_1a44546630431ac2c9165064d4a2ff84d3" compoundref="_built_in_language_8h" startline="253" endline="268">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addUnits</referencedby>
-        <referencedby refid="class_built_in_language_1a0ae6244ea1331d0689d8fa7bc89b2a83" compoundref="_built_in_language_8h" startline="27" endline="27">BuiltInLanguage&lt; Elements, TokenTypes &gt;::BuiltInLanguage</referencedby>
+        <location file="Source/BuiltInLanguage.h" line="244" column="24" bodyfile="Source/BuiltInLanguage.h" bodystart="244" bodyend="-1"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
@@ -75,7 +71,7 @@
         <name>BuiltInLanguage</name>
         <qualifiedname>BuiltInLanguage::BuiltInLanguage</qualifiedname>
         <param>
-          <type>const <ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref> &amp;</type>
+          <type>const juce::String &amp;</type>
           <declname>extensionToUse</declname>
         </param>
         <briefdescription>
@@ -95,11 +91,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="27" column="14" bodyfile="BuiltInLanguage.h" bodystart="27" bodyend="27"/>
-        <references refid="class_built_in_language_1ae26f80b21d62c5b223e44557fa40e26f" compoundref="_built_in_language_8h" startline="244">BuiltInLanguage&lt; Elements, TokenTypes &gt;::extension</references>
+        <location file="Source/BuiltInLanguage.h" line="27" column="14" bodyfile="Source/BuiltInLanguage.h" bodystart="27" bodyend="27"/>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1abb7f2d4981fc084fe3f21e6267a94f7b" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
-        <type><ref refid="classjuce_1_1Result" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::Result</ref></type>
+        <type>juce::Result</type>
         <definition>juce::Result BuiltInLanguage&lt; Elements, TokenTypes &gt;::isValid</definition>
         <argsstring>(std::string_view) const override</argsstring>
         <name>isValid</name>
@@ -112,15 +107,13 @@
 <para>Returns a parse failure result because built-in languages validate during <ref refid="class_language_1aa23f1df5cd018950d06f9b0ddf1c2e23" kindref="member">parse()</ref>. </para>
         </briefdescription>
         <detaileddescription>
-<para><simplesect kind="return"><para>Failed <ref refid="classjuce_1_1Result" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::Result</ref> carrying <ref refid="structtext_1_1_diagnostics_1a592e63682b3f319b9d9e68c575b81486" kindref="member">text::Diagnostics::failLanguageParse</ref>. </para>
+<para><simplesect kind="return"><para>Failed juce::Result carrying text::Diagnostics::failLanguageParse. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="34" column="18" bodyfile="BuiltInLanguage.h" bodystart="34" bodyend="37"/>
-        <references refid="classjuce_1_1Result_1a27205a4dc7a973aebd1976270867be80">juce::Result::fail</references>
-        <references refid="structtext_1_1_diagnostics_1a592e63682b3f319b9d9e68c575b81486" compoundref="_text_8h" startline="44" endline="44">text::Diagnostics::failLanguageParse</references>
+        <location file="Source/BuiltInLanguage.h" line="34" column="18" bodyfile="Source/BuiltInLanguage.h" bodystart="34" bodyend="37"/>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1a1655e858f06b9f31966dd473b2cf4294" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
         <type>int</type>
@@ -148,7 +141,7 @@
           <type>int</type>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1LanguageCallbacks" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks</ref> &amp;</type>
+          <type>const jam::LanguageCallbacks &amp;</type>
         </param>
         <briefdescription>
 <para>No-op because built-in languages build symbols inline from <ref refid="class_language_1aa23f1df5cd018950d06f9b0ddf1c2e23" kindref="member">parse()</ref> rather than an index pass. </para>
@@ -160,7 +153,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="44" column="9" bodyfile="BuiltInLanguage.h" bodystart="44" bodyend="47"/>
+        <location file="Source/BuiltInLanguage.h" line="44" column="9" bodyfile="Source/BuiltInLanguage.h" bodystart="44" bodyend="47"/>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1a2a9dee54dbdf570fe2538a151ccd32ac" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
         <type>bool</type>
@@ -179,7 +172,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="54" column="10" bodyfile="BuiltInLanguage.h" bodystart="54" bodyend="57"/>
+        <location file="Source/BuiltInLanguage.h" line="54" column="10" bodyfile="Source/BuiltInLanguage.h" bodystart="54" bodyend="57"/>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1a3e18e6431f523f96cefd64c9b562b507" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
         <type>int</type>
@@ -208,7 +201,7 @@
           <type>const char *</type>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1LanguageCallbacks" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks</ref> &amp;</type>
+          <type>const jam::LanguageCallbacks &amp;</type>
           <declname>callbacks</declname>
         </param>
         <briefdescription>
@@ -262,35 +255,29 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="69" column="9" bodyfile="BuiltInLanguage.h" bodystart="69" bodyend="84"/>
-        <references refid="class_built_in_language_1a3e18e6431f523f96cefd64c9b562b507" compoundref="_built_in_language_8h" startline="69" endline="84">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addUnits</references>
-        <references refid="namespaceId_1a205f65ce28a57fee4f8312f071e67b11" compoundref="_generated_8cpp" startline="29" endline="29">Id::binary</references>
-        <references refid="classjuce_1_1String_1ae26e2af88f5237fd0b23de58cb168223">juce::String::fromUTF8</references>
-        <references refid="namespaceId_1a82a6625e4945f97d04c60b7676a6eb91" compoundref="_generated_8cpp" startline="79" endline="79">Id::layoutGlob</references>
-        <references refid="namespaceId_1ad0f235a1d46f27519fd2402d4a6b1e92" compoundref="_generated_8cpp" startline="118" endline="118">Id::sourceGlob</references>
-        <referencedby refid="class_built_in_language_1a3e18e6431f523f96cefd64c9b562b507" compoundref="_built_in_language_8h" startline="69" endline="84">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addUnits</referencedby>
+        <location file="Source/BuiltInLanguage.h" line="69" column="9" bodyfile="Source/BuiltInLanguage.h" bodystart="69" bodyend="84"/>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1ab9171cafdadc32ff128bcab36156b625" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
-        <type><ref refid="classjam_1_1Strings" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Strings</ref></type>
+        <type>jam::Strings</type>
         <definition>jam::Strings BuiltInLanguage&lt; Elements, TokenTypes &gt;::getCounterparts</definition>
         <argsstring>(const juce::String &amp;) const override</argsstring>
         <name>getCounterparts</name>
         <qualifiedname>BuiltInLanguage::getCounterparts</qualifiedname>
         <reimplements refid="class_language_1a2108f1f96098f267d4cc1c2f6726a600">getCounterparts</reimplements>
         <param>
-          <type>const <ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref> &amp;</type>
+          <type>const juce::String &amp;</type>
         </param>
         <briefdescription>
-<para>Returns an empty <ref refid="classjam_1_1Strings" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Strings</ref> list because built-in languages have no counterpart extensions. </para>
+<para>Returns an empty jam::Strings list because built-in languages have no counterpart extensions. </para>
         </briefdescription>
         <detaileddescription>
-<para><simplesect kind="return"><para>Empty <ref refid="classjam_1_1Strings" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Strings</ref>. </para>
+<para><simplesect kind="return"><para>Empty jam::Strings. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="91" column="18" bodyfile="BuiltInLanguage.h" bodystart="91" bodyend="94"/>
+        <location file="Source/BuiltInLanguage.h" line="91" column="18" bodyfile="Source/BuiltInLanguage.h" bodystart="91" bodyend="94"/>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1a496cd39d0c2ab8fd1626a6454a3bc714" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
         <type>std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt;</type>
@@ -300,24 +287,24 @@
         <qualifiedname>BuiltInLanguage::getSymbols</qualifiedname>
         <reimplements refid="class_language_1a0d17de8eed2a3cf897188084fc2e9ad7">getSymbols</reimplements>
         <param>
-          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <type>const jam::Document &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const <ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref> &amp;</type>
+          <type>const juce::String &amp;</type>
           <declname>path</declname>
         </param>
         <briefdescription>
 <para>Builds an in-memory <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> from <computeroutput>document</computeroutput> by collecting records and outlines. </para>
         </briefdescription>
         <detaileddescription>
-<para>Walks the AST into a <ref refid="class_symbol_document_1_1_builder" kindref="compound">SymbolDocument::Builder</ref>, appends declaration elements into a <ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>, and constructs nested outline entries with parent links.</para>
+<para>Walks the AST into a <ref refid="class_symbol_document_1_1_builder" kindref="compound">SymbolDocument::Builder</ref>, appends declaration elements into a jam::Array, and constructs nested outline entries with parent links.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Parsed <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> to index. </para>
+<para>Parsed jam::Document to index. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -335,15 +322,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="106" column="21" bodyfile="BuiltInLanguage.h" bodystart="106" bodyend="125"/>
-        <references refid="class_built_in_language_1a0ba607b3f35632693f7506f09beb96c0" compoundref="_built_in_language_8h" startline="365" endline="374">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addOutlines</references>
-        <references refid="class_built_in_language_1aa10d62c0ee79fbb2a93559083440b7c1" compoundref="_built_in_language_8h" startline="326" endline="355">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addRecords</references>
-        <references refid="class_symbol_document_1_1_builder_1ad1a1d53b04b41676ac3ae2f57f7a0ee8" compoundref="_symbol_document_8cpp" startline="446" endline="449">SymbolDocument::Builder::buildInMemory</references>
-        <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560a312e669975fd2c712a8ae31e760279d8">jam::LanguageRole::declaration</references>
-        <references refid="class_symbol_document_1_1_builder_1a69dbcd989fa1c2b7d521101c268ed9cb" compoundref="_symbol_document_8cpp" startline="108" endline="129">SymbolDocument::Builder::getOrCreateFile</references>
-        <references refid="classjam_1_1Strings_1adfb32d159be94dc4a4004c50be876e3c">jam::Strings::getView</references>
-        <references refid="class_built_in_language_1aa221b4be556c9066437170b575592d4e" compoundref="_built_in_language_8h" startline="134" endline="146">BuiltInLanguage&lt; Elements, TokenTypes &gt;::hasRole</references>
-        <referencedby refid="class_built_in_language_1a6a79e4a7a37067b17146992e88430a4c" compoundref="_built_in_language_8h" startline="203" endline="211">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getParsed</referencedby>
+        <location file="Source/BuiltInLanguage.h" line="106" column="21" bodyfile="Source/BuiltInLanguage.h" bodystart="106" bodyend="125"/>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1aa221b4be556c9066437170b575592d4e" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
         <type>bool</type>
@@ -353,7 +332,7 @@
         <qualifiedname>BuiltInLanguage::hasRole</qualifiedname>
         <reimplements refid="class_language_1aba611040df762266ca041ca011ec57e2">hasRole</reimplements>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const jam::Document::Element &amp;</type>
           <declname>element</declname>
         </param>
         <param>
@@ -377,7 +356,7 @@
 <parametername>role</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Bitmask of <ref refid="structjam_1_1LanguageRole" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageRole</ref> flags to test. </para>
+<para>Bitmask of jam::LanguageRole flags to test. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -387,11 +366,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="134" column="10" bodyfile="BuiltInLanguage.h" bodystart="134" bodyend="146"/>
-        <references refid="class_built_in_language_1ace52a9601451c2bf4531db93a34fb7b5" compoundref="_built_in_language_8h" startline="275" endline="279">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getElements</references>
-        <references refid="class_built_in_language_1ab43398b9a1f03d1c23a0397af02e171b" compoundref="_built_in_language_8h" startline="287" endline="290">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getKey</references>
-        <references refid="class_built_in_language_1a0e7a479e443e6d871735613f00a87d9f" compoundref="_built_in_language_8h" startline="309" endline="312">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getLastTokenIndex</references>
-        <referencedby refid="class_built_in_language_1a496cd39d0c2ab8fd1626a6454a3bc714" compoundref="_built_in_language_8h" startline="106" endline="125">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getSymbols</referencedby>
+        <location file="Source/BuiltInLanguage.h" line="134" column="10" bodyfile="Source/BuiltInLanguage.h" bodystart="134" bodyend="146"/>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1afaa4de8cb0889d305a658a8171d654a5" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
         <type>int</type>
@@ -401,7 +376,7 @@
         <qualifiedname>BuiltInLanguage::getSymbolType</qualifiedname>
         <reimplements refid="class_language_1a44c383aa2124008873c41b9d2d9a8861">getSymbolType</reimplements>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const jam::Document::Element &amp;</type>
           <declname>element</declname>
         </param>
         <briefdescription>
@@ -423,11 +398,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="154" column="9" bodyfile="BuiltInLanguage.h" bodystart="154" bodyend="160"/>
-        <references refid="class_built_in_language_1ace52a9601451c2bf4531db93a34fb7b5" compoundref="_built_in_language_8h" startline="275" endline="279">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getElements</references>
-        <references refid="class_built_in_language_1ab43398b9a1f03d1c23a0397af02e171b" compoundref="_built_in_language_8h" startline="287" endline="290">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getKey</references>
-        <references refid="class_built_in_language_1a0e7a479e443e6d871735613f00a87d9f" compoundref="_built_in_language_8h" startline="309" endline="312">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getLastTokenIndex</references>
-        <referencedby refid="class_built_in_language_1ae95ee532859c01b62bc306f962b92a51" compoundref="_built_in_language_8h" startline="385" endline="400">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addOutline</referencedby>
+        <location file="Source/BuiltInLanguage.h" line="154" column="9" bodyfile="Source/BuiltInLanguage.h" bodystart="154" bodyend="160"/>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1ace5ea3608cde10f16f46dba9dfca664d" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
         <type>int</type>
@@ -441,7 +412,7 @@
           <declname>tokenType</declname>
         </param>
         <briefdescription>
-<para>Maps a grammar <computeroutput>tokenType</computeroutput> via TokenTypes to its index in <ref refid="class_legend_1aaa72d339f7385c6cf4462cb6f6c2294b" kindref="member">Legend::getTypes()</ref>. </para>
+<para>Maps a grammar <computeroutput>tokenType</computeroutput> via TokenTypes to its index in <ref refid="class_legend_1aac2c419a4be87381ab6629282773b8a5" kindref="member">Legend::getTypes()</ref>. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -459,8 +430,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="168" column="9" bodyfile="BuiltInLanguage.h" bodystart="168" bodyend="173"/>
-        <references refid="class_legend_1a7b1ca4dddab9afa479bdb78cac0082d0" compoundref="_legend_8cpp" startline="24" endline="27">Legend::getTypeIndex</references>
+        <location file="Source/BuiltInLanguage.h" line="168" column="9" bodyfile="Source/BuiltInLanguage.h" bodystart="168" bodyend="173"/>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1a2c9129f7d2681f60bbf7caa35f039a5b" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
         <type>int</type>
@@ -482,8 +452,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="180" column="9" bodyfile="BuiltInLanguage.h" bodystart="180" bodyend="183"/>
-        <references refid="class_built_in_language_1ab6da376e318c89f3f2d42d52f1b7c9ae" compoundref="_built_in_language_8h" startline="241" endline="241">BuiltInLanguage&lt; Elements, TokenTypes &gt;::noModifiers</references>
+        <location file="Source/BuiltInLanguage.h" line="180" column="9" bodyfile="Source/BuiltInLanguage.h" bodystart="180" bodyend="183"/>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1a4333998289e0e9b21c0b422118f4a2f9" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
         <type>int</type>
@@ -499,29 +468,28 @@
 <para>Returns the default Text completion item kind for built-in grammars. </para>
         </briefdescription>
         <detaileddescription>
-<para><simplesect kind="return"><para><ref refid="structlsp_1_1_completion_item_type_1ab9bec8d0ab8232f659ebf8a4d13e49a6" kindref="member">lsp::CompletionItemType::Text</ref>. </para>
+<para><simplesect kind="return"><para>lsp::CompletionItemType::Text. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="190" column="9" bodyfile="BuiltInLanguage.h" bodystart="190" bodyend="193"/>
-        <references refid="structlsp_1_1_completion_item_type_1ab9bec8d0ab8232f659ebf8a4d13e49a6" compoundref="_lsp_8h" startline="204" endline="204">lsp::CompletionItemType::Text</references>
+        <location file="Source/BuiltInLanguage.h" line="190" column="9" bodyfile="Source/BuiltInLanguage.h" bodystart="190" bodyend="193"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="protected-func">
       <memberdef kind="function" id="class_built_in_language_1a6a79e4a7a37067b17146992e88430a4c" prot="protected" static="no" const="yes" explicit="no" inline="yes" virt="non-virtual">
-        <type>std::pair&lt; std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;, std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt; &gt;</type>
+        <type>std::pair&lt; std::unique_ptr&lt; jam::Document &gt;, std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt; &gt;</type>
         <definition>std::pair&lt; std::unique_ptr&lt; jam::Document &gt;, std::unique_ptr&lt; SymbolDocument &gt; &gt; BuiltInLanguage&lt; Elements, TokenTypes &gt;::getParsed</definition>
         <argsstring>(std::unique_ptr&lt; jam::Document &gt; document, const juce::String &amp;path) const</argsstring>
         <name>getParsed</name>
         <qualifiedname>BuiltInLanguage::getParsed</qualifiedname>
         <param>
-          <type>std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;</type>
+          <type>std::unique_ptr&lt; jam::Document &gt;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const <ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref> &amp;</type>
+          <type>const juce::String &amp;</type>
           <declname>path</declname>
         </param>
         <briefdescription>
@@ -533,7 +501,7 @@
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Parsed <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref>, or nullptr on parse failure. </para>
+<para>Parsed jam::Document, or nullptr on parse failure. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -551,11 +519,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="203" column="15" bodyfile="BuiltInLanguage.h" bodystart="203" bodyend="211"/>
-        <references refid="class_built_in_language_1a496cd39d0c2ab8fd1626a6454a3bc714" compoundref="_built_in_language_8h" startline="106" endline="125">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getSymbols</references>
+        <location file="Source/BuiltInLanguage.h" line="203" column="15" bodyfile="Source/BuiltInLanguage.h" bodystart="203" bodyend="211"/>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1a28bcb8d7e1d8d47ec696b7feab03c529" prot="protected" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
-        <type><ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref></type>
+        <type>juce::int64</type>
         <definition>virtual juce::int64 BuiltInLanguage&lt; Elements, TokenTypes &gt;::getSymbol</definition>
         <argsstring>(const juce::File &amp;file, std::string_view name, int) const</argsstring>
         <name>getSymbol</name>
@@ -563,7 +530,7 @@
         <reimplementedby refid="class_html_language_1ac7c1227b4222520fa44efc829884cd59">getSymbol</reimplementedby>
         <reimplementedby refid="class_markdown_language_1a195362b067143bffd65c3e3adc81f9dc">getSymbol</reimplementedby>
         <param>
-          <type>const <ref refid="classjuce_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::File</ref> &amp;</type>
+          <type>const juce::File &amp;</type>
           <declname>file</declname>
         </param>
         <param>
@@ -600,22 +567,18 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="220" column="25" bodyfile="BuiltInLanguage.h" bodystart="220" bodyend="223"/>
-        <references refid="class_built_in_language_1a554a0a4d4b5ab2d93603ddd8a43b2c61" compoundref="_built_in_language_8h" startline="232" endline="238">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getSymbolHash</references>
-        <referencedby refid="class_built_in_language_1aa10d62c0ee79fbb2a93559083440b7c1" compoundref="_built_in_language_8h" startline="326" endline="355">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addRecords</referencedby>
-        <referencedby refid="class_html_language_1ac7c1227b4222520fa44efc829884cd59" compoundref="_html_language_8cpp" startline="13" endline="27">HtmlLanguage::getSymbol</referencedby>
-        <referencedby refid="class_markdown_language_1a195362b067143bffd65c3e3adc81f9dc" compoundref="_markdown_language_8cpp" startline="13" endline="27">MarkdownLanguage::getSymbol</referencedby>
+        <location file="Source/BuiltInLanguage.h" line="220" column="25" bodyfile="Source/BuiltInLanguage.h" bodystart="220" bodyend="223"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="protected-static-func">
       <memberdef kind="function" id="class_built_in_language_1a554a0a4d4b5ab2d93603ddd8a43b2c61" prot="protected" static="yes" const="no" explicit="no" inline="yes" virt="non-virtual">
-        <type><ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref></type>
+        <type>juce::int64</type>
         <definition>static juce::int64 BuiltInLanguage&lt; Elements, TokenTypes &gt;::getSymbolHash</definition>
         <argsstring>(const juce::File &amp;file, std::string_view anchor)</argsstring>
         <name>getSymbolHash</name>
         <qualifiedname>BuiltInLanguage::getSymbolHash</qualifiedname>
         <param>
-          <type>const <ref refid="classjuce_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::File</ref> &amp;</type>
+          <type>const juce::File &amp;</type>
           <declname>file</declname>
         </param>
         <param>
@@ -639,7 +602,7 @@
 <parametername>anchor</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Anchor or identifier text normalized with <ref refid="structjam_1_1Format_1a75c62fa3f9db98ba096b0c6d34729f4b" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Format::toValidID</ref>. </para>
+<para>Anchor or identifier text normalized with jam::Format::toValidID. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -649,12 +612,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="232" column="24" bodyfile="BuiltInLanguage.h" bodystart="232" bodyend="238"/>
-        <references refid="structjam_1_1Wyhash_1a7fa8db19e86572da868364ec6491242e">jam::Wyhash::fold</references>
-        <references refid="classjam_1_1Strings_1aca02ec79e3d857bca6f9647dce6415fc">jam::Strings::fromView</references>
-        <references refid="structjam_1_1Wyhash_1a1c7777b76b75b7cab9dc4c9eaedec2bc">jam::Wyhash::hashBytes</references>
-        <references refid="structjam_1_1Format_1a75c62fa3f9db98ba096b0c6d34729f4b">jam::Format::toValidID</references>
-        <referencedby refid="class_built_in_language_1a28bcb8d7e1d8d47ec696b7feab03c529" compoundref="_built_in_language_8h" startline="220" endline="223">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getSymbol</referencedby>
+        <location file="Source/BuiltInLanguage.h" line="232" column="24" bodyfile="Source/BuiltInLanguage.h" bodystart="232" bodyend="238"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-func">
@@ -665,7 +623,7 @@
         <name>addUnits</name>
         <qualifiedname>BuiltInLanguage::addUnits</qualifiedname>
         <param>
-          <type>const <ref refid="classjuce_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::File</ref> &amp;</type>
+          <type>const juce::File &amp;</type>
           <declname>wildcard</declname>
         </param>
         <param>
@@ -673,11 +631,11 @@
           <declname>directory</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1LanguageCallbacks" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks</ref> &amp;</type>
+          <type>const jam::LanguageCallbacks &amp;</type>
           <declname>callbacks</declname>
         </param>
         <briefdescription>
-<para>Collects files matching <computeroutput>wildcard</computeroutput> into sorted <ref refid="classjam_1_1Strings" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Strings</ref> and registers each unit. </para>
+<para>Collects files matching <computeroutput>wildcard</computeroutput> into sorted jam::Strings and registers each unit. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -709,19 +667,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="253" column="10" bodyfile="BuiltInLanguage.h" bodystart="253" bodyend="268"/>
-        <references refid="classjam_1_1Strings_1a9223c1bf16916a52b122ae7e9d871f50">jam::Strings::add</references>
-        <references refid="structjam_1_1LanguageCallbacks_1ac2a0758d079dd05c5dd681a57c49d597">jam::LanguageCallbacks::addUnit</references>
-        <references refid="classjuce_1_1String_1ae9c98d84e716c102f00330b3f1ccd4be">juce::String::compare</references>
-        <references refid="structjam_1_1LanguageCallbacks_1ac2ebcf8835a0e765986ca8672d8bec73">jam::LanguageCallbacks::context</references>
-        <references refid="class_built_in_language_1ae26f80b21d62c5b223e44557fa40e26f" compoundref="_built_in_language_8h" startline="244">BuiltInLanguage&lt; Elements, TokenTypes &gt;::extension</references>
-        <references refid="classjuce_1_1File_1a186bee442ee37ba51a3975f1253a1d00">juce::File::findChildFiles</references>
-        <references refid="classjuce_1_1File_1a7f2a6dd2500753c44eaa5febc68fe435afcc07481192152404da0e5e807a697bd">juce::File::findFiles</references>
-        <references refid="classjuce_1_1File_1a2ddaa0281a3af3022c970199950e312e">juce::File::getFileExtension</references>
-        <references refid="classjuce_1_1File_1a5309789281ea7721eb832d21da99708f">juce::File::getFileName</references>
-        <references refid="classjuce_1_1File_1ab6bec65fbcf19ce10e38cf9d1015770d">juce::File::getParentDirectory</references>
-        <references refid="classjam_1_1Strings_1ab0c928245655856ffbacc8b4d6ea5a33">jam::Strings::sort</references>
-        <references refid="classjuce_1_1String_1abdadcd93345db39575b8b40b7e96e987">juce::String::substring</references>
+        <location file="Source/BuiltInLanguage.h" line="253" column="10" bodyfile="Source/BuiltInLanguage.h" bodystart="253" bodyend="268"/>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1aa10d62c0ee79fbb2a93559083440b7c1" prot="private" static="no" const="yes" explicit="no" inline="yes" virt="non-virtual">
         <type>void</type>
@@ -738,15 +684,15 @@
           <declname>fileIndex</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <type>const jam::Document &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const jam::Document::Element &amp;</type>
           <declname>element</declname>
         </param>
         <param>
-          <type>const <ref refid="classjuce_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::File</ref> &amp;</type>
+          <type>const juce::File &amp;</type>
           <declname>source</declname>
         </param>
         <briefdescription>
@@ -775,7 +721,7 @@
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Parsed <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> owning <computeroutput>element</computeroutput>. </para>
+<para>Parsed jam::Document owning <computeroutput>element</computeroutput>. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -799,17 +745,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="326" column="10" bodyfile="BuiltInLanguage.h" bodystart="326" bodyend="355"/>
-        <references refid="class_symbol_document_1_1_builder_1ac4353fd209e4a4a8a4932ea36215fda7" compoundref="_symbol_document_8cpp" startline="131" endline="151">SymbolDocument::Builder::addSymbol</references>
-        <references refid="structjam_1_1Document_1ab310233c0713dd798d14927d6bb3e35f">jam::Document::getColumnNumber</references>
-        <references refid="class_built_in_language_1ace52a9601451c2bf4531db93a34fb7b5" compoundref="_built_in_language_8h" startline="275" endline="279">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getElements</references>
-        <references refid="class_built_in_language_1ab43398b9a1f03d1c23a0397af02e171b" compoundref="_built_in_language_8h" startline="287" endline="290">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getKey</references>
-        <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
-        <references refid="class_built_in_language_1a28bcb8d7e1d8d47ec696b7feab03c529" compoundref="_built_in_language_8h" startline="220" endline="223">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getSymbol</references>
-        <references refid="structjam_1_1Document_1a87bb9275594c8b0da70139d14782597d">jam::Document::getView</references>
-        <references refid="namespaceId_1a8bfd7b9bf69d5c6ed89037211840e06e">Id::nameTokens</references>
-        <references refid="structjam_1_1LanguageCallbacks_1a41f0bf20e8cafe5a5f3e02c8be9355b4">jam::LanguageCallbacks::noHover</references>
-        <referencedby refid="class_built_in_language_1a496cd39d0c2ab8fd1626a6454a3bc714" compoundref="_built_in_language_8h" startline="106" endline="125">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getSymbols</referencedby>
+        <location file="Source/BuiltInLanguage.h" line="326" column="10" bodyfile="Source/BuiltInLanguage.h" bodystart="326" bodyend="355"/>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1a0ba607b3f35632693f7506f09beb96c0" prot="private" static="no" const="yes" explicit="no" inline="yes" virt="non-virtual">
         <type>void</type>
@@ -826,11 +762,11 @@
           <declname>fileIndex</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <type>const jam::Document &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const <ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> * &gt; &amp;</type>
+          <type>const jam::Array&lt; const jam::Document::Element * &gt; &amp;</type>
           <declname>declarations</declname>
         </param>
         <briefdescription>
@@ -858,7 +794,7 @@
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Parsed <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> owning <computeroutput>declarations</computeroutput>. </para>
+<para>Parsed jam::Document owning <computeroutput>declarations</computeroutput>. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -874,10 +810,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="365" column="10" bodyfile="BuiltInLanguage.h" bodystart="365" bodyend="374"/>
-        <references refid="class_built_in_language_1ae95ee532859c01b62bc306f962b92a51" compoundref="_built_in_language_8h" startline="385" endline="400">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addOutline</references>
-        <references refid="classjam_1_1HashMap_1af3ef015438ac55ee2401cb66441ae4f5">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::try_emplace</references>
-        <referencedby refid="class_built_in_language_1a496cd39d0c2ab8fd1626a6454a3bc714" compoundref="_built_in_language_8h" startline="106" endline="125">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getSymbols</referencedby>
+        <location file="Source/BuiltInLanguage.h" line="365" column="10" bodyfile="Source/BuiltInLanguage.h" bodystart="365" bodyend="374"/>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1ae95ee532859c01b62bc306f962b92a51" prot="private" static="no" const="yes" explicit="no" inline="yes" virt="non-virtual">
         <type>void</type>
@@ -894,15 +827,15 @@
           <declname>fileIndex</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <type>const jam::Document &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const jam::Document::Element &amp;</type>
           <declname>element</declname>
         </param>
         <param>
-          <type>const <ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> *, int &gt; &amp;</type>
+          <type>const jam::HashMap&lt; const jam::Document::Element *, int &gt; &amp;</type>
           <declname>declarationIndices</declname>
         </param>
         <briefdescription>
@@ -930,7 +863,7 @@
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Parsed <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> owning <computeroutput>element</computeroutput>. </para>
+<para>Parsed jam::Document owning <computeroutput>element</computeroutput>. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -954,16 +887,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="385" column="10" bodyfile="BuiltInLanguage.h" bodystart="385" bodyend="400"/>
-        <references refid="class_symbol_document_1_1_builder_1a480e5fb8d4dad25e3617ae5fc627e01c" compoundref="_symbol_document_8cpp" startline="206" endline="223">SymbolDocument::Builder::addOutline</references>
-        <references refid="structjam_1_1Document_1ab310233c0713dd798d14927d6bb3e35f">jam::Document::getColumnNumber</references>
-        <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
-        <references refid="class_built_in_language_1a3f8a34f0e97dc8ec59545d4550482232" compoundref="_built_in_language_8h" startline="409" endline="422">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getParentIndex</references>
-        <references refid="class_built_in_language_1afaa4de8cb0889d305a658a8171d654a5" compoundref="_built_in_language_8h" startline="154" endline="160">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getSymbolType</references>
-        <references refid="namespaceId_1a8bfd7b9bf69d5c6ed89037211840e06e">Id::nameTokens</references>
-        <references refid="class_built_in_language_1a2e9a4db2c617a56b1a64368389ae7b45" compoundref="_built_in_language_8h" startline="242" endline="242">BuiltInLanguage&lt; Elements, TokenTypes &gt;::noQualifierLength</references>
-        <references refid="namespaceId_1aec4170f20f580e8736befa263a18bd93">Id::range</references>
-        <referencedby refid="class_built_in_language_1a0ba607b3f35632693f7506f09beb96c0" compoundref="_built_in_language_8h" startline="365" endline="374">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addOutlines</referencedby>
+        <location file="Source/BuiltInLanguage.h" line="385" column="10" bodyfile="Source/BuiltInLanguage.h" bodystart="385" bodyend="400"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-static-func">
@@ -983,26 +907,23 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="275" column="27" bodyfile="BuiltInLanguage.h" bodystart="275" bodyend="279"/>
-        <referencedby refid="class_built_in_language_1aa10d62c0ee79fbb2a93559083440b7c1" compoundref="_built_in_language_8h" startline="326" endline="355">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addRecords</referencedby>
-        <referencedby refid="class_built_in_language_1afaa4de8cb0889d305a658a8171d654a5" compoundref="_built_in_language_8h" startline="154" endline="160">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getSymbolType</referencedby>
-        <referencedby refid="class_built_in_language_1aa221b4be556c9066437170b575592d4e" compoundref="_built_in_language_8h" startline="134" endline="146">BuiltInLanguage&lt; Elements, TokenTypes &gt;::hasRole</referencedby>
+        <location file="Source/BuiltInLanguage.h" line="275" column="27" bodyfile="Source/BuiltInLanguage.h" bodystart="275" bodyend="279"/>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1ab43398b9a1f03d1c23a0397af02e171b" prot="private" static="yes" const="no" explicit="no" inline="yes" virt="non-virtual">
-        <type><ref refid="classjuce_1_1Identifier" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::Identifier</ref></type>
+        <type>juce::Identifier</type>
         <definition>static juce::Identifier BuiltInLanguage&lt; Elements, TokenTypes &gt;::getKey</definition>
         <argsstring>(const jam::Document::Element &amp;element, int, const juce::Identifier *)</argsstring>
         <name>getKey</name>
         <qualifiedname>BuiltInLanguage::getKey</qualifiedname>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const jam::Document::Element &amp;</type>
           <declname>element</declname>
         </param>
         <param>
           <type>int</type>
         </param>
         <param>
-          <type>const <ref refid="classjuce_1_1Identifier" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::Identifier</ref> *</type>
+          <type>const juce::Identifier *</type>
         </param>
         <briefdescription>
 <para>Extracts the Elements key when keyed by element identifier. </para>
@@ -1023,10 +944,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="287" column="29" bodyfile="BuiltInLanguage.h" bodystart="287" bodyend="290"/>
-        <referencedby refid="class_built_in_language_1aa10d62c0ee79fbb2a93559083440b7c1" compoundref="_built_in_language_8h" startline="326" endline="355">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addRecords</referencedby>
-        <referencedby refid="class_built_in_language_1afaa4de8cb0889d305a658a8171d654a5" compoundref="_built_in_language_8h" startline="154" endline="160">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getSymbolType</referencedby>
-        <referencedby refid="class_built_in_language_1aa221b4be556c9066437170b575592d4e" compoundref="_built_in_language_8h" startline="134" endline="146">BuiltInLanguage&lt; Elements, TokenTypes &gt;::hasRole</referencedby>
+        <location file="Source/BuiltInLanguage.h" line="287" column="29" bodyfile="Source/BuiltInLanguage.h" bodystart="287" bodyend="290"/>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1a77991e9fd45b0ed475f78606f0a10314" prot="private" static="yes" const="no" explicit="no" inline="yes" virt="non-virtual">
         <type>int</type>
@@ -1035,7 +953,7 @@
         <name>getKey</name>
         <qualifiedname>BuiltInLanguage::getKey</qualifiedname>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const jam::Document::Element &amp;</type>
         </param>
         <param>
           <type>int</type>
@@ -1053,7 +971,7 @@
 <parametername>tokenIndex</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Zero-based index in <ref refid="namespaceId_1a8bfd7b9bf69d5c6ed89037211840e06e" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::nameTokens</ref>. </para>
+<para>Zero-based index in Id::nameTokens. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -1063,7 +981,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="298" column="16" bodyfile="BuiltInLanguage.h" bodystart="298" bodyend="301"/>
+        <location file="Source/BuiltInLanguage.h" line="298" column="16" bodyfile="Source/BuiltInLanguage.h" bodystart="298" bodyend="301"/>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1a0e7a479e443e6d871735613f00a87d9f" prot="private" static="yes" const="no" explicit="no" inline="yes" virt="non-virtual">
         <type>int</type>
@@ -1072,11 +990,11 @@
         <name>getLastTokenIndex</name>
         <qualifiedname>BuiltInLanguage::getLastTokenIndex</qualifiedname>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const jam::Document::Element &amp;</type>
           <declname>element</declname>
         </param>
         <briefdescription>
-<para>Returns the index of the last token in <computeroutput>element&apos;s</computeroutput> <ref refid="namespaceId_1a8bfd7b9bf69d5c6ed89037211840e06e" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::nameTokens</ref> array. </para>
+<para>Returns the index of the last token in <computeroutput>element&apos;s</computeroutput> Id::nameTokens array. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -1084,7 +1002,7 @@
 <parametername>element</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Document element carrying <ref refid="namespaceId_1a8bfd7b9bf69d5c6ed89037211840e06e" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::nameTokens</ref>. </para>
+<para>Document element carrying Id::nameTokens. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -1094,10 +1012,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="309" column="16" bodyfile="BuiltInLanguage.h" bodystart="309" bodyend="312"/>
-        <references refid="namespaceId_1a8bfd7b9bf69d5c6ed89037211840e06e">Id::nameTokens</references>
-        <referencedby refid="class_built_in_language_1afaa4de8cb0889d305a658a8171d654a5" compoundref="_built_in_language_8h" startline="154" endline="160">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getSymbolType</referencedby>
-        <referencedby refid="class_built_in_language_1aa221b4be556c9066437170b575592d4e" compoundref="_built_in_language_8h" startline="134" endline="146">BuiltInLanguage&lt; Elements, TokenTypes &gt;::hasRole</referencedby>
+        <location file="Source/BuiltInLanguage.h" line="309" column="16" bodyfile="Source/BuiltInLanguage.h" bodystart="309" bodyend="312"/>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1a3f8a34f0e97dc8ec59545d4550482232" prot="private" static="yes" const="no" explicit="no" inline="yes" virt="non-virtual">
         <type>int</type>
@@ -1106,11 +1021,11 @@
         <name>getParentIndex</name>
         <qualifiedname>BuiltInLanguage::getParentIndex</qualifiedname>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const jam::Document::Element &amp;</type>
           <declname>element</declname>
         </param>
         <param>
-          <type>const <ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> *, int &gt; &amp;</type>
+          <type>const jam::HashMap&lt; const jam::Document::Element *, int &gt; &amp;</type>
           <declname>declarationIndices</declname>
         </param>
         <briefdescription>
@@ -1140,18 +1055,14 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="BuiltInLanguage.h" line="409" column="16" bodyfile="BuiltInLanguage.h" bodystart="409" bodyend="422"/>
-        <references refid="classjam_1_1HashMap_1aeb3706b7cb8b6a92790644ed3eb240ea">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::end</references>
-        <references refid="classjam_1_1HashMap_1aa8cd30d951846463b373eb6e82d96a3d">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::find</references>
-        <references refid="class_symbol_document_1a07429fecfabe254bc5e70271b580bc10" compoundref="_symbol_document_8h" startline="21" endline="21">SymbolDocument::noParent</references>
-        <referencedby refid="class_built_in_language_1ae95ee532859c01b62bc306f962b92a51" compoundref="_built_in_language_8h" startline="385" endline="400">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addOutline</referencedby>
+        <location file="Source/BuiltInLanguage.h" line="409" column="16" bodyfile="Source/BuiltInLanguage.h" bodystart="409" bodyend="422"/>
       </memberdef>
     </sectiondef>
     <briefdescription>
 <para>Template base implementing <ref refid="class_language" kindref="compound">Language</ref> for built-in document grammars. </para>
     </briefdescription>
     <detaileddescription>
-<para>Maps element identifiers or name-token positions through <computeroutput>Elements</computeroutput> to emit in-memory <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> records and outlines directly from parsed ASTs, and maps token types through <computeroutput>TokenTypes</computeroutput> to <ref refid="class_legend_1aaa72d339f7385c6cf4462cb6f6c2294b" kindref="member">Legend::getTypes()</ref>.</para>
+<para>Maps element identifiers or name-token positions through <computeroutput>Elements</computeroutput> to emit in-memory <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> records and outlines directly from parsed ASTs, and maps token types through <computeroutput>TokenTypes</computeroutput> to <ref refid="class_legend_1aac2c419a4be87381ab6629282773b8a5" kindref="member">Legend::getTypes()</ref>.</para>
 <para><parameterlist kind="templateparam"><parameteritem>
 <parameternamelist>
 <parametername>Elements</parametername>
@@ -1189,20 +1100,13 @@
         <link refid="class_built_in_language"/>
         <childnode refid="2" relation="public-inheritance">
         </childnode>
-        <childnode refid="3" relation="usage">
-          <edgelabel>extension</edgelabel>
-        </childnode>
       </node>
       <node id="2">
         <label>Language</label>
         <link refid="class_language"/>
       </node>
-      <node id="3">
-        <label>juce::String</label>
-        <link refid="classjuce_1_1String" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
     </collaborationgraph>
-    <location file="BuiltInLanguage.h" line="19" column="1" bodyfile="BuiltInLanguage.h" bodystart="20" bodyend="423"/>
+    <location file="Source/BuiltInLanguage.h" line="19" column="1" bodyfile="Source/BuiltInLanguage.h" bodystart="20" bodyend="423"/>
     <listofallmembers>
       <member refid="class_built_in_language_1ae95ee532859c01b62bc306f962b92a51" prot="private" virt="non-virtual"><scope>BuiltInLanguage</scope><name>addOutline</name></member>
       <member refid="class_built_in_language_1a0ba607b3f35632693f7506f09beb96c0" prot="private" virt="non-virtual"><scope>BuiltInLanguage</scope><name>addOutlines</name></member>

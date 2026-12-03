@@ -152,13 +152,11 @@ private:
 
     /** @brief The model that the readings read and write. The application owns it. */
     LINGModel& model;
+    /** @brief Row index used for the single manifest reading job in manifestJobs. */
+    static constexpr int manifestRow { 0 };
 
-    /** @brief The reading that is in the pool. handleAsyncUpdate applies its results when it finishes. */
-    std::unique_ptr<ManifestJob> job;
-
-    /** @brief The newest reading, queued behind job. A newer reading replaces it. */
-    std::unique_ptr<ManifestJob> nextJob;
-
+    /** @brief Active and queued manifest reading jobs managed on pool. */
+    jam::ThreadPoolJobs<ManifestJob> manifestJobs;
     /** @brief The thread pool that runs the readings, with threadCount threads. */
     juce::ThreadPool pool { juce::ThreadPool::Options{}.withNumberOfThreads (threadCount) };
 

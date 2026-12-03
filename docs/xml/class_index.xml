@@ -13,49 +13,31 @@
         <name>model</name>
         <qualifiedname>Index::model</qualifiedname>
         <briefdescription>
-<para>The model. </para>
+<para>The model. The index reads its files child and requests swap paths from it. </para>
         </briefdescription>
         <detaileddescription>
-<para>The index reads its files child and requests swap paths from it. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="476" column="15" bodyfile="Index.h" bodystart="476" bodyend="-1"/>
-        <referencedby refid="class_index_1a36b38468636c5bb59cffaf050ae142f0" compoundref="_index_8cpp" startline="295" endline="313">addBindings</referencedby>
-        <referencedby refid="class_index_1a4ab90c817535f110465f55e5088f9b18" compoundref="_index_8cpp" startline="263" endline="293">addBindings</referencedby>
-        <referencedby refid="class_index_1afe3e1aaddd3750eeb377864ce1634db7" compoundref="_index_8cpp" startline="331" endline="396">addUnitRows</referencedby>
-        <referencedby refid="class_index_1a083d7915d5f94badeac821a7b030cabc" compoundref="_index_8cpp" startline="155" endline="186">getSwapDocument</referencedby>
-        <referencedby refid="class_index_1a30a468468c3692160a846cbe60cd3373" compoundref="_index_8cpp" startline="3" endline="6">Index</referencedby>
-        <referencedby refid="class_index_1ae566876115ab63a2462f58e42219598a" compoundref="_index_8cpp" startline="662" endline="674">setDocuments</referencedby>
+        <location file="Source/Index.h" line="484" column="15" bodyfile="Source/Index.h" bodystart="484" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_index_1a787b5943f55b59f85d657a2a0513f0c0" prot="public" static="no" mutable="no">
-        <type><ref refid="classjam_1_1Strings" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Strings</ref></type>
+        <type>jam::Strings</type>
         <definition>jam::Strings Index::paths</definition>
         <argsstring></argsstring>
         <name>paths</name>
         <qualifiedname>Index::paths</qualifiedname>
         <briefdescription>
-<para>Interned source paths. </para>
+<para>Interned source paths. A path&apos;s index in paths is its stable pathIndex key. </para>
         </briefdescription>
         <detaileddescription>
-<para>A path&apos;s index in paths is its stable pathIndex key. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="479" column="18" bodyfile="Index.h" bodystart="479" bodyend="-1"/>
-        <referencedby refid="class_index_1aab49531fad9100e5e00207727c2ff4a4" compoundref="_index_8h" startline="100" endline="106">applyToDocuments</referencedby>
-        <referencedby refid="class_index_1a8725aaa08ef8a830aad9d38a96b252e7" compoundref="_index_8cpp" startline="246" endline="261">getOrCreatePathIndex</referencedby>
-        <referencedby refid="class_index_1a41e5552a96c3b69f82004c36860c5f0a" compoundref="_index_8h" startline="248" endline="261">getPathRange</referencedby>
-        <referencedby refid="class_index_1a083d7915d5f94badeac821a7b030cabc" compoundref="_index_8cpp" startline="155" endline="186">getSwapDocument</referencedby>
-        <referencedby refid="class_processor_1a316f607580f5e468e40ab0a6baf81b78" compoundref="_processor_8cpp" startline="85" endline="109">Processor::getUnitHash</referencedby>
-        <referencedby refid="class_index_1a8602d4c1bbac49890d2f79912efec6e0" compoundref="_index_8cpp" startline="617" endline="622">isOccurrenceBefore</referencedby>
-        <referencedby refid="class_index_1adc55672424f5e46eb313bbffbdf95a2a" compoundref="_index_8cpp" startline="8" endline="30">isUnitRetained</referencedby>
-        <referencedby refid="class_processor_1a5560d43c4765fbf797b60178b7cd601d" compoundref="_processor_8cpp" startline="1408" endline="1422">Processor::isUnitStale</referencedby>
-        <referencedby refid="class_index_1af58b8b567cb8794478a223cd2873c183" compoundref="_index_8cpp" startline="32" endline="64">removeDocuments</referencedby>
-        <referencedby refid="class_processor_1a5e43b7d54be9ef787556218304fcf682" compoundref="_processor_8cpp" startline="440" endline="459">Processor::setIndexed</referencedby>
+        <location file="Source/Index.h" line="487" column="18" bodyfile="Source/Index.h" bodystart="487" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_index_1a567ae54ad5c330c59b83e6c481b10764" prot="public" static="no" mutable="no">
-        <type><ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; int &gt;</type>
+        <type>jam::Array&lt; int &gt;</type>
         <definition>jam::Array&lt;int&gt; Index::pathOrder</definition>
         <argsstring></argsstring>
         <name>pathOrder</name>
@@ -67,12 +49,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="482" column="16" bodyfile="Index.h" bodystart="482" bodyend="-1"/>
-        <referencedby refid="class_index_1aab49531fad9100e5e00207727c2ff4a4" compoundref="_index_8h" startline="100" endline="106">applyToDocuments</referencedby>
-        <referencedby refid="class_index_1a8725aaa08ef8a830aad9d38a96b252e7" compoundref="_index_8cpp" startline="246" endline="261">getOrCreatePathIndex</referencedby>
+        <location file="Source/Index.h" line="490" column="16" bodyfile="Source/Index.h" bodystart="490" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_index_1a932371646850d0e5ee3dace6070896b9" prot="public" static="no" mutable="no">
-        <type><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; int, <ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref> &gt;</type>
+        <type>jam::HashMap&lt; int, juce::int64 &gt;</type>
         <definition>jam::HashMap&lt;int, juce::int64&gt; Index::sourceHashes</definition>
         <argsstring></argsstring>
         <name>sourceHashes</name>
@@ -84,17 +64,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="485" column="18" bodyfile="Index.h" bodystart="485" bodyend="-1"/>
-        <referencedby refid="class_index_1a80eba3378f7ac4f23f60ee72ed9e4fcf" compoundref="_index_8cpp" startline="219" endline="235">addDocument</referencedby>
-        <referencedby refid="class_index_1ae8f5c7248064413dc8951c2c5ea9d3d8" compoundref="_index_8cpp" startline="237" endline="244">addSourceHash</referencedby>
-        <referencedby refid="class_index_1aab49531fad9100e5e00207727c2ff4a4" compoundref="_index_8h" startline="100" endline="106">applyToDocuments</referencedby>
-        <referencedby refid="class_index_1a64654a50a64c54848262c6cbb6752cc7" compoundref="_index_8cpp" startline="188" endline="217">getOrCreateDocument</referencedby>
-        <referencedby refid="class_processor_1a316f607580f5e468e40ab0a6baf81b78" compoundref="_processor_8cpp" startline="85" endline="109">Processor::getUnitHash</referencedby>
-        <referencedby refid="class_index_1af58b8b567cb8794478a223cd2873c183" compoundref="_index_8cpp" startline="32" endline="64">removeDocuments</referencedby>
-        <referencedby refid="class_index_1ae566876115ab63a2462f58e42219598a" compoundref="_index_8cpp" startline="662" endline="674">setDocuments</referencedby>
+        <location file="Source/Index.h" line="493" column="18" bodyfile="Source/Index.h" bodystart="493" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_index_1a34f7d8149c93e526ee9b67253bd9ead6" prot="public" static="no" mutable="no">
-        <type><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; int, std::shared_ptr&lt; const <ref refid="class_language" kindref="compound">Language</ref> &gt; &gt;</type>
+        <type>jam::HashMap&lt; int, std::shared_ptr&lt; const <ref refid="class_language" kindref="compound">Language</ref> &gt; &gt;</type>
         <definition>jam::HashMap&lt;int, std::shared_ptr&lt;const Language&gt; &gt; Index::languages</definition>
         <argsstring></argsstring>
         <name>languages</name>
@@ -106,41 +79,25 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="488" column="18" bodyfile="Index.h" bodystart="488" bodyend="-1"/>
-        <referencedby refid="class_processor_1aa9d56261c04fbac55a81b1bbb72a0db4" compoundref="_processor_8cpp" startline="754" endline="793">Processor::addBuiltInLanguages</referencedby>
-        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1372" endline="1406">Processor::addDocument</referencedby>
-        <referencedby refid="class_processor_1a80abb971332530b0957101ae10fc586f" compoundref="_processor_8cpp" startline="1198" endline="1227">Processor::addIndexJob</referencedby>
-        <referencedby refid="class_processor_1a547e161d2e24134f3c95df35019aeddb" compoundref="_processor_8cpp" startline="1183" endline="1196">Processor::addJob</referencedby>
-        <referencedby refid="class_processor_1a50d0c4af07b79f48b07329a53c46ac3a" compoundref="_processor_8cpp" startline="708" endline="746">Processor::addJobs</referencedby>
-        <referencedby refid="class_index_1a083d7915d5f94badeac821a7b030cabc" compoundref="_index_8cpp" startline="155" endline="186">getSwapDocument</referencedby>
-        <referencedby refid="class_index_1add3bf8091d535d5e7f1a298f348af068" compoundref="_index_8cpp" startline="492" endline="497">getSymbolType</referencedby>
-        <referencedby refid="class_processor_1a1f668f02a5ca16270f8258f5a290f2ae" compoundref="_processor_8cpp" startline="1471" endline="1502">Processor::getUnitsJob</referencedby>
-        <referencedby refid="class_index_1a299afbc2c983f0c7e364c7b1d21b9af8" compoundref="_index_8cpp" startline="485" endline="490">hasRole</referencedby>
-        <referencedby refid="class_processor_1adedc307581aa0c45b7a38c7fef2375c9" compoundref="_processor_8cpp" startline="1306" endline="1325">Processor::requestUnit</referencedby>
-        <referencedby refid="class_processor_1af27f30c9e90feacde9f5af3c5c8e8722" compoundref="_processor_8cpp" startline="884" endline="891">Processor::setFile</referencedby>
-        <referencedby refid="class_processor_1a5e43b7d54be9ef787556218304fcf682" compoundref="_processor_8cpp" startline="440" endline="459">Processor::setIndexed</referencedby>
-        <referencedby refid="class_processor_1a08af8205b7fae804fbad9b2e7e320f22" compoundref="_processor_8cpp" startline="618" endline="665">Processor::setLanguage</referencedby>
-        <referencedby refid="class_processor_1aa83cb468a563dbe07e719d05e650014f" compoundref="_processor_8cpp" startline="1424" endline="1438">Processor::updateUnitOnDiskEdit</referencedby>
+        <location file="Source/Index.h" line="496" column="18" bodyfile="Source/Index.h" bodystart="496" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_index_1aa0267000c8bb9fe8552dd1c12f09ba85" prot="public" static="no" mutable="no">
-        <type><ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; std::shared_ptr&lt; const <ref refid="class_language" kindref="compound">Language</ref> &gt; &gt;</type>
+        <type>jam::Array&lt; std::shared_ptr&lt; const <ref refid="class_language" kindref="compound">Language</ref> &gt; &gt;</type>
         <definition>jam::Array&lt;std::shared_ptr&lt;const Language&gt; &gt; Index::loadedLanguages</definition>
         <argsstring></argsstring>
         <name>loadedLanguages</name>
         <qualifiedname>Index::loadedLanguages</qualifiedname>
         <briefdescription>
-<para>Holds a shared reference to each language that <ref refid="class_processor_1a08af8205b7fae804fbad9b2e7e320f22" kindref="member">Processor::setLanguage</ref> loads. </para>
+<para>Holds a shared reference to each language that Processor::setLanguage loads. Each successful load adds an entry, so the library of a replaced language stays loaded for the threads that ran it. </para>
         </briefdescription>
         <detaileddescription>
-<para>Each successful load adds an entry, so the library of a replaced language stays loaded for the threads that ran it. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="491" column="16" bodyfile="Index.h" bodystart="491" bodyend="-1"/>
-        <referencedby refid="class_processor_1a08af8205b7fae804fbad9b2e7e320f22" compoundref="_processor_8cpp" startline="618" endline="665">Processor::setLanguage</referencedby>
+        <location file="Source/Index.h" line="499" column="16" bodyfile="Source/Index.h" bodystart="499" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_index_1aeef16f2bf3f9fb25d67680551df43752" prot="public" static="no" mutable="no">
-        <type><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; <ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref>, <ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref> * &gt; &gt; &gt;</type>
+        <type>jam::HashMap&lt; juce::int64, jam::Array&lt; std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref> * &gt; &gt; &gt;</type>
         <definition>jam::HashMap&lt;juce::int64, jam::Array&lt;std::pair&lt;int, const SymbolDocument::SymbolRecord*&gt; &gt; &gt; Index::declarations</definition>
         <argsstring></argsstring>
         <name>declarations</name>
@@ -153,12 +110,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="499" column="18" bodyfile="Index.h" bodystart="499" bodyend="-1"/>
-        <referencedby refid="class_index_1ac19cde19cea8e9b6df9881fd05ab9bfc" compoundref="_index_8cpp" startline="631" endline="660">addSymbols</referencedby>
-        <referencedby refid="class_index_1a2257c6e1804af58d06b860f55d1fae38" compoundref="_index_8cpp" startline="518" endline="536">removeSymbols</referencedby>
+        <location file="Source/Index.h" line="507" column="18" bodyfile="Source/Index.h" bodystart="507" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_index_1a3a754d7bfe7286140a8b120dca2b2e43" prot="public" static="no" mutable="no">
-        <type><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; <ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref>, <ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref> * &gt; &gt; &gt;</type>
+        <type>jam::HashMap&lt; juce::int64, jam::Array&lt; std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref> * &gt; &gt; &gt;</type>
         <definition>jam::HashMap&lt;juce::int64, jam::Array&lt;std::pair&lt;int, const SymbolDocument::SymbolRecord*&gt; &gt; &gt; Index::references</definition>
         <argsstring></argsstring>
         <name>references</name>
@@ -167,16 +122,14 @@
 <para>Non-declaration reference occurrences per symbol identifier, sorted by path byte order. </para>
         </briefdescription>
         <detaileddescription>
-<para>Each entry pairs pathIndex with a SymbolRecord* whose role lacks <ref refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560a312e669975fd2c712a8ae31e760279d8" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageRole::declaration</ref>. Maintained by <ref refid="class_index_1a4ab90c817535f110465f55e5088f9b18" kindref="member">addBindings()</ref> and <ref refid="class_index_1af58b8b567cb8794478a223cd2873c183" kindref="member">removeDocuments()</ref>. </para>
+<para>Each entry pairs pathIndex with a SymbolRecord* whose role lacks jam::LanguageRole::declaration. Maintained by <ref refid="class_index_1a4ab90c817535f110465f55e5088f9b18" kindref="member">addBindings()</ref> and <ref refid="class_index_1af58b8b567cb8794478a223cd2873c183" kindref="member">removeDocuments()</ref>. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="507" column="18" bodyfile="Index.h" bodystart="507" bodyend="-1"/>
-        <referencedby refid="class_index_1ac19cde19cea8e9b6df9881fd05ab9bfc" compoundref="_index_8cpp" startline="631" endline="660">addSymbols</referencedby>
-        <referencedby refid="class_index_1a2257c6e1804af58d06b860f55d1fae38" compoundref="_index_8cpp" startline="518" endline="536">removeSymbols</referencedby>
+        <location file="Source/Index.h" line="515" column="18" bodyfile="Source/Index.h" bodystart="515" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_index_1a2ead8ae2239a07f8e7df07cdb3f0eec4" prot="public" static="no" mutable="no">
-        <type><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; <ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref>, <ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_completion_record" kindref="compound">SymbolDocument::CompletionRecord</ref> * &gt; &gt; &gt;</type>
+        <type>jam::HashMap&lt; juce::int64, jam::Array&lt; std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_completion_record" kindref="compound">SymbolDocument::CompletionRecord</ref> * &gt; &gt; &gt;</type>
         <definition>jam::HashMap&lt;juce::int64, jam::Array&lt;std::pair&lt;int, const SymbolDocument::CompletionRecord*&gt; &gt; &gt; Index::completions</definition>
         <argsstring></argsstring>
         <name>completions</name>
@@ -188,12 +141,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="510" column="18" bodyfile="Index.h" bodystart="510" bodyend="-1"/>
-        <referencedby refid="class_index_1a1b235a0fbfaf240cc47a498d597eb62b" compoundref="_index_8cpp" startline="578" endline="597">addCompletions</referencedby>
-        <referencedby refid="class_index_1aa47fa08dfa76c8e7a09023e474bf8863" compoundref="_index_8cpp" startline="554" endline="576">removeCompletions</referencedby>
+        <location file="Source/Index.h" line="518" column="18" bodyfile="Source/Index.h" bodystart="518" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_index_1a47930ebefc4c543825088ac19e5b2b6c" prot="public" static="no" mutable="no">
-        <type><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; int, std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt; &gt;</type>
+        <type>jam::HashMap&lt; int, std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt; &gt;</type>
         <definition>jam::HashMap&lt;int, std::unique_ptr&lt;SymbolDocument&gt; &gt; Index::symbolDocuments</definition>
         <argsstring></argsstring>
         <name>symbolDocuments</name>
@@ -205,18 +156,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="513" column="18" bodyfile="Index.h" bodystart="513" bodyend="-1"/>
-        <referencedby refid="class_index_1a36b38468636c5bb59cffaf050ae142f0" compoundref="_index_8cpp" startline="295" endline="313">addBindings</referencedby>
-        <referencedby refid="class_index_1a4ab90c817535f110465f55e5088f9b18" compoundref="_index_8cpp" startline="263" endline="293">addBindings</referencedby>
-        <referencedby refid="class_index_1a924b6ebadfa81d64f25c7e08e275bd06" compoundref="_index_8h" startline="330" endline="358">applyToRecords</referencedby>
-        <referencedby refid="class_index_1a54ecdbc2f2343b63b7854466ce514dc3" compoundref="_index_8cpp" startline="624" endline="629">getSymbolDocument</referencedby>
-        <referencedby refid="class_processor_1a5560d43c4765fbf797b60178b7cd601d" compoundref="_processor_8cpp" startline="1408" endline="1422">Processor::isUnitStale</referencedby>
-        <referencedby refid="class_index_1af58b8b567cb8794478a223cd2873c183" compoundref="_index_8cpp" startline="32" endline="64">removeDocuments</referencedby>
-        <referencedby refid="class_index_1a2257c6e1804af58d06b860f55d1fae38" compoundref="_index_8cpp" startline="518" endline="536">removeSymbols</referencedby>
-        <referencedby refid="class_processor_1a5e43b7d54be9ef787556218304fcf682" compoundref="_processor_8cpp" startline="440" endline="459">Processor::setIndexed</referencedby>
+        <location file="Source/Index.h" line="521" column="18" bodyfile="Source/Index.h" bodystart="521" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_index_1a3423d676022aa03008833a02664e2fc6" prot="public" static="no" mutable="no">
-        <type><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; int, std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_file_entry" kindref="compound">SymbolDocument::FileEntry</ref> * &gt; &gt;</type>
+        <type>jam::HashMap&lt; int, std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_file_entry" kindref="compound">SymbolDocument::FileEntry</ref> * &gt; &gt;</type>
         <definition>jam::HashMap&lt;int, std::pair&lt;int, const SymbolDocument::FileEntry*&gt; &gt; Index::symbolFiles</definition>
         <argsstring></argsstring>
         <name>symbolFiles</name>
@@ -228,13 +171,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="516" column="18" bodyfile="Index.h" bodystart="516" bodyend="-1"/>
-        <referencedby refid="class_index_1a4ab90c817535f110465f55e5088f9b18" compoundref="_index_8cpp" startline="263" endline="293">addBindings</referencedby>
-        <referencedby refid="class_index_1a924b6ebadfa81d64f25c7e08e275bd06" compoundref="_index_8h" startline="330" endline="358">applyToRecords</referencedby>
-        <referencedby refid="class_index_1a54ecdbc2f2343b63b7854466ce514dc3" compoundref="_index_8cpp" startline="624" endline="629">getSymbolDocument</referencedby>
-        <referencedby refid="class_index_1adc55672424f5e46eb313bbffbdf95a2a" compoundref="_index_8cpp" startline="8" endline="30">isUnitRetained</referencedby>
-        <referencedby refid="class_index_1a0ecb3fc5d2fd51a19309796afb0a3a20" compoundref="_index_8cpp" startline="499" endline="516">removeBindings</referencedby>
-        <referencedby refid="class_index_1a2257c6e1804af58d06b860f55d1fae38" compoundref="_index_8cpp" startline="518" endline="536">removeSymbols</referencedby>
+        <location file="Source/Index.h" line="524" column="18" bodyfile="Source/Index.h" bodystart="524" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_index_1a70b78124f5619abe7ea93b9710de1b93" prot="public" static="no" mutable="no">
         <type>std::shared_ptr&lt; const <ref refid="struct_index_1_1_unit_owners" kindref="compound">UnitOwners</ref> &gt;</type>
@@ -250,21 +187,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="519" column="21" bodyfile="Index.h" bodystart="519" bodyend="519"/>
-        <referencedby refid="class_index_1a4ab90c817535f110465f55e5088f9b18" compoundref="_index_8cpp" startline="263" endline="293">addBindings</referencedby>
-        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1372" endline="1406">Processor::addDocument</referencedby>
-        <referencedby refid="class_processor_1a80abb971332530b0957101ae10fc586f" compoundref="_processor_8cpp" startline="1198" endline="1227">Processor::addIndexJob</referencedby>
-        <referencedby refid="class_index_1afe3e1aaddd3750eeb377864ce1634db7" compoundref="_index_8cpp" startline="331" endline="396">addUnitRows</referencedby>
-        <referencedby refid="class_processor_1abb666e6ce3b7d1e3dd007d084cc8e7de" compoundref="_processor_8cpp" startline="117" endline="123">Processor::getUnit</referencedby>
-        <referencedby refid="class_processor_1a65ccaeafa914e3834a37e089af978455" compoundref="_processor_8cpp" startline="271" endline="300">Processor::getUnitRows</referencedby>
-        <referencedby refid="class_processor_1a1dbe9fa7fc1789e85a9c3dfba2761372" compoundref="_processor_8cpp" startline="329" endline="352">Processor::isRequestReady</referencedby>
-        <referencedby refid="class_processor_1a700e89bf132e8548f785c018e3e45c07" compoundref="_processor_8cpp" startline="354" endline="401">Processor::moveRequestJobsToFront</referencedby>
-        <referencedby refid="class_processor_1a1dcabcb77d254b34ff0c04c9b483028d" compoundref="_processor_8cpp" startline="515" endline="564">Processor::runRequest</referencedby>
-        <referencedby refid="class_processor_1a5e43b7d54be9ef787556218304fcf682" compoundref="_processor_8cpp" startline="440" endline="459">Processor::setIndexed</referencedby>
-        <referencedby refid="class_processor_1a208cafdf2a5bbc1411ec1af9261811f5" compoundref="_processor_8cpp" startline="461" endline="480">Processor::setUnitIndexed</referencedby>
+        <location file="Source/Index.h" line="527" column="21" bodyfile="Source/Index.h" bodystart="527" bodyend="527"/>
       </memberdef>
       <memberdef kind="variable" id="class_index_1a1c37d79c13a5a993b6ff8dc8d6e7ac75" prot="public" static="no" mutable="no">
-        <type><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; <ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref>, int &gt;</type>
+        <type>jam::HashMap&lt; juce::String, int &gt;</type>
         <definition>jam::HashMap&lt;juce::String, int&gt; Index::pathRows</definition>
         <argsstring></argsstring>
         <name>pathRows</name>
@@ -276,18 +202,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="522" column="18" bodyfile="Index.h" bodystart="522" bodyend="-1"/>
-        <referencedby refid="class_index_1afcf30a72c421ea970a08fe9b86ec6a20" compoundref="_index_8cpp" startline="315" endline="329">addPathRows</referencedby>
-        <referencedby refid="class_processor_1abdc530038c1b93ab3fa4dcfe7257baab" compoundref="_processor_8cpp" startline="254" endline="269">Processor::getScope</referencedby>
-        <referencedby refid="class_index_1a083d7915d5f94badeac821a7b030cabc" compoundref="_index_8cpp" startline="155" endline="186">getSwapDocument</referencedby>
-        <referencedby refid="class_processor_1a1dbe9fa7fc1789e85a9c3dfba2761372" compoundref="_processor_8cpp" startline="329" endline="352">Processor::isRequestReady</referencedby>
-        <referencedby refid="class_index_1adc55672424f5e46eb313bbffbdf95a2a" compoundref="_index_8cpp" startline="8" endline="30">isUnitRetained</referencedby>
-        <referencedby refid="class_processor_1a700e89bf132e8548f785c018e3e45c07" compoundref="_processor_8cpp" startline="354" endline="401">Processor::moveRequestJobsToFront</referencedby>
-        <referencedby refid="class_index_1af58b8b567cb8794478a223cd2873c183" compoundref="_index_8cpp" startline="32" endline="64">removeDocuments</referencedby>
-        <referencedby refid="class_processor_1ad984788c673b8a32310d227b41719eb4" compoundref="_processor_8cpp" startline="867" endline="882">Processor::setBufferChange</referencedby>
+        <location file="Source/Index.h" line="530" column="18" bodyfile="Source/Index.h" bodystart="530" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_index_1a4e1abe54ba7bf6582e21b15163d17cbf" prot="public" static="no" mutable="no">
-        <type><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; <ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref>, <ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; int &gt; &gt;</type>
+        <type>jam::HashMap&lt; juce::String, jam::Array&lt; int &gt; &gt;</type>
         <definition>jam::HashMap&lt;juce::String, jam::Array&lt;int&gt; &gt; Index::stemRows</definition>
         <argsstring></argsstring>
         <name>stemRows</name>
@@ -299,8 +217,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="525" column="18" bodyfile="Index.h" bodystart="525" bodyend="-1"/>
-        <referencedby refid="class_index_1afcf30a72c421ea970a08fe9b86ec6a20" compoundref="_index_8cpp" startline="315" endline="329">addPathRows</referencedby>
+        <location file="Source/Index.h" line="533" column="18" bodyfile="Source/Index.h" bodystart="533" bodyend="-1"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-static-attrib">
@@ -318,13 +235,12 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="591" column="26" bodyfile="Index.h" bodystart="591" bodyend="591"/>
-        <referencedby refid="class_index_1acf6a66c30d20a694065a179e7cc296f0" compoundref="_index_8cpp" startline="143" endline="153">evictCachedDocuments</referencedby>
+        <location file="Source/Index.h" line="605" column="26" bodyfile="Source/Index.h" bodystart="605" bodyend="605"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-attrib">
       <memberdef kind="variable" id="class_index_1a1d10723d8567a12de9a23328dcc8a6e5" prot="private" static="no" mutable="yes">
-        <type><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; int, std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt; &gt;</type>
+        <type>jam::HashMap&lt; int, std::unique_ptr&lt; jam::Document &gt; &gt;</type>
         <definition>jam::HashMap&lt;int, std::unique_ptr&lt;jam::Document&gt; &gt; Index::documents</definition>
         <argsstring></argsstring>
         <name>documents</name>
@@ -336,15 +252,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="593" column="26" bodyfile="Index.h" bodystart="593" bodyend="-1"/>
-        <referencedby refid="class_index_1a80eba3378f7ac4f23f60ee72ed9e4fcf" compoundref="_index_8cpp" startline="219" endline="235">addDocument</referencedby>
-        <referencedby refid="class_index_1ae8f5c7248064413dc8951c2c5ea9d3d8" compoundref="_index_8cpp" startline="237" endline="244">addSourceHash</referencedby>
-        <referencedby refid="class_index_1acf6a66c30d20a694065a179e7cc296f0" compoundref="_index_8cpp" startline="143" endline="153">evictCachedDocuments</referencedby>
-        <referencedby refid="class_index_1a64654a50a64c54848262c6cbb6752cc7" compoundref="_index_8cpp" startline="188" endline="217">getOrCreateDocument</referencedby>
-        <referencedby refid="class_index_1af58b8b567cb8794478a223cd2873c183" compoundref="_index_8cpp" startline="32" endline="64">removeDocuments</referencedby>
+        <location file="Source/Index.h" line="607" column="26" bodyfile="Source/Index.h" bodystart="607" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_index_1a2626c809206aaeb141e57a743136033f" prot="private" static="no" mutable="yes">
-        <type><ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; int &gt;</type>
+        <type>jam::Array&lt; int &gt;</type>
         <definition>jam::Array&lt;int&gt; Index::cachedDocuments</definition>
         <argsstring></argsstring>
         <name>cachedDocuments</name>
@@ -356,10 +267,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="595" column="24" bodyfile="Index.h" bodystart="595" bodyend="-1"/>
-        <referencedby refid="class_index_1acf6a66c30d20a694065a179e7cc296f0" compoundref="_index_8cpp" startline="143" endline="153">evictCachedDocuments</referencedby>
-        <referencedby refid="class_index_1a64654a50a64c54848262c6cbb6752cc7" compoundref="_index_8cpp" startline="188" endline="217">getOrCreateDocument</referencedby>
-        <referencedby refid="class_index_1af1798183328606987d0903b1d190507d" compoundref="_index_8cpp" startline="124" endline="128">removeCachedDocument</referencedby>
+        <location file="Source/Index.h" line="609" column="24" bodyfile="Source/Index.h" bodystart="609" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_index_1a9b9542059eb54f7dfcb91e012af44fe0" prot="private" static="no" mutable="yes">
         <type>int</type>
@@ -375,9 +283,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="597" column="17" bodyfile="Index.h" bodystart="597" bodyend="597"/>
-        <referencedby refid="struct_index_1_1_document_scope_1a90152bf0d011a17822b56f0e2528959b" compoundref="_index_8cpp" startline="130" endline="134">Index::DocumentScope::DocumentScope</referencedby>
-        <referencedby refid="class_index_1acf6a66c30d20a694065a179e7cc296f0" compoundref="_index_8cpp" startline="143" endline="153">evictCachedDocuments</referencedby>
+        <location file="Source/Index.h" line="611" column="17" bodyfile="Source/Index.h" bodystart="611" bodyend="611"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
@@ -408,9 +314,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="87" column="14" bodyfile="Index.cpp" bodystart="3" bodyend="6"/>
-        <references refid="class_index_1a33e05434186de020be55979b9682e00a" compoundref="_index_8h" startline="476">model</references>
-        <referencedby refid="struct_index_1_1_document_scope_1a90152bf0d011a17822b56f0e2528959b" compoundref="_index_8cpp" startline="130" endline="134">Index::DocumentScope::DocumentScope</referencedby>
+        <location file="Source/Index.h" line="87" column="14"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1aab49531fad9100e5e00207727c2ff4a4" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="non-virtual">
         <templateparamlist>
@@ -437,7 +341,7 @@
 <parametername>Function</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Callable taking (std::string_view, const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref>&amp;, const <ref refid="class_index" kindref="compound">Index</ref>&amp;). </para>
+<para>Callable taking (std::string_view, const jam::Document&amp;, const <ref refid="class_index" kindref="compound">Index</ref>&amp;). </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -454,14 +358,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="100" column="10" bodyfile="Index.h" bodystart="100" bodyend="106"/>
-        <references refid="classjam_1_1HashMap_1a62292e586b9c399c8013b9a18a5b11c8">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::contains</references>
-        <references refid="class_index_1a64654a50a64c54848262c6cbb6752cc7" compoundref="_index_8cpp" startline="188" endline="217">getOrCreateDocument</references>
-        <references refid="classjam_1_1Strings_1adfb32d159be94dc4a4004c50be876e3c">jam::Strings::getView</references>
-        <references refid="class_index_1a567ae54ad5c330c59b83e6c481b10764" compoundref="_index_8h" startline="482">pathOrder</references>
-        <references refid="class_index_1a787b5943f55b59f85d657a2a0513f0c0" compoundref="_index_8h" startline="479">paths</references>
-        <references refid="class_index_1a932371646850d0e5ee3dace6070896b9" compoundref="_index_8h" startline="485">sourceHashes</references>
-        <referencedby refid="class_processor_1a3731df1c2da6bfe84ea3f6945ac9ebe6" compoundref="_processor_8h" startline="73" endline="76">Processor::applyToDocuments</referencedby>
+        <location file="Source/Index.h" line="100" column="10" bodyfile="Source/Index.h" bodystart="100" bodyend="106"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1af58b8b567cb8794478a223cd2873c183" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -470,14 +367,14 @@
         <name>removeDocuments</name>
         <qualifiedname>Index::removeDocuments</qualifiedname>
         <param>
-          <type>const <ref refid="classjuce_1_1ValueTree" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::ValueTree</ref> &amp;</type>
+          <type>const juce::ValueTree &amp;</type>
           <declname>files</declname>
         </param>
         <briefdescription>
-<para>Erases documents absent from <computeroutput>files</computeroutput> and unbinds SymbolDocuments not retained by <ref refid="class_index_1adc55672424f5e46eb313bbffbdf95a2a" kindref="member">isUnitRetained()</ref>. </para>
+<para>Erases documents absent from <computeroutput>files</computeroutput> and unbinds SymbolDocuments not retained by isUnitRetained(). </para>
         </briefdescription>
         <detaileddescription>
-<para>Drops removed paths from sourceHashes, documents, and cachedDocuments. Unbinds non-retained units via <ref refid="class_index_1a0ecb3fc5d2fd51a19309796afb0a3a20" kindref="member">removeBindings()</ref> and erases them from symbolDocuments.</para>
+<para>Drops removed paths from sourceHashes, documents, and cachedDocuments. Unbinds non-retained units via removeBindings() and erases them from symbolDocuments.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>files</parametername>
@@ -491,21 +388,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="116" column="10" bodyfile="Index.cpp" bodystart="32" bodyend="64"/>
-        <references refid="classjam_1_1Strings_1ac8c114584f92994d983c1de7047be57d">jam::Strings::at</references>
-        <references refid="classjam_1_1HashMap_1a0a9348e8114d8069e2c209ad2e6fb732">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::begin</references>
-        <references refid="classjam_1_1HashMap_1a62292e586b9c399c8013b9a18a5b11c8">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::contains</references>
-        <references refid="class_index_1a1d10723d8567a12de9a23328dcc8a6e5" compoundref="_index_8h" startline="593">documents</references>
-        <references refid="classjam_1_1HashMap_1aeb3706b7cb8b6a92790644ed3eb240ea">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::end</references>
-        <references refid="classjam_1_1HashMap_1a5e682345379d0e9a688741607ee0108b">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::erase</references>
-        <references refid="class_index_1adc55672424f5e46eb313bbffbdf95a2a" compoundref="_index_8cpp" startline="8" endline="30">isUnitRetained</references>
-        <references refid="class_index_1a1c37d79c13a5a993b6ff8dc8d6e7ac75" compoundref="_index_8h" startline="522">pathRows</references>
-        <references refid="class_index_1a787b5943f55b59f85d657a2a0513f0c0" compoundref="_index_8h" startline="479">paths</references>
-        <references refid="class_index_1a0ecb3fc5d2fd51a19309796afb0a3a20" compoundref="_index_8cpp" startline="499" endline="516">removeBindings</references>
-        <references refid="class_index_1af1798183328606987d0903b1d190507d" compoundref="_index_8cpp" startline="124" endline="128">removeCachedDocument</references>
-        <references refid="class_index_1a932371646850d0e5ee3dace6070896b9" compoundref="_index_8h" startline="485">sourceHashes</references>
-        <references refid="class_index_1a47930ebefc4c543825088ac19e5b2b6c" compoundref="_index_8h" startline="513">symbolDocuments</references>
-        <referencedby refid="class_processor_1a50d0c4af07b79f48b07329a53c46ac3a" compoundref="_processor_8cpp" startline="708" endline="746">Processor::addJobs</referencedby>
+        <location file="Source/Index.h" line="116" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1ae566876115ab63a2462f58e42219598a" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -514,23 +397,14 @@
         <name>setDocuments</name>
         <qualifiedname>Index::setDocuments</qualifiedname>
         <briefdescription>
-<para>Writes the current documents count to <ref refid="namespaceId_1a72f698cea9e6a6c20308661f18254984" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::documents</ref> on the model state. </para>
+<para>Writes the current documents count to Id::documents on the model state. </para>
         </briefdescription>
         <detaileddescription>
 <para><ref refid="class_processor" kindref="compound">Processor</ref> calls this once all parse, index, and unit jobs finish. When the count already equals the stored property, sends a property change message so listeners still react. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="125" column="10" bodyfile="Index.cpp" bodystart="662" bodyend="674"/>
-        <references refid="namespaceId_1a72f698cea9e6a6c20308661f18254984" compoundref="_generated_8cpp" startline="51" endline="51">Id::documents</references>
-        <references refid="class_index_1a33e05434186de020be55979b9682e00a" compoundref="_index_8h" startline="476">model</references>
-        <references refid="classjuce_1_1ValueTree_1ae48f6072bff41f419d5ec15ff1765c5e">juce::ValueTree::sendPropertyChangeMessage</references>
-        <references refid="namespaceId_1af0dd1b037de32b349bccecec6cba8a68" compoundref="_generated_8cpp" startline="115" endline="115">Id::setDocuments</references>
-        <references refid="classjuce_1_1ValueTree_1a86de4a6662eb049c21c30c627616fb0e">juce::ValueTree::setProperty</references>
-        <references refid="classjam_1_1HashMap_1a85e610745893eb5c944cc480ed1fa719">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::size</references>
-        <references refid="class_index_1a932371646850d0e5ee3dace6070896b9" compoundref="_index_8h" startline="485">sourceHashes</references>
-        <references refid="classjam_1_1Model_1aef4cd7ff33d3393980f2d12217e49857">jam::Model::state</references>
-        <referencedby refid="class_processor_1a6487194419302dd1602150479e2f0259" compoundref="_processor_8cpp" startline="1338" endline="1370">Processor::handleAsyncUpdate</referencedby>
+        <location file="Source/Index.h" line="125" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1a80eba3378f7ac4f23f60ee72ed9e4fcf" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -539,15 +413,15 @@
         <name>addDocument</name>
         <qualifiedname>Index::addDocument</qualifiedname>
         <param>
-          <type>const <ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref> &amp;</type>
+          <type>const juce::String &amp;</type>
           <declname>path</declname>
         </param>
         <param>
-          <type>std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;</type>
+          <type>std::unique_ptr&lt; jam::Document &gt;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type><ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref></type>
+          <type>juce::int64</type>
           <declname>sourceHash</declname>
         </param>
         <briefdescription>
@@ -583,14 +457,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="134" column="10" bodyfile="Index.cpp" bodystart="219" bodyend="235"/>
-        <references refid="classjam_1_1HashMap_1af20e91310ec8716d1e64de45ef92f1dd">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::addOrReplace</references>
-        <references refid="class_index_1a1d10723d8567a12de9a23328dcc8a6e5" compoundref="_index_8h" startline="593">documents</references>
-        <references refid="classjam_1_1HashMap_1a5e682345379d0e9a688741607ee0108b">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::erase</references>
-        <references refid="class_index_1a8725aaa08ef8a830aad9d38a96b252e7" compoundref="_index_8cpp" startline="246" endline="261">getOrCreatePathIndex</references>
-        <references refid="class_index_1af1798183328606987d0903b1d190507d" compoundref="_index_8cpp" startline="124" endline="128">removeCachedDocument</references>
-        <references refid="class_index_1a932371646850d0e5ee3dace6070896b9" compoundref="_index_8h" startline="485">sourceHashes</references>
-        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1372" endline="1406">Processor::addDocument</referencedby>
+        <location file="Source/Index.h" line="134" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1ae8f5c7248064413dc8951c2c5ea9d3d8" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -599,11 +466,11 @@
         <name>addSourceHash</name>
         <qualifiedname>Index::addSourceHash</qualifiedname>
         <param>
-          <type>const <ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref> &amp;</type>
+          <type>const juce::String &amp;</type>
           <declname>path</declname>
         </param>
         <param>
-          <type><ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref></type>
+          <type>juce::int64</type>
           <declname>sourceHash</declname>
         </param>
         <briefdescription>
@@ -631,17 +498,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="142" column="10" bodyfile="Index.cpp" bodystart="237" bodyend="244"/>
-        <references refid="classjam_1_1HashMap_1af20e91310ec8716d1e64de45ef92f1dd">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::addOrReplace</references>
-        <references refid="class_index_1a1d10723d8567a12de9a23328dcc8a6e5" compoundref="_index_8h" startline="593">documents</references>
-        <references refid="classjam_1_1HashMap_1a5e682345379d0e9a688741607ee0108b">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::erase</references>
-        <references refid="class_index_1a8725aaa08ef8a830aad9d38a96b252e7" compoundref="_index_8cpp" startline="246" endline="261">getOrCreatePathIndex</references>
-        <references refid="class_index_1af1798183328606987d0903b1d190507d" compoundref="_index_8cpp" startline="124" endline="128">removeCachedDocument</references>
-        <references refid="class_index_1a932371646850d0e5ee3dace6070896b9" compoundref="_index_8h" startline="485">sourceHashes</references>
-        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1372" endline="1406">Processor::addDocument</referencedby>
+        <location file="Source/Index.h" line="142" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1a64654a50a64c54848262c6cbb6752cc7" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
-        <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> *</type>
+        <type>const jam::Document *</type>
         <definition>const jam::Document * Index::getOrCreateDocument</definition>
         <argsstring>(int pathIndex) const</argsstring>
         <name>getOrCreateDocument</name>
@@ -670,22 +530,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="153" column="25" bodyfile="Index.cpp" bodystart="188" bodyend="217"/>
-        <references refid="classjam_1_1Array_1a11f82d383b72419d9e9624cbe63f7767">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::add</references>
-        <references refid="classjam_1_1HashMap_1af20e91310ec8716d1e64de45ef92f1dd">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::addOrReplace</references>
-        <references refid="classjam_1_1HashMap_1a5a46d490ce023d9b1d773eccc23a7904">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::at</references>
-        <references refid="class_index_1a2626c809206aaeb141e57a743136033f" compoundref="_index_8h" startline="595">cachedDocuments</references>
-        <references refid="class_index_1a1d10723d8567a12de9a23328dcc8a6e5" compoundref="_index_8h" startline="593">documents</references>
-        <references refid="classjam_1_1HashMap_1aeb3706b7cb8b6a92790644ed3eb240ea">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::end</references>
-        <references refid="class_index_1acf6a66c30d20a694065a179e7cc296f0" compoundref="_index_8cpp" startline="143" endline="153">evictCachedDocuments</references>
-        <references refid="classjam_1_1HashMap_1aa8cd30d951846463b373eb6e82d96a3d">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::find</references>
-        <references refid="class_index_1a083d7915d5f94badeac821a7b030cabc" compoundref="_index_8cpp" startline="155" endline="186">getSwapDocument</references>
-        <references refid="classjam_1_1Array_1a3232ad921319204628da1ef3e7095593">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::indexOf</references>
-        <references refid="classjam_1_1Array_1a3a9d0a1c1e3a4bc9d1032e1bfc4c19c5">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::remove</references>
-        <references refid="class_index_1a932371646850d0e5ee3dace6070896b9" compoundref="_index_8h" startline="485">sourceHashes</references>
-        <referencedby refid="class_index_1aab49531fad9100e5e00207727c2ff4a4" compoundref="_index_8h" startline="100" endline="106">applyToDocuments</referencedby>
-        <referencedby refid="class_index_1af32449c1e9aaa0de784f64f7f2b70cc8" compoundref="_index_8h" startline="369" endline="381">applyToOccurrences</referencedby>
-        <referencedby refid="class_index_1afa2139387c86ea9c55e8f9fa75ec857b" compoundref="_index_8cpp" startline="437" endline="445">getElement</referencedby>
+        <location file="Source/Index.h" line="153" column="25"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1a4ab90c817535f110465f55e5088f9b18" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -727,34 +572,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="165" column="10" bodyfile="Index.cpp" bodystart="263" bodyend="293"/>
-        <references refid="classjam_1_1HashMap_1af20e91310ec8716d1e64de45ef92f1dd">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::addOrReplace</references>
-        <references refid="namespaceId_1a66ecafd4acbcd8b9fe7bca70b17bbcae" compoundref="_generated_8cpp" startline="26" endline="26">Id::addSymbols</references>
-        <references refid="class_index_1ac19cde19cea8e9b6df9881fd05ab9bfc" compoundref="_index_8cpp" startline="631" endline="660">addSymbols</references>
-        <references refid="classjam_1_1HashMap_1a62292e586b9c399c8013b9a18a5b11c8">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::contains</references>
-        <references refid="namespaceId_1a6669c6bd053caa80ea2d789eddc0de47">Id::directory</references>
-        <references refid="namespaceId_1a01614cba0fdde3e15d72fdba1c590fbf" compoundref="_generated_8cpp" startline="56" endline="56">Id::files</references>
-        <references refid="classjam_1_1Strings_1aca02ec79e3d857bca6f9647dce6415fc">jam::Strings::fromView</references>
-        <references refid="classjuce_1_1ValueTree_1a4d635ee9293e16a674c1d9c271364ac2">juce::ValueTree::getChild</references>
-        <references refid="classjuce_1_1ValueTree_1ac9bbcb6db4464f77b512b9bd8bbb8c3f">juce::ValueTree::getChildWithName</references>
-        <references refid="class_index_1a8725aaa08ef8a830aad9d38a96b252e7" compoundref="_index_8cpp" startline="246" endline="261">getOrCreatePathIndex</references>
-        <references refid="class_index_1a33e05434186de020be55979b9682e00a" compoundref="_index_8h" startline="476">model</references>
-        <references refid="struct_index_1_1_unit_owners_1a4d97e88b2fe0dc72c9501810c805e2d0" compoundref="_index_8h" startline="30" endline="30">Index::UnitOwners::noRow</references>
-        <references refid="namespaceId_1ac0d6bb21fb6eb483624e52f9002294ab">Id::path</references>
-        <references refid="class_index_1a0ecb3fc5d2fd51a19309796afb0a3a20" compoundref="_index_8cpp" startline="499" endline="516">removeBindings</references>
-        <references refid="class_index_1a2257c6e1804af58d06b860f55d1fae38" compoundref="_index_8cpp" startline="518" endline="536">removeSymbols</references>
-        <references refid="classjam_1_1Model_1aef4cd7ff33d3393980f2d12217e49857">jam::Model::state</references>
-        <references refid="class_index_1a47930ebefc4c543825088ac19e5b2b6c" compoundref="_index_8h" startline="513">symbolDocuments</references>
-        <references refid="class_index_1a3423d676022aa03008833a02664e2fc6" compoundref="_index_8h" startline="516">symbolFiles</references>
-        <references refid="classjuce_1_1Identifier_1ab6f0db1de2c36cacd1a9d7280f73aeeb">juce::Identifier::toString</references>
-        <references refid="structjam_1_1Format_1ab2a4d1f99713c10e63ece15ecf38b4a7">jam::Format::toType</references>
-        <references refid="class_index_1a70b78124f5619abe7ea93b9710de1b93" compoundref="_index_8h" startline="519" endline="519">unitOwners</references>
-        <referencedby refid="class_index_1a36b38468636c5bb59cffaf050ae142f0" compoundref="_index_8cpp" startline="295" endline="313">addBindings</referencedby>
-        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1440" endline="1458">Processor::addBindings</referencedby>
-        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1372" endline="1406">Processor::addDocument</referencedby>
+        <location file="Source/Index.h" line="165" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1a36b38468636c5bb59cffaf050ae142f0" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type><ref refid="classjuce_1_1Result" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::Result</ref></type>
+        <type>juce::Result</type>
         <definition>juce::Result Index::addBindings</definition>
         <argsstring>(int rowIndex, const juce::TemporaryFile &amp;temporary, juce::int64 hash, juce::int64 languageHash, int family)</argsstring>
         <name>addBindings</name>
@@ -764,15 +585,15 @@
           <declname>rowIndex</declname>
         </param>
         <param>
-          <type>const <ref refid="classjuce_1_1TemporaryFile" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::TemporaryFile</ref> &amp;</type>
+          <type>const juce::TemporaryFile &amp;</type>
           <declname>temporary</declname>
         </param>
         <param>
-          <type><ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref></type>
+          <type>juce::int64</type>
           <declname>hash</declname>
         </param>
         <param>
-          <type><ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref></type>
+          <type>juce::int64</type>
           <declname>languageHash</declname>
         </param>
         <param>
@@ -783,7 +604,7 @@
 <para>Erases the <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> of <computeroutput>rowIndex</computeroutput>, moves <computeroutput>temporary</computeroutput> over its target, and binds the target as the <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> of <computeroutput>rowIndex</computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
-<para>The bindings of <computeroutput>rowIndex</computeroutput> are removed first. The target is read with <ref refid="class_index_1a2ed5026c2259e1346400806155313103" kindref="member">readSwapFile()</ref>, and a valid result is bound through <ref refid="class_index_1a4ab90c817535f110465f55e5088f9b18" kindref="member">addBindings(int, std::unique_ptr&lt;SymbolDocument&gt;)</ref>.</para>
+<para>The bindings of <computeroutput>rowIndex</computeroutput> are removed first. The target is read with <ref refid="class_index_1a949b1577cefed5c10c0160002e0d6e99" kindref="member">readSwapFile()</ref>, and a valid result is bound through <ref refid="class_index_1a4ab90c817535f110465f55e5088f9b18" kindref="member">addBindings(int, std::unique_ptr&lt;SymbolDocument&gt;)</ref>.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>rowIndex</parametername>
@@ -825,33 +646,13 @@
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>ok when the target reads as a valid <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> and is bound. Otherwise the text is <ref refid="structtext_1_1_diagnostics_1afd5ad4b495053becd9fcab65cdf80ec7" kindref="member">text::Diagnostics::failSwapWrite</ref> and the full path of the target file. </para>
+<simplesect kind="return"><para>ok when the target reads as a valid <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> and is bound. Otherwise the text is text::Diagnostics::failSwapWrite and the full path of the target file. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="181" column="18" bodyfile="Index.cpp" bodystart="295" bodyend="313"/>
-        <references refid="class_index_1a4ab90c817535f110465f55e5088f9b18" compoundref="_index_8cpp" startline="263" endline="293">addBindings</references>
-        <references refid="namespaceId_1a5e729b9864fd096462b3f08ef1eb4b1a">Id::diagnosticSeparator</references>
-        <references refid="classjam_1_1HashMap_1a5e682345379d0e9a688741607ee0108b">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::erase</references>
-        <references refid="classjuce_1_1Result_1a27205a4dc7a973aebd1976270867be80">juce::Result::fail</references>
-        <references refid="structtext_1_1_diagnostics_1afd5ad4b495053becd9fcab65cdf80ec7" compoundref="_text_8h" startline="42" endline="42">text::Diagnostics::failSwapWrite</references>
-        <references refid="namespaceId_1a01614cba0fdde3e15d72fdba1c590fbf" compoundref="_generated_8cpp" startline="56" endline="56">Id::files</references>
-        <references refid="classjuce_1_1ValueTree_1a4d635ee9293e16a674c1d9c271364ac2">juce::ValueTree::getChild</references>
-        <references refid="classjuce_1_1ValueTree_1ac9bbcb6db4464f77b512b9bd8bbb8c3f">juce::ValueTree::getChildWithName</references>
-        <references refid="classjuce_1_1File_1a515fa016b189068f365cc875e241e2a1">juce::File::getFullPathName</references>
-        <references refid="class_index_1a8725aaa08ef8a830aad9d38a96b252e7" compoundref="_index_8cpp" startline="246" endline="261">getOrCreatePathIndex</references>
-        <references refid="classjuce_1_1TemporaryFile_1a15f169560c0a59e9f1dc8d86174e876b">juce::TemporaryFile::getTargetFile</references>
-        <references refid="class_index_1a33e05434186de020be55979b9682e00a" compoundref="_index_8h" startline="476">model</references>
-        <references refid="classjuce_1_1Result_1ac2133128eeba510367bfe1b83383ae0f">juce::Result::ok</references>
-        <references refid="classjuce_1_1TemporaryFile_1a4e844774c2320be75adb0178e1fc5405">juce::TemporaryFile::overwriteTargetFileWithTemporary</references>
-        <references refid="namespaceId_1ac0d6bb21fb6eb483624e52f9002294ab">Id::path</references>
-        <references refid="class_index_1a2ed5026c2259e1346400806155313103" compoundref="_index_8cpp" startline="66" endline="81">readSwapFile</references>
-        <references refid="class_index_1a0ecb3fc5d2fd51a19309796afb0a3a20" compoundref="_index_8cpp" startline="499" endline="516">removeBindings</references>
-        <references refid="classjam_1_1Model_1aef4cd7ff33d3393980f2d12217e49857">jam::Model::state</references>
-        <references refid="class_index_1a47930ebefc4c543825088ac19e5b2b6c" compoundref="_index_8h" startline="513">symbolDocuments</references>
-        <references refid="structjam_1_1Format_1ab2a4d1f99713c10e63ece15ecf38b4a7">jam::Format::toType</references>
+        <location file="Source/Index.h" line="181" column="18"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1afcf30a72c421ea970a08fe9b86ec6a20" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -860,7 +661,7 @@
         <name>addPathRows</name>
         <qualifiedname>Index::addPathRows</qualifiedname>
         <param>
-          <type>const <ref refid="classjuce_1_1ValueTree" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::ValueTree</ref> &amp;</type>
+          <type>const juce::ValueTree &amp;</type>
           <declname>files</declname>
         </param>
         <briefdescription>
@@ -880,14 +681,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="188" column="10" bodyfile="Index.cpp" bodystart="315" bodyend="329"/>
-        <references refid="classjam_1_1HashMap_1a8f863e00f5a073d806efe93f46a73e07">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::clear</references>
-        <references refid="classjuce_1_1File_1a6c9a32c828be9af8bd084d8bcfa5e717">juce::File::getFileNameWithoutExtension</references>
-        <references refid="namespaceId_1ac0d6bb21fb6eb483624e52f9002294ab">Id::path</references>
-        <references refid="class_index_1a1c37d79c13a5a993b6ff8dc8d6e7ac75" compoundref="_index_8h" startline="522">pathRows</references>
-        <references refid="class_index_1a4e1abe54ba7bf6582e21b15163d17cbf" compoundref="_index_8h" startline="525">stemRows</references>
-        <references refid="classjam_1_1HashMap_1af3ef015438ac55ee2401cb66441ae4f5">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::try_emplace</references>
-        <referencedby refid="class_processor_1a50d0c4af07b79f48b07329a53c46ac3a" compoundref="_processor_8cpp" startline="708" endline="746">Processor::addJobs</referencedby>
+        <location file="Source/Index.h" line="188" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1afe3e1aaddd3750eeb377864ce1634db7" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -896,7 +690,7 @@
         <name>addUnitRows</name>
         <qualifiedname>Index::addUnitRows</qualifiedname>
         <param>
-          <type>const <ref refid="classjuce_1_1ValueTree" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::ValueTree</ref> &amp;</type>
+          <type>const juce::ValueTree &amp;</type>
           <declname>files</declname>
         </param>
         <briefdescription>
@@ -917,26 +711,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="199" column="10" bodyfile="Index.cpp" bodystart="331" bodyend="396"/>
-        <references refid="classjam_1_1Array_1a5d44cedd6a4435dfd5750c720bff6ee1">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::addIfNotAlreadyThere</references>
-        <references refid="namespaceId_1a2333fa49126557436eb1441faf72fd4f" compoundref="_generated_8cpp" startline="28" endline="28">Id::arguments</references>
-        <references refid="classjam_1_1Array_1adedf0d104a85e468f44eee27bed344ff">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::contains</references>
-        <references refid="namespaceId_1a0c516665dbb95c16587f27b00bc01242" compoundref="_generated_8cpp" startline="47" endline="47">Id::dependencies</references>
-        <references refid="classjuce_1_1ValueTree_1ac9bbcb6db4464f77b512b9bd8bbb8c3f">juce::ValueTree::getChildWithName</references>
-        <references refid="classjuce_1_1File_1ab6bec65fbcf19ce10e38cf9d1015770d">juce::File::getParentDirectory</references>
-        <references refid="classjuce_1_1File_1ae268d650a7d3247b58c4ab2e3e674881">juce::File::isAChildOf</references>
-        <references refid="class_index_1a33e05434186de020be55979b9682e00a" compoundref="_index_8h" startline="476">model</references>
-        <references refid="namespaceId_1ac0d6bb21fb6eb483624e52f9002294ab">Id::path</references>
-        <references refid="namespaceId_1ade557db4601316c5b4da00f148f66079" compoundref="_generated_8cpp" startline="95" endline="95">Id::prerequisites</references>
-        <references refid="namespaceId_1a038e5bcd36ba8b6ec1ec7013b8179d08" compoundref="_generated_8cpp" startline="106" endline="106">Id::roots</references>
-        <references refid="classjam_1_1Model_1aef4cd7ff33d3393980f2d12217e49857">jam::Model::state</references>
-        <references refid="classjuce_1_1Identifier_1ab6f0db1de2c36cacd1a9d7280f73aeeb">juce::Identifier::toString</references>
-        <references refid="structjam_1_1Format_1ab2a4d1f99713c10e63ece15ecf38b4a7">jam::Format::toType</references>
-        <references refid="class_index_1a70b78124f5619abe7ea93b9710de1b93" compoundref="_index_8h" startline="519" endline="519">unitOwners</references>
-        <referencedby refid="class_processor_1a50d0c4af07b79f48b07329a53c46ac3a" compoundref="_processor_8cpp" startline="708" endline="746">Processor::addJobs</referencedby>
+        <location file="Source/Index.h" line="199" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1afa2139387c86ea9c55e8f9fa75ec857b" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
-        <type>std::pair&lt; const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> *, int &gt;</type>
+        <type>std::pair&lt; const jam::Document::Element *, int &gt;</type>
         <definition>std::pair&lt; const jam::Document::Element *, int &gt; Index::getElement</definition>
         <argsstring>(const std::pair&lt; int, const SymbolDocument::SymbolRecord * &gt; &amp;occurrence) const</argsstring>
         <name>getElement</name>
@@ -964,9 +742,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="218" column="15" bodyfile="Index.cpp" bodystart="437" bodyend="445"/>
-        <references refid="class_index_1af0bb1951e6e8a5d0607656eb6ab2537b" compoundref="_index_8cpp" startline="428" endline="435">getElement</references>
-        <references refid="class_index_1a64654a50a64c54848262c6cbb6752cc7" compoundref="_index_8cpp" startline="188" endline="217">getOrCreateDocument</references>
+        <location file="Source/Index.h" line="218" column="15"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1a8602d4c1bbac49890d2f79912efec6e0" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type>bool</type>
@@ -1033,10 +809,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="238" column="10" bodyfile="Index.cpp" bodystart="617" bodyend="622"/>
-        <references refid="classjam_1_1Strings_1adfb32d159be94dc4a4004c50be876e3c">jam::Strings::getView</references>
-        <references refid="class_index_1a5837c1f93d2f053f686a2056533af55a" compoundref="_index_8cpp" startline="612" endline="615">isRecordBefore</references>
-        <references refid="class_index_1a787b5943f55b59f85d657a2a0513f0c0" compoundref="_index_8h" startline="479">paths</references>
+        <location file="Source/Index.h" line="238" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1a41e5552a96c3b69f82004c36860c5f0a" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="non-virtual">
         <templateparamlist>
@@ -1044,13 +817,13 @@
             <type>typename Record</type>
           </param>
         </templateparamlist>
-        <type><ref refid="classjuce_1_1Range" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::Range</ref>&lt; int &gt;</type>
+        <type>juce::Range&lt; int &gt;</type>
         <definition>juce::Range&lt; int &gt; Index::getPathRange</definition>
         <argsstring>(const jam::Array&lt; std::pair&lt; int, const Record * &gt; &gt; &amp;occurrences, int pathIndex) const</argsstring>
         <name>getPathRange</name>
         <qualifiedname>Index::getPathRange</qualifiedname>
         <param>
-          <type>const <ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; std::pair&lt; int, const Record * &gt; &gt; &amp;</type>
+          <type>const jam::Array&lt; std::pair&lt; int, const Record * &gt; &gt; &amp;</type>
           <declname>occurrences</declname>
         </param>
         <param>
@@ -1084,14 +857,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="248" column="17" bodyfile="Index.h" bodystart="248" bodyend="261"/>
-        <references refid="classjam_1_1Strings_1adfb32d159be94dc4a4004c50be876e3c">jam::Strings::getView</references>
-        <references refid="class_index_1a787b5943f55b59f85d657a2a0513f0c0" compoundref="_index_8h" startline="479">paths</references>
-        <referencedby refid="class_index_1a1b235a0fbfaf240cc47a498d597eb62b" compoundref="_index_8cpp" startline="578" endline="597">addCompletions</referencedby>
-        <referencedby refid="class_index_1ad409713d2fc3fb25b973788623227272" compoundref="_index_8cpp" startline="599" endline="610">addOccurrences</referencedby>
-        <referencedby refid="class_index_1a2b65707dd49051adfefa1f6fcc4f01cb" compoundref="_index_8h" startline="406" endline="411">applyToOccurrences</referencedby>
-        <referencedby refid="class_index_1aa47fa08dfa76c8e7a09023e474bf8863" compoundref="_index_8cpp" startline="554" endline="576">removeCompletions</referencedby>
-        <referencedby refid="class_index_1a5bd0b6c506e58ab52585a1da35e36e13" compoundref="_index_8cpp" startline="538" endline="552">removeOccurrences</referencedby>
+        <location file="Source/Index.h" line="248" column="17" bodyfile="Source/Index.h" bodystart="248" bodyend="261"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1a54ecdbc2f2343b63b7854466ce514dc3" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type>const <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &amp;</type>
@@ -1122,10 +888,38 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="269" column="26" bodyfile="Index.cpp" bodystart="624" bodyend="629"/>
-        <references refid="classjam_1_1HashMap_1a5a46d490ce023d9b1d773eccc23a7904">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::at</references>
-        <references refid="class_index_1a47930ebefc4c543825088ac19e5b2b6c" compoundref="_index_8h" startline="513">symbolDocuments</references>
-        <references refid="class_index_1a3423d676022aa03008833a02664e2fc6" compoundref="_index_8h" startline="516">symbolFiles</references>
+        <location file="Source/Index.h" line="269" column="26"/>
+      </memberdef>
+      <memberdef kind="function" id="class_index_1ab8cf46aa1ca4aa9d4d261a6cf7ef0ba0" prot="public" static="no" const="yes" explicit="no" inline="no" noexcept="yes" virt="non-virtual">
+        <type><ref refid="class_symbol_document_1a8bb2261f0ec460b0a73bdd8a4e83c7e1" kindref="member">SymbolDocument::Tier</ref></type>
+        <definition>SymbolDocument::Tier Index::getTier</definition>
+        <argsstring>(int pathIndex) const noexcept</argsstring>
+        <name>getTier</name>
+        <qualifiedname>Index::getTier</qualifiedname>
+        <param>
+          <type>int</type>
+          <declname>pathIndex</declname>
+        </param>
+        <briefdescription>
+<para>Returns the provenance tier of the file at <computeroutput>pathIndex</computeroutput>, or Tier::none when unbound. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>pathIndex</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Path index in paths. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>Provenance tier of the bound <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref>, or Tier::none. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Source/Index.h" line="277" column="26"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1a299afbc2c983f0c7e364c7b1d21b9af8" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type>bool</type>
@@ -1134,11 +928,11 @@
         <name>hasRole</name>
         <qualifiedname>Index::hasRole</qualifiedname>
         <param>
-          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <type>const jam::Document &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const jam::Document::Element &amp;</type>
           <declname>element</declname>
         </param>
         <param>
@@ -1170,7 +964,7 @@
 <parametername>role</parametername>
 </parameternamelist>
 <parameterdescription>
-<para><ref refid="structjam_1_1LanguageRole" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageRole</ref> bitmask to test. </para>
+<para>jam::LanguageRole bitmask to test. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -1180,12 +974,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="305" column="10" bodyfile="Index.cpp" bodystart="485" bodyend="490"/>
-        <references refid="classjam_1_1HashMap_1a5a46d490ce023d9b1d773eccc23a7904">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::at</references>
-        <references refid="namespaceId_1acf65f12aaf985fd43284a3365d0475b3" compoundref="_identifiers_8h" startline="59">Id::family</references>
-        <references refid="structjam_1_1Document_1_1Element_1ab848f6cde7ac7d2291f664bbb814ad66">jam::Document::Element::get</references>
-        <references refid="structjam_1_1Document_1afa15c06a56937a7195814a2aa2c7521d">jam::Document::getRoot</references>
-        <references refid="class_index_1a34f7d8149c93e526ee9b67253bd9ead6" compoundref="_index_8h" startline="488">languages</references>
+        <location file="Source/Index.h" line="313" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1add3bf8091d535d5e7f1a298f348af068" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type>int</type>
@@ -1194,11 +983,11 @@
         <name>getSymbolType</name>
         <qualifiedname>Index::getSymbolType</qualifiedname>
         <param>
-          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <type>const jam::Document &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const jam::Document::Element &amp;</type>
           <declname>element</declname>
         </param>
         <briefdescription>
@@ -1228,12 +1017,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="314" column="9" bodyfile="Index.cpp" bodystart="492" bodyend="497"/>
-        <references refid="classjam_1_1HashMap_1a5a46d490ce023d9b1d773eccc23a7904">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::at</references>
-        <references refid="namespaceId_1acf65f12aaf985fd43284a3365d0475b3" compoundref="_identifiers_8h" startline="59">Id::family</references>
-        <references refid="structjam_1_1Document_1_1Element_1ab848f6cde7ac7d2291f664bbb814ad66">jam::Document::Element::get</references>
-        <references refid="structjam_1_1Document_1afa15c06a56937a7195814a2aa2c7521d">jam::Document::getRoot</references>
-        <references refid="class_index_1a34f7d8149c93e526ee9b67253bd9ead6" compoundref="_index_8h" startline="488">languages</references>
+        <location file="Source/Index.h" line="322" column="9"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1a924b6ebadfa81d64f25c7e08e275bd06" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="non-virtual">
         <templateparamlist>
@@ -1251,11 +1035,11 @@
           <declname>pathIndex</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <type>const jam::Document &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const jam::Document::Element &amp;</type>
           <declname>element</declname>
         </param>
         <param>
@@ -1301,7 +1085,7 @@
 <parametername>element</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Element holding <ref refid="namespaceId_1a8bfd7b9bf69d5c6ed89037211840e06e" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::nameTokens</ref>. </para>
+<para>Element holding Id::nameTokens. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -1309,7 +1093,7 @@
 <parametername>tokenIndex</parametername>
 </parameternamelist>
 <parameterdescription>
-<para><ref refid="class_index" kindref="compound">Index</ref> into <computeroutput>element&apos;s</computeroutput> <ref refid="namespaceId_1a8bfd7b9bf69d5c6ed89037211840e06e" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::nameTokens</ref> array. </para>
+<para><ref refid="class_index" kindref="compound">Index</ref> into <computeroutput>element&apos;s</computeroutput> Id::nameTokens array. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -1325,16 +1109,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="330" column="10" bodyfile="Index.h" bodystart="330" bodyend="358"/>
-        <references refid="classjam_1_1HashMap_1a5a46d490ce023d9b1d773eccc23a7904">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::at</references>
-        <references refid="classjam_1_1HashMap_1aeb3706b7cb8b6a92790644ed3eb240ea">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::end</references>
-        <references refid="classjam_1_1HashMap_1aa8cd30d951846463b373eb6e82d96a3d">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::find</references>
-        <references refid="structjam_1_1Document_1ab310233c0713dd798d14927d6bb3e35f">jam::Document::getColumnNumber</references>
-        <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
-        <references refid="structjam_1_1Document_1a87bb9275594c8b0da70139d14782597d">jam::Document::getView</references>
-        <references refid="namespaceId_1a8bfd7b9bf69d5c6ed89037211840e06e">Id::nameTokens</references>
-        <references refid="class_index_1a47930ebefc4c543825088ac19e5b2b6c" compoundref="_index_8h" startline="513">symbolDocuments</references>
-        <references refid="class_index_1a3423d676022aa03008833a02664e2fc6" compoundref="_index_8h" startline="516">symbolFiles</references>
+        <location file="Source/Index.h" line="338" column="10" bodyfile="Source/Index.h" bodystart="338" bodyend="366"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1af32449c1e9aaa0de784f64f7f2b70cc8" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="non-virtual">
         <templateparamlist>
@@ -1348,11 +1123,11 @@
         <name>applyToOccurrences</name>
         <qualifiedname>Index::applyToOccurrences</qualifiedname>
         <param>
-          <type>const <ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref> * &gt; &gt; &amp;</type>
+          <type>const jam::Array&lt; std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref> * &gt; &gt; &amp;</type>
           <declname>occurrences</declname>
         </param>
         <param>
-          <type><ref refid="classjuce_1_1Range" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::Range</ref>&lt; int &gt;</type>
+          <type>juce::Range&lt; int &gt;</type>
           <declname>range</declname>
         </param>
         <param>
@@ -1368,7 +1143,7 @@
 <parametername>Function</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Callable taking (int pathIndex, const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref>&amp;, const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref>&amp;, int tokenIndex, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref>&amp;). </para>
+<para>Callable taking (int pathIndex, const jam::Document&amp;, const jam::Document::Element&amp;, int tokenIndex, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref>&amp;). </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -1401,11 +1176,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="369" column="10" bodyfile="Index.h" bodystart="369" bodyend="381"/>
-        <references refid="class_index_1af0bb1951e6e8a5d0607656eb6ab2537b" compoundref="_index_8cpp" startline="428" endline="435">getElement</references>
-        <references refid="class_index_1a64654a50a64c54848262c6cbb6752cc7" compoundref="_index_8cpp" startline="188" endline="217">getOrCreateDocument</references>
-        <referencedby refid="class_index_1a91d42f3944f4b9579875ad32f8fefe28" compoundref="_index_8h" startline="391" endline="395">applyToOccurrences</referencedby>
-        <referencedby refid="class_index_1a2b65707dd49051adfefa1f6fcc4f01cb" compoundref="_index_8h" startline="406" endline="411">applyToOccurrences</referencedby>
+        <location file="Source/Index.h" line="377" column="10" bodyfile="Source/Index.h" bodystart="377" bodyend="389"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1a91d42f3944f4b9579875ad32f8fefe28" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="non-virtual">
         <templateparamlist>
@@ -1419,7 +1190,7 @@
         <name>applyToOccurrences</name>
         <qualifiedname>Index::applyToOccurrences</qualifiedname>
         <param>
-          <type>const <ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref> * &gt; &gt; &amp;</type>
+          <type>const jam::Array&lt; std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref> * &gt; &gt; &amp;</type>
           <declname>occurrences</declname>
         </param>
         <param>
@@ -1435,7 +1206,7 @@
 <parametername>Function</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Callable taking (int pathIndex, const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref>&amp;, const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref>&amp;, int tokenIndex, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref>&amp;). </para>
+<para>Callable taking (int pathIndex, const jam::Document&amp;, const jam::Document::Element&amp;, int tokenIndex, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref>&amp;). </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -1460,8 +1231,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="391" column="10" bodyfile="Index.h" bodystart="391" bodyend="395"/>
-        <references refid="class_index_1af32449c1e9aaa0de784f64f7f2b70cc8" compoundref="_index_8h" startline="369" endline="381">applyToOccurrences</references>
+        <location file="Source/Index.h" line="399" column="10" bodyfile="Source/Index.h" bodystart="399" bodyend="403"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1a2b65707dd49051adfefa1f6fcc4f01cb" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="non-virtual">
         <templateparamlist>
@@ -1475,7 +1245,7 @@
         <name>applyToOccurrences</name>
         <qualifiedname>Index::applyToOccurrences</qualifiedname>
         <param>
-          <type>const <ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref> * &gt; &gt; &amp;</type>
+          <type>const jam::Array&lt; std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref> * &gt; &gt; &amp;</type>
           <declname>occurrences</declname>
         </param>
         <param>
@@ -1495,7 +1265,7 @@
 <parametername>Function</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Callable taking (int pathIndex, const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref>&amp;, const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref>&amp;, int tokenIndex, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref>&amp;). </para>
+<para>Callable taking (int pathIndex, const jam::Document&amp;, const jam::Document::Element&amp;, int tokenIndex, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref>&amp;). </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -1528,20 +1298,18 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="406" column="10" bodyfile="Index.h" bodystart="406" bodyend="411"/>
-        <references refid="class_index_1af32449c1e9aaa0de784f64f7f2b70cc8" compoundref="_index_8h" startline="369" endline="381">applyToOccurrences</references>
-        <references refid="class_index_1a41e5552a96c3b69f82004c36860c5f0a" compoundref="_index_8h" startline="248" endline="261">getPathRange</references>
+        <location file="Source/Index.h" line="414" column="10" bodyfile="Source/Index.h" bodystart="414" bodyend="419"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-static-func">
-      <memberdef kind="function" id="class_index_1af0bb1951e6e8a5d0607656eb6ab2537b" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>std::pair&lt; const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> *, int &gt;</type>
-        <definition>std::pair&lt; const jam::Document::Element *, int &gt; Index::getElement</definition>
+      <memberdef kind="function" id="class_index_1a5a5800b9831acc013989cc95566bf12d" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>std::pair&lt; const jam::Document::Element *, int &gt;</type>
+        <definition>static std::pair&lt; const jam::Document::Element *, int &gt; Index::getElement</definition>
         <argsstring>(const jam::Document &amp;document, int line, int column)</argsstring>
         <name>getElement</name>
         <qualifiedname>Index::getElement</qualifiedname>
         <param>
-          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <type>const jam::Document &amp;</type>
           <declname>document</declname>
         </param>
         <param>
@@ -1587,21 +1355,11 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="210" column="5" bodyfile="Index.cpp" bodystart="428" bodyend="435"/>
-        <references refid="structjam_1_1Document_1a6dd1bc7e3dda951594e2851e1a1287d6">jam::Document::getByteOffset</references>
-        <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
-        <references refid="structjam_1_1Document_1a7ec2df70adcd89d33231128f9e6de07e">jam::Document::getNameToken</references>
-        <references refid="structjam_1_1Document_1a966cfaa5879ae37235b7408bba9b857c">jam::Document::getSource</references>
-        <referencedby refid="class_query_1a06369f71c6f750128442d748c18aa030" compoundref="_query_8cpp" startline="276" endline="290">Query::appendOccurrenceEdit</referencedby>
-        <referencedby refid="class_index_1af32449c1e9aaa0de784f64f7f2b70cc8" compoundref="_index_8h" startline="369" endline="381">applyToOccurrences</referencedby>
-        <referencedby refid="class_query_1a20ccdd311e33774911a02541cf81e542" compoundref="_query_8h" startline="586" endline="603">Query::applyToPosition</referencedby>
-        <referencedby refid="class_query_1a2aecfea5c86360c928e8c7a072f85b8e" compoundref="_query_8cpp" startline="1313" endline="1326">Query::getCallReference</referencedby>
-        <referencedby refid="class_index_1afa2139387c86ea9c55e8f9fa75ec857b" compoundref="_index_8cpp" startline="437" endline="445">getElement</referencedby>
-        <referencedby refid="class_query_1a2ae4ab02c14df0ad3aaf29d3b46fe8a9" compoundref="_query_8cpp" startline="1203" endline="1248">Query::getMatches</referencedby>
+        <location file="Source/Index.h" line="210" column="5"/>
       </memberdef>
-      <memberdef kind="function" id="class_index_1a5837c1f93d2f053f686a2056533af55a" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_index_1aad4402a30239f6a366412749a4ccd9ed" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>bool</type>
-        <definition>bool Index::isRecordBefore</definition>
+        <definition>static bool Index::isRecordBefore</definition>
         <argsstring>(const SymbolDocument::SymbolRecord &amp;record, const SymbolDocument::SymbolRecord &amp;otherRecord)</argsstring>
         <name>isRecordBefore</name>
         <qualifiedname>Index::isRecordBefore</qualifiedname>
@@ -1640,20 +1398,16 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="227" column="17" bodyfile="Index.cpp" bodystart="612" bodyend="615"/>
-        <references refid="struct_symbol_document_1_1_symbol_record_1a23f80aa4ab77331e0b1ab7c731c1a091" compoundref="_symbol_document_8h" startline="140" endline="140">SymbolDocument::SymbolRecord::column</references>
-        <references refid="struct_symbol_document_1_1_symbol_record_1a4e9b806e44148a09ed9f03a4f66ab813" compoundref="_symbol_document_8h" startline="139" endline="139">SymbolDocument::SymbolRecord::line</references>
-        <referencedby refid="class_index_1ac19cde19cea8e9b6df9881fd05ab9bfc" compoundref="_index_8cpp" startline="631" endline="660">addSymbols</referencedby>
-        <referencedby refid="class_index_1a8602d4c1bbac49890d2f79912efec6e0" compoundref="_index_8cpp" startline="617" endline="622">isOccurrenceBefore</referencedby>
+        <location file="Source/Index.h" line="227" column="17"/>
       </memberdef>
-      <memberdef kind="function" id="class_index_1aaebb7eefa43438f19373e3e2c79a3fd0" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_index_1aec2dbb8ba014aabdacd05555ce459519" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>int</type>
-        <definition>int Index::getCharacter</definition>
+        <definition>static int Index::getCharacter</definition>
         <argsstring>(const jam::Document &amp;document, size_t offset, std::string_view encoding)</argsstring>
         <name>getCharacter</name>
         <qualifiedname>Index::getCharacter</qualifiedname>
         <param>
-          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <type>const jam::Document &amp;</type>
           <declname>document</declname>
         </param>
         <param>
@@ -1699,23 +1453,16 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="279" column="16" bodyfile="Index.cpp" bodystart="447" bodyend="461"/>
-        <references refid="structjam_1_1Document_1a6dd1bc7e3dda951594e2851e1a1287d6">jam::Document::getByteOffset</references>
-        <references refid="classjuce_1_1CharPointer__UTF16_1a1d7c1194ceebb12f5599e7d02f136a2e">juce::CharPointer_UTF16::getBytesRequiredFor</references>
-        <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
-        <references refid="structjam_1_1Document_1a966cfaa5879ae37235b7408bba9b857c">jam::Document::getSource</references>
-        <references refid="structlsp_1_1_position_encoding_type_1ae875d06f8f086868426159531f68752d" compoundref="_lsp_8h" startline="266" endline="266">lsp::PositionEncodingType::UTF8</references>
-        <referencedby refid="class_query_1a12b9b8075cae1b685e975712bf0a626f" compoundref="_query_8cpp" startline="161" endline="164">Query::appendPosition</referencedby>
-        <referencedby refid="class_query_1aeec85620f694ffd42e602a4eeb0e99eb" compoundref="_query_8cpp" startline="1026" endline="1049">Query::appendSegment</referencedby>
+        <location file="Source/Index.h" line="287" column="16"/>
       </memberdef>
-      <memberdef kind="function" id="class_index_1a3cdbf926c197d2b49cd72b9d3e5e5317" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_index_1a1d77e860f43b65947a31d15aad33b59c" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>int</type>
-        <definition>int Index::getByteColumn</definition>
+        <definition>static int Index::getByteColumn</definition>
         <argsstring>(const jam::Document &amp;document, int line, int column, std::string_view encoding)</argsstring>
         <name>getByteColumn</name>
         <qualifiedname>Index::getByteColumn</qualifiedname>
         <param>
-          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <type>const jam::Document &amp;</type>
           <declname>document</declname>
         </param>
         <param>
@@ -1773,23 +1520,16 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="292" column="16" bodyfile="Index.cpp" bodystart="463" bodyend="483"/>
-        <references refid="structjam_1_1Document_1a6dd1bc7e3dda951594e2851e1a1287d6">jam::Document::getByteOffset</references>
-        <references refid="classjuce_1_1CharPointer__UTF16_1a1d7c1194ceebb12f5599e7d02f136a2e">juce::CharPointer_UTF16::getBytesRequiredFor</references>
-        <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
-        <references refid="structjam_1_1Document_1a966cfaa5879ae37235b7408bba9b857c">jam::Document::getSource</references>
-        <references refid="structlsp_1_1_position_encoding_type_1ae875d06f8f086868426159531f68752d" compoundref="_lsp_8h" startline="266" endline="266">lsp::PositionEncodingType::UTF8</references>
-        <referencedby refid="class_query_1a20ccdd311e33774911a02541cf81e542" compoundref="_query_8h" startline="586" endline="603">Query::applyToPosition</referencedby>
-        <referencedby refid="class_query_1a7450bb9f324a55165c0fc1d8a918672b" compoundref="_query_8cpp" startline="1051" endline="1060">Query::getOffset</referencedby>
+        <location file="Source/Index.h" line="300" column="16"/>
       </memberdef>
-      <memberdef kind="function" id="class_index_1a2ed5026c2259e1346400806155313103" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;</type>
-        <definition>std::unique_ptr&lt; jam::Document &gt; Index::readSwapFile</definition>
+      <memberdef kind="function" id="class_index_1a949b1577cefed5c10c0160002e0d6e99" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>std::unique_ptr&lt; jam::Document &gt;</type>
+        <definition>static std::unique_ptr&lt; jam::Document &gt; Index::readSwapFile</definition>
         <argsstring>(const juce::File &amp;swapFile, std::string_view sourceText, const std::shared_ptr&lt; const Language &gt; &amp;language, juce::int64 hash, juce::int64 languageHash, int family)</argsstring>
         <name>readSwapFile</name>
         <qualifiedname>Index::readSwapFile</qualifiedname>
         <param>
-          <type>const <ref refid="classjuce_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::File</ref> &amp;</type>
+          <type>const juce::File &amp;</type>
           <declname>swapFile</declname>
         </param>
         <param>
@@ -1801,11 +1541,11 @@
           <declname>language</declname>
         </param>
         <param>
-          <type><ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref></type>
+          <type>juce::int64</type>
           <declname>hash</declname>
         </param>
         <param>
-          <type><ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref></type>
+          <type>juce::int64</type>
           <declname>languageHash</declname>
         </param>
         <param>
@@ -1872,35 +1612,24 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="428" column="5" bodyfile="Index.cpp" bodystart="66" bodyend="81"/>
-        <references refid="namespaceId_1acf65f12aaf985fd43284a3365d0475b3" compoundref="_identifiers_8h" startline="59">Id::family</references>
-        <references refid="classjuce_1_1MemoryMappedFile_1a2a557f42e076cd4b5ccbb4cb80930f97">juce::MemoryMappedFile::getData</references>
-        <references refid="classjuce_1_1MemoryMappedFile_1a82218b9347cf7bf8ac8192b59ea35fdd">juce::MemoryMappedFile::getSize</references>
-        <references refid="structjam_1_1Document_1a2c45dd3c6adbb27232f2445286070362">jam::Document::getValid</references>
-        <references refid="namespaceId_1a923e546b5f9c9990b47ae1f97fdfcf9a" compoundref="_generated_8cpp" startline="63" endline="63">Id::hash</references>
-        <references refid="namespaceId_1ad51576be43bd12d5c10355459608635b" compoundref="_generated_8cpp" startline="78" endline="78">Id::language</references>
-        <references refid="classjuce_1_1MemoryMappedFile_1acb17e1ac2c4919de6cca24e6d92b13f7a9db38fcd6341ddc8e94f020f41e3fa5d">juce::MemoryMappedFile::readOnly</references>
-        <referencedby refid="class_index_1a36b38468636c5bb59cffaf050ae142f0" compoundref="_index_8cpp" startline="295" endline="313">addBindings</referencedby>
-        <referencedby refid="class_index_1a083d7915d5f94badeac821a7b030cabc" compoundref="_index_8cpp" startline="155" endline="186">getSwapDocument</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a714575fe9a266f2b660e53314ddf6c3c" compoundref="_processor_8cpp" startline="1015" endline="1037">Processor::IndexJob::runJob</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a4fcba17ab1079cd05e5cc3108d444ed9" compoundref="_processor_8cpp" startline="920" endline="995">Processor::ParseJob::runJob</referencedby>
+        <location file="Source/Index.h" line="436" column="5"/>
       </memberdef>
-      <memberdef kind="function" id="class_index_1af12e54a1917f3495b54fe591594f4b4b" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_index_1a4f0211b6870c4dd7851577699c9dbd44" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt;</type>
-        <definition>std::unique_ptr&lt; SymbolDocument &gt; Index::readSwapFile</definition>
+        <definition>static std::unique_ptr&lt; SymbolDocument &gt; Index::readSwapFile</definition>
         <argsstring>(const juce::File &amp;swapFile, juce::int64 hash, juce::int64 languageHash, int family)</argsstring>
         <name>readSwapFile</name>
         <qualifiedname>Index::readSwapFile</qualifiedname>
         <param>
-          <type>const <ref refid="classjuce_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::File</ref> &amp;</type>
+          <type>const juce::File &amp;</type>
           <declname>swapFile</declname>
         </param>
         <param>
-          <type><ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref></type>
+          <type>juce::int64</type>
           <declname>hash</declname>
         </param>
         <param>
-          <type><ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref></type>
+          <type>juce::int64</type>
           <declname>languageHash</declname>
         </param>
         <param>
@@ -1950,29 +1679,28 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="445" column="5" bodyfile="Index.cpp" bodystart="83" bodyend="86"/>
-        <references refid="class_symbol_document_1a660053b5a2d2b3c3ce26bb1c1a93e0a3" compoundref="_symbol_document_8cpp" startline="561" endline="570">SymbolDocument::open</references>
+        <location file="Source/Index.h" line="453" column="5"/>
       </memberdef>
-      <memberdef kind="function" id="class_index_1a243892e0dcd3795ffcf1ac2031862db1" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type><ref refid="classjuce_1_1Result" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::Result</ref></type>
-        <definition>juce::Result Index::writeSwapFile</definition>
+      <memberdef kind="function" id="class_index_1ab3eac16135641a36da6af86f52eb16f2" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>juce::Result</type>
+        <definition>static juce::Result Index::writeSwapFile</definition>
         <argsstring>(const juce::File &amp;swapFile, jam::Document &amp;document, juce::int64 hash, juce::int64 languageHash, int family)</argsstring>
         <name>writeSwapFile</name>
         <qualifiedname>Index::writeSwapFile</qualifiedname>
         <param>
-          <type>const <ref refid="classjuce_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::File</ref> &amp;</type>
+          <type>const juce::File &amp;</type>
           <declname>swapFile</declname>
         </param>
         <param>
-          <type><ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <type>jam::Document &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type><ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref></type>
+          <type>juce::int64</type>
           <declname>hash</declname>
         </param>
         <param>
-          <type><ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref></type>
+          <type>juce::int64</type>
           <declname>languageHash</declname>
         </param>
         <param>
@@ -2024,43 +1752,30 @@
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>ok when the write and the overwrite succeed. When the stream fails, the text is <ref refid="structtext_1_1_diagnostics_1afd5ad4b495053becd9fcab65cdf80ec7" kindref="member">text::Diagnostics::failSwapWrite</ref>, the full path of swapFile, and the system error text. When the overwrite fails, the text is <ref refid="structtext_1_1_diagnostics_1afd5ad4b495053becd9fcab65cdf80ec7" kindref="member">text::Diagnostics::failSwapWrite</ref> and the full path of swapFile. </para>
+<simplesect kind="return"><para>ok when the write and the overwrite succeed. When the stream fails, the text is text::Diagnostics::failSwapWrite, the full path of swapFile, and the system error text. When the overwrite fails, the text is text::Diagnostics::failSwapWrite and the full path of swapFile. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="459" column="25" bodyfile="Index.cpp" bodystart="96" bodyend="122"/>
-        <references refid="class_index_1aad673ef1c0e239ba7889f56ea8508143" compoundref="_index_8cpp" startline="88" endline="94">addStamp</references>
-        <references refid="namespaceId_1a5e729b9864fd096462b3f08ef1eb4b1a">Id::diagnosticSeparator</references>
-        <references refid="classjuce_1_1Result_1a27205a4dc7a973aebd1976270867be80">juce::Result::fail</references>
-        <references refid="structtext_1_1_diagnostics_1afd5ad4b495053becd9fcab65cdf80ec7" compoundref="_text_8h" startline="42" endline="42">text::Diagnostics::failSwapWrite</references>
-        <references refid="classjuce_1_1FileOutputStream_1ad947b281d8eeada57303809615e4c5ee">juce::FileOutputStream::flush</references>
-        <references refid="classjuce_1_1TemporaryFile_1ac9edf1f88c565071b1bc84b99b33d9a0">juce::TemporaryFile::getFile</references>
-        <references refid="classjuce_1_1File_1a515fa016b189068f365cc875e241e2a1">juce::File::getFullPathName</references>
-        <references refid="classjuce_1_1FileOutputStream_1a1468fb7005318a39ed2a3bf3fb8e65cb">juce::FileOutputStream::getStatus</references>
-        <references refid="classjuce_1_1Result_1ac2133128eeba510367bfe1b83383ae0f">juce::Result::ok</references>
-        <references refid="classjuce_1_1FileOutputStream_1ad6b06739dc4e5fcc51eac443a885661d">juce::FileOutputStream::openedOk</references>
-        <references refid="classjuce_1_1TemporaryFile_1a4e844774c2320be75adb0178e1fc5405">juce::TemporaryFile::overwriteTargetFileWithTemporary</references>
-        <references refid="structjam_1_1Document_1a51c4a39557d6c2c5bdabe95d6e936bac">jam::Document::write</references>
-        <referencedby refid="struct_processor_1_1_parse_job_1a4fcba17ab1079cd05e5cc3108d444ed9" compoundref="_processor_8cpp" startline="920" endline="995">Processor::ParseJob::runJob</referencedby>
+        <location file="Source/Index.h" line="467" column="25"/>
       </memberdef>
-      <memberdef kind="function" id="class_index_1aad673ef1c0e239ba7889f56ea8508143" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_index_1a2b73a1e40e508f4e4f7207302007acf6" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
-        <definition>void Index::addStamp</definition>
+        <definition>static void Index::addStamp</definition>
         <argsstring>(jam::Document &amp;document, juce::int64 hash, juce::int64 languageHash, int family)</argsstring>
         <name>addStamp</name>
         <qualifiedname>Index::addStamp</qualifiedname>
         <param>
-          <type><ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <type>jam::Document &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type><ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref></type>
+          <type>juce::int64</type>
           <declname>hash</declname>
         </param>
         <param>
-          <type><ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref></type>
+          <type>juce::int64</type>
           <declname>languageHash</declname>
         </param>
         <param>
@@ -2108,15 +1823,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="473" column="17" bodyfile="Index.cpp" bodystart="88" bodyend="94"/>
-        <references refid="structjam_1_1Document_1_1Element_1ad4bcae6a1ad3edd68895eec5b36fb769">jam::Document::Element::add</references>
-        <references refid="namespaceId_1acf65f12aaf985fd43284a3365d0475b3" compoundref="_identifiers_8h" startline="59">Id::family</references>
-        <references refid="structjam_1_1Document_1afa15c06a56937a7195814a2aa2c7521d">jam::Document::getRoot</references>
-        <references refid="namespaceId_1a923e546b5f9c9990b47ae1f97fdfcf9a" compoundref="_generated_8cpp" startline="63" endline="63">Id::hash</references>
-        <references refid="namespaceId_1ad51576be43bd12d5c10355459608635b" compoundref="_generated_8cpp" startline="78" endline="78">Id::language</references>
-        <references refid="namespaceId_1a26b45dcee4122af40c4184ef577e0a0e">Id::version</references>
-        <referencedby refid="struct_processor_1_1_parse_job_1a4fcba17ab1079cd05e5cc3108d444ed9" compoundref="_processor_8cpp" startline="920" endline="995">Processor::ParseJob::runJob</referencedby>
-        <referencedby refid="class_index_1a243892e0dcd3795ffcf1ac2031862db1" compoundref="_index_8cpp" startline="96" endline="122">writeSwapFile</referencedby>
+        <location file="Source/Index.h" line="481" column="17"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-func">
@@ -2131,7 +1838,7 @@
           <declname>unitPathIndex</declname>
         </param>
         <param>
-          <type>const <ref refid="classjuce_1_1ValueTree" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::ValueTree</ref> &amp;</type>
+          <type>const juce::ValueTree &amp;</type>
           <declname>files</declname>
         </param>
         <briefdescription>
@@ -2161,17 +1868,57 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="535" column="10" bodyfile="Index.cpp" bodystart="8" bodyend="30"/>
-        <references refid="namespaceId_1a2333fa49126557436eb1441faf72fd4f" compoundref="_generated_8cpp" startline="28" endline="28">Id::arguments</references>
-        <references refid="classjam_1_1Strings_1ac8c114584f92994d983c1de7047be57d">jam::Strings::at</references>
-        <references refid="classjam_1_1HashMap_1a0a9348e8114d8069e2c209ad2e6fb732">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::begin</references>
-        <references refid="classjam_1_1HashMap_1aeb3706b7cb8b6a92790644ed3eb240ea">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::end</references>
-        <references refid="classjam_1_1HashMap_1aa8cd30d951846463b373eb6e82d96a3d">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::find</references>
-        <references refid="struct_index_1_1_unit_owners_1a4d97e88b2fe0dc72c9501810c805e2d0" compoundref="_index_8h" startline="30" endline="30">Index::UnitOwners::noRow</references>
-        <references refid="class_index_1a1c37d79c13a5a993b6ff8dc8d6e7ac75" compoundref="_index_8h" startline="522">pathRows</references>
-        <references refid="class_index_1a787b5943f55b59f85d657a2a0513f0c0" compoundref="_index_8h" startline="479">paths</references>
-        <references refid="class_index_1a3423d676022aa03008833a02664e2fc6" compoundref="_index_8h" startline="516">symbolFiles</references>
-        <referencedby refid="class_index_1af58b8b567cb8794478a223cd2873c183" compoundref="_index_8cpp" startline="32" endline="64">removeDocuments</referencedby>
+        <location file="Source/Index.h" line="543" column="10"/>
+      </memberdef>
+      <memberdef kind="function" id="class_index_1adf7a648a3360d0f60f7eed9cb8f97504" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void Index::addSyntacticBindings</definition>
+        <argsstring>(int unitPathIndex, std::unique_ptr&lt; SymbolDocument &gt; symbolDocument)</argsstring>
+        <name>addSyntacticBindings</name>
+        <qualifiedname>Index::addSyntacticBindings</qualifiedname>
+        <param>
+          <type>int</type>
+          <declname>unitPathIndex</declname>
+        </param>
+        <param>
+          <type>std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt;</type>
+          <declname>symbolDocument</declname>
+        </param>
+        <briefdescription>
+<para>Binds a single-file syntactic <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> without downgrading an existing semantic binding. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Source/Index.h" line="546" column="10"/>
+      </memberdef>
+      <memberdef kind="function" id="class_index_1ac0ab304c427c4a8a6009cb9bcd21ba59" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void Index::addSemanticBindings</definition>
+        <argsstring>(int rowIndex, int unitPathIndex, std::unique_ptr&lt; SymbolDocument &gt; symbolDocument)</argsstring>
+        <name>addSemanticBindings</name>
+        <qualifiedname>Index::addSemanticBindings</qualifiedname>
+        <param>
+          <type>int</type>
+          <declname>rowIndex</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>unitPathIndex</declname>
+        </param>
+        <param>
+          <type>std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt;</type>
+          <declname>symbolDocument</declname>
+        </param>
+        <briefdescription>
+<para>Binds a compiler-accurate semantic <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref>, atomically promoting any syntactic bindings. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Source/Index.h" line="549" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1a0ecb3fc5d2fd51a19309796afb0a3a20" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -2190,15 +1937,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="538" column="10" bodyfile="Index.cpp" bodystart="499" bodyend="516"/>
-        <references refid="classjam_1_1HashMap_1a0a9348e8114d8069e2c209ad2e6fb732">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::begin</references>
-        <references refid="classjam_1_1HashMap_1aeb3706b7cb8b6a92790644ed3eb240ea">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::end</references>
-        <references refid="classjam_1_1HashMap_1a5e682345379d0e9a688741607ee0108b">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::erase</references>
-        <references refid="class_index_1a2257c6e1804af58d06b860f55d1fae38" compoundref="_index_8cpp" startline="518" endline="536">removeSymbols</references>
-        <references refid="class_index_1a3423d676022aa03008833a02664e2fc6" compoundref="_index_8h" startline="516">symbolFiles</references>
-        <referencedby refid="class_index_1a36b38468636c5bb59cffaf050ae142f0" compoundref="_index_8cpp" startline="295" endline="313">addBindings</referencedby>
-        <referencedby refid="class_index_1a4ab90c817535f110465f55e5088f9b18" compoundref="_index_8cpp" startline="263" endline="293">addBindings</referencedby>
-        <referencedby refid="class_index_1af58b8b567cb8794478a223cd2873c183" compoundref="_index_8cpp" startline="32" endline="64">removeDocuments</referencedby>
+        <location file="Source/Index.h" line="552" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1a2257c6e1804af58d06b860f55d1fae38" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -2217,17 +1956,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="541" column="10" bodyfile="Index.cpp" bodystart="518" bodyend="536"/>
-        <references refid="classjam_1_1HashMap_1a5a46d490ce023d9b1d773eccc23a7904">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::at</references>
-        <references refid="class_index_1aeef16f2bf3f9fb25d67680551df43752" compoundref="_index_8h" startline="499">declarations</references>
-        <references refid="classjam_1_1HashMap_1a652692e674a0b76b04df95b4a64394d8">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::insert</references>
-        <references refid="class_index_1a3a754d7bfe7286140a8b120dca2b2e43" compoundref="_index_8h" startline="507">references</references>
-        <references refid="class_index_1aa47fa08dfa76c8e7a09023e474bf8863" compoundref="_index_8cpp" startline="554" endline="576">removeCompletions</references>
-        <references refid="class_index_1a5bd0b6c506e58ab52585a1da35e36e13" compoundref="_index_8cpp" startline="538" endline="552">removeOccurrences</references>
-        <references refid="class_index_1a47930ebefc4c543825088ac19e5b2b6c" compoundref="_index_8h" startline="513">symbolDocuments</references>
-        <references refid="class_index_1a3423d676022aa03008833a02664e2fc6" compoundref="_index_8h" startline="516">symbolFiles</references>
-        <referencedby refid="class_index_1a4ab90c817535f110465f55e5088f9b18" compoundref="_index_8cpp" startline="263" endline="293">addBindings</referencedby>
-        <referencedby refid="class_index_1a0ecb3fc5d2fd51a19309796afb0a3a20" compoundref="_index_8cpp" startline="499" endline="516">removeBindings</referencedby>
+        <location file="Source/Index.h" line="555" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1a5bd0b6c506e58ab52585a1da35e36e13" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -2236,11 +1965,11 @@
         <name>removeOccurrences</name>
         <qualifiedname>Index::removeOccurrences</qualifiedname>
         <param>
-          <type><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; <ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref>, <ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref> * &gt; &gt; &gt; &amp;</type>
+          <type>jam::HashMap&lt; juce::int64, jam::Array&lt; std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref> * &gt; &gt; &gt; &amp;</type>
           <declname>symbols</declname>
         </param>
         <param>
-          <type><ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref></type>
+          <type>juce::int64</type>
           <declname>symbol</declname>
         </param>
         <param>
@@ -2254,9 +1983,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="544" column="10" bodyfile="Index.cpp" bodystart="538" bodyend="552"/>
-        <references refid="class_index_1a41e5552a96c3b69f82004c36860c5f0a" compoundref="_index_8h" startline="248" endline="261">getPathRange</references>
-        <referencedby refid="class_index_1a2257c6e1804af58d06b860f55d1fae38" compoundref="_index_8cpp" startline="518" endline="536">removeSymbols</referencedby>
+        <location file="Source/Index.h" line="558" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1aa47fa08dfa76c8e7a09023e474bf8863" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -2283,15 +2010,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="549" column="10" bodyfile="Index.cpp" bodystart="554" bodyend="576"/>
-        <references refid="class_index_1a2ead8ae2239a07f8e7df07cdb3f0eec4" compoundref="_index_8h" startline="510">completions</references>
-        <references refid="classjam_1_1HashMap_1aeb3706b7cb8b6a92790644ed3eb240ea">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::end</references>
-        <references refid="classjam_1_1HashMap_1a5e682345379d0e9a688741607ee0108b">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::erase</references>
-        <references refid="classjam_1_1HashMap_1aa8cd30d951846463b373eb6e82d96a3d">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::find</references>
-        <references refid="class_symbol_document_1afd2f9b95e556cec2dcc0e83958272c76" compoundref="_symbol_document_8cpp" startline="605" endline="610">SymbolDocument::getCompletions</references>
-        <references refid="class_index_1a41e5552a96c3b69f82004c36860c5f0a" compoundref="_index_8h" startline="248" endline="261">getPathRange</references>
-        <references refid="classjam_1_1HashMap_1a652692e674a0b76b04df95b4a64394d8">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::insert</references>
-        <referencedby refid="class_index_1a2257c6e1804af58d06b860f55d1fae38" compoundref="_index_8cpp" startline="518" endline="536">removeSymbols</referencedby>
+        <location file="Source/Index.h" line="563" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1a1b235a0fbfaf240cc47a498d597eb62b" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -2318,12 +2037,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="552" column="10" bodyfile="Index.cpp" bodystart="578" bodyend="597"/>
-        <references refid="class_index_1a2ead8ae2239a07f8e7df07cdb3f0eec4" compoundref="_index_8h" startline="510">completions</references>
-        <references refid="class_symbol_document_1afd2f9b95e556cec2dcc0e83958272c76" compoundref="_symbol_document_8cpp" startline="605" endline="610">SymbolDocument::getCompletions</references>
-        <references refid="class_index_1a41e5552a96c3b69f82004c36860c5f0a" compoundref="_index_8h" startline="248" endline="261">getPathRange</references>
-        <references refid="classjam_1_1HashMap_1af3ef015438ac55ee2401cb66441ae4f5">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::try_emplace</references>
-        <referencedby refid="class_index_1ac19cde19cea8e9b6df9881fd05ab9bfc" compoundref="_index_8cpp" startline="631" endline="660">addSymbols</referencedby>
+        <location file="Source/Index.h" line="566" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1ac19cde19cea8e9b6df9881fd05ab9bfc" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -2350,15 +2064,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="555" column="10" bodyfile="Index.cpp" bodystart="631" bodyend="660"/>
-        <references refid="class_index_1a1b235a0fbfaf240cc47a498d597eb62b" compoundref="_index_8cpp" startline="578" endline="597">addCompletions</references>
-        <references refid="class_index_1ad409713d2fc3fb25b973788623227272" compoundref="_index_8cpp" startline="599" endline="610">addOccurrences</references>
-        <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560a312e669975fd2c712a8ae31e760279d8">jam::LanguageRole::declaration</references>
-        <references refid="class_index_1aeef16f2bf3f9fb25d67680551df43752" compoundref="_index_8h" startline="499">declarations</references>
-        <references refid="class_symbol_document_1a980e39cdf84be9ab8c46b5e26fc0be32" compoundref="_symbol_document_8cpp" startline="591" endline="596">SymbolDocument::getSymbols</references>
-        <references refid="class_index_1a5837c1f93d2f053f686a2056533af55a" compoundref="_index_8cpp" startline="612" endline="615">isRecordBefore</references>
-        <references refid="class_index_1a3a754d7bfe7286140a8b120dca2b2e43" compoundref="_index_8h" startline="507">references</references>
-        <referencedby refid="class_index_1a4ab90c817535f110465f55e5088f9b18" compoundref="_index_8cpp" startline="263" endline="293">addBindings</referencedby>
+        <location file="Source/Index.h" line="569" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1ad409713d2fc3fb25b973788623227272" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -2367,7 +2073,7 @@
         <name>addOccurrences</name>
         <qualifiedname>Index::addOccurrences</qualifiedname>
         <param>
-          <type><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; <ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref>, <ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref> * &gt; &gt; &gt; &amp;</type>
+          <type>jam::HashMap&lt; juce::int64, jam::Array&lt; std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref> * &gt; &gt; &gt; &amp;</type>
           <declname>symbols</declname>
         </param>
         <param>
@@ -2375,7 +2081,7 @@
           <declname>pathIndex</declname>
         </param>
         <param>
-          <type>const <ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; <ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref>, <ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref> * &gt; &gt; &gt; &amp;</type>
+          <type>const jam::HashMap&lt; juce::int64, jam::Array&lt; std::pair&lt; int, const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref> * &gt; &gt; &gt; &amp;</type>
           <declname>blocks</declname>
         </param>
         <briefdescription>
@@ -2385,9 +2091,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="558" column="10" bodyfile="Index.cpp" bodystart="599" bodyend="610"/>
-        <references refid="class_index_1a41e5552a96c3b69f82004c36860c5f0a" compoundref="_index_8h" startline="248" endline="261">getPathRange</references>
-        <referencedby refid="class_index_1ac19cde19cea8e9b6df9881fd05ab9bfc" compoundref="_index_8cpp" startline="631" endline="660">addSymbols</referencedby>
+        <location file="Source/Index.h" line="572" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1a8725aaa08ef8a830aad9d38a96b252e7" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>int</type>
@@ -2396,7 +2100,7 @@
         <name>getOrCreatePathIndex</name>
         <qualifiedname>Index::getOrCreatePathIndex</qualifiedname>
         <param>
-          <type>const <ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref> &amp;</type>
+          <type>const juce::String &amp;</type>
           <declname>path</declname>
         </param>
         <briefdescription>
@@ -2419,22 +2123,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="571" column="9" bodyfile="Index.cpp" bodystart="246" bodyend="261"/>
-        <references refid="classjam_1_1Strings_1a9223c1bf16916a52b122ae7e9d871f50">jam::Strings::add</references>
-        <references refid="classjam_1_1Array_1aa5240327dd94267390aefa03215033e1">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::begin</references>
-        <references refid="classjam_1_1Array_1a7336e35022c8a66e55217a273f0b8808">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::end</references>
-        <references refid="classjam_1_1Strings_1a5ac902c382badccfe7b50c6cc0a8b1a1">jam::Strings::indexOf</references>
-        <references refid="classjam_1_1Array_1aeb02e369586a41925dc3b14e268dba7a">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::insert</references>
-        <references refid="class_index_1a567ae54ad5c330c59b83e6c481b10764" compoundref="_index_8h" startline="482">pathOrder</references>
-        <references refid="class_index_1a787b5943f55b59f85d657a2a0513f0c0" compoundref="_index_8h" startline="479">paths</references>
-        <references refid="classjam_1_1Strings_1a6e9725c26e13e395def58defc50d7259">jam::Strings::size</references>
-        <referencedby refid="class_index_1a36b38468636c5bb59cffaf050ae142f0" compoundref="_index_8cpp" startline="295" endline="313">addBindings</referencedby>
-        <referencedby refid="class_index_1a4ab90c817535f110465f55e5088f9b18" compoundref="_index_8cpp" startline="263" endline="293">addBindings</referencedby>
-        <referencedby refid="class_index_1a80eba3378f7ac4f23f60ee72ed9e4fcf" compoundref="_index_8cpp" startline="219" endline="235">addDocument</referencedby>
-        <referencedby refid="class_index_1ae8f5c7248064413dc8951c2c5ea9d3d8" compoundref="_index_8cpp" startline="237" endline="244">addSourceHash</referencedby>
+        <location file="Source/Index.h" line="585" column="9"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1a083d7915d5f94badeac821a7b030cabc" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
-        <type>std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;</type>
+        <type>std::unique_ptr&lt; jam::Document &gt;</type>
         <definition>std::unique_ptr&lt; jam::Document &gt; Index::getSwapDocument</definition>
         <argsstring>(int pathIndex, juce::int64 storedHash) const</argsstring>
         <name>getSwapDocument</name>
@@ -2444,7 +2136,7 @@
           <declname>pathIndex</declname>
         </param>
         <param>
-          <type><ref refid="namespacejuce_1a6afa306885ea6220ef17d2a02cfa7f0a" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::int64</ref></type>
+          <type>juce::int64</type>
           <declname>storedHash</declname>
         </param>
         <briefdescription>
@@ -2474,30 +2166,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="580" column="21" bodyfile="Index.cpp" bodystart="155" bodyend="186"/>
-        <references refid="classjam_1_1HashMap_1a5a46d490ce023d9b1d773eccc23a7904">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::at</references>
-        <references refid="classjam_1_1Strings_1ac8c114584f92994d983c1de7047be57d">jam::Strings::at</references>
-        <references refid="classjam_1_1HashMap_1a62292e586b9c399c8013b9a18a5b11c8">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::contains</references>
-        <references refid="classjam_1_1HashMap_1aeb3706b7cb8b6a92790644ed3eb240ea">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::end</references>
-        <references refid="structChars_1a900d987cb2547925548211ce24b15845">Chars::escapeCharacter</references>
-        <references refid="namespaceId_1acf65f12aaf985fd43284a3365d0475b3" compoundref="_identifiers_8h" startline="59">Id::family</references>
-        <references refid="namespaceId_1a01614cba0fdde3e15d72fdba1c590fbf" compoundref="_generated_8cpp" startline="56" endline="56">Id::files</references>
-        <references refid="classjam_1_1HashMap_1aa8cd30d951846463b373eb6e82d96a3d">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::find</references>
-        <references refid="classjuce_1_1ValueTree_1ac9bbcb6db4464f77b512b9bd8bbb8c3f">juce::ValueTree::getChildWithName</references>
-        <references refid="classjuce_1_1ValueTree_1ae75bed92e299905f8e6a03ddfd63bea4">juce::ValueTree::getChildWithProperty</references>
-        <references refid="class_l_i_n_g_model_1a5bcff53e4014ed726cd537a497919beb" compoundref="_l_i_n_g_model_8cpp" startline="168" endline="204">LINGModel::getSwapFile</references>
-        <references refid="structjam_1_1AnsiDocument_1a67e65a29647faa906d56a87d691e8bcb">jam::AnsiDocument::getText</references>
-        <references refid="classjam_1_1Strings_1adfb32d159be94dc4a4004c50be876e3c">jam::Strings::getView</references>
-        <references refid="namespaceId_1a923e546b5f9c9990b47ae1f97fdfcf9a" compoundref="_generated_8cpp" startline="63" endline="63">Id::hash</references>
-        <references refid="class_index_1a34f7d8149c93e526ee9b67253bd9ead6" compoundref="_index_8h" startline="488">languages</references>
-        <references refid="namespacefiles_1afae65caa5a326fb90e540222b14e96ae" compoundref="_generated_8cpp" startline="163" endline="163">files::lingSwap</references>
-        <references refid="class_index_1a33e05434186de020be55979b9682e00a" compoundref="_index_8h" startline="476">model</references>
-        <references refid="class_index_1a1c37d79c13a5a993b6ff8dc8d6e7ac75" compoundref="_index_8h" startline="522">pathRows</references>
-        <references refid="class_index_1a787b5943f55b59f85d657a2a0513f0c0" compoundref="_index_8h" startline="479">paths</references>
-        <references refid="class_index_1a2ed5026c2259e1346400806155313103" compoundref="_index_8cpp" startline="66" endline="81">readSwapFile</references>
-        <references refid="classjam_1_1Model_1aef4cd7ff33d3393980f2d12217e49857">jam::Model::state</references>
-        <references refid="structjam_1_1Format_1ab2a4d1f99713c10e63ece15ecf38b4a7">jam::Format::toType</references>
-        <referencedby refid="class_index_1a64654a50a64c54848262c6cbb6752cc7" compoundref="_index_8cpp" startline="188" endline="217">getOrCreateDocument</referencedby>
+        <location file="Source/Index.h" line="594" column="21"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1af1798183328606987d0903b1d190507d" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -2526,13 +2195,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="586" column="10" bodyfile="Index.cpp" bodystart="124" bodyend="128"/>
-        <references refid="class_index_1a2626c809206aaeb141e57a743136033f" compoundref="_index_8h" startline="595">cachedDocuments</references>
-        <references refid="classjam_1_1Array_1a3232ad921319204628da1ef3e7095593">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::indexOf</references>
-        <references refid="classjam_1_1Array_1a3a9d0a1c1e3a4bc9d1032e1bfc4c19c5">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::remove</references>
-        <referencedby refid="class_index_1a80eba3378f7ac4f23f60ee72ed9e4fcf" compoundref="_index_8cpp" startline="219" endline="235">addDocument</referencedby>
-        <referencedby refid="class_index_1ae8f5c7248064413dc8951c2c5ea9d3d8" compoundref="_index_8cpp" startline="237" endline="244">addSourceHash</referencedby>
-        <referencedby refid="class_index_1af58b8b567cb8794478a223cd2873c183" compoundref="_index_8cpp" startline="32" endline="64">removeDocuments</referencedby>
+        <location file="Source/Index.h" line="600" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_index_1acf6a66c30d20a694065a179e7cc296f0" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -2547,16 +2210,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="588" column="10" bodyfile="Index.cpp" bodystart="143" bodyend="153"/>
-        <references refid="class_index_1a2626c809206aaeb141e57a743136033f" compoundref="_index_8h" startline="595">cachedDocuments</references>
-        <references refid="class_index_1a1d10723d8567a12de9a23328dcc8a6e5" compoundref="_index_8h" startline="593">documents</references>
-        <references refid="classjam_1_1HashMap_1a5e682345379d0e9a688741607ee0108b">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename AllocatorOrContainer, typename Bucket, typename BucketContainer, bool IsSegmented &gt;::erase</references>
-        <references refid="class_index_1a9b9542059eb54f7dfcb91e012af44fe0" compoundref="_index_8h" startline="597" endline="597">evictionLockDepth</references>
-        <references refid="classjam_1_1Array_1a10879699a5b164961982be5124b4709d">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::first</references>
-        <references refid="class_index_1a93961c86fa6877a19fe8b428fb13fac6" compoundref="_index_8h" startline="591" endline="591">maxCachedDocuments</references>
-        <references refid="classjam_1_1Array_1a3a9d0a1c1e3a4bc9d1032e1bfc4c19c5">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::remove</references>
-        <references refid="classjam_1_1Array_1a15af995542610b93595677080ed7672e">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::size</references>
-        <referencedby refid="class_index_1a64654a50a64c54848262c6cbb6752cc7" compoundref="_index_8cpp" startline="188" endline="217">getOrCreateDocument</referencedby>
+        <location file="Source/Index.h" line="602" column="10"/>
       </memberdef>
     </sectiondef>
     <briefdescription>
@@ -2572,234 +2226,23 @@
         <childnode refid="2" relation="usage">
           <edgelabel>model</edgelabel>
         </childnode>
-        <childnode refid="13" relation="usage">
-          <edgelabel>paths</edgelabel>
-        </childnode>
-        <childnode refid="19" relation="usage">
-          <edgelabel>cachedDocuments</edgelabel>
-          <edgelabel>pathOrder</edgelabel>
-        </childnode>
-        <childnode refid="20" relation="usage">
-          <edgelabel>sourceHashes</edgelabel>
-        </childnode>
-        <childnode refid="21" relation="usage">
-          <edgelabel>languages</edgelabel>
-        </childnode>
-        <childnode refid="22" relation="usage">
-          <edgelabel>loadedLanguages</edgelabel>
-        </childnode>
-        <childnode refid="23" relation="usage">
-          <edgelabel>declarations</edgelabel>
-          <edgelabel>references</edgelabel>
-        </childnode>
-        <childnode refid="24" relation="usage">
-          <edgelabel>completions</edgelabel>
-        </childnode>
-        <childnode refid="25" relation="usage">
-          <edgelabel>symbolDocuments</edgelabel>
-        </childnode>
-        <childnode refid="26" relation="usage">
-          <edgelabel>symbolFiles</edgelabel>
-        </childnode>
-        <childnode refid="27" relation="usage">
-          <edgelabel>unitOwners</edgelabel>
-        </childnode>
-        <childnode refid="30" relation="usage">
-          <edgelabel>pathRows</edgelabel>
-        </childnode>
-        <childnode refid="31" relation="usage">
-          <edgelabel>stemRows</edgelabel>
-        </childnode>
-        <childnode refid="32" relation="usage">
-          <edgelabel>documents</edgelabel>
-        </childnode>
-      </node>
-      <node id="28">
-        <label>Index::UnitOwners</label>
-        <link refid="struct_index_1_1_unit_owners"/>
-        <childnode refid="13" relation="usage">
-          <edgelabel>paths</edgelabel>
-        </childnode>
-        <childnode refid="19" relation="usage">
-          <edgelabel>rows</edgelabel>
-        </childnode>
-        <childnode refid="29" relation="usage">
-          <edgelabel>roots</edgelabel>
-        </childnode>
       </node>
       <node id="2">
         <label>LINGModel</label>
         <link refid="class_l_i_n_g_model"/>
         <childnode refid="3" relation="public-inheritance">
         </childnode>
-        <childnode refid="12" relation="private-inheritance">
+        <childnode refid="4" relation="private-inheritance">
         </childnode>
       </node>
-      <node id="5">
-        <label>jam::AnyMap&lt; typename TypeOfCriticalSectionToUse &gt;</label>
-        <link refid="classjam_1_1AnyMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="6" relation="public-inheritance">
-        </childnode>
-        <childnode refid="7" relation="usage">
-          <edgelabel>entries</edgelabel>
-        </childnode>
-        <childnode refid="8" relation="usage">
-          <edgelabel>types</edgelabel>
-        </childnode>
-      </node>
-      <node id="15">
-        <label>jam::Array&lt; char &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="6" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="19">
-        <label>jam::Array&lt; int &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="6" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="16">
-        <label>jam::Array&lt; jam::Union&lt; int32_t, int32_t &gt; &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="6" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="29">
-        <label>jam::Array&lt; juce::File &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="6" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="22">
-        <label>jam::Array&lt; std::shared_ptr&lt; const Language &gt; &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="6" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="12">
+      <node id="4">
         <label>jam::File::Watcher::Listener</label>
-      </node>
-      <node id="20">
-        <label>jam::HashMap&lt; int, juce::int64 &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="26">
-        <label>jam::HashMap&lt; int, std::pair&lt; int, const SymbolDocument::FileEntry * &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="21">
-        <label>jam::HashMap&lt; int, std::shared_ptr&lt; const Language &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="25">
-        <label>jam::HashMap&lt; int, std::unique_ptr&lt; SymbolDocument &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="32">
-        <label>jam::HashMap&lt; int, std::unique_ptr&lt; jam::Document &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="18">
-        <label>jam::HashMap&lt; jam::Union&lt; int32_t, int32_t &gt;, int, jam::Strings::CaseFoldHash, jam::Strings::CaseFoldEqual &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="17">
-        <label>jam::HashMap&lt; jam::Union&lt; int32_t, int32_t &gt;, int, jam::Strings::TransparentHash, jam::Strings::TransparentEqual &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="8">
-        <label>jam::HashMap&lt; juce::Identifier, jam::AnyMap::Trait &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="11">
-        <label>jam::HashMap&lt; juce::Identifier, jam::HashMap&lt; juce::Identifier, std::unique_ptr&lt; ParameterAdapter &gt; &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="7">
-        <label>jam::HashMap&lt; juce::Identifier, std::unique_ptr&lt; void, Deleter &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="30">
-        <label>jam::HashMap&lt; juce::String, int &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="31">
-        <label>jam::HashMap&lt; juce::String, jam::Array&lt; int &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="24">
-        <label>jam::HashMap&lt; juce::int64, jam::Array&lt; std::pair&lt; int, const SymbolDocument::CompletionRecord * &gt; &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="23">
-        <label>jam::HashMap&lt; juce::int64, jam::Array&lt; std::pair&lt; int, const SymbolDocument::SymbolRecord * &gt; &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
       <node id="3">
         <label>jam::Model</label>
-        <link refid="classjam_1_1Model" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="4" relation="public-inheritance">
-        </childnode>
-        <childnode refid="5" relation="usage">
-          <edgelabel>params</edgelabel>
-        </childnode>
-        <childnode refid="9" relation="usage">
-          <edgelabel>state</edgelabel>
-        </childnode>
-        <childnode refid="10" relation="usage">
-          <edgelabel>valueTreeChanging</edgelabel>
-        </childnode>
-        <childnode refid="11" relation="usage">
-          <edgelabel>adapters</edgelabel>
-        </childnode>
-      </node>
-      <node id="13">
-        <label>jam::Strings</label>
-        <link refid="classjam_1_1Strings" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="14" relation="usage">
-          <edgelabel>arena</edgelabel>
-        </childnode>
-        <childnode refid="16" relation="usage">
-          <edgelabel>spans</edgelabel>
-        </childnode>
-        <childnode refid="17" relation="usage">
-          <edgelabel>exactPositions</edgelabel>
-        </childnode>
-        <childnode refid="18" relation="usage">
-          <edgelabel>foldedPositions</edgelabel>
-        </childnode>
-      </node>
-      <node id="10">
-        <label>juce::CriticalSection</label>
-        <link refid="classjuce_1_1CriticalSection" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="6">
-        <label>juce::DummyCriticalSection</label>
-        <link refid="classjuce_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="9">
-        <label>juce::ValueTree</label>
-        <link refid="classjuce_1_1ValueTree" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="4">
-        <label>juce::ValueTree::Listener</label>
-        <link refid="classjuce_1_1ValueTree_1_1Listener" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="27">
-        <label>std::shared_ptr&lt; const Index::UnitOwners &gt;</label>
-        <childnode refid="28" relation="usage">
-          <edgelabel>ptr</edgelabel>
-        </childnode>
-      </node>
-      <node id="14">
-        <label>std::unique_ptr&lt; jam::Array&lt; char &gt; &gt;</label>
-        <childnode refid="15" relation="usage">
-          <edgelabel>ptr</edgelabel>
-        </childnode>
       </node>
     </collaborationgraph>
-    <location file="Index.h" line="20" column="1" bodyfile="Index.h" bodystart="21" bodyend="601"/>
+    <location file="Source/Index.h" line="20" column="1" bodyfile="Source/Index.h" bodystart="21" bodyend="615"/>
     <listofallmembers>
       <member refid="class_index_1a4ab90c817535f110465f55e5088f9b18" prot="public" virt="non-virtual"><scope>Index</scope><name>addBindings</name></member>
       <member refid="class_index_1a36b38468636c5bb59cffaf050ae142f0" prot="public" virt="non-virtual"><scope>Index</scope><name>addBindings</name></member>
@@ -2807,9 +2250,11 @@
       <member refid="class_index_1a80eba3378f7ac4f23f60ee72ed9e4fcf" prot="public" virt="non-virtual"><scope>Index</scope><name>addDocument</name></member>
       <member refid="class_index_1ad409713d2fc3fb25b973788623227272" prot="private" virt="non-virtual"><scope>Index</scope><name>addOccurrences</name></member>
       <member refid="class_index_1afcf30a72c421ea970a08fe9b86ec6a20" prot="public" virt="non-virtual"><scope>Index</scope><name>addPathRows</name></member>
+      <member refid="class_index_1ac0ab304c427c4a8a6009cb9bcd21ba59" prot="private" virt="non-virtual"><scope>Index</scope><name>addSemanticBindings</name></member>
       <member refid="class_index_1ae8f5c7248064413dc8951c2c5ea9d3d8" prot="public" virt="non-virtual"><scope>Index</scope><name>addSourceHash</name></member>
-      <member refid="class_index_1aad673ef1c0e239ba7889f56ea8508143" prot="public" virt="non-virtual"><scope>Index</scope><name>addStamp</name></member>
+      <member refid="class_index_1a2b73a1e40e508f4e4f7207302007acf6" prot="public" virt="non-virtual"><scope>Index</scope><name>addStamp</name></member>
       <member refid="class_index_1ac19cde19cea8e9b6df9881fd05ab9bfc" prot="private" virt="non-virtual"><scope>Index</scope><name>addSymbols</name></member>
+      <member refid="class_index_1adf7a648a3360d0f60f7eed9cb8f97504" prot="private" virt="non-virtual"><scope>Index</scope><name>addSyntacticBindings</name></member>
       <member refid="class_index_1afe3e1aaddd3750eeb377864ce1634db7" prot="public" virt="non-virtual"><scope>Index</scope><name>addUnitRows</name></member>
       <member refid="class_index_1aab49531fad9100e5e00207727c2ff4a4" prot="public" virt="non-virtual"><scope>Index</scope><name>applyToDocuments</name></member>
       <member refid="class_index_1af32449c1e9aaa0de784f64f7f2b70cc8" prot="public" virt="non-virtual"><scope>Index</scope><name>applyToOccurrences</name></member>
@@ -2822,9 +2267,9 @@
       <member refid="class_index_1a1d10723d8567a12de9a23328dcc8a6e5" prot="private" virt="non-virtual"><scope>Index</scope><name>documents</name></member>
       <member refid="class_index_1acf6a66c30d20a694065a179e7cc296f0" prot="private" virt="non-virtual"><scope>Index</scope><name>evictCachedDocuments</name></member>
       <member refid="class_index_1a9b9542059eb54f7dfcb91e012af44fe0" prot="private" virt="non-virtual"><scope>Index</scope><name>evictionLockDepth</name></member>
-      <member refid="class_index_1a3cdbf926c197d2b49cd72b9d3e5e5317" prot="public" virt="non-virtual"><scope>Index</scope><name>getByteColumn</name></member>
-      <member refid="class_index_1aaebb7eefa43438f19373e3e2c79a3fd0" prot="public" virt="non-virtual"><scope>Index</scope><name>getCharacter</name></member>
-      <member refid="class_index_1af0bb1951e6e8a5d0607656eb6ab2537b" prot="public" virt="non-virtual"><scope>Index</scope><name>getElement</name></member>
+      <member refid="class_index_1a1d77e860f43b65947a31d15aad33b59c" prot="public" virt="non-virtual"><scope>Index</scope><name>getByteColumn</name></member>
+      <member refid="class_index_1aec2dbb8ba014aabdacd05555ce459519" prot="public" virt="non-virtual"><scope>Index</scope><name>getCharacter</name></member>
+      <member refid="class_index_1a5a5800b9831acc013989cc95566bf12d" prot="public" virt="non-virtual"><scope>Index</scope><name>getElement</name></member>
       <member refid="class_index_1afa2139387c86ea9c55e8f9fa75ec857b" prot="public" virt="non-virtual"><scope>Index</scope><name>getElement</name></member>
       <member refid="class_index_1a64654a50a64c54848262c6cbb6752cc7" prot="public" virt="non-virtual"><scope>Index</scope><name>getOrCreateDocument</name></member>
       <member refid="class_index_1a8725aaa08ef8a830aad9d38a96b252e7" prot="private" virt="non-virtual"><scope>Index</scope><name>getOrCreatePathIndex</name></member>
@@ -2832,10 +2277,11 @@
       <member refid="class_index_1a083d7915d5f94badeac821a7b030cabc" prot="private" virt="non-virtual"><scope>Index</scope><name>getSwapDocument</name></member>
       <member refid="class_index_1a54ecdbc2f2343b63b7854466ce514dc3" prot="public" virt="non-virtual"><scope>Index</scope><name>getSymbolDocument</name></member>
       <member refid="class_index_1add3bf8091d535d5e7f1a298f348af068" prot="public" virt="non-virtual"><scope>Index</scope><name>getSymbolType</name></member>
+      <member refid="class_index_1ab8cf46aa1ca4aa9d4d261a6cf7ef0ba0" prot="public" virt="non-virtual"><scope>Index</scope><name>getTier</name></member>
       <member refid="class_index_1a299afbc2c983f0c7e364c7b1d21b9af8" prot="public" virt="non-virtual"><scope>Index</scope><name>hasRole</name></member>
       <member refid="class_index_1a30a468468c3692160a846cbe60cd3373" prot="public" virt="non-virtual"><scope>Index</scope><name>Index</name></member>
       <member refid="class_index_1a8602d4c1bbac49890d2f79912efec6e0" prot="public" virt="non-virtual"><scope>Index</scope><name>isOccurrenceBefore</name></member>
-      <member refid="class_index_1a5837c1f93d2f053f686a2056533af55a" prot="public" virt="non-virtual"><scope>Index</scope><name>isRecordBefore</name></member>
+      <member refid="class_index_1aad4402a30239f6a366412749a4ccd9ed" prot="public" virt="non-virtual"><scope>Index</scope><name>isRecordBefore</name></member>
       <member refid="class_index_1adc55672424f5e46eb313bbffbdf95a2a" prot="private" virt="non-virtual"><scope>Index</scope><name>isUnitRetained</name></member>
       <member refid="class_index_1a34f7d8149c93e526ee9b67253bd9ead6" prot="public" virt="non-virtual"><scope>Index</scope><name>languages</name></member>
       <member refid="class_index_1aa0267000c8bb9fe8552dd1c12f09ba85" prot="public" virt="non-virtual"><scope>Index</scope><name>loadedLanguages</name></member>
@@ -2844,8 +2290,8 @@
       <member refid="class_index_1a567ae54ad5c330c59b83e6c481b10764" prot="public" virt="non-virtual"><scope>Index</scope><name>pathOrder</name></member>
       <member refid="class_index_1a1c37d79c13a5a993b6ff8dc8d6e7ac75" prot="public" virt="non-virtual"><scope>Index</scope><name>pathRows</name></member>
       <member refid="class_index_1a787b5943f55b59f85d657a2a0513f0c0" prot="public" virt="non-virtual"><scope>Index</scope><name>paths</name></member>
-      <member refid="class_index_1a2ed5026c2259e1346400806155313103" prot="public" virt="non-virtual"><scope>Index</scope><name>readSwapFile</name></member>
-      <member refid="class_index_1af12e54a1917f3495b54fe591594f4b4b" prot="public" virt="non-virtual"><scope>Index</scope><name>readSwapFile</name></member>
+      <member refid="class_index_1a949b1577cefed5c10c0160002e0d6e99" prot="public" virt="non-virtual"><scope>Index</scope><name>readSwapFile</name></member>
+      <member refid="class_index_1a4f0211b6870c4dd7851577699c9dbd44" prot="public" virt="non-virtual"><scope>Index</scope><name>readSwapFile</name></member>
       <member refid="class_index_1a3a754d7bfe7286140a8b120dca2b2e43" prot="public" virt="non-virtual"><scope>Index</scope><name>references</name></member>
       <member refid="class_index_1a0ecb3fc5d2fd51a19309796afb0a3a20" prot="private" virt="non-virtual"><scope>Index</scope><name>removeBindings</name></member>
       <member refid="class_index_1af1798183328606987d0903b1d190507d" prot="private" virt="non-virtual"><scope>Index</scope><name>removeCachedDocument</name></member>
@@ -2859,7 +2305,7 @@
       <member refid="class_index_1a47930ebefc4c543825088ac19e5b2b6c" prot="public" virt="non-virtual"><scope>Index</scope><name>symbolDocuments</name></member>
       <member refid="class_index_1a3423d676022aa03008833a02664e2fc6" prot="public" virt="non-virtual"><scope>Index</scope><name>symbolFiles</name></member>
       <member refid="class_index_1a70b78124f5619abe7ea93b9710de1b93" prot="public" virt="non-virtual"><scope>Index</scope><name>unitOwners</name></member>
-      <member refid="class_index_1a243892e0dcd3795ffcf1ac2031862db1" prot="public" virt="non-virtual"><scope>Index</scope><name>writeSwapFile</name></member>
+      <member refid="class_index_1ab3eac16135641a36da6af86f52eb16f2" prot="public" virt="non-virtual"><scope>Index</scope><name>writeSwapFile</name></member>
     </listofallmembers>
   </compounddef>
 </doxygen>

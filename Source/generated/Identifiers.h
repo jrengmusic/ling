@@ -64,7 +64,6 @@ extern const juce::Identifier flag;
 extern const juce::Identifier getFiles;
 extern const juce::Identifier goToDefinition;
 extern const juce::Identifier goToImplementation;
-extern const juce::Identifier hash;
 extern const juce::Identifier help;
 extern const juce::Identifier hover;
 extern const juce::Identifier hovers;

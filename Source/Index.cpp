@@ -75,7 +75,7 @@ std::unique_ptr<jam::Document> Index::readSwapFile (const juce::File& swapFile, 
     {
         if (auto read { language->read (sourceText, std::string_view { static_cast<const char*> (mapped.getData()), mapped.getSize() }) }; read != nullptr)
         {
-            if (auto stored { jam::Document::getValid (std::move (read), SwapValidator {}) }; stored != nullptr and *stored->getRoot()->get<juce::int64> (Id::hash) == hash and *stored->getRoot()->get<juce::int64> (Id::language) == languageHash and *stored->getRoot()->get<int> (Id::family) == family)
+            if (auto stored { jam::Document::getValid (std::move (read), SwapValidator {}) }; stored != nullptr and jam::Document::isStamped (*stored, hash) and *stored->getRoot()->get<juce::int64> (Id::language) == languageHash and *stored->getRoot()->get<int> (Id::family) == family)
                 document = std::move (stored);
         }
     }
@@ -90,36 +90,19 @@ std::unique_ptr<SymbolDocument> Index::readSwapFile (const juce::File& swapFile,
 
 void Index::addStamp (jam::Document& document, juce::int64 hash, juce::int64 languageHash, int family)
 {
-    document.getRoot()->add<juce::int64> (Id::hash, hash);
+    jam::Document::addStamp (document, hash, ProjectInfo::versionString);
     document.getRoot()->add<juce::int64> (Id::language, languageHash);
     document.getRoot()->add<int> (Id::family, family);
-    document.getRoot()->add<juce::String> (Id::version, ProjectInfo::versionString);
 }
 
 juce::Result Index::writeSwapFile (const juce::File& swapFile, jam::Document& document, juce::int64 hash, juce::int64 languageHash, int family)
 {
     addStamp (document, hash, languageHash, family);
 
-    juce::TemporaryFile temporary { swapFile };
-    auto result { juce::Result::ok() };
-
-    {
-        juce::FileOutputStream stream { temporary.getFile() };
-
-        if (stream.openedOk())
-        {
-            document.write (stream);
-            stream.flush();
-        }
-
-        result = stream.getStatus();
-    }
+    const auto result { jam::Document::writeSwapFile (swapFile, document) };
 
     if (not result.wasOk())
-        return juce::Result::fail (juce::String (text::Diagnostics::failSwapWrite) + Id::diagnosticSeparator + swapFile.getFullPathName() + Id::diagnosticSeparator + result.getErrorMessage());
-
-    if (not temporary.overwriteTargetFileWithTemporary())
-        return juce::Result::fail (juce::String (text::Diagnostics::failSwapWrite) + Id::diagnosticSeparator + swapFile.getFullPathName());
+        return juce::Result::fail (juce::String (text::Diagnostics::failSwapWrite) + Id::diagnosticSeparator + result.getErrorMessage());
 
     return result;
 }

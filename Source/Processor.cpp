@@ -31,15 +31,11 @@ Processor::~Processor()
 {
     model.removeListener (this);
 
-    const auto removeJobs { [this] (const auto& jobs)
-    {
-        for (const auto& [rowIndex, job] : jobs)
-            pool->removeJob (job.get(), true, waitForJob);
-    } };
+    unitsJobs.removeAllJobs (*pool);
+    parseJobs.removeAllJobs (*pool);
 
-    removeJobs (unitsJobs);
-    removeJobs (parseJobs);
-    removeJobs (indexJobs);
+    for (const auto& [rowIndex, job] : indexJobs)
+        pool->removeJob (job.get(), true, jam::ThreadPoolJobs<IndexJob>::waitForJob);
 }
 
 bool Processor::hasDependency (const juce::ValueTree& unit, int unitIndex, int rowIndex)
@@ -54,7 +50,7 @@ bool Processor::hasDependency (const juce::ValueTree& unit, int unitIndex, int r
 bool Processor::hasParseJob (const juce::ValueTree& unit, int unitIndex, int rowIndex) const
 {
     const auto* dependencies { unit[Id::dependencies].getArray() };
-    const auto isParsing { [this, rowIndex] (int dependency) { return dependency != rowIndex and (parseJobs.contains (dependency) or nextParseJobs.contains (dependency)); } };
+    const auto isParsing { [this, rowIndex] (int dependency) { return dependency != rowIndex and parseJobs.hasJob (dependency); } };
 
     return isParsing (unitIndex)
         or (dependencies != nullptr and std::any_of (dependencies->begin(), dependencies->end(), [&isParsing] (const juce::var& dependency) { return isParsing (static_cast<int> (dependency)); }));
@@ -213,13 +209,11 @@ void Processor::registerEvents()
     {
         if (ownedPool != nullptr)
         {
-            pool->removeAllJobs (true, waitForJob);
-            parseJobs.clear();
-            nextParseJobs.clear();
+            pool->removeAllJobs (true, jam::ThreadPoolJobs<IndexJob>::waitForJob);
+            parseJobs.removeAllJobs (*pool);
             indexJobs.clear();
             nextIndexJobs.clear();
-            unitsJobs.clear();
-            nextUnitsJobs.clear();
+            unitsJobs.removeAllJobs (*pool);
 
             ownedPool = std::make_shared<juce::ThreadPool> (getPoolOptions (static_cast<int> (model.state[Id::threads])));
             pool = ownedPool;
@@ -399,11 +393,7 @@ void Processor::moveRequestJobsToFront (const juce::ValueTree& request)
         const auto* dependencies { unit[Id::dependencies].getArray() };
         const auto moveParseJobToFront { [this] (int rowIndex)
         {
-            if (const auto job { parseJobs.find (rowIndex) }; job != parseJobs.end())
-            {
-                auto& [jobRow, parseJob] { *job };
-                pool->moveJobToFront (parseJob.get());
-            }
+            parseJobs.moveJobToFront (*pool, rowIndex);
         } };
 
         moveParseJobToFront (unitRow);
@@ -478,7 +468,7 @@ void Processor::setIndexed (int rowIndex)
 {
     const auto files { model.state.getChildWithName (jam::Format::toType (Id::files)) };
     auto row { files.getChild (rowIndex) };
-    const bool isParsed { not parseJobs.contains (rowIndex) and not nextParseJobs.contains (rowIndex) };
+    const bool isParsed { not parseJobs.hasJob (rowIndex) };
     bool isIndexed { isParsed };
 
     if (const auto unitRow { index.unitOwners->getRow (row[Id::path].toString()) }; unitRow != Index::UnitOwners::noRow)
@@ -530,7 +520,7 @@ void Processor::setIndexed()
         return true;
     } };
     const bool isToolchainValid { model.state.getChildWithName (jam::Format::toType (Id::toolchain)).isValid() };
-    const bool isParseIdle { parseJobs.empty() and nextParseJobs.empty() and unitsJobs.empty() and nextUnitsJobs.empty() };
+    const bool isParseIdle { parseJobs.isEmpty() and unitsJobs.isEmpty() };
 
     files.setProperty (Id::isParsed,
                        isToolchainValid
@@ -546,7 +536,7 @@ void Processor::setIndexed()
                            and areAllRowsReady (Id::isIndexed),
                        nullptr);
 
-    const int pendingJobs { static_cast<int> (parseJobs.size() + nextParseJobs.size() + indexJobs.size() + nextIndexJobs.size() + unitsJobs.size() + nextUnitsJobs.size()) };
+    const int pendingJobs { parseJobs.size() + static_cast<int> (indexJobs.size() + nextIndexJobs.size()) + unitsJobs.size() };
     auto* jobCountParameter { model.getParameter<jam::Parameter<int>> (jam::Format::toType (Id::overlay), Id::jobCount) };
     auto* pendingJobCountParameter { model.getParameter<jam::Parameter<int>> (jam::Format::toType (Id::overlay), Id::pendingJobCount) };
     jassert (jobCountParameter != nullptr);
@@ -1230,7 +1220,7 @@ void Processor::addJob (const juce::ValueTree& row, int rowIndex)
     const auto buffer { buffers.getChildWithProperty (Id::path, row[Id::path].toString()) };
     const auto text { buffer.isValid() ? std::optional<juce::String> { buffer[Id::text].toString() } : std::nullopt };
 
-    setJob (parseJobs, nextParseJobs, rowIndex, std::make_unique<ParseJob> (*this, rowIndex, row[Id::path].toString(), swapFile, index.languages.at (family), static_cast<juce::int64> (model.state.getChildWithProperty (Id::family, family)[Id::hash]), family, text));
+    parseJobs.setJob (*pool, rowIndex, std::make_unique<ParseJob> (*this, rowIndex, row[Id::path].toString(), swapFile, index.languages.at (family), static_cast<juce::int64> (model.state.getChildWithProperty (Id::family, family)[Id::hash]), family, text));
     setIndexed (rowIndex);
     setIndexed();
 }
@@ -1245,7 +1235,7 @@ void Processor::addIndexJob (juce::ValueTree row, int rowIndex)
     {
         const auto& [runningRow, runningJob] { *running };
 
-        if (pool->removeJob (runningJob.get(), true, noWait))
+        if (pool->removeJob (runningJob.get(), true, jam::ThreadPoolJobs<IndexJob>::noWait))
             indexJobs.erase (rowIndex);
     }
 
@@ -1385,23 +1375,23 @@ void Processor::handleAsyncUpdate()
 
     const auto files { model.state.getChildWithName (jam::Format::toType (Id::files)) };
 
-    for (const auto rowIndex : getFinishedRows (parseJobs))
+    for (const auto rowIndex : parseJobs.getFinishedRows())
     {
-        if (not nextParseJobs.contains (rowIndex))
-            addDocument (*parseJobs.at (rowIndex));
+        if (not parseJobs.hasNextJob (rowIndex))
+            addDocument (parseJobs.getJob (rowIndex));
 
-        removeJob (parseJobs, nextParseJobs, rowIndex);
+        parseJobs.removeJob (*pool, rowIndex);
         setIndexed (rowIndex);
     }
 
-    for (const auto rowIndex : getFinishedRows (indexJobs))
+    for (const auto rowIndex : jam::ThreadPoolJobs<IndexJob>::getFinishedRows (indexJobs))
     {
         if (not nextIndexJobs.contains (rowIndex))
         {
             addBindings (*indexJobs.at (rowIndex));
         }
 
-        pool->removeJob (indexJobs.at (rowIndex).get(), true, waitForJob);
+        pool->removeJob (indexJobs.at (rowIndex).get(), true, jam::ThreadPoolJobs<IndexJob>::waitForJob);
         indexJobs.erase (rowIndex);
         setUnitIndexed (files.getChild (rowIndex), rowIndex);
     }
@@ -1515,7 +1505,7 @@ void Processor::addUnitsJob()
 
     if (toolchain.isValid())
     {
-        setJob (unitsJobs, nextUnitsJobs, model.state.indexOf (toolchain), getUnitsJob (toolchain));
+        unitsJobs.setJob (*pool, model.state.indexOf (toolchain), getUnitsJob (toolchain));
         setIndexed();
     }
 }
@@ -1565,12 +1555,12 @@ std::unique_ptr<Processor::UnitsJob> Processor::getUnitsJob (const juce::ValueTr
 
 void Processor::setUnitsJobs()
 {
-    for (const auto rowIndex : getFinishedRows (unitsJobs))
+    for (const auto rowIndex : unitsJobs.getFinishedRows())
     {
-        if (not nextUnitsJobs.contains (rowIndex))
-            setFiles (unitsJobs.at (rowIndex)->files);
+        if (not unitsJobs.hasNextJob (rowIndex))
+            setFiles (unitsJobs.getJob (rowIndex).files);
 
-        removeJob (unitsJobs, nextUnitsJobs, rowIndex);
+        unitsJobs.removeJob (*pool, rowIndex);
     }
 }
 

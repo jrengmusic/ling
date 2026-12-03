@@ -2,7 +2,7 @@
 <doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
   <compounddef id="class_client" kind="class" language="C++" prot="public">
     <compoundname>Client</compoundname>
-    <basecompoundref refid="classjuce_1_1InterprocessConnection" prot="public" virt="non-virtual">juce::InterprocessConnection</basecompoundref>
+    <basecompoundref prot="public" virt="non-virtual">juce::InterprocessConnection</basecompoundref>
     <basecompoundref prot="private" virt="non-virtual">jam::File::Watcher::Listener</basecompoundref>
     <derivedcompoundref refid="class_operation" prot="public" virt="non-virtual">Operation</derivedcompoundref>
     <derivedcompoundref refid="class_relay" prot="public" virt="non-virtual">Relay</derivedcompoundref>
@@ -10,23 +10,19 @@
     <includes refid="_client_8h" local="no">Client.h</includes>
     <sectiondef kind="protected-attrib">
       <memberdef kind="variable" id="class_client_1ada497223de332fd90f251dcd387b5181" prot="protected" static="no" mutable="no">
-        <type>const <ref refid="classjuce_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::File</ref></type>
+        <type>const juce::File</type>
         <definition>const juce::File Client::manifestFile</definition>
         <argsstring></argsstring>
         <name>manifestFile</name>
         <qualifiedname>Client::manifestFile</qualifiedname>
         <briefdescription>
-<para>The manifest of the run. </para>
+<para>The manifest of the run. Sent to the daemon when the connection opens. </para>
         </briefdescription>
         <detaileddescription>
-<para>Sent to the daemon when the connection opens. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Client.h" line="90" column="22" bodyfile="Client.h" bodystart="90" bodyend="-1"/>
-        <referencedby refid="class_client_1a2038899e18b3f05a253dca70151acef7" compoundref="_client_8cpp" startline="13" endline="26">Client</referencedby>
-        <referencedby refid="class_client_1aa5def1c21072f5ed6f70a8859489d2da" compoundref="_client_8cpp" startline="81" endline="95">connectionMade</referencedby>
-        <referencedby refid="class_tool_client_1aa2fc89a8dd5082ad1b68b73bfe8e6194" compoundref="_tool_client_8cpp" startline="74" endline="85">ToolClient::sendNoDaemonError</referencedby>
+        <location file="Source/Client.h" line="98" column="22" bodyfile="Source/Client.h" bodystart="98" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_client_1a156ea116c333d0160312d53971a2a709" prot="protected" static="no" mutable="no">
         <type><ref refid="class_l_i_n_g_model" kindref="compound">LINGModel</ref> &amp;</type>
@@ -35,83 +31,47 @@
         <name>model</name>
         <qualifiedname>Client::model</qualifiedname>
         <briefdescription>
-<para>The model of the run. </para>
+<para>The model of the run. Holds overlay messages. </para>
         </briefdescription>
         <detaileddescription>
-<para>Holds overlay messages. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Client.h" line="93" column="15" bodyfile="Client.h" bodystart="93" bodyend="-1"/>
-        <referencedby refid="class_client_1a2038899e18b3f05a253dca70151acef7" compoundref="_client_8cpp" startline="13" endline="26">Client</referencedby>
-        <referencedby refid="class_client_1af9ec2edf06d69e92a25c53ce4260fa27" compoundref="_client_8cpp" startline="74" endline="79">connectionLost</referencedby>
-        <referencedby refid="class_relay_1a6778c5dc0c918c03071c42170c392384" compoundref="_relay_8cpp" startline="76" endline="102">Relay::Relay</referencedby>
-        <referencedby refid="class_client_1ad054cdf5ac65b2e2c7e54e463940266f" compoundref="_client_8cpp" startline="103" endline="118">setMessage</referencedby>
-        <referencedby refid="class_client_1a742373e08a80d993d2651b6fff76f5b9" compoundref="_client_8cpp" startline="34" endline="47">start</referencedby>
-        <referencedby refid="class_relay_1a6936f44036208c340eb9fd59d1d34b3d" compoundref="_relay_8cpp" startline="104" endline="108">Relay::~Relay</referencedby>
+        <location file="Source/Client.h" line="101" column="15" bodyfile="Source/Client.h" bodystart="101" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_client_1a8e013972561dc7b64cab53ac885e2059" prot="protected" static="no" mutable="no">
-        <type><ref refid="classjuce_1_1ValueTree" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::ValueTree</ref></type>
+        <type>juce::ValueTree</type>
         <definition>juce::ValueTree Client::state</definition>
         <argsstring></argsstring>
         <name>state</name>
         <qualifiedname>Client::state</qualifiedname>
-        <initializer>{ <ref refid="structjam_1_1Format_1ab2a4d1f99713c10e63ece15ecf38b4a7" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Format::toType</ref> (<ref refid="namespaceId_1aec5b34525c30f9236d01d954c002e497" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::connection</ref>) }</initializer>
+        <initializer>{ jam::Format::toType (Id::connection) }</initializer>
         <briefdescription>
-<para>The connection state of this client. </para>
+<para>The connection state of this client. It is a child of the connections child of model.state. </para>
         </briefdescription>
         <detaileddescription>
-<para>It is a child of the connections child of model.state.</para>
-<para><ref refid="namespaceId_1a8e9903ef5a2fd9423eb45b0570318adc" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::port</ref> is set from the port file when the file changes. </para>
+<para>Id::port is set from the port file when the file changes. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Client.h" line="100" column="21" bodyfile="Client.h" bodystart="100" bodyend="100"/>
-        <referencedby refid="class_client_1a2038899e18b3f05a253dca70151acef7" compoundref="_client_8cpp" startline="13" endline="26">Client</referencedby>
-        <referencedby refid="class_client_1a369f7b5fbcaaa5bf47e7415336a1b82f" compoundref="_client_8cpp" startline="62" endline="72">fileChanged</referencedby>
-        <referencedby refid="class_operation_1abd64ec465465a914a800301df1a38750" compoundref="_operation_8cpp" startline="3" endline="8">Operation::Operation</referencedby>
-        <referencedby refid="class_client_1ad054cdf5ac65b2e2c7e54e463940266f" compoundref="_client_8cpp" startline="103" endline="118">setMessage</referencedby>
-        <referencedby refid="class_tool_client_1a47ffe0c40d4199eb4ad135e2413f1d64" compoundref="_tool_client_8cpp" startline="3" endline="8">ToolClient::ToolClient</referencedby>
-        <referencedby refid="class_relay_1aa7f75ddde371504ecf3b0dfd40f5ed5c" compoundref="_relay_8cpp" startline="133" endline="142">Relay::valueTreeChildAdded</referencedby>
-        <referencedby refid="class_tool_client_1a1e31c66eee5b9da418fdb9dc6eaace52" compoundref="_tool_client_8cpp" startline="50" endline="59">ToolClient::valueTreeChildAdded</referencedby>
-        <referencedby refid="class_operation_1aabd2f4f4f81b00a4085034090cd60cde" compoundref="_operation_8cpp" startline="46" endline="66">Operation::valueTreePropertyChanged</referencedby>
-        <referencedby refid="class_relay_1aab902eb5ced9b7066ad912d391ff8b4c" compoundref="_relay_8cpp" startline="144" endline="170">Relay::valueTreePropertyChanged</referencedby>
-        <referencedby refid="class_tool_client_1a68b11807b8b1bc01bce3eefe439f7e62" compoundref="_tool_client_8cpp" startline="61" endline="72">ToolClient::valueTreePropertyChanged</referencedby>
-        <referencedby refid="class_client_1af96d672ca01fa070cc9489614dab4194" compoundref="_client_8cpp" startline="28" endline="32">~Client</referencedby>
-        <referencedby refid="class_operation_1a1468126e490c5934bfe55d069d461c89" compoundref="_operation_8cpp" startline="10" endline="14">Operation::~Operation</referencedby>
-        <referencedby refid="class_tool_client_1adbaed0f0f989e68a81f666b92576289e" compoundref="_tool_client_8cpp" startline="10" endline="14">ToolClient::~ToolClient</referencedby>
+        <location file="Source/Client.h" line="108" column="21" bodyfile="Source/Client.h" bodystart="108" bodyend="108"/>
       </memberdef>
       <memberdef kind="variable" id="class_client_1af465964d63480849c88e254646624674" prot="protected" static="no" mutable="no">
-        <type><ref refid="classjuce_1_1ValueTree" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::ValueTree</ref></type>
+        <type>juce::ValueTree</type>
         <definition>juce::ValueTree Client::requests</definition>
         <argsstring></argsstring>
         <name>requests</name>
         <qualifiedname>Client::requests</qualifiedname>
-        <initializer>{ state.getOrCreateChildWithName (<ref refid="structjam_1_1Format_1ab2a4d1f99713c10e63ece15ecf38b4a7" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Format::toType</ref> (<ref refid="namespaceId_1aba863f05445ed7fb30696b39fc5873c2" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::requests</ref>), nullptr) }</initializer>
+        <initializer>{ state.getOrCreateChildWithName (jam::Format::toType (Id::requests), nullptr) }</initializer>
         <briefdescription>
-<para>The request rows waiting for the daemon connection. </para>
+<para>The request rows waiting for the daemon connection. Each row is a child of state. </para>
         </briefdescription>
         <detaileddescription>
-<para>Each row is a child of state.</para>
 <para><ref refid="class_client_1aa5def1c21072f5ed6f70a8859489d2da" kindref="member">connectionMade()</ref> sends the rows, and each row leaves the list when it is sent. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Client.h" line="107" column="21" bodyfile="Client.h" bodystart="107" bodyend="107"/>
-        <referencedby refid="class_relay_1add3f254b433fb8ba8224dc52308b1c38" compoundref="_relay_8cpp" startline="195" endline="212">Relay::addRequest</referencedby>
-        <referencedby refid="class_tool_client_1ad2e3bdd4213a0add24939c0ba5c65511" compoundref="_tool_client_8cpp" startline="16" endline="19">ToolClient::addRequest</referencedby>
-        <referencedby refid="class_relay_1aaf892c60bc1099a6f42f795a595a64d6" compoundref="_relay_8cpp" startline="274" endline="284">Relay::cancelRequest</referencedby>
-        <referencedby refid="class_client_1aa5def1c21072f5ed6f70a8859489d2da" compoundref="_client_8cpp" startline="81" endline="95">connectionMade</referencedby>
-        <referencedby refid="class_relay_1aef9e159914626bcc5cc412ee50a54b14" compoundref="_relay_8cpp" startline="261" endline="267">Relay::initialized</referencedby>
-        <referencedby refid="class_relay_1a0f10210359ac3fe60cfb0e9f35fd1a2d" compoundref="_relay_8cpp" startline="335" endline="343">Relay::removeBuffer</referencedby>
-        <referencedby refid="class_relay_1a3397767f37e3b9fbd4aa06f8e1f9b98f" compoundref="_relay_8cpp" startline="214" endline="224">Relay::sendEmptyResult</referencedby>
-        <referencedby refid="class_tool_client_1aa2fc89a8dd5082ad1b68b73bfe8e6194" compoundref="_tool_client_8cpp" startline="74" endline="85">ToolClient::sendNoDaemonError</referencedby>
-        <referencedby refid="class_client_1adf8747aec63998b939e450c367d0cf04" compoundref="_client_8cpp" startline="97" endline="101">sendRequest</referencedby>
-        <referencedby refid="class_relay_1ab18182483d77feec7a10d23e7e0feaf0" compoundref="_relay_8cpp" startline="309" endline="333">Relay::setBuffer</referencedby>
-        <referencedby refid="class_relay_1aa7f75ddde371504ecf3b0dfd40f5ed5c" compoundref="_relay_8cpp" startline="133" endline="142">Relay::valueTreeChildAdded</referencedby>
-        <referencedby refid="class_tool_client_1a1e31c66eee5b9da418fdb9dc6eaace52" compoundref="_tool_client_8cpp" startline="50" endline="59">ToolClient::valueTreeChildAdded</referencedby>
-        <referencedby refid="class_relay_1aab902eb5ced9b7066ad912d391ff8b4c" compoundref="_relay_8cpp" startline="144" endline="170">Relay::valueTreePropertyChanged</referencedby>
-        <referencedby refid="class_tool_client_1a68b11807b8b1bc01bce3eefe439f7e62" compoundref="_tool_client_8cpp" startline="61" endline="72">ToolClient::valueTreePropertyChanged</referencedby>
+        <location file="Source/Client.h" line="115" column="21" bodyfile="Source/Client.h" bodystart="115" bodyend="115"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="protected-static-attrib">
@@ -123,35 +83,30 @@
         <qualifiedname>Client::waitForDisconnect</qualifiedname>
         <initializer>{ -1 }</initializer>
         <briefdescription>
-<para>Timeout in milliseconds passed to <ref refid="classjuce_1_1InterprocessConnection_1a2a172e0cafd44584659d2b709678288d" kindref="member" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">disconnect()</ref> to wait for socket teardown. </para>
+<para>Timeout in milliseconds passed to disconnect() to wait for socket teardown. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Client.h" line="110" column="26" bodyfile="Client.h" bodystart="110" bodyend="110"/>
-        <referencedby refid="class_operation_1a114ea0c0f4f8f476bae294004b68b82a" compoundref="_operation_8cpp" startline="22" endline="44">Operation::messageReceived</referencedby>
-        <referencedby refid="class_client_1ad054cdf5ac65b2e2c7e54e463940266f" compoundref="_client_8cpp" startline="103" endline="118">setMessage</referencedby>
+        <location file="Source/Client.h" line="118" column="26" bodyfile="Source/Client.h" bodystart="118" bodyend="118"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-attrib">
       <memberdef kind="variable" id="class_client_1a58e679174623e64752fb4f1111186a36" prot="private" static="no" mutable="no">
-        <type>const <ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref></type>
+        <type>const juce::String</type>
         <definition>const juce::String Client::toolchainArgument</definition>
         <argsstring></argsstring>
         <name>toolchainArgument</name>
         <qualifiedname>Client::toolchainArgument</qualifiedname>
         <briefdescription>
-<para>The toolchain argument of the run. </para>
+<para>The toolchain argument of the run. Empty when none is given. </para>
         </briefdescription>
         <detaileddescription>
-<para>Empty when none is given. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Client.h" line="114" column="24" bodyfile="Client.h" bodystart="114" bodyend="-1"/>
-        <referencedby refid="class_client_1a2038899e18b3f05a253dca70151acef7" compoundref="_client_8cpp" startline="13" endline="26">Client</referencedby>
-        <referencedby refid="class_client_1aa5def1c21072f5ed6f70a8859489d2da" compoundref="_client_8cpp" startline="81" endline="95">connectionMade</referencedby>
+        <location file="Source/Client.h" line="122" column="24" bodyfile="Source/Client.h" bodystart="122" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_client_1a5d2b39ff4446a3ff048057293c9e5bb7" prot="private" static="no" mutable="no">
         <type>jam::File::Watcher</type>
@@ -160,17 +115,13 @@
         <name>watcher</name>
         <qualifiedname>Client::watcher</qualifiedname>
         <briefdescription>
-<para>The file watcher of the cache folder. </para>
+<para>The file watcher of the cache folder. It reports the change of the port file. </para>
         </briefdescription>
         <detaileddescription>
-<para>It reports the change of the port file. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Client.h" line="117" column="24" bodyfile="Client.h" bodystart="117" bodyend="-1"/>
-        <referencedby refid="class_client_1a2038899e18b3f05a253dca70151acef7" compoundref="_client_8cpp" startline="13" endline="26">Client</referencedby>
-        <referencedby refid="class_client_1a03fbf335433a66624210457ba50f83fb" compoundref="_client_8cpp" startline="49" endline="60">connectToDaemon</referencedby>
-        <referencedby refid="class_client_1af96d672ca01fa070cc9489614dab4194" compoundref="_client_8cpp" startline="28" endline="32">~Client</referencedby>
+        <location file="Source/Client.h" line="125" column="24" bodyfile="Source/Client.h" bodystart="125" bodyend="-1"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
@@ -185,11 +136,11 @@
           <declname>newModel</declname>
         </param>
         <param>
-          <type>const <ref refid="classjuce_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::File</ref> &amp;</type>
+          <type>const juce::File &amp;</type>
           <declname>newManifestFile</declname>
         </param>
         <param>
-          <type>const <ref refid="classjuce_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::String</ref> &amp;</type>
+          <type>const juce::String &amp;</type>
           <declname>newToolchainArgument</declname>
         </param>
         <briefdescription>
@@ -226,23 +177,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Client.h" line="28" column="5" bodyfile="Client.cpp" bodystart="13" bodyend="26"/>
-        <references refid="class_l_i_n_g_model_1a1c57527a53635e5f4efbcb6d27aa843e" compoundref="_l_i_n_g_model_8h" startline="45" endline="45">LINGModel::coalesceMs</references>
-        <references refid="namespaceId_1a743670993dd005f0f872a89a5d009560" compoundref="_generated_8cpp" startline="44" endline="44">Id::connections</references>
-        <references refid="classjuce_1_1ValueTree_1ac9bbcb6db4464f77b512b9bd8bbb8c3f">juce::ValueTree::getChildWithName</references>
-        <references refid="classjuce_1_1File_1ab6bec65fbcf19ce10e38cf9d1015770d">juce::File::getParentDirectory</references>
-        <references refid="class_server_1a96b83a5a39e2bdb4432c7f7fdb1dde27" compoundref="_server_8cpp" startline="136" endline="139">Server::getPortFile</references>
-        <references refid="classjuce_1_1InterprocessConnection_1a67bc4b0faef59efedb2f417afd231f88">juce::InterprocessConnection::InterprocessConnection</references>
-        <references refid="class_client_1ada497223de332fd90f251dcd387b5181" compoundref="_client_8h" startline="90">manifestFile</references>
-        <references refid="class_client_1a156ea116c333d0160312d53971a2a709" compoundref="_client_8h" startline="93">model</references>
-        <references refid="class_client_1a8e013972561dc7b64cab53ac885e2059" compoundref="_client_8h" startline="100" endline="100">state</references>
-        <references refid="classjam_1_1Model_1aef4cd7ff33d3393980f2d12217e49857">jam::Model::state</references>
-        <references refid="class_client_1a58e679174623e64752fb4f1111186a36" compoundref="_client_8h" startline="114">toolchainArgument</references>
-        <references refid="structjam_1_1Format_1ab2a4d1f99713c10e63ece15ecf38b4a7">jam::Format::toType</references>
-        <references refid="class_client_1a5d2b39ff4446a3ff048057293c9e5bb7" compoundref="_client_8h" startline="117">watcher</references>
-        <referencedby refid="class_operation_1abd64ec465465a914a800301df1a38750" compoundref="_operation_8cpp" startline="3" endline="8">Operation::Operation</referencedby>
-        <referencedby refid="class_relay_1a6778c5dc0c918c03071c42170c392384" compoundref="_relay_8cpp" startline="76" endline="102">Relay::Relay</referencedby>
-        <referencedby refid="class_tool_client_1a47ffe0c40d4199eb4ad135e2413f1d64" compoundref="_tool_client_8cpp" startline="3" endline="8">ToolClient::ToolClient</referencedby>
+        <location file="Source/Client.h" line="28" column="5"/>
       </memberdef>
       <memberdef kind="function" id="class_client_1af96d672ca01fa070cc9489614dab4194" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type></type>
@@ -257,11 +192,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Client.h" line="31" column="5" bodyfile="Client.cpp" bodystart="28" bodyend="32"/>
-        <references refid="classjuce_1_1ValueTree_1ab24fd944bc0bc40b8cfb5668c5931634">juce::ValueTree::getParent</references>
-        <references refid="classjuce_1_1ValueTree_1a290ee6cda9cfffd1ef393a68e8068c5b">juce::ValueTree::removeChild</references>
-        <references refid="class_client_1a8e013972561dc7b64cab53ac885e2059" compoundref="_client_8h" startline="100" endline="100">state</references>
-        <references refid="class_client_1a5d2b39ff4446a3ff048057293c9e5bb7" compoundref="_client_8h" startline="117">watcher</references>
+        <location file="Source/Client.h" line="31" column="5"/>
       </memberdef>
       <memberdef kind="function" id="class_client_1a742373e08a80d993d2651b6fff76f5b9" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -273,25 +204,11 @@
 <para>Connects to the daemon, or starts one when no daemon answers. </para>
         </briefdescription>
         <detaileddescription>
-<para>A started daemon receives the executable path and <computeroutput><ref refid="namespaceId_1ad57a2d4fadbed29a552707db60b01f2a" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::daemon</ref></computeroutput>. When the process does not start, the function sets the message, sets the exit code to failure, and quits. </para>
+<para>A started daemon receives the executable path and <computeroutput>Id::daemon</computeroutput>. When the process does not start, the function sets the message, sets the exit code to failure, and quits. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Client.h" line="40" column="10" bodyfile="Client.cpp" bodystart="34" bodyend="47"/>
-        <references refid="class_client_1a03fbf335433a66624210457ba50f83fb" compoundref="_client_8cpp" startline="49" endline="60">connectToDaemon</references>
-        <references refid="classjuce_1_1File_1a6efe0648697f59af5952171d5e7b0317ade952da9c18e615b2ca5e9d63464f7b3">juce::File::currentExecutableFile</references>
-        <references refid="namespaceId_1ad57a2d4fadbed29a552707db60b01f2a" compoundref="_generated_8cpp" startline="45" endline="45">Id::daemon</references>
-        <references refid="structtext_1_1_diagnostics_1a917b125ae6e7f9b56f438fc8a195cdd4" compoundref="_text_8h" startline="35" endline="35">text::Diagnostics::failDaemonStart</references>
-        <references refid="classjuce_1_1File_1a515fa016b189068f365cc875e241e2a1">juce::File::getFullPathName</references>
-        <references refid="classjuce_1_1JUCEApplicationBase_1ad202ba9fc825300b11c0d768da48b52a">juce::JUCEApplicationBase::getInstance</references>
-        <references refid="classjuce_1_1File_1a3e0950b0d0dbe71a8bc4a7ed3c7ab067">juce::File::getSpecialLocation</references>
-        <references refid="class_client_1a156ea116c333d0160312d53971a2a709" compoundref="_client_8h" startline="93">model</references>
-        <references refid="classjuce_1_1JUCEApplicationBase_1ae2ba9b90c02361717d997aa26861f2c4">juce::JUCEApplicationBase::quit</references>
-        <references refid="classjuce_1_1JUCEApplicationBase_1aa718d56bbc1c7d7271aedbc378eeaffe">juce::JUCEApplicationBase::setApplicationReturnValue</references>
-        <references refid="class_l_i_n_g_model_1afdef5b210be00b4c407239da424c8b3d" compoundref="_l_i_n_g_model_8cpp" startline="23" endline="28">LINGModel::setMessage</references>
-        <references refid="classjam_1_1ChildProcess_1a733dcf55efb600733fdb2f3c7306fe37">jam::ChildProcess::startDetached</references>
-        <references refid="classjuce_1_1Identifier_1ab6f0db1de2c36cacd1a9d7280f73aeeb">juce::Identifier::toString</references>
-        <referencedby refid="class_relay_1a286bd95d7a74b752fc757aa36e48ef56" compoundref="_relay_8cpp" startline="110" endline="119">Relay::start</referencedby>
+        <location file="Source/Client.h" line="40" column="10"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-func">
@@ -312,16 +229,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Client.h" line="50" column="10" bodyfile="Client.cpp" bodystart="49" bodyend="60"/>
-        <references refid="classjuce_1_1InterprocessConnection_1afed3ed47a1ddac4428a7a637fb3074c6">juce::InterprocessConnection::connectToSocket</references>
-        <references refid="classjuce_1_1String_1aeafb68fbf9400407a73b39fdaef6e0b0">juce::String::getIntValue</references>
-        <references refid="class_server_1a96b83a5a39e2bdb4432c7f7fdb1dde27" compoundref="_server_8cpp" startline="136" endline="139">Server::getPortFile</references>
-        <references refid="classjuce_1_1InterprocessConnection_1a9159f2606dbc6fb0f971bd12c824fec0">juce::InterprocessConnection::isConnected</references>
-        <references refid="classjuce_1_1File_1aa65d2fa50370357bf93658d6447c296d">juce::File::loadFileAsString</references>
-        <references refid="classjuce_1_1IPAddress_1ae4e292fb0e233dadad51919f66ef3951">juce::IPAddress::local</references>
-        <references refid="class_client_1a5d2b39ff4446a3ff048057293c9e5bb7" compoundref="_client_8h" startline="117">watcher</references>
-        <referencedby refid="class_client_1a369f7b5fbcaaa5bf47e7415336a1b82f" compoundref="_client_8cpp" startline="62" endline="72">fileChanged</referencedby>
-        <referencedby refid="class_client_1a742373e08a80d993d2651b6fff76f5b9" compoundref="_client_8cpp" startline="34" endline="47">start</referencedby>
+        <location file="Source/Client.h" line="50" column="10"/>
       </memberdef>
       <memberdef kind="function" id="class_client_1a369f7b5fbcaaa5bf47e7415336a1b82f" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -330,7 +238,7 @@
         <name>fileChanged</name>
         <qualifiedname>Client::fileChanged</qualifiedname>
         <param>
-          <type>const <ref refid="classjuce_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::File</ref> &amp;</type>
+          <type>const juce::File &amp;</type>
           <declname>file</declname>
         </param>
         <param>
@@ -338,7 +246,7 @@
           <declname>event</declname>
         </param>
         <briefdescription>
-<para>Records <ref refid="namespaceId_1a8e9903ef5a2fd9423eb45b0570318adc" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::port</ref> on state and tries to connect when the port file changes. </para>
+<para>Records Id::port on state and tries to connect when the port file changes. </para>
         </briefdescription>
         <detaileddescription>
 <para>A change of any other file does nothing.</para>
@@ -363,76 +271,65 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Client.h" line="60" column="10" bodyfile="Client.cpp" bodystart="62" bodyend="72"/>
-        <references refid="class_client_1a03fbf335433a66624210457ba50f83fb" compoundref="_client_8cpp" startline="49" endline="60">connectToDaemon</references>
-        <references refid="class_server_1a96b83a5a39e2bdb4432c7f7fdb1dde27" compoundref="_server_8cpp" startline="136" endline="139">Server::getPortFile</references>
-        <references refid="classjuce_1_1InterprocessConnection_1a9159f2606dbc6fb0f971bd12c824fec0">juce::InterprocessConnection::isConnected</references>
-        <references refid="namespaceId_1a8e9903ef5a2fd9423eb45b0570318adc" compoundref="_generated_8cpp" startline="92" endline="92">Id::port</references>
-        <references refid="classjuce_1_1ValueTree_1a86de4a6662eb049c21c30c627616fb0e">juce::ValueTree::setProperty</references>
-        <references refid="class_client_1a8e013972561dc7b64cab53ac885e2059" compoundref="_client_8h" startline="100" endline="100">state</references>
+        <location file="Source/Client.h" line="60" column="10"/>
       </memberdef>
-      <memberdef kind="function" id="class_client_1af9ec2edf06d69e92a25c53ce4260fa27" prot="private" static="no" const="no" explicit="no" inline="no" virt="virtual">
+    </sectiondef>
+    <sectiondef kind="protected-func">
+      <memberdef kind="function" id="class_client_1af9ec2edf06d69e92a25c53ce4260fa27" prot="protected" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
         <definition>void Client::connectionLost</definition>
         <argsstring>() override</argsstring>
         <name>connectionLost</name>
         <qualifiedname>Client::connectionLost</qualifiedname>
-        <reimplements refid="classjuce_1_1InterprocessConnection_1ada0907dccbc892e525e15c76dc52a22e">connectionLost</reimplements>
         <briefdescription>
 <para>Sets the failure message, sets the exit code to failure, and quits, when the daemon connection ends. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Persistent relays override this to call <ref refid="class_client_1aa3759179dee94d73b3ae2dd78e0adcdf" kindref="member">reconnect()</ref> instead of quitting. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Source/Client.h" line="68" column="10"/>
+      </memberdef>
+      <memberdef kind="function" id="class_client_1aa3759179dee94d73b3ae2dd78e0adcdf" prot="protected" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void Client::reconnect</definition>
+        <argsstring>()</argsstring>
+        <name>reconnect</name>
+        <qualifiedname>Client::reconnect</qualifiedname>
+        <briefdescription>
+<para>Re-attaches the port-file watcher and reconnects to or respawns the daemon. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Client.h" line="65" column="10" bodyfile="Client.cpp" bodystart="74" bodyend="79"/>
-        <references refid="structtext_1_1_diagnostics_1a88ef151e729b90b683e17b37f0ca0083" compoundref="_text_8h" startline="36" endline="36">text::Diagnostics::failDaemonLost</references>
-        <references refid="classjuce_1_1JUCEApplicationBase_1ad202ba9fc825300b11c0d768da48b52a">juce::JUCEApplicationBase::getInstance</references>
-        <references refid="class_client_1a156ea116c333d0160312d53971a2a709" compoundref="_client_8h" startline="93">model</references>
-        <references refid="classjuce_1_1JUCEApplicationBase_1ae2ba9b90c02361717d997aa26861f2c4">juce::JUCEApplicationBase::quit</references>
-        <references refid="classjuce_1_1JUCEApplicationBase_1aa718d56bbc1c7d7271aedbc378eeaffe">juce::JUCEApplicationBase::setApplicationReturnValue</references>
-        <references refid="class_l_i_n_g_model_1afdef5b210be00b4c407239da424c8b3d" compoundref="_l_i_n_g_model_8cpp" startline="23" endline="28">LINGModel::setMessage</references>
+        <location file="Source/Client.h" line="73" column="10"/>
       </memberdef>
-    </sectiondef>
-    <sectiondef kind="protected-func">
-      <memberdef kind="function" id="class_client_1aa5def1c21072f5ed6f70a8859489d2da" prot="protected" static="no" const="no" explicit="no" inline="no" virt="virtual">
+      <memberdef kind="function" id="class_client_1aa5def1c21072f5ed6f70a8859489d2da" prot="protected" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
         <definition>void Client::connectionMade</definition>
         <argsstring>() override</argsstring>
         <name>connectionMade</name>
         <qualifiedname>Client::connectionMade</qualifiedname>
-        <reimplements refid="classjuce_1_1InterprocessConnection_1a0075c756270e686efa5ede9d8e8871ed">connectionMade</reimplements>
-        <reimplementedby refid="class_operation_1adbaf08b5363a7a022d86f41bd1a5838c">connectionMade</reimplementedby>
         <briefdescription>
-<para>Sends <computeroutput><ref refid="namespaceId_1a14ad76a66641361dbfbfc9424e6a2f3f" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::manifest</ref></computeroutput> and <computeroutput><ref refid="namespaceId_1ad2d03a036d57999f43066f5737dc8008" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Id::toolchainArgument</ref></computeroutput>, then flushes all queued rows in <computeroutput>requests</computeroutput>. </para>
+<para>Sends <computeroutput>Id::manifest</computeroutput> and <computeroutput>Id::toolchainArgument</computeroutput>, then flushes all queued rows in <computeroutput>requests</computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Client.h" line="71" column="10" bodyfile="Client.cpp" bodystart="81" bodyend="95"/>
-        <references refid="namespaceId_1aec5b34525c30f9236d01d954c002e497" compoundref="_generated_8cpp" startline="43" endline="43">Id::connection</references>
-        <references refid="classjuce_1_1ValueTree_1a4d635ee9293e16a674c1d9c271364ac2">juce::ValueTree::getChild</references>
-        <references refid="classjuce_1_1File_1a515fa016b189068f365cc875e241e2a1">juce::File::getFullPathName</references>
-        <references refid="classjuce_1_1ValueTree_1a5862b376b4cf88dec5302297a3a0732c">juce::ValueTree::getNumChildren</references>
-        <references refid="namespaceId_1a14ad76a66641361dbfbfc9424e6a2f3f">Id::manifest</references>
-        <references refid="class_client_1ada497223de332fd90f251dcd387b5181" compoundref="_client_8h" startline="90">manifestFile</references>
-        <references refid="class_client_1af465964d63480849c88e254646624674" compoundref="_client_8h" startline="107" endline="107">requests</references>
-        <references refid="class_client_1adf8747aec63998b939e450c367d0cf04" compoundref="_client_8cpp" startline="97" endline="101">sendRequest</references>
-        <references refid="_client_8cpp_1a8b47792a1368f326e060c61448df38e1" compoundref="_client_8cpp" startline="3" endline="11">sendTree</references>
-        <references refid="class_client_1a58e679174623e64752fb4f1111186a36" compoundref="_client_8h" startline="114">toolchainArgument</references>
-        <references refid="namespaceId_1ad2d03a036d57999f43066f5737dc8008" compoundref="_generated_8cpp" startline="131" endline="131">Id::toolchainArgument</references>
-        <references refid="structjam_1_1Format_1ab2a4d1f99713c10e63ece15ecf38b4a7">jam::Format::toType</references>
-        <referencedby refid="class_operation_1adbaf08b5363a7a022d86f41bd1a5838c" compoundref="_operation_8cpp" startline="16" endline="20">Operation::connectionMade</referencedby>
+        <location file="Source/Client.h" line="78" column="10"/>
       </memberdef>
-      <memberdef kind="function" id="class_client_1adf8747aec63998b939e450c367d0cf04" prot="protected" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_client_1a6a725e4b705a1f57fdfd12cfd01b2e4b" prot="protected" static="no" const="no" explicit="no" inline="no" virt="virtual">
         <type>void</type>
-        <definition>void Client::sendRequest</definition>
+        <definition>virtual void Client::sendRequest</definition>
         <argsstring>(const juce::ValueTree &amp;row)</argsstring>
         <name>sendRequest</name>
         <qualifiedname>Client::sendRequest</qualifiedname>
+        <reimplementedby refid="class_tool_client_1a17f9f53c2c1b39b03559a3545281e6e2">sendRequest</reimplementedby>
         <param>
-          <type>const <ref refid="classjuce_1_1ValueTree" kindref="compound" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml">juce::ValueTree</ref> &amp;</type>
+          <type>const juce::ValueTree &amp;</type>
           <declname>row</declname>
         </param>
         <briefdescription>
@@ -453,13 +350,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Client.h" line="79" column="10" bodyfile="Client.cpp" bodystart="97" bodyend="101"/>
-        <references refid="classjuce_1_1ValueTree_1a290ee6cda9cfffd1ef393a68e8068c5b">juce::ValueTree::removeChild</references>
-        <references refid="class_client_1af465964d63480849c88e254646624674" compoundref="_client_8h" startline="107" endline="107">requests</references>
-        <references refid="_client_8cpp_1a8b47792a1368f326e060c61448df38e1" compoundref="_client_8cpp" startline="3" endline="11">sendTree</references>
-        <referencedby refid="class_client_1aa5def1c21072f5ed6f70a8859489d2da" compoundref="_client_8cpp" startline="81" endline="95">connectionMade</referencedby>
-        <referencedby refid="class_relay_1aa7f75ddde371504ecf3b0dfd40f5ed5c" compoundref="_relay_8cpp" startline="133" endline="142">Relay::valueTreeChildAdded</referencedby>
-        <referencedby refid="class_tool_client_1a1e31c66eee5b9da418fdb9dc6eaace52" compoundref="_tool_client_8cpp" startline="50" endline="59">ToolClient::valueTreeChildAdded</referencedby>
+        <location file="Source/Client.h" line="87" column="18"/>
       </memberdef>
       <memberdef kind="function" id="class_client_1ad054cdf5ac65b2e2c7e54e463940266f" prot="protected" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -468,18 +359,17 @@
         <name>setMessage</name>
         <qualifiedname>Client::setMessage</qualifiedname>
         <param>
-          <type>const <ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref> &amp;</type>
+          <type>const jam::JsonDocument &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const jam::Document::Element &amp;</type>
           <declname>root</declname>
         </param>
         <briefdescription>
-<para>Forwards a showMessage notification to model.setMessage(). </para>
+<para>Forwards a showMessage notification to model.setMessage(). Other methods are ignored. </para>
         </briefdescription>
         <detaileddescription>
-<para>Other methods are ignored.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>document</parametername>
@@ -501,27 +391,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Client.h" line="87" column="10" bodyfile="Client.cpp" bodystart="103" bodyend="118"/>
-        <references refid="classjuce_1_1InterprocessConnection_1a2a172e0cafd44584659d2b709678288d">juce::InterprocessConnection::disconnect</references>
-        <references refid="classjam_1_1Strings_1aca02ec79e3d857bca6f9647dce6415fc">jam::Strings::fromView</references>
-        <references refid="structjam_1_1JsonDocument_1a0dd2a6e56f40f9f1a2e8378ae1aa9f53">jam::JsonDocument::get</references>
-        <references refid="structjam_1_1JsonDocument_1a85465831699f14d38b99629de0b1a713">jam::JsonDocument::getChildByToken</references>
-        <references refid="structjam_1_1JsonDocument_1a5eb8a33f1c8c115198cc926e1c03c90f">jam::JsonDocument::getString</references>
-        <references refid="structlsp_1_1_member_1aa9dc40ea8adab90b093e8f650a57954e" compoundref="_lsp_8h" startline="80" endline="80">lsp::Member::message</references>
-        <references refid="structlsp_1_1_member_1a8413533706e5a2170bfed01445d08bca" compoundref="_lsp_8h" startline="89" endline="89">lsp::Member::method</references>
-        <references refid="class_client_1a156ea116c333d0160312d53971a2a709" compoundref="_client_8h" startline="93">model</references>
-        <references refid="class_server_1ac65d04b24db4f4357641cc5e16bb2c3b" compoundref="_server_8h" startline="49" endline="49">Server::noPort</references>
-        <references refid="class_server_1a11c934b229822184f97ed031ea91930a" compoundref="_server_8h" startline="51" endline="51">Server::noPortMethod</references>
-        <references refid="structlsp_1_1_member_1ac346c32145b8977fe701d383e98219e5" compoundref="_lsp_8h" startline="90" endline="90">lsp::Member::params</references>
-        <references refid="namespaceId_1a8e9903ef5a2fd9423eb45b0570318adc" compoundref="_generated_8cpp" startline="92" endline="92">Id::port</references>
-        <references refid="class_l_i_n_g_model_1afdef5b210be00b4c407239da424c8b3d" compoundref="_l_i_n_g_model_8cpp" startline="23" endline="28">LINGModel::setMessage</references>
-        <references refid="classjuce_1_1ValueTree_1a86de4a6662eb049c21c30c627616fb0e">juce::ValueTree::setProperty</references>
-        <references refid="structlsp_1_1_method_1a897bb42b80246386a8b11205a19cdb76" compoundref="_lsp_8h" startline="40" endline="40">lsp::Method::showMessage</references>
-        <references refid="class_client_1a8e013972561dc7b64cab53ac885e2059" compoundref="_client_8h" startline="100" endline="100">state</references>
-        <references refid="class_client_1a01701aa13e5173aaf80f731c908f9f37" compoundref="_client_8h" startline="110" endline="110">waitForDisconnect</references>
-        <referencedby refid="class_operation_1a114ea0c0f4f8f476bae294004b68b82a" compoundref="_operation_8cpp" startline="22" endline="44">Operation::messageReceived</referencedby>
-        <referencedby refid="class_relay_1a2e55863264311af7604f52c7525a4e1c" compoundref="_relay_8cpp" startline="121" endline="131">Relay::messageReceived</referencedby>
-        <referencedby refid="class_tool_client_1aa7addef3810c2ccc87b104c822d3f4ba" compoundref="_tool_client_8cpp" startline="21" endline="48">ToolClient::messageReceived</referencedby>
+        <location file="Source/Client.h" line="95" column="10"/>
       </memberdef>
     </sectiondef>
     <briefdescription>
@@ -562,7 +432,6 @@
       </node>
       <node id="2">
         <label>juce::InterprocessConnection</label>
-        <link refid="classjuce_1_1InterprocessConnection" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
       </node>
     </inheritancegraph>
     <collaborationgraph>
@@ -574,124 +443,39 @@
         <childnode refid="3" relation="private-inheritance">
         </childnode>
         <childnode refid="4" relation="usage">
-          <edgelabel>manifestFile</edgelabel>
-        </childnode>
-        <childnode refid="5" relation="usage">
           <edgelabel>model</edgelabel>
         </childnode>
-        <childnode refid="12" relation="usage">
-          <edgelabel>requests</edgelabel>
-          <edgelabel>state</edgelabel>
-        </childnode>
-        <childnode refid="15" relation="usage">
-          <edgelabel>toolchainArgument</edgelabel>
-        </childnode>
       </node>
-      <node id="5">
+      <node id="4">
         <label>LINGModel</label>
         <link refid="class_l_i_n_g_model"/>
-        <childnode refid="6" relation="public-inheritance">
+        <childnode refid="5" relation="public-inheritance">
         </childnode>
         <childnode refid="3" relation="private-inheritance">
-        </childnode>
-      </node>
-      <node id="8">
-        <label>jam::AnyMap&lt; typename TypeOfCriticalSectionToUse &gt;</label>
-        <link refid="classjam_1_1AnyMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="9" relation="public-inheritance">
-        </childnode>
-        <childnode refid="10" relation="usage">
-          <edgelabel>entries</edgelabel>
-        </childnode>
-        <childnode refid="11" relation="usage">
-          <edgelabel>types</edgelabel>
         </childnode>
       </node>
       <node id="3">
         <label>jam::File::Watcher::Listener</label>
       </node>
-      <node id="11">
-        <label>jam::HashMap&lt; juce::Identifier, jam::AnyMap::Trait &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="14">
-        <label>jam::HashMap&lt; juce::Identifier, jam::HashMap&lt; juce::Identifier, std::unique_ptr&lt; ParameterAdapter &gt; &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="10">
-        <label>jam::HashMap&lt; juce::Identifier, std::unique_ptr&lt; void, Deleter &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-      </node>
-      <node id="6">
+      <node id="5">
         <label>jam::Model</label>
-        <link refid="classjam_1_1Model" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="7" relation="public-inheritance">
-        </childnode>
-        <childnode refid="8" relation="usage">
-          <edgelabel>params</edgelabel>
-        </childnode>
-        <childnode refid="12" relation="usage">
-          <edgelabel>state</edgelabel>
-        </childnode>
-        <childnode refid="13" relation="usage">
-          <edgelabel>valueTreeChanging</edgelabel>
-        </childnode>
-        <childnode refid="14" relation="usage">
-          <edgelabel>adapters</edgelabel>
-        </childnode>
-      </node>
-      <node id="13">
-        <label>juce::CriticalSection</label>
-        <link refid="classjuce_1_1CriticalSection" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="9">
-        <label>juce::DummyCriticalSection</label>
-        <link refid="classjuce_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="4">
-        <label>juce::File</label>
-        <link refid="classjuce_1_1File" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
       </node>
       <node id="2">
         <label>juce::InterprocessConnection</label>
-        <link refid="classjuce_1_1InterprocessConnection" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="15">
-        <label>juce::String</label>
-        <link refid="classjuce_1_1String" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="12">
-        <label>juce::ValueTree</label>
-        <link refid="classjuce_1_1ValueTree" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
-      </node>
-      <node id="7">
-        <label>juce::ValueTree::Listener</label>
-        <link refid="classjuce_1_1ValueTree_1_1Listener" external="/Users/jreng/Documents/Poems/JUCE/docs/tagfile.xml"/>
       </node>
     </collaborationgraph>
-    <location file="Client.h" line="15" column="1" bodyfile="Client.h" bodystart="17" bodyend="120"/>
+    <location file="Source/Client.h" line="15" column="1" bodyfile="Source/Client.h" bodystart="17" bodyend="128"/>
     <listofallmembers>
       <member refid="class_client_1a2038899e18b3f05a253dca70151acef7" prot="public" virt="non-virtual"><scope>Client</scope><name>Client</name></member>
-      <member refid="class_client_1af9ec2edf06d69e92a25c53ce4260fa27" prot="private" virt="virtual"><scope>Client</scope><name>connectionLost</name></member>
-      <member refid="class_client_1aa5def1c21072f5ed6f70a8859489d2da" prot="protected" virt="virtual"><scope>Client</scope><name>connectionMade</name></member>
+      <member refid="class_client_1af9ec2edf06d69e92a25c53ce4260fa27" prot="protected" virt="non-virtual"><scope>Client</scope><name>connectionLost</name></member>
+      <member refid="class_client_1aa5def1c21072f5ed6f70a8859489d2da" prot="protected" virt="non-virtual"><scope>Client</scope><name>connectionMade</name></member>
       <member refid="class_client_1a03fbf335433a66624210457ba50f83fb" prot="private" virt="non-virtual"><scope>Client</scope><name>connectToDaemon</name></member>
-      <member refid="classjuce_1_1InterprocessConnection_1a86e304165972be6d5c82a36f8d068673" prot="public" virt="non-virtual"><scope>Client</scope><name>connectToPipe</name></member>
-      <member refid="classjuce_1_1InterprocessConnection_1afed3ed47a1ddac4428a7a637fb3074c6" prot="public" virt="non-virtual"><scope>Client</scope><name>connectToSocket</name></member>
-      <member refid="classjuce_1_1InterprocessConnection_1a6afb122b0e9d65dead9aba005937c054" prot="public" virt="non-virtual"><scope>Client</scope><name>createPipe</name></member>
-      <member refid="classjuce_1_1InterprocessConnection_1a2a172e0cafd44584659d2b709678288d" prot="public" virt="non-virtual"><scope>Client</scope><name>disconnect</name></member>
       <member refid="class_client_1a369f7b5fbcaaa5bf47e7415336a1b82f" prot="private" virt="non-virtual"><scope>Client</scope><name>fileChanged</name></member>
-      <member refid="classjuce_1_1InterprocessConnection_1a3ebcc9ad9ba014c75b924e671f21fb08" prot="public" virt="non-virtual"><scope>Client</scope><name>getConnectedHostName</name></member>
-      <member refid="classjuce_1_1InterprocessConnection_1aff6b2ef445a5ebcb2eb4bae139261687" prot="public" virt="non-virtual"><scope>Client</scope><name>getPipe</name></member>
-      <member refid="classjuce_1_1InterprocessConnection_1a169edde4512b9b8943a95f73e0eaf3c4" prot="public" virt="non-virtual"><scope>Client</scope><name>getSocket</name></member>
-      <member refid="classjuce_1_1InterprocessConnection_1a67bc4b0faef59efedb2f417afd231f88" prot="public" virt="non-virtual"><scope>Client</scope><name>InterprocessConnection</name></member>
-      <member refid="classjuce_1_1InterprocessConnection_1a9159f2606dbc6fb0f971bd12c824fec0" prot="public" virt="non-virtual"><scope>Client</scope><name>isConnected</name></member>
       <member refid="class_client_1ada497223de332fd90f251dcd387b5181" prot="protected" virt="non-virtual"><scope>Client</scope><name>manifestFile</name></member>
-      <member refid="classjuce_1_1InterprocessConnection_1a028fab1c8d1e18d216a00162dec65686" prot="public" virt="pure-virtual"><scope>Client</scope><name>messageReceived</name></member>
       <member refid="class_client_1a156ea116c333d0160312d53971a2a709" prot="protected" virt="non-virtual"><scope>Client</scope><name>model</name></member>
-      <member refid="classjuce_1_1InterprocessConnection_1abc7eed16643d6cef5fc6234a6e32ceee" prot="public" virt="non-virtual"><scope>Client</scope><name>Notify</name></member>
+      <member refid="class_client_1aa3759179dee94d73b3ae2dd78e0adcdf" prot="protected" virt="non-virtual"><scope>Client</scope><name>reconnect</name></member>
       <member refid="class_client_1af465964d63480849c88e254646624674" prot="protected" virt="non-virtual"><scope>Client</scope><name>requests</name></member>
-      <member refid="classjuce_1_1InterprocessConnection_1ae6ebaa49463c41df97fc81573608e9fb" prot="public" virt="non-virtual"><scope>Client</scope><name>sendMessage</name></member>
-      <member refid="class_client_1adf8747aec63998b939e450c367d0cf04" prot="protected" virt="non-virtual"><scope>Client</scope><name>sendRequest</name></member>
+      <member refid="class_client_1a6a725e4b705a1f57fdfd12cfd01b2e4b" prot="protected" virt="virtual"><scope>Client</scope><name>sendRequest</name></member>
       <member refid="class_client_1ad054cdf5ac65b2e2c7e54e463940266f" prot="protected" virt="non-virtual"><scope>Client</scope><name>setMessage</name></member>
       <member refid="class_client_1a742373e08a80d993d2651b6fff76f5b9" prot="public" virt="non-virtual"><scope>Client</scope><name>start</name></member>
       <member refid="class_client_1a8e013972561dc7b64cab53ac885e2059" prot="protected" virt="non-virtual"><scope>Client</scope><name>state</name></member>
@@ -699,7 +483,6 @@
       <member refid="class_client_1a01701aa13e5173aaf80f731c908f9f37" prot="protected" virt="non-virtual"><scope>Client</scope><name>waitForDisconnect</name></member>
       <member refid="class_client_1a5d2b39ff4446a3ff048057293c9e5bb7" prot="private" virt="non-virtual"><scope>Client</scope><name>watcher</name></member>
       <member refid="class_client_1af96d672ca01fa070cc9489614dab4194" prot="public" virt="non-virtual"><scope>Client</scope><name>~Client</name></member>
-      <member refid="classjuce_1_1InterprocessConnection_1aeb2c3b2db1e00dfbf2c060046fdcaa62" prot="public" virt="virtual"><scope>Client</scope><name>~InterprocessConnection</name></member>
     </listofallmembers>
   </compounddef>
 </doxygen>
