@@ -26,7 +26,7 @@ public:
      * @param newToolchainArgument  The toolchain argument. Empty when none is given.
      * @param newServer             The MCP server that receives each result and tool error.
      */
-    ToolClient (LINGModel& newModel, const juce::File& newManifestFile, const juce::String& newToolchainArgument, jam::ModelContextServer& newServer);
+    ToolClient (LINGModel& newModel, const juce::File& newManifestFile, std::string_view newToolchainArgument, jam::ModelContextServer& newServer);
 
     /** @brief Removes the listener from state and disconnects from the daemon. */
     ~ToolClient() override;
@@ -98,7 +98,7 @@ private:
     jam::ModelContextServer& server;
 
     /** @brief Request identifiers currently awaiting a daemon reply. */
-    jam::HashSet<std::string> pendingRequests;
+    jam::HashSet<jam::String> pendingRequests;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ToolClient)
 };

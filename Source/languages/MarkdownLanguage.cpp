@@ -1,6 +1,6 @@
 #include "MarkdownLanguage.h"
 
-std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> MarkdownLanguage::parse (std::string_view text, const juce::String& path) const
+std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> MarkdownLanguage::parse (std::string_view text, const jam::String& path) const
 {
     return getParsed (jam::MarkdownDocument::parse (text, path), path);
 }
@@ -16,11 +16,11 @@ juce::int64 MarkdownLanguage::getSymbol (const juce::File& file, std::string_vie
 
     if ((role & jam::LanguageRole::reference) != 0)
     {
-        const auto destination { jam::Strings::fromView (name) };
-        const auto target { destination.upToFirstOccurrenceOf (anchorSeparator, false, false) };
-        const auto anchor { destination.fromFirstOccurrenceOf (anchorSeparator, false, false) };
+        const jam::String destination { name };
+        const jam::String target { destination.upTo (anchorSeparator, false) };
+        const jam::String anchor { destination.from (anchorSeparator, false) };
 
-        return getSymbolHash (target.isEmpty() ? file : file.getParentDirectory().getChildFile (target), jam::Strings::getView (anchor));
+        return getSymbolHash (target.isEmpty() ? file : file.getParentDirectory().getChildFile (target.toJuceString()), anchor);
     }
 
     return BuiltInLanguage::getSymbol (file, name, role);

@@ -30,7 +30,7 @@ public:
      * @param newManifestFile       The manifest that the Client base receives.
      * @param newToolchainArgument  The toolchain argument that the Client base receives.
      */
-    Relay (LINGModel& newModel, const juce::File& newManifestFile, const juce::String& newToolchainArgument);
+    Relay (LINGModel& newModel, const juce::File& newManifestFile, std::string_view newToolchainArgument);
 
     /** @brief Removes the relay from the listeners of model.state, and disconnects. */
     ~Relay() override;
@@ -95,7 +95,7 @@ private:
      * @param idToken    The id of the message. The row and the error reply both carry it.
      * @param operation  The command name that the row carries.
      */
-    void addRequest (const jam::JsonDocument& document, const jam::Document::Element& root, const jam::Document::Token& idToken, const juce::Identifier& operation);
+    void addRequest (const jam::JsonDocument& document, const jam::Document::Element& root, const jam::Document::Token& idToken, const jam::Identifier& operation);
 
     /**
      * @brief Sends a null JSON-RPC result for an unanswered request row, then removes the row from requests.
@@ -118,13 +118,13 @@ private:
     template <typename Function>
     void sendResponse (std::string_view id, std::string_view member, const Function& appendValue)
     {
-        std::string json;
+        jam::String json;
 
-        jam::JsonWriter::appendObject (json, [id, member, &appendValue] (std::string& members)
+        jam::JsonWriter::appendObject (json, [id, member, &appendValue] (jam::String& members)
         {
             Query::appendJsonRpc (members);
             jam::JsonWriter::appendKey (members, lsp::Member::id);
-            jam::Format::appendBytes (members, id);
+            jam::String::appendBytes (members, id);
             jam::JsonWriter::appendKey (members, member);
             appendValue (members);
         });
@@ -199,7 +199,7 @@ private:
      * @param operation  The ling command identifier for the request.
      * @return The populated Id::request row.
      */
-    juce::ValueTree getRequest (const jam::JsonDocument& document, const jam::Document::Element& root, const juce::Identifier& operation) const;
+    juce::ValueTree getRequest (const jam::JsonDocument& document, const jam::Document::Element& root, const jam::Identifier& operation) const;
 
     /**
      * @brief Marks the messages tree as shut down, and replies with a null result.
@@ -263,19 +263,19 @@ private:
      * @param operation  The ling command identifier used to determine the argument shape.
      * @return The arguments of the row.
      */
-    static juce::Array<juce::var> getRequestArguments (const jam::JsonDocument& document, const jam::Document::Element& params, const juce::Identifier& operation);
+    static juce::Array<juce::var> getRequestArguments (const jam::JsonDocument& document, const jam::Document::Element& params, const jam::Identifier& operation);
 
     /** @brief The messages tree of the model. It holds the standard input counters and the connection state. */
-    juce::ValueTree messages { model.state.getOrCreateChildWithName (jam::Format::toType (Id::messages), nullptr) };
+    juce::ValueTree messages { model.state.getOrCreateChildWithName (jam::Identifier::toType (Id::messages).toJuceIdentifier(), nullptr) };
 
     /** @brief The operations table. Each method name maps to the command name of its request row. */
     jam::SharedInstance<map::Operations> operations { std::in_place };
 
     /** @brief The lifecycle handlers, keyed by method name. Each handler takes the document, the root, and the id token. */
-    jam::Function::Map<juce::Identifier, jam::Function::pointerCapacity, void (const jam::JsonDocument&, const jam::Document::Element&, const jam::Document::Token&)> requestMethods;
+    jam::Function::Map<jam::Identifier, jam::Function::pointerCapacity, void (const jam::JsonDocument&, const jam::Document::Element&, const jam::Document::Token&)> requestMethods;
 
     /** @brief The notification handlers, keyed by method name. Each handler takes the document and the root. */
-    jam::Function::Map<juce::Identifier, jam::Function::pointerCapacity, void (const jam::JsonDocument&, const jam::Document::Element&)> notificationMethods;
+    jam::Function::Map<jam::Identifier, jam::Function::pointerCapacity, void (const jam::JsonDocument&, const jam::Document::Element&)> notificationMethods;
 
     /** @brief Attaches the numMessages property of the messages tree to a parameter with initial value zero. The callback calls model.flush(). */
     jam::Model::ParameterAttachment numMessagesAttachment { model.createAndAddParameter<jam::Parameter<int>> (messages, Id::numMessages, 0), [this] (const juce::var&) { model.flush(); } };

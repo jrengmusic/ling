@@ -1,132 +1,124 @@
-## index
-
-+-------+------------------+
-| alias | symbol           |
-+=======+==================+
-| @id   | juce::Identifier |
-+-------+------------------+
-
 ## identifiers
 
 ```
 @brief LING vocabulary — the words of the ling command line and of the state tree.
 ```
 
-+------+----------------------+------------------------+-------------+
-| type | name                 | value                  | description |
-+======+======================+========================+=============+
-| @id  | addSymbols           | `addSymbols`           |             |
-| @id  | affected             | `affected`             |             |
-| @id  | argument             | `argument`             |             |
-| @id  | arguments            | `arguments`            |             |
-| @id  | binary               | `binary`               |             |
-| @id  | buffer               | `buffer`               |             |
-| @id  | buffers              | `buffers`              |             |
-| @id  | build                | `build`                |             |
-| @id  | buildFiles           | `buildFiles`           |             |
-| @id  | cancel               | `cancel`               |             |
-| @id  | cast                 | `cast`                 |             |
-| @id  | cmake                | `cmake`                |             |
-| @id  | coalesce             | `coalesce`             |             |
-| @id  | codeAction           | `codeAction`           |             |
-| @id  | column               | `column`               |             |
-| @id  | completion           | `completion`           |             |
-| @id  | completions          | `completions`          |             |
-| @id  | connection           | `connection`           |             |
-| @id  | connections          | `connections`          |             |
-| @id  | daemon               | `daemon`               |             |
-| @id  | declarations         | `declarations`         |             |
-| @id  | dependencies         | `dependencies`         |             |
-| @id  | diagnostics          | `diagnostics`          |             |
-| @id  | documentHighlight    | `documentHighlight`    |             |
-| @id  | documentSymbol       | `documentSymbol`       |             |
-| @id  | documents            | `documents`            |             |
-| @id  | endColumn            | `endColumn`            |             |
-| @id  | extension            | `extension`            |             |
-| @id  | extensions           | `extensions`           |             |
-| @id  | family               | `family`               |             |
-| @id  | files                | `files`                |             |
-| @id  | findReferences       | `findReferences`       |             |
-| @id  | fixIts               | `fixIts`               |             |
-| @id  | flag                 | `flag`                 |             |
-| @id  | getFiles             | `getFiles`             |             |
-| @id  | goToDefinition       | `goToDefinition`       |             |
-| @id  | goToImplementation   | `goToImplementation`   |             |
-| @id  | help                 | `help`                 |             |
-| @id  | hover                | `hover`                |             |
-| @id  | hovers               | `hovers`               |             |
-| @id  | impact               | `impact`               |             |
-| @id  | incomingCalls        | `incomingCalls`        |             |
-| @id  | initialized          | `initialized`          |             |
-| @id  | inlayHint            | `inlayHint`            |             |
-| @id  | inlayHints           | `inlayHints`           |             |
-| @id  | isIndexed            | `isIndexed`            |             |
-| @id  | isInitialized        | `isInitialized`        |             |
-| @id  | isParsed             | `isParsed`             |             |
-| @id  | isRequested          | `isRequested`          |             |
-| @id  | isShutDown           | `isShutDown`           |             |
-| @id  | jobCount             | `jobCount`             |             |
-| @id  | jucePath             | `jucePath`             |             |
-| @id  | juceVersion          | `juceVersion`          |             |
-| @id  | language             | `language`             |             |
-| @id  | layoutGlob           | `layout_glob`          |             |
-| @id  | ling                 | `ling`                 |             |
-| @id  | mcp                  | `mcp`                  |             |
-| @id  | module               | `module`               |             |
-| @id  | nameLength           | `nameLength`           |             |
-| @id  | newName              | `newName`              |             |
-| @id  | outgoingCalls        | `outgoingCalls`        |             |
-| @id  | outline              | `outline`              |             |
-| @id  | output               | `output`               |             |
-| @id  | paddingLeft          | `paddingLeft`          |             |
-| @id  | paddingRight         | `paddingRight`         |             |
-| @id  | patch                | `patch`                |             |
-| @id  | pendingJobCount      | `pendingJobCount`      |             |
-| @id  | port                 | `port`                 |             |
-| @id  | positionEncoding     | `positionEncoding`     |             |
-| @id  | prepareCallHierarchy | `prepareCallHierarchy` |             |
-| @id  | prerequisites        | `prerequisites`        |             |
-| @id  | profiler             | `profiler`             |             |
-| @id  | publishDiagnostics   | `publishDiagnostics`   |             |
-| @id  | qualifierLength      | `qualifierLength`      |             |
-| @id  | query                | `query`                |             |
-| @id  | references           | `references`           |             |
-| @id  | removeBuffer         | `removeBuffer`         |             |
-| @id  | rename               | `rename`               |             |
-| @id  | request              | `request`              |             |
-| @id  | result               | `result`               |             |
-| @id  | role                 | `role`                 |             |
-| @id  | roots                | `roots`                |             |
-| @id  | runIndexJob          | `runIndexJob`          |             |
-| @id  | runParseJob          | `runParseJob`          |             |
-| @id  | schema               | `schema`               |             |
-| @id  | scope                | `scope`                |             |
-| @id  | selectionRange       | `selectionRange`       |             |
-| @id  | semantic             | `semantic`             |             |
-| @id  | semanticTokens       | `semanticTokens`       |             |
-| @id  | semanticTokensRange  | `semanticTokensRange`  |             |
-| @id  | setBuffer            | `setBuffer`            |             |
-| @id  | setDocuments         | `setDocuments`         |             |
-| @id  | severity             | `severity`             |             |
-| @id  | snippet              | `snippet`              |             |
-| @id  | sourceGlob           | `source_glob`          |             |
-| @id  | stdioClient          | `stdio_client`         |             |
-| @id  | streams              | `streams`              |             |
-| @id  | submodule            | `submodule`            |             |
-| @id  | suite                | `suite`                |             |
-| @id  | swap                 | `swap`                 |             |
-| @id  | switchSourceHeader   | `switchSourceHeader`   |             |
-| @id  | symbol               | `symbol`               |             |
-| @id  | symbols              | `symbols`              |             |
-| @id  | syntactic            | `syntactic`            |             |
-| @id  | textObject           | `textObject`           |             |
-| @id  | threads              | `threads`              |             |
-| @id  | tier                 | `tier`                 |             |
-| @id  | timeout              | `timeout`              |             |
-| @id  | toolchain            | `toolchain`            |             |
-| @id  | toolchainArgument    | `toolchainArgument`    |             |
-| @id  | typeDefinition       | `typeDefinition`       |             |
-| @id  | typeSymbols          | `typeSymbols`          |             |
-| @id  | userModule           | `@user-module`         |             |
-| @id  | workspaceSymbol      | `workspaceSymbol`      |             |
-+------+----------------------+------------------------+-------------+
++----------------------+------------------------+-------------+
+| name                 | value                  | description |
++======================+========================+=============+
+| addSymbols           | `addSymbols`           |             |
+| affected             | `affected`             |             |
+| argument             | `argument`             |             |
+| arguments            | `arguments`            |             |
+| binary               | `binary`               |             |
+| buffer               | `buffer`               |             |
+| buffers              | `buffers`              |             |
+| build                | `build`                |             |
+| buildFiles           | `buildFiles`           |             |
+| cancel               | `cancel`               |             |
+| cast                 | `cast`                 |             |
+| cmake                | `cmake`                |             |
+| coalesce             | `coalesce`             |             |
+| codeAction           | `codeAction`           |             |
+| column               | `column`               |             |
+| completion           | `completion`           |             |
+| completions          | `completions`          |             |
+| connection           | `connection`           |             |
+| connections          | `connections`          |             |
+| daemon               | `daemon`               |             |
+| declarations         | `declarations`         |             |
+| dependencies         | `dependencies`         |             |
+| diagnostics          | `diagnostics`          |             |
+| documentHighlight    | `documentHighlight`    |             |
+| documentSymbol       | `documentSymbol`       |             |
+| documents            | `documents`            |             |
+| endColumn            | `endColumn`            |             |
+| extension            | `extension`            |             |
+| extensions           | `extensions`           |             |
+| family               | `family`               |             |
+| files                | `files`                |             |
+| findReferences       | `findReferences`       |             |
+| fixIts               | `fixIts`               |             |
+| flag                 | `flag`                 |             |
+| getFiles             | `getFiles`             |             |
+| goToDefinition       | `goToDefinition`       |             |
+| goToImplementation   | `goToImplementation`   |             |
+| help                 | `help`                 |             |
+| hover                | `hover`                |             |
+| hovers               | `hovers`               |             |
+| impact               | `impact`               |             |
+| incomingCalls        | `incomingCalls`        |             |
+| initialized          | `initialized`          |             |
+| inlayHint            | `inlayHint`            |             |
+| inlayHints           | `inlayHints`           |             |
+| isIndexed            | `isIndexed`            |             |
+| isInitialized        | `isInitialized`        |             |
+| isParsed             | `isParsed`             |             |
+| isRequested          | `isRequested`          |             |
+| isShutDown           | `isShutDown`           |             |
+| jobCount             | `jobCount`             |             |
+| jucePath             | `jucePath`             |             |
+| juceVersion          | `juceVersion`          |             |
+| language             | `language`             |             |
+| layoutGlob           | `layout_glob`          |             |
+| ling                 | `ling`                 |             |
+| mcp                  | `mcp`                  |             |
+| module               | `module`               |             |
+| nameLength           | `nameLength`           |             |
+| newName              | `newName`              |             |
+| outgoingCalls        | `outgoingCalls`        |             |
+| outline              | `outline`              |             |
+| output               | `output`               |             |
+| paddingLeft          | `paddingLeft`          |             |
+| paddingRight         | `paddingRight`         |             |
+| patch                | `patch`                |             |
+| pendingJobCount      | `pendingJobCount`      |             |
+| port                 | `port`                 |             |
+| positionEncoding     | `positionEncoding`     |             |
+| prepareCallHierarchy | `prepareCallHierarchy` |             |
+| prerequisites        | `prerequisites`        |             |
+| profiler             | `profiler`             |             |
+| publishDiagnostics   | `publishDiagnostics`   |             |
+| qualifierLength      | `qualifierLength`      |             |
+| query                | `query`                |             |
+| references           | `references`           |             |
+| removeBuffer         | `removeBuffer`         |             |
+| rename               | `rename`               |             |
+| request              | `request`              |             |
+| result               | `result`               |             |
+| role                 | `role`                 |             |
+| roots                | `roots`                |             |
+| runIndexJob          | `runIndexJob`          |             |
+| runParseJob          | `runParseJob`          |             |
+| schema               | `schema`               |             |
+| scope                | `scope`                |             |
+| selectionRange       | `selectionRange`       |             |
+| semantic             | `semantic`             |             |
+| semanticTokens       | `semanticTokens`       |             |
+| semanticTokensRange  | `semanticTokensRange`  |             |
+| setBuffer            | `setBuffer`            |             |
+| setDocuments         | `setDocuments`         |             |
+| severity             | `severity`             |             |
+| snippet              | `snippet`              |             |
+| sourceGlob           | `source_glob`          |             |
+| stdioClient          | `stdio_client`         |             |
+| streams              | `streams`              |             |
+| submodule            | `submodule`            |             |
+| suite                | `suite`                |             |
+| swap                 | `swap`                 |             |
+| switchSourceHeader   | `switchSourceHeader`   |             |
+| symbol               | `symbol`               |             |
+| symbols              | `symbols`              |             |
+| syntactic            | `syntactic`            |             |
+| textObject           | `textObject`           |             |
+| threads              | `threads`              |             |
+| tier                 | `tier`                 |             |
+| timeout              | `timeout`              |             |
+| toolchain            | `toolchain`            |             |
+| toolchainArgument    | `toolchainArgument`    |             |
+| typeDefinition       | `typeDefinition`       |             |
+| typeSymbols          | `typeSymbols`          |             |
+| userModule           | `@user-module`         |             |
+| workspaceSymbol      | `workspaceSymbol`      |             |
++----------------------+------------------------+-------------+

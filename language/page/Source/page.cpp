@@ -27,14 +27,14 @@ static int getTerminalColumns()
     return columns > 0 ? columns : defaultColumns;
 }
 
-static void addStyleSheet (jam::Strings& names, std::string_view folder, const juce::String& text)
+static void addStyleSheet (jam::Strings& names, std::string_view folder, const jam::String& text)
 {
-    std::string name;
-    jam::Format::appendBytes (name, folder);
-    jam::Format::appendBytes (name, sheetSeparator);
-    jam::Format::appendBytes (name, baseSheet);
+    jam::String name;
+    jam::String::appendBytes (name, folder);
+    jam::String::appendBytes (name, sheetSeparator);
+    jam::String::appendBytes (name, baseSheet);
 
-    if (jam::CssDocument::getOrCreate (juce::Identifier { jam::Strings::fromView (name) }, [text] { return text; }) != nullptr)
+    if (jam::CssDocument::getOrCreate (jam::Identifier { name }, [text] { return text; }) != nullptr)
         names.add (name);
 }
 
@@ -47,10 +47,10 @@ static jam::Strings getStyleSheets (std::string_view themeSheet, std::string_vie
     addStyleSheet (names, pageSheet, BinaryData::getString (jam::Strings::fromView (pageSheet)));
 
     if (not themeSheet.empty())
-        addStyleSheet (names, themeFolder, juce::String::fromUTF8 (themeSheet.data(), static_cast<int> (themeSheet.size())));
+        addStyleSheet (names, themeFolder, jam::String { themeSheet });
 
     if (not gridSheet.empty())
-        addStyleSheet (names, gridFolder, juce::String::fromUTF8 (gridSheet.data(), static_cast<int> (gridSheet.size())));
+        addStyleSheet (names, gridFolder, jam::String { gridSheet });
 
     return names;
 }

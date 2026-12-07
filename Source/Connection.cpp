@@ -22,7 +22,7 @@ bool Connection::isIn (const juce::ValueTree& connectionsTree) const
 
 void Connection::connectionMade()
 {
-    state = juce::ValueTree { jam::Format::toType (Id::connection) };
+    state = juce::ValueTree { jam::Identifier::toType (Id::connection).toJuceIdentifier() };
     state.addListener (this);
 }
 
@@ -36,16 +36,16 @@ void Connection::messageReceived (const juce::MemoryBlock& message)
 {
     const auto tree { juce::ValueTree::readFromData (message.getData(), message.getSize()) };
 
-    if (tree.hasType (jam::Format::toType (Id::connection)))
+    if (tree.hasType (jam::Identifier::toType (Id::connection).toJuceIdentifier()))
     {
-        if (not state.getParent().isValid() and tree.hasProperty (Id::manifest))
-            onAttach (*this, state, juce::File { tree[Id::manifest].toString() }, tree[Id::toolchainArgument].toString());
+        if (not state.getParent().isValid() and tree.hasProperty (Id::manifest.toJuceIdentifier()))
+            onAttach (*this, state, juce::File { tree[Id::manifest.toJuceIdentifier()].toString() }, jam::String { tree[Id::toolchainArgument.toJuceIdentifier()].toString() });
 
         state.copyPropertiesFrom (tree, nullptr);
     }
-    else if (tree.hasType (jam::Format::toType (Id::cancel)))
+    else if (tree.hasType (jam::Identifier::toType (Id::cancel).toJuceIdentifier()))
     {
-        if (auto request { state.getChildWithProperty (Id::id, tree[Id::id]) }; request.isValid())
+        if (auto request { state.getChildWithProperty (Id::id.toJuceIdentifier(), tree[Id::id.toJuceIdentifier()]) }; request.isValid())
             Query::setError (request, lsp::ErrorCodes::RequestCancelled);
     }
     else
@@ -56,9 +56,9 @@ void Connection::messageReceived (const juce::MemoryBlock& message)
 
 void Connection::valueTreePropertyChanged (juce::ValueTree& tree, const juce::Identifier& property)
 {
-    if (property == Id::result and tree.hasType (jam::Format::toType (Id::request)))
+    if (jam::Identifier { property } == Id::result and tree.hasType (jam::Identifier::toType (Id::request).toJuceIdentifier()))
     {
-        sendMessage (*tree[Id::result].getBinaryData());
+        sendMessage (*tree[Id::result.toJuceIdentifier()].getBinaryData());
         state.removeChild (tree, nullptr);
     }
 }

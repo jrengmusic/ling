@@ -107,9 +107,7 @@ static void copyArray (uint8_t* destination, uint64_t& offset, const jam::Array<
 
 int SymbolDocument::Builder::getOrCreateFile (std::string_view path)
 {
-    std::string key { path };
-
-    if (const auto entry { pathIndices.find (key) }; entry != pathIndices.end())
+    if (const auto entry { pathIndices.find (path) }; entry != pathIndices.end())
     {
         const auto& [entryPath, fileIndex] { *entry };
 
@@ -123,7 +121,7 @@ int SymbolDocument::Builder::getOrCreateFile (std::string_view path)
     file.pathOffset = pathOffset;
     file.pathLength = pathLength;
     files.add (std::move (file));
-    pathIndices.try_emplace (std::move (key), fileIndex);
+    pathIndices.try_emplace (jam::String { path }, fileIndex);
 
     return fileIndex;
 }
@@ -282,7 +280,7 @@ std::pair<uint32_t, uint32_t> SymbolDocument::Builder::addString (std::string_vi
     const auto offset { static_cast<uint32_t> (stringPool.size()) };
     const auto length { static_cast<uint32_t> (text.size()) };
 
-    stringPool.append (text.data(), text.size());
+    stringPool.append (text);
 
     return { offset, length };
 }
@@ -418,7 +416,7 @@ juce::MemoryBlock SymbolDocument::Builder::serialize (juce::int64 hash, juce::in
     uint64_t typeSymbolWriteOffset { header.typeSymbolsOffset };
     copyArray (destination, typeSymbolWriteOffset, typeSymbols);
 
-    if (not stringPool.empty())
+    if (not stringPool.isEmpty())
         std::memcpy (destination + header.stringPoolOffset, stringPool.data(), stringPool.size());
 
     if (not versionView.empty())
@@ -441,7 +439,7 @@ juce::Result SymbolDocument::Builder::writeSwapFile (const juce::File& swapFile,
     const auto status { stream.getStatus() };
 
     return status.wasOk() ? status
-                          : juce::Result::fail (juce::String (text::Diagnostics::failSwapWrite) + Id::diagnosticSeparator + swapFile.getFullPathName() + Id::diagnosticSeparator + status.getErrorMessage());
+                          : juce::Result::fail ((jam::String { text::Diagnostics::failSwapWrite } + Id::diagnosticSeparator + swapFile.getFullPathName().toRawUTF8() + Id::diagnosticSeparator + status.getErrorMessage().toRawUTF8()).toJuceString());
 }
 
 std::unique_ptr<SymbolDocument> SymbolDocument::Builder::buildInMemory (juce::int64 hash, juce::int64 languageHash, int family, Tier tier) const

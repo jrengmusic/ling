@@ -6,7 +6,7 @@ LibraryLanguage::LibraryLanguage (std::shared_ptr<const jam::LanguageLibrary> li
 {
 }
 
-std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> LibraryLanguage::parse (std::string_view text, const juce::String& path) const
+std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> LibraryLanguage::parse (std::string_view text, const jam::String& path) const
 {
     auto document { jam::LanguageDocument::parse (text, library) };
     std::unique_ptr<SymbolDocument> symbols;
@@ -74,7 +74,7 @@ int LibraryLanguage::getCompletionType (int tokenType) const
     return library->getCompletionType (tokenType);
 }
 
-jam::Strings LibraryLanguage::getCounterparts (const juce::String& extension) const
+jam::Strings LibraryLanguage::getCounterparts (const jam::String& extension) const
 {
     if (const auto pairing { library->counterparts.find (extension) }; pairing != library->counterparts.end())
     {
@@ -190,10 +190,10 @@ int LibraryLanguage::getParentIndex (const jam::Document::Element& element, cons
     return SymbolDocument::noParent;
 }
 
-std::unique_ptr<SymbolDocument> LibraryLanguage::getSymbols (const jam::Document& document, const juce::String& path) const
+std::unique_ptr<SymbolDocument> LibraryLanguage::getSymbols (const jam::Document& document, const jam::String& path) const
 {
     SymbolDocument::Builder builder;
-    const auto fileIndex { builder.getOrCreateFile (jam::Strings::getView (path)) };
+    const auto fileIndex { builder.getOrCreateFile (path) };
     jam::Array<const jam::Document::Element*> declarations;
 
     for (const auto* child : document)

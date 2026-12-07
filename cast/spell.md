@@ -38,8 +38,8 @@
 | @language        | language.md                                                |
 | @slot            | int                                                        |
 | @roleType        | jam::Union<uint8_t, uint8_t>                               |
-| @id              | juce::Identifier                                           |
-| @string          | juce::String                                               |
+| @id              | jam::Identifier                                            |
+| @string          | jam::String                                                |
 | @typeTable       | jam::LookupTable<int, int, map::SyntaxTokenType::base + 1> |
 | @bimap           | jam::Bimap<int>                                            |
 +------------------+------------------------------------------------------------+
@@ -494,7 +494,7 @@
 |                                               |                           | - [description]: LSP 3.17 token types.        |                  |
 |                                               |                           | - base: @bimap                                |                  |
 |                                               |                           | - keyType: int                                |                  |
-|                                               |                           | - valueType: juce::String                     |                  |
+|                                               |                           | - valueType: jam::String                      |                  |
 |                                               |                           | > > > - [list]: @code:bimap-entry             |                  |
 |                                               |                           | > > - [list]: @code:enum-entry                |                  |
 +-----------------------------------------------+---------------------------+-----------------------------------------------+------------------+
@@ -508,7 +508,7 @@
 |                                               |                           | - [description]: LSP 3.17 token modifiers.    |                  |
 |                                               |                           | - base: @bimap                                |                  |
 |                                               |                           | - keyType: int                                |                  |
-|                                               |                           | - valueType: juce::String                     |                  |
+|                                               |                           | - valueType: jam::String                      |                  |
 |                                               |                           | > > > - [list]: @code:bimap-entry             |                  |
 |                                               |                           | > > - [list]: @code:enum-entry                |                  |
 +-----------------------------------------------+---------------------------+-----------------------------------------------+------------------+

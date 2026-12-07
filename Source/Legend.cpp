@@ -1,7 +1,7 @@
 #include "Legend.h"
 #include "generated/Generated.h"
 
-static int getNameIndex (const jam::Strings& names, juce::StringRef name)
+static int getNameIndex (const jam::Strings& names, std::string_view name)
 {
     const auto index { names.indexOf (name, false, 0) };
 
@@ -21,12 +21,12 @@ const jam::Strings& Legend::getModifiers()
     return modifiers;
 }
 
-int Legend::getTypeIndex (juce::StringRef name)
+int Legend::getTypeIndex (std::string_view name)
 {
     return getNameIndex (getTypes(), name);
 }
 
-int Legend::getModifierBit (juce::StringRef name)
+int Legend::getModifierBit (std::string_view name)
 {
     return 1 << getNameIndex (getModifiers(), name);
 }

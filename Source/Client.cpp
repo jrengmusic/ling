@@ -10,7 +10,7 @@ static void sendTree (juce::InterprocessConnection& connection, const juce::Valu
     connection.sendMessage (data);
 }
 
-Client::Client (LINGModel& newModel, const juce::File& newManifestFile, const juce::String& newToolchainArgument)
+Client::Client (LINGModel& newModel, const juce::File& newManifestFile, std::string_view newToolchainArgument)
     : juce::InterprocessConnection (true)
     , manifestFile (newManifestFile)
     , model (newModel)
@@ -22,7 +22,7 @@ Client::Client (LINGModel& newModel, const juce::File& newManifestFile, const ju
     watcher.addFolder (portDirectory);
     watcher.coalesceEvents (LINGModel::coalesceMs);
     watcher.addListener (this);
-    model.state.getChildWithName (jam::Format::toType (Id::connections)).appendChild (state, nullptr);
+    model.state.getChildWithName (jam::Identifier::toType (Id::connections).toJuceIdentifier()).appendChild (state, nullptr);
 }
 
 Client::~Client()
@@ -35,7 +35,9 @@ void Client::start()
 {
     if (not connectToDaemon())
     {
-        const jam::Strings daemonArguments { juce::File::getSpecialLocation (juce::File::currentExecutableFile).getFullPathName(), Id::daemon.toString() };
+        const jam::String executablePath { juce::File::getSpecialLocation (juce::File::currentExecutableFile).getFullPathName() };
+        const jam::String daemonArgument { Id::daemon.toString() };
+        const jam::Strings daemonArguments { executablePath, daemonArgument };
 
         if (not jam::ChildProcess::startDetached (daemonArguments))
         {
@@ -65,7 +67,7 @@ void Client::fileChanged (const juce::File& file, jam::File::Watcher::Event)
 
     if (file == portFile)
     {
-        state.setProperty (Id::port, portFile.loadFileAsString().getIntValue(), nullptr);
+        state.setProperty (Id::port.toJuceIdentifier(), portFile.loadFileAsString().getIntValue(), nullptr);
 
         [[maybe_unused]] const auto isConnected { connectToDaemon() };
     }
@@ -86,10 +88,10 @@ void Client::reconnect()
 
 void Client::connectionMade()
 {
-    juce::ValueTree connection { jam::Format::toType (Id::connection) };
+    juce::ValueTree connection { jam::Identifier::toType (Id::connection).toJuceIdentifier() };
 
-    connection.setProperty (Id::manifest, manifestFile.getFullPathName(), nullptr);
-    connection.setProperty (Id::toolchainArgument, toolchainArgument, nullptr);
+    connection.setProperty (Id::manifest.toJuceIdentifier(), manifestFile.getFullPathName(), nullptr);
+    connection.setProperty (Id::toolchainArgument.toJuceIdentifier(), toolchainArgument.toJuceString(), nullptr);
     sendTree (*this, connection);
 
     while (requests.getNumChildren() > 0)
@@ -114,11 +116,11 @@ void Client::setMessage (const jam::JsonDocument& document, const jam::Document:
     {
         const auto& params { *document.getChildByToken (root, document.get (root, lsp::Member::params)) };
 
-        model.setMessage (jam::Strings::fromView (document.getString (document.get (params, lsp::Member::message))));
+        model.setMessage (document.getString (document.get (params, lsp::Member::message)));
     }
     else if (method.compare (Server::noPortMethod) == 0)
     {
         disconnect (waitForDisconnect, juce::InterprocessConnection::Notify::no);
-        state.setProperty (Id::port, Server::noPort, nullptr);
+        state.setProperty (Id::port.toJuceIdentifier(), Server::noPort, nullptr);
     }
 }

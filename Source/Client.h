@@ -25,7 +25,7 @@ public:
      * @param newManifestFile       The manifest of the run.
      * @param newToolchainArgument  The toolchain argument. Empty when none is given.
      */
-    Client (LINGModel& newModel, const juce::File& newManifestFile, const juce::String& newToolchainArgument);
+    Client (LINGModel& newModel, const juce::File& newManifestFile, std::string_view newToolchainArgument);
 
     /** @brief Removes the client from the listeners of the watcher, and removes state from its parent. */
     ~Client() override;
@@ -105,21 +105,21 @@ protected:
      *
      * Id::port is set from the port file when the file changes.
      */
-    juce::ValueTree state { jam::Format::toType (Id::connection) };
+    juce::ValueTree state { jam::Identifier::toType (Id::connection).toJuceIdentifier() };
 
     /**
      * @brief The request rows waiting for the daemon connection. Each row is a child of state.
      *
      * connectionMade() sends the rows, and each row leaves the list when it is sent.
      */
-    juce::ValueTree requests { state.getOrCreateChildWithName (jam::Format::toType (Id::requests), nullptr) };
+    juce::ValueTree requests { state.getOrCreateChildWithName (jam::Identifier::toType (Id::requests).toJuceIdentifier(), nullptr) };
 
     /** @brief Timeout in milliseconds passed to disconnect() to wait for socket teardown. */
     static constexpr int waitForDisconnect { -1 };
 
 private:
     /** @brief The toolchain argument of the run. Empty when none is given. */
-    const juce::String toolchainArgument;
+    const jam::String toolchainArgument;
 
     /** @brief The file watcher of the cache folder. It reports the change of the port file. */
     jam::File::Watcher watcher;

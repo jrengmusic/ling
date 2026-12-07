@@ -23,120 +23,120 @@ namespace Id
 
 /** @brief LING vocabulary — the words of the ling command line and of the state tree. */
 
-    const juce::Identifier addSymbols           { juce::String::fromUTF8 ("addSymbols") };
-    const juce::Identifier affected             { juce::String::fromUTF8 ("affected") };
-    const juce::Identifier argument             { juce::String::fromUTF8 ("argument") };
-    const juce::Identifier arguments            { juce::String::fromUTF8 ("arguments") };
-    const juce::Identifier binary               { juce::String::fromUTF8 ("binary") };
-    const juce::Identifier buffer               { juce::String::fromUTF8 ("buffer") };
-    const juce::Identifier buffers              { juce::String::fromUTF8 ("buffers") };
-    const juce::Identifier build                { juce::String::fromUTF8 ("build") };
-    const juce::Identifier buildFiles           { juce::String::fromUTF8 ("buildFiles") };
-    const juce::Identifier cancel               { juce::String::fromUTF8 ("cancel") };
-    const juce::Identifier cast                 { juce::String::fromUTF8 ("cast") };
-    const juce::Identifier cmake                { juce::String::fromUTF8 ("cmake") };
-    const juce::Identifier coalesce             { juce::String::fromUTF8 ("coalesce") };
-    const juce::Identifier codeAction           { juce::String::fromUTF8 ("codeAction") };
-    const juce::Identifier column               { juce::String::fromUTF8 ("column") };
-    const juce::Identifier completion           { juce::String::fromUTF8 ("completion") };
-    const juce::Identifier completions          { juce::String::fromUTF8 ("completions") };
-    const juce::Identifier connection           { juce::String::fromUTF8 ("connection") };
-    const juce::Identifier connections          { juce::String::fromUTF8 ("connections") };
-    const juce::Identifier daemon               { juce::String::fromUTF8 ("daemon") };
-    const juce::Identifier declarations         { juce::String::fromUTF8 ("declarations") };
-    const juce::Identifier dependencies         { juce::String::fromUTF8 ("dependencies") };
-    const juce::Identifier diagnostics          { juce::String::fromUTF8 ("diagnostics") };
-    const juce::Identifier documentHighlight    { juce::String::fromUTF8 ("documentHighlight") };
-    const juce::Identifier documentSymbol       { juce::String::fromUTF8 ("documentSymbol") };
-    const juce::Identifier documents            { juce::String::fromUTF8 ("documents") };
-    const juce::Identifier endColumn            { juce::String::fromUTF8 ("endColumn") };
-    const juce::Identifier extension            { juce::String::fromUTF8 ("extension") };
-    const juce::Identifier extensions           { juce::String::fromUTF8 ("extensions") };
-    const juce::Identifier family               { juce::String::fromUTF8 ("family") };
-    const juce::Identifier files                { juce::String::fromUTF8 ("files") };
-    const juce::Identifier findReferences       { juce::String::fromUTF8 ("findReferences") };
-    const juce::Identifier fixIts               { juce::String::fromUTF8 ("fixIts") };
-    const juce::Identifier flag                 { juce::String::fromUTF8 ("flag") };
-    const juce::Identifier getFiles             { juce::String::fromUTF8 ("getFiles") };
-    const juce::Identifier goToDefinition       { juce::String::fromUTF8 ("goToDefinition") };
-    const juce::Identifier goToImplementation   { juce::String::fromUTF8 ("goToImplementation") };
-    const juce::Identifier help                 { juce::String::fromUTF8 ("help") };
-    const juce::Identifier hover                { juce::String::fromUTF8 ("hover") };
-    const juce::Identifier hovers               { juce::String::fromUTF8 ("hovers") };
-    const juce::Identifier impact               { juce::String::fromUTF8 ("impact") };
-    const juce::Identifier incomingCalls        { juce::String::fromUTF8 ("incomingCalls") };
-    const juce::Identifier initialized          { juce::String::fromUTF8 ("initialized") };
-    const juce::Identifier inlayHint            { juce::String::fromUTF8 ("inlayHint") };
-    const juce::Identifier inlayHints           { juce::String::fromUTF8 ("inlayHints") };
-    const juce::Identifier isIndexed            { juce::String::fromUTF8 ("isIndexed") };
-    const juce::Identifier isInitialized        { juce::String::fromUTF8 ("isInitialized") };
-    const juce::Identifier isParsed             { juce::String::fromUTF8 ("isParsed") };
-    const juce::Identifier isRequested          { juce::String::fromUTF8 ("isRequested") };
-    const juce::Identifier isShutDown           { juce::String::fromUTF8 ("isShutDown") };
-    const juce::Identifier jobCount             { juce::String::fromUTF8 ("jobCount") };
-    const juce::Identifier jucePath             { juce::String::fromUTF8 ("jucePath") };
-    const juce::Identifier juceVersion          { juce::String::fromUTF8 ("juceVersion") };
-    const juce::Identifier language             { juce::String::fromUTF8 ("language") };
-    const juce::Identifier layoutGlob           { juce::String::fromUTF8 ("layout_glob") };
-    const juce::Identifier ling                 { juce::String::fromUTF8 ("ling") };
-    const juce::Identifier mcp                  { juce::String::fromUTF8 ("mcp") };
-    const juce::Identifier module               { juce::String::fromUTF8 ("module") };
-    const juce::Identifier nameLength           { juce::String::fromUTF8 ("nameLength") };
-    const juce::Identifier newName              { juce::String::fromUTF8 ("newName") };
-    const juce::Identifier outgoingCalls        { juce::String::fromUTF8 ("outgoingCalls") };
-    const juce::Identifier outline              { juce::String::fromUTF8 ("outline") };
-    const juce::Identifier output               { juce::String::fromUTF8 ("output") };
-    const juce::Identifier paddingLeft          { juce::String::fromUTF8 ("paddingLeft") };
-    const juce::Identifier paddingRight         { juce::String::fromUTF8 ("paddingRight") };
-    const juce::Identifier patch                { juce::String::fromUTF8 ("patch") };
-    const juce::Identifier pendingJobCount      { juce::String::fromUTF8 ("pendingJobCount") };
-    const juce::Identifier port                 { juce::String::fromUTF8 ("port") };
-    const juce::Identifier positionEncoding     { juce::String::fromUTF8 ("positionEncoding") };
-    const juce::Identifier prepareCallHierarchy { juce::String::fromUTF8 ("prepareCallHierarchy") };
-    const juce::Identifier prerequisites        { juce::String::fromUTF8 ("prerequisites") };
-    const juce::Identifier profiler             { juce::String::fromUTF8 ("profiler") };
-    const juce::Identifier publishDiagnostics   { juce::String::fromUTF8 ("publishDiagnostics") };
-    const juce::Identifier qualifierLength      { juce::String::fromUTF8 ("qualifierLength") };
-    const juce::Identifier query                { juce::String::fromUTF8 ("query") };
-    const juce::Identifier references           { juce::String::fromUTF8 ("references") };
-    const juce::Identifier removeBuffer         { juce::String::fromUTF8 ("removeBuffer") };
-    const juce::Identifier rename               { juce::String::fromUTF8 ("rename") };
-    const juce::Identifier request              { juce::String::fromUTF8 ("request") };
-    const juce::Identifier result               { juce::String::fromUTF8 ("result") };
-    const juce::Identifier role                 { juce::String::fromUTF8 ("role") };
-    const juce::Identifier roots                { juce::String::fromUTF8 ("roots") };
-    const juce::Identifier runIndexJob          { juce::String::fromUTF8 ("runIndexJob") };
-    const juce::Identifier runParseJob          { juce::String::fromUTF8 ("runParseJob") };
-    const juce::Identifier schema               { juce::String::fromUTF8 ("schema") };
-    const juce::Identifier scope                { juce::String::fromUTF8 ("scope") };
-    const juce::Identifier selectionRange       { juce::String::fromUTF8 ("selectionRange") };
-    const juce::Identifier semantic             { juce::String::fromUTF8 ("semantic") };
-    const juce::Identifier semanticTokens       { juce::String::fromUTF8 ("semanticTokens") };
-    const juce::Identifier semanticTokensRange  { juce::String::fromUTF8 ("semanticTokensRange") };
-    const juce::Identifier setBuffer            { juce::String::fromUTF8 ("setBuffer") };
-    const juce::Identifier setDocuments         { juce::String::fromUTF8 ("setDocuments") };
-    const juce::Identifier severity             { juce::String::fromUTF8 ("severity") };
-    const juce::Identifier snippet              { juce::String::fromUTF8 ("snippet") };
-    const juce::Identifier sourceGlob           { juce::String::fromUTF8 ("source_glob") };
-    const juce::Identifier stdioClient          { juce::String::fromUTF8 ("stdio_client") };
-    const juce::Identifier streams              { juce::String::fromUTF8 ("streams") };
-    const juce::Identifier submodule            { juce::String::fromUTF8 ("submodule") };
-    const juce::Identifier suite                { juce::String::fromUTF8 ("suite") };
-    const juce::Identifier swap                 { juce::String::fromUTF8 ("swap") };
-    const juce::Identifier switchSourceHeader   { juce::String::fromUTF8 ("switchSourceHeader") };
-    const juce::Identifier symbol               { juce::String::fromUTF8 ("symbol") };
-    const juce::Identifier symbols              { juce::String::fromUTF8 ("symbols") };
-    const juce::Identifier syntactic            { juce::String::fromUTF8 ("syntactic") };
-    const juce::Identifier textObject           { juce::String::fromUTF8 ("textObject") };
-    const juce::Identifier threads              { juce::String::fromUTF8 ("threads") };
-    const juce::Identifier tier                 { juce::String::fromUTF8 ("tier") };
-    const juce::Identifier timeout              { juce::String::fromUTF8 ("timeout") };
-    const juce::Identifier toolchain            { juce::String::fromUTF8 ("toolchain") };
-    const juce::Identifier toolchainArgument    { juce::String::fromUTF8 ("toolchainArgument") };
-    const juce::Identifier typeDefinition       { juce::String::fromUTF8 ("typeDefinition") };
-    const juce::Identifier typeSymbols          { juce::String::fromUTF8 ("typeSymbols") };
-    const juce::Identifier userModule           { juce::String::fromUTF8 ("@user-module") };
-    const juce::Identifier workspaceSymbol      { juce::String::fromUTF8 ("workspaceSymbol") };
+    const jam::Identifier addSymbols           { "addSymbols" };
+    const jam::Identifier affected             { "affected" };
+    const jam::Identifier argument             { "argument" };
+    const jam::Identifier arguments            { "arguments" };
+    const jam::Identifier binary               { "binary" };
+    const jam::Identifier buffer               { "buffer" };
+    const jam::Identifier buffers              { "buffers" };
+    const jam::Identifier build                { "build" };
+    const jam::Identifier buildFiles           { "buildFiles" };
+    const jam::Identifier cancel               { "cancel" };
+    const jam::Identifier cast                 { "cast" };
+    const jam::Identifier cmake                { "cmake" };
+    const jam::Identifier coalesce             { "coalesce" };
+    const jam::Identifier codeAction           { "codeAction" };
+    const jam::Identifier column               { "column" };
+    const jam::Identifier completion           { "completion" };
+    const jam::Identifier completions          { "completions" };
+    const jam::Identifier connection           { "connection" };
+    const jam::Identifier connections          { "connections" };
+    const jam::Identifier daemon               { "daemon" };
+    const jam::Identifier declarations         { "declarations" };
+    const jam::Identifier dependencies         { "dependencies" };
+    const jam::Identifier diagnostics          { "diagnostics" };
+    const jam::Identifier documentHighlight    { "documentHighlight" };
+    const jam::Identifier documentSymbol       { "documentSymbol" };
+    const jam::Identifier documents            { "documents" };
+    const jam::Identifier endColumn            { "endColumn" };
+    const jam::Identifier extension            { "extension" };
+    const jam::Identifier extensions           { "extensions" };
+    const jam::Identifier family               { "family" };
+    const jam::Identifier files                { "files" };
+    const jam::Identifier findReferences       { "findReferences" };
+    const jam::Identifier fixIts               { "fixIts" };
+    const jam::Identifier flag                 { "flag" };
+    const jam::Identifier getFiles             { "getFiles" };
+    const jam::Identifier goToDefinition       { "goToDefinition" };
+    const jam::Identifier goToImplementation   { "goToImplementation" };
+    const jam::Identifier help                 { "help" };
+    const jam::Identifier hover                { "hover" };
+    const jam::Identifier hovers               { "hovers" };
+    const jam::Identifier impact               { "impact" };
+    const jam::Identifier incomingCalls        { "incomingCalls" };
+    const jam::Identifier initialized          { "initialized" };
+    const jam::Identifier inlayHint            { "inlayHint" };
+    const jam::Identifier inlayHints           { "inlayHints" };
+    const jam::Identifier isIndexed            { "isIndexed" };
+    const jam::Identifier isInitialized        { "isInitialized" };
+    const jam::Identifier isParsed             { "isParsed" };
+    const jam::Identifier isRequested          { "isRequested" };
+    const jam::Identifier isShutDown           { "isShutDown" };
+    const jam::Identifier jobCount             { "jobCount" };
+    const jam::Identifier jucePath             { "jucePath" };
+    const jam::Identifier juceVersion          { "juceVersion" };
+    const jam::Identifier language             { "language" };
+    const jam::Identifier layoutGlob           { "layout_glob" };
+    const jam::Identifier ling                 { "ling" };
+    const jam::Identifier mcp                  { "mcp" };
+    const jam::Identifier module               { "module" };
+    const jam::Identifier nameLength           { "nameLength" };
+    const jam::Identifier newName              { "newName" };
+    const jam::Identifier outgoingCalls        { "outgoingCalls" };
+    const jam::Identifier outline              { "outline" };
+    const jam::Identifier output               { "output" };
+    const jam::Identifier paddingLeft          { "paddingLeft" };
+    const jam::Identifier paddingRight         { "paddingRight" };
+    const jam::Identifier patch                { "patch" };
+    const jam::Identifier pendingJobCount      { "pendingJobCount" };
+    const jam::Identifier port                 { "port" };
+    const jam::Identifier positionEncoding     { "positionEncoding" };
+    const jam::Identifier prepareCallHierarchy { "prepareCallHierarchy" };
+    const jam::Identifier prerequisites        { "prerequisites" };
+    const jam::Identifier profiler             { "profiler" };
+    const jam::Identifier publishDiagnostics   { "publishDiagnostics" };
+    const jam::Identifier qualifierLength      { "qualifierLength" };
+    const jam::Identifier query                { "query" };
+    const jam::Identifier references           { "references" };
+    const jam::Identifier removeBuffer         { "removeBuffer" };
+    const jam::Identifier rename               { "rename" };
+    const jam::Identifier request              { "request" };
+    const jam::Identifier result               { "result" };
+    const jam::Identifier role                 { "role" };
+    const jam::Identifier roots                { "roots" };
+    const jam::Identifier runIndexJob          { "runIndexJob" };
+    const jam::Identifier runParseJob          { "runParseJob" };
+    const jam::Identifier schema               { "schema" };
+    const jam::Identifier scope                { "scope" };
+    const jam::Identifier selectionRange       { "selectionRange" };
+    const jam::Identifier semantic             { "semantic" };
+    const jam::Identifier semanticTokens       { "semanticTokens" };
+    const jam::Identifier semanticTokensRange  { "semanticTokensRange" };
+    const jam::Identifier setBuffer            { "setBuffer" };
+    const jam::Identifier setDocuments         { "setDocuments" };
+    const jam::Identifier severity             { "severity" };
+    const jam::Identifier snippet              { "snippet" };
+    const jam::Identifier sourceGlob           { "source_glob" };
+    const jam::Identifier stdioClient          { "stdio_client" };
+    const jam::Identifier streams              { "streams" };
+    const jam::Identifier submodule            { "submodule" };
+    const jam::Identifier suite                { "suite" };
+    const jam::Identifier swap                 { "swap" };
+    const jam::Identifier switchSourceHeader   { "switchSourceHeader" };
+    const jam::Identifier symbol               { "symbol" };
+    const jam::Identifier symbols              { "symbols" };
+    const jam::Identifier syntactic            { "syntactic" };
+    const jam::Identifier textObject           { "textObject" };
+    const jam::Identifier threads              { "threads" };
+    const jam::Identifier tier                 { "tier" };
+    const jam::Identifier timeout              { "timeout" };
+    const jam::Identifier toolchain            { "toolchain" };
+    const jam::Identifier toolchainArgument    { "toolchainArgument" };
+    const jam::Identifier typeDefinition       { "typeDefinition" };
+    const jam::Identifier typeSymbols          { "typeSymbols" };
+    const jam::Identifier userModule           { "@user-module" };
+    const jam::Identifier workspaceSymbol      { "workspaceSymbol" };
 
 /**______________________________END OF NAMESPACE______________________________*/
 }// namespace Id
@@ -146,40 +146,40 @@ namespace files
 
 /** @brief File, folder, and variable names that ling reads or writes, such as the help and the language files. */
 
-const juce::String archiveExtension        { juce::String::fromUTF8 ("zip") };
-const juce::String buildLog                { juce::String::fromUTF8 (".ninja_log") };
-const juce::String castJuceCache           { juce::String::fromUTF8 (".cache/cast/juce") };
-const juce::String castJuceLocalCache      { juce::String::fromUTF8 ("cast/juce") };
-const juce::String compilerManifest        { juce::String::fromUTF8 ("compile_commands.json") };
-const juce::String core                    { juce::String::fromUTF8 ("core.md") };
-const juce::String debugLane               { juce::String::fromUTF8 ("debug") };
-const juce::String defaultLanguage         { juce::String::fromUTF8 ("cLang") };
-const juce::String dependencyRecord        { juce::String::fromUTF8 (".ninja_deps") };
-const juce::String flagBuildDirectory      { juce::String::fromUTF8 ("-B") };
-const juce::String flagDependencyDirectory { juce::String::fromUTF8 ("-C") };
-const juce::String ninjaCommand            { juce::String::fromUTF8 ("ninja") };
-const juce::String language                { juce::String::fromUTF8 ("language") };
-const juce::String languageConstruction    { juce::String::fromUTF8 ("construction.md") };
-const juce::String languageCore            { juce::String::fromUTF8 ("core") };
-const juce::String languageInterface       { juce::String::fromUTF8 ("jam_LanguageInterface.h") };
-const juce::String languageLibrary         { juce::String::fromUTF8 ("build/liblanguage.dylib") };
-const juce::String languageLibraryWindows  { juce::String::fromUTF8 ("build/language.dll") };
-const juce::String languageSpell           { juce::String::fromUTF8 ("spell.md") };
-const juce::String languageTemplate        { juce::String::fromUTF8 ("language.cast") };
-const juce::String lingCache               { juce::String::fromUTF8 (".cache/ling") };
-const juce::String lingConfig              { juce::String::fromUTF8 (".config/ling") };
-const juce::String lingHelp                { juce::String::fromUTF8 ("HELP.frame") };
-const juce::String lingLocalCache          { juce::String::fromUTF8 ("ling") };
-const juce::String lingPort                { juce::String::fromUTF8 ("port") };
-const juce::String lingSwap                { juce::String::fromUTF8 ("swap") };
-const juce::String lingSymbols             { juce::String::fromUTF8 ("symbols") };
-const juce::String lingTools               { juce::String::fromUTF8 ("tools.json") };
-const juce::String lsp                     { juce::String::fromUTF8 ("lsp.md") };
-const juce::String screenErase             { juce::String::fromUTF8 ("erase.frame") };
-const juce::String sourceDirectoryVariable { juce::String::fromUTF8 ("${CMAKE_CURRENT_SOURCE_DIR}") };
-const juce::String syntaxTree              { juce::String::fromUTF8 ("syntax_tree.md") };
-const juce::String userModulePathVariable  { juce::String::fromUTF8 ("${CAST_USER_MODULE_PATH}") };
-const juce::String userModulesInfo         { juce::String::fromUTF8 ("user-modules-info.md") };
+const jam::Identifier archiveExtension        { "zip" };
+const jam::Identifier buildLog                { ".ninja_log" };
+const jam::Identifier castJuceCache           { ".cache/cast/juce" };
+const jam::Identifier castJuceLocalCache      { "cast/juce" };
+const jam::Identifier compilerManifest        { "compile_commands.json" };
+const jam::Identifier core                    { "core.md" };
+const jam::Identifier debugLane               { "debug" };
+const jam::Identifier defaultLanguage         { "cLang" };
+const jam::Identifier dependencyRecord        { ".ninja_deps" };
+const jam::Identifier flagBuildDirectory      { "-B" };
+const jam::Identifier flagDependencyDirectory { "-C" };
+const jam::Identifier ninjaCommand            { "ninja" };
+const jam::Identifier language                { "language" };
+const jam::Identifier languageConstruction    { "construction.md" };
+const jam::Identifier languageCore            { "core" };
+const jam::Identifier languageInterface       { "jam_LanguageInterface.h" };
+const jam::Identifier languageLibrary         { "build/liblanguage.dylib" };
+const jam::Identifier languageLibraryWindows  { "build/language.dll" };
+const jam::Identifier languageSpell           { "spell.md" };
+const jam::Identifier languageTemplate        { "language.cast" };
+const jam::Identifier lingCache               { ".cache/ling" };
+const jam::Identifier lingConfig              { ".config/ling" };
+const jam::Identifier lingHelp                { "HELP.frame" };
+const jam::Identifier lingLocalCache          { "ling" };
+const jam::Identifier lingPort                { "port" };
+const jam::Identifier lingSwap                { "swap" };
+const jam::Identifier lingSymbols             { "symbols" };
+const jam::Identifier lingTools               { "tools.json" };
+const jam::Identifier lsp                     { "lsp.md" };
+const jam::Identifier screenErase             { "erase.frame" };
+const jam::Identifier sourceDirectoryVariable { "${CMAKE_CURRENT_SOURCE_DIR}" };
+const jam::Identifier syntaxTree              { "syntax_tree.md" };
+const jam::Identifier userModulePathVariable  { "${CAST_USER_MODULE_PATH}" };
+const jam::Identifier userModulesInfo         { "user-modules-info.md" };
 
 /**______________________________END OF NAMESPACE______________________________*/
 }// namespace files
@@ -187,21 +187,21 @@ namespace map
 {
 /*_____________________________________________________________________________*/
 
-const jam::HashMap<juce::String, juce::String> banner
+const jam::HashMap<jam::String, jam::String> banner
 {
-    { juce::String::fromUTF8 ("creamyMint"),     juce::String::fromUTF8 ("\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88                            ") },
-    { juce::String::fromUTF8 ("grapeGreen"),     juce::String::fromUTF8 ("\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91                            ") },
-    { juce::String::fromUTF8 ("sweetMintPesto"), juce::String::fromUTF8 ("\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88      \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88") },
-    { juce::String::fromUTF8 ("leek"),           juce::String::fromUTF8 ("\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88") },
-    { juce::String::fromUTF8 ("snarkyMint"),     juce::String::fromUTF8 ("\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88    \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88    \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88") },
-    { juce::String::fromUTF8 ("herbivore"),      juce::String::fromUTF8 ("\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88    \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88    \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88") },
-    { juce::String::fromUTF8 ("jovialJade"),     juce::String::fromUTF8 ("\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88    \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88    \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88") },
-    { juce::String::fromUTF8 ("basilSmash"),     juce::String::fromUTF8 ("\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88    \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88    \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88") },
-    { juce::String::fromUTF8 ("lima"),           juce::String::fromUTF8 ("\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88    \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x91\xe2\x96\x91\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88") },
-    { juce::String::fromUTF8 ("lightMint"),      juce::String::fromUTF8 ("\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91  \xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91  \xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91    \xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91    \xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88") },
-    { juce::String::fromUTF8 ("bigSpender"),     juce::String::fromUTF8 ("                                  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88") },
-    { juce::String::fromUTF8 ("pastelPea"),      juce::String::fromUTF8 ("                            \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x91\xe2\x96\x91") },
-    { juce::String::fromUTF8 ("feijoa"),         juce::String::fromUTF8 ("                            \xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91") },
+    { jam::String { "creamyMint"     }, jam::String { "\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88                            " } },
+    { jam::String { "grapeGreen"     }, jam::String { "\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91                            " } },
+    { jam::String { "sweetMintPesto" }, jam::String { "\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88      \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88" } },
+    { jam::String { "leek"           }, jam::String { "\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88" } },
+    { jam::String { "snarkyMint"     }, jam::String { "\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88    \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88    \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88" } },
+    { jam::String { "herbivore"      }, jam::String { "\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88    \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88    \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88" } },
+    { jam::String { "jovialJade"     }, jam::String { "\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88    \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88    \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88" } },
+    { jam::String { "basilSmash"     }, jam::String { "\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88    \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88    \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88" } },
+    { jam::String { "lima"           }, jam::String { "\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88    \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88  \xe2\x96\x91\xe2\x96\x91\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88" } },
+    { jam::String { "lightMint"      }, jam::String { "\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91  \xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91  \xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91    \xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91    \xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88" } },
+    { jam::String { "bigSpender"     }, jam::String { "                                  \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88" } },
+    { jam::String { "pastelPea"      }, jam::String { "                            \xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x88\xe2\x96\x91\xe2\x96\x91" } },
+    { jam::String { "feijoa"         }, jam::String { "                            \xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91\xe2\x96\x91" } },
 };
 
 /**______________________________END OF NAMESPACE______________________________*/

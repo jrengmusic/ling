@@ -22,7 +22,7 @@
 static void printBanner()
 {
     for (const auto& [name, text] : map::banner)
-        printf ("%s\n", text.toRawUTF8());
+        printf ("%s\n", text.c_str());
 }
 
 /**
@@ -32,14 +32,14 @@ static void printBanner()
  * @param message   The error text.
  * @return The error line.
  */
-static juce::String getErrorLine (std::string_view argument, std::string_view message)
+static jam::String getErrorLine (std::string_view argument, std::string_view message)
 {
-    std::string errorLine { ProjectInfo::projectName };
-    errorLine.append (jam::Strings::getView (Id::diagnosticSeparator));
+    jam::String errorLine { ProjectInfo::projectName };
+    errorLine.append (Id::diagnosticSeparator);
     errorLine.append (argument);
-    errorLine.append (jam::Strings::getView (Id::diagnosticSeparator));
+    errorLine.append (Id::diagnosticSeparator);
     errorLine.append (message);
-    return jam::Strings::fromView (errorLine);
+    return errorLine;
 }
 
 /**
@@ -50,8 +50,8 @@ static juce::String getErrorLine (std::string_view argument, std::string_view me
  */
 static void printError (std::string_view argument, std::string_view message)
 {
-    std::string errorLine { jam::Strings::getView (getErrorLine (argument, message)) };
-    jam::Format::appendUtf8 (errorLine, Chars::newline);
+    auto errorLine { getErrorLine (argument, message) };
+    jam::Codec::Utf8::appendEncoded (errorLine, Chars::newline);
     fwrite (errorLine.data(), sizeof (char), errorLine.size(), stderr);
 }
 
@@ -63,14 +63,14 @@ static constexpr int manifestIndex { 1 };
  */
 static void writeVersion()
 {
-    std::string versionLine { ProjectInfo::projectName };
-    jam::Format::appendUtf8 (versionLine, Chars::space);
+    jam::String versionLine { ProjectInfo::projectName };
+    jam::Codec::Utf8::appendEncoded (versionLine, Chars::space);
     versionLine.append (ProjectInfo::versionString);
-    jam::Format::appendUtf8 (versionLine, Chars::space);
-    jam::Format::appendUtf8 (versionLine, Chars::openParen);
+    jam::Codec::Utf8::appendEncoded (versionLine, Chars::space);
+    jam::Codec::Utf8::appendEncoded (versionLine, Chars::openParen);
     versionLine.append (CAST_COMMIT);
-    jam::Format::appendUtf8 (versionLine, Chars::closeParen);
-    jam::Format::appendUtf8 (versionLine, Chars::newline);
+    jam::Codec::Utf8::appendEncoded (versionLine, Chars::closeParen);
+    jam::Codec::Utf8::appendEncoded (versionLine, Chars::newline);
     fwrite (versionLine.data(), sizeof (char), versionLine.size(), stdout);
 }
 
@@ -96,8 +96,8 @@ static bool isTerminalOutput() noexcept
 static void printBannerAndHelp()
 {
     const BinaryData::Raw binary { files::lingHelp };
-    std::string newlineText;
-    jam::Format::appendUtf8 (newlineText, Chars::newline);
+    jam::String newlineText;
+    jam::Codec::Utf8::appendEncoded (newlineText, Chars::newline);
 
     printBanner();
     fwrite (newlineText.data(), sizeof (char), newlineText.size(), stdout);
@@ -115,7 +115,7 @@ static void printBannerAndHelp()
  * @param path      The path of the document.
  * @param document  The document to count.
  */
-static void appendDocument (std::string& rows, std::string_view path, const jam::Document& document, const Index& index)
+static void appendDocument (jam::String& rows, std::string_view path, const jam::Document& document, const Index& index)
 {
     int declarations { 0 };
     int references { 0 };
@@ -130,17 +130,17 @@ static void appendDocument (std::string& rows, std::string_view path, const jam:
         });
 
     rows.append (path);
-    jam::Format::appendUtf8 (rows, Chars::colon);
-    jam::Format::appendUtf8 (rows, Chars::space);
-    jam::Format::appendDecimal (rows, declarations);
-    jam::Format::appendUtf8 (rows, Chars::space);
+    jam::Codec::Utf8::appendEncoded (rows, Chars::colon);
+    jam::Codec::Utf8::appendEncoded (rows, Chars::space);
+    jam::String::appendDecimal (rows, declarations);
+    jam::Codec::Utf8::appendEncoded (rows, Chars::space);
     rows.append (jam::Strings::getView (Id::declarations.toString()));
-    jam::Format::appendUtf8 (rows, Chars::comma);
-    jam::Format::appendUtf8 (rows, Chars::space);
-    jam::Format::appendDecimal (rows, references);
-    jam::Format::appendUtf8 (rows, Chars::space);
+    jam::Codec::Utf8::appendEncoded (rows, Chars::comma);
+    jam::Codec::Utf8::appendEncoded (rows, Chars::space);
+    jam::String::appendDecimal (rows, references);
+    jam::Codec::Utf8::appendEncoded (rows, Chars::space);
     rows.append (jam::Strings::getView (Id::references.toString()));
-    jam::Format::appendUtf8 (rows, Chars::newline);
+    jam::Codec::Utf8::appendEncoded (rows, Chars::newline);
 }
 #endif
 
@@ -154,7 +154,7 @@ static juce::File getManifestFile (const juce::ArgumentList& arguments, int argu
 
     if (argumentFile.getFileName().compare (arguments[argumentIndex].text) == 0)
     {
-        const auto manifestFile { LINGModel::getManifestFile (workingFolder, argumentFile.getFileName()) };
+        const auto manifestFile { LINGModel::getManifestFile (workingFolder, jam::Strings::getView (argumentFile.getFileName())) };
 
         return manifestFile != juce::File {} ? manifestFile : workingFolder;
     }
@@ -169,10 +169,10 @@ static juce::File getExistingManifestFile (const juce::ArgumentList& arguments, 
     if (manifestFile.exists())
         return manifestFile;
 
-    juce::ConsoleApplication::fail (getErrorLine (jam::Strings::getView (arguments[argumentIndex].text), text::Diagnostics::failNotFound), EXIT_FAILURE);
+    juce::ConsoleApplication::fail (getErrorLine (jam::Strings::getView (arguments[argumentIndex].text), text::Diagnostics::failNotFound).toJuceString(), EXIT_FAILURE);
 }
 
-static juce::String getToolchainArgument (const juce::ArgumentList& arguments, int argumentIndex)
+static jam::String getToolchainArgument (const juce::ArgumentList& arguments, int argumentIndex)
 {
     const auto toolchainIndex { argumentIndex + 1 };
 
@@ -181,7 +181,7 @@ static juce::String getToolchainArgument (const juce::ArgumentList& arguments, i
         const auto argument { arguments[toolchainIndex] };
 
         if (argument.isLongOption())
-            return argument.text.trimCharactersAtStart (Chars::doubleDash);
+            return jam::String { argument.text.trimCharactersAtStart (Chars::doubleDash) };
     }
 
     return {};
@@ -205,7 +205,7 @@ class Application : public juce::JUCEApplicationBase,
 public:
     /** @brief Creates the message attachment, which prints each overlay message as an error line. */
     Application()
-        : message (*model.getParameter<jam::ParameterText> (jam::Format::toType (Id::overlay), Id::message),
+        : message (*model.getParameter<jam::ParameterText> (jam::Identifier::toType (Id::overlay), Id::message),
                    [this] (const juce::var& text)
                    {
                        printError (jam::Strings::getView (getCommandLineParameterArray()[commandIndex]), jam::Strings::getView (text.toString()));
@@ -293,14 +293,14 @@ public:
 private:
     void addCommands()
     {
-        commands.addCommand ({ juce::String (Chars::doubleDash) + Id::help.toString(), {}, {}, {}, [this] (const juce::ArgumentList&) { printBannerAndHelp(); quit(); } });
-        commands.addCommand ({ juce::String (Chars::doubleDash) + Id::version.toString(), {}, {}, {}, [this] (const juce::ArgumentList&) { writeVersion(); quit(); } });
-        commands.addCommand ({ juce::String (Chars::doubleDash) + Id::build.toString(), {}, {}, {}, [this] (const juce::ArgumentList& arguments) { runBuild (arguments); } });
-        commands.addCommand ({ juce::String (Chars::doubleDash) + Id::mcp.toString(), {}, {}, {}, [this] (const juce::ArgumentList& arguments) { runToolRelay (arguments); } });
-        commands.addCommand ({ Id::daemon.toString(), {}, {}, {}, [this] (const juce::ArgumentList& arguments) { runDaemon (arguments); } });
+        commands.addCommand ({ juce::String (Chars::doubleDash) + Id::help.toString().toJuceString(), {}, {}, {}, [this] (const juce::ArgumentList&) { printBannerAndHelp(); quit(); } });
+        commands.addCommand ({ juce::String (Chars::doubleDash) + Id::version.toString().toJuceString(), {}, {}, {}, [this] (const juce::ArgumentList&) { writeVersion(); quit(); } });
+        commands.addCommand ({ juce::String (Chars::doubleDash) + Id::build.toString().toJuceString(), {}, {}, {}, [this] (const juce::ArgumentList& arguments) { runBuild (arguments); } });
+        commands.addCommand ({ juce::String (Chars::doubleDash) + Id::mcp.toString().toJuceString(), {}, {}, {}, [this] (const juce::ArgumentList& arguments) { runToolRelay (arguments); } });
+        commands.addCommand ({ Id::daemon.toString().toJuceString(), {}, {}, {}, [this] (const juce::ArgumentList& arguments) { runDaemon (arguments); } });
 
         for (const auto& [word, scope] : map::Readiness {})
-            commands.addCommand ({ word.toString(), {}, {}, {}, [this] (const juce::ArgumentList& arguments) { runOperation (arguments); } });
+            commands.addCommand ({ word.toString().toJuceString(), {}, {}, {}, [this] (const juce::ArgumentList& arguments) { runOperation (arguments); } });
 
         commands.addDefaultCommand ({ {}, {}, {}, {}, [this] (const juce::ArgumentList& arguments) { runManifest (arguments); } });
     }
@@ -314,11 +314,11 @@ private:
         for (const auto& fileName : { files::core, files::syntaxTree, files::lsp, files::languageInterface })
         {
             const BinaryData::Raw resource { fileName };
-            [[maybe_unused]] const auto isWritten { folder.getChildFile (fileName).replaceWithData (resource.data, static_cast<size_t> (resource.size)) };
+            [[maybe_unused]] const auto isWritten { folder.getChildFile (fileName.toString().toJuceString()).replaceWithData (resource.data, static_cast<size_t> (resource.size)) };
             jassert (isWritten);
         }
 
-        for (const auto& file : Processor::getOrCreateLanguages().getChildFile (files::languageCore).findChildFiles (juce::File::findFiles, false))
+        for (const auto& file : Processor::getOrCreateLanguages().getChildFile (files::languageCore.toString().toJuceString()).findChildFiles (juce::File::findFiles, false))
         {
             [[maybe_unused]] const auto isCopied { file.copyFileTo (folder.getChildFile (file.getFileName())) };
             jassert (isCopied);
@@ -328,9 +328,9 @@ private:
         int exitCode { EXIT_FAILURE };
         jam::Subprocess subprocess;
 
-        subprocess.launch (jam::Strings { Id::cast.toString(), files::languageSpell },
+        subprocess.launch (jam::Strings { jam::String { Id::cast.toString() }, files::languageSpell },
                            folder,
-                           [&finished, &exitCode] (int processExitCode, const std::string&)
+                           [&finished, &exitCode] (int processExitCode, const jam::String&)
                            {
                                exitCode = processExitCode;
                                finished.signal();
@@ -351,7 +351,7 @@ private:
         const auto manifestFile { getExistingManifestFile (arguments, manifestIndex) };
         const auto toolchainArgument { getToolchainArgument (arguments, manifestIndex) };
 
-        toolRelay = std::make_unique<ToolRelay> (model, manifestFile, arguments[manifestIndex].resolveAsFile().getFileName(), toolchainArgument);
+        toolRelay = std::make_unique<ToolRelay> (model, manifestFile, jam::String { arguments[manifestIndex].resolveAsFile().getFileName() }, toolchainArgument);
         toolRelay->start();
     }
 
@@ -371,14 +371,14 @@ private:
             if (arguments.size() == expectedCount)
             {
 #if LING_USING_SCHEMA
-                const auto document { jam::ConfigDocument::parse (manifestFile.loadFileAsString(), manifestFile.getFullPathName()) };
+                const auto document { jam::ConfigDocument::parse (jam::String { manifestFile.loadFileAsString() }, jam::String { manifestFile.getFullPathName() }) };
                 const auto folder { manifestFile.getParentDirectory() };
                 const auto result { document->getTables (Id::stdioClient).size() > 0
                                         ? StdioClientProbe::run (*document, folder)
-                                        : SchemaSuite::run (folder.getChildFile (document->getValueTree (Id::manifest).getChildWithName (jam::Format::toType (Id::schema))[jam::Format::toType (Id::suite)].toString())) };
+                                        : SchemaSuite::run (folder.getChildFile (document->getValueTree (Id::manifest).getChildWithName (jam::Identifier::toType (Id::schema).toJuceIdentifier())[jam::Identifier::toType (Id::suite).toJuceIdentifier()].toString())) };
 
                 profiler->drain();
-                profiler->writeSamples (manifestFile, jam::Format::toType (juce::Identifier { ProjectInfo::projectName }));
+                profiler->writeSamples (manifestFile, jam::Identifier::toType (jam::Identifier { ProjectInfo::projectName }));
                 setApplicationReturnValue (result.wasOk() ? EXIT_SUCCESS : EXIT_FAILURE);
                 quit();
 #elif JAM_USING_PROFILER
@@ -386,11 +386,11 @@ private:
                 model.addListener (this);
                 manifest = std::make_unique<Manifest> (model);
 
-                const auto document { jam::ConfigDocument::parse (manifestFile.loadFileAsString(), manifestFile.getFullPathName()) };
-                const auto profilerTable { document->getValueTree (Id::manifest).getChildWithName (jam::Format::toType (Id::profiler)) };
+                const auto document { jam::ConfigDocument::parse (jam::String { manifestFile.loadFileAsString() }, jam::String { manifestFile.getFullPathName() }) };
+                const auto profilerTable { document->getValueTree (Id::manifest).getChildWithName (jam::Identifier::toType (Id::profiler).toJuceIdentifier()) };
 
-                model.state.setProperty (Id::toolchainArgument, profilerTable[jam::Format::toType (Id::argument)].toString(), nullptr);
-                model.state.setProperty (Id::manifest, manifestFile.getParentDirectory().getChildFile (profilerTable[jam::Format::toType (Id::manifest)].toString()).getFullPathName(), nullptr);
+                model.state.setProperty (Id::toolchainArgument.toJuceIdentifier(), profilerTable[jam::Identifier::toType (Id::argument).toJuceIdentifier()].toString(), nullptr);
+                model.state.setProperty (Id::manifest.toJuceIdentifier(), manifestFile.getParentDirectory().getChildFile (profilerTable[jam::Identifier::toType (Id::manifest).toJuceIdentifier()].toString()).getFullPathName(), nullptr);
 #else
                 relay = std::make_unique<Relay> (model, manifestFile, toolchainArgument);
                 relay->start();
@@ -398,7 +398,7 @@ private:
             }
             else
             {
-                juce::ConsoleApplication::fail (getErrorLine (jam::Strings::getView (arguments[expectedCount].text), text::Diagnostics::failFlagUnknown), EXIT_FAILURE);
+                juce::ConsoleApplication::fail (getErrorLine (jam::Strings::getView (arguments[expectedCount].text), text::Diagnostics::failFlagUnknown).toJuceString(), EXIT_FAILURE);
             }
         }
     }
@@ -413,7 +413,7 @@ private:
      */
     void runDaemon (const juce::ArgumentList&)
     {
-        lock = std::make_unique<juce::InterProcessLock> (juce::String (LINGModel::getDaemonName()));
+        lock = std::make_unique<juce::InterProcessLock> (LINGModel::getDaemonName().toJuceString());
 
         if (lock->enter (0))
         {
@@ -441,15 +441,15 @@ private:
         const auto toolchainArgument { getToolchainArgument (arguments, manifestIndex) };
         const int index { manifestIndex + 1 + (toolchainArgument.isNotEmpty() ? 1 : 0) };
         juce::Array<juce::var> requestArguments;
-        juce::ValueTree request { jam::Format::toType (Id::request) };
+        juce::ValueTree request { jam::Identifier::toType (Id::request).toJuceIdentifier() };
 
         for (int argumentIndex { index }; argumentIndex < arguments.size(); ++argumentIndex)
             requestArguments.add (arguments[argumentIndex].text);
 
-        request.setProperty (Id::command, arguments[commandIndex].text, nullptr);
-        request.setProperty (Id::directory, juce::File::getCurrentWorkingDirectory().getFullPathName(), nullptr);
-        request.setProperty (Id::positionEncoding, jam::Strings::fromView (lsp::PositionEncodingType::UTF16), nullptr);
-        request.setProperty (Id::arguments, requestArguments, nullptr);
+        request.setProperty (Id::command.toJuceIdentifier(), arguments[commandIndex].text, nullptr);
+        request.setProperty (Id::directory.toJuceIdentifier(), juce::File::getCurrentWorkingDirectory().getFullPathName(), nullptr);
+        request.setProperty (Id::positionEncoding.toJuceIdentifier(), jam::String { lsp::PositionEncodingType::UTF16 }.toJuceString(), nullptr);
+        request.setProperty (Id::arguments.toJuceIdentifier(), requestArguments, nullptr);
 
         juce::MemoryBlock requestData;
         juce::MemoryOutputStream stream { requestData, false };
@@ -472,25 +472,25 @@ private:
      */
     void valueTreePropertyChanged (juce::ValueTree&, const juce::Identifier& property) override
     {
-        if (property == Id::documents)
+        if (jam::Identifier { property } == Id::documents)
         {
-            std::string rows;
+            jam::String rows;
 
             processor->applyToDocuments ([&rows] (std::string_view path, const jam::Document& document, const Index& index) { appendDocument (rows, path, document, index); });
-            jam::Format::appendDecimal (rows, static_cast<int> (model.state[Id::documents]));
-            jam::Format::appendUtf8 (rows, Chars::space);
+            jam::String::appendDecimal (rows, static_cast<int> (model.state[Id::documents.toJuceIdentifier()]));
+            jam::Codec::Utf8::appendEncoded (rows, Chars::space);
             rows.append (jam::Strings::getView (Id::documents.toString()));
-            jam::Format::appendUtf8 (rows, Chars::newline);
+            jam::Codec::Utf8::appendEncoded (rows, Chars::newline);
             fwrite (rows.data(), sizeof (char), rows.size(), stdout);
             profiler->drain();
-            profiler->writeSamples (getManifestFile ({ ProjectInfo::projectName, getCommandLineParameterArray() }, commandIndex), jam::Format::toType (juce::Identifier { ProjectInfo::projectName }));
+            profiler->writeSamples (getManifestFile ({ ProjectInfo::projectName, getCommandLineParameterArray() }, commandIndex), jam::Identifier::toType (jam::Identifier { ProjectInfo::projectName }));
             quit();
         }
     }
 
     void valueTreeChildAdded (juce::ValueTree& parentTree, juce::ValueTree& childWhichHasBeenAdded) override
     {
-        if (parentTree == model.state and childWhichHasBeenAdded.hasType (jam::Format::toType (Id::files)))
+        if (parentTree == model.state and childWhichHasBeenAdded.hasType (jam::Identifier::toType (Id::files).toJuceIdentifier()))
             processor->requestAllUnits();
     }
 #endif

@@ -766,7 +766,7 @@ std::optional<std::string> Subprocess::getOutput (std::string_view commandLine, 
     jam::Subprocess subprocess;
     subprocess.launch (jam::ChildProcess::getArguments (commandLine),
                        juce::File { juce::String::fromUTF8 (workingDirectory) },
-                       [&finished, &exitCode] (int processExitCode, const std::string&)
+                       [&finished, &exitCode] (int processExitCode, const jam::String&)
                        {
                            exitCode = processExitCode;
                            finished.signal();

@@ -10,14 +10,14 @@ juce::Result StdioClientProbe::run (const jam::MarkdownDocument& manifest, const
     static constexpr std::string_view exitLabel { " exit=" };
     static constexpr std::string_view standardOutput { "out" };
     static constexpr std::string_view joinedOutput { "out+err" };
-    static const jam::HashMap<juce::String, int> streamFlags {
-        { jam::Strings::fromView (standardOutput), jam::StdioClient::wantStdOut },
-        { jam::Strings::fromView (joinedOutput), jam::StdioClient::wantStdOut | jam::StdioClient::wantStdErr }
+    static const jam::HashMap<jam::String, int> streamFlags {
+        { jam::String { standardOutput }, jam::StdioClient::wantStdOut },
+        { jam::String { joinedOutput }, jam::StdioClient::wantStdOut | jam::StdioClient::wantStdErr }
     };
 
     for (const auto* row : manifest.getTableRows (Id::stdioClient))
     {
-        jam::Strings arguments (jam::ChildProcess::getArguments (jam::Strings::getView (manifest.getTableValue (*row, Id::flag))));
+        jam::Strings arguments (jam::ChildProcess::getArguments (manifest.getTableValue (*row, Id::flag)));
 
         arguments.insert (0, manifest.getTableValue (*row, Id::command));
 
@@ -46,21 +46,21 @@ juce::Result StdioClientProbe::run (const jam::MarkdownDocument& manifest, const
 
             if (input.isNotEmpty())
             {
-                client.write (input.toRawUTF8(), input.getNumBytesAsUTF8());
+                client.write (input.data(), input.length());
                 client.flush();
             }
 
             finished.wait();
         }
 
-        std::string rows;
-        rows.append (jam::Strings::getView (manifest.getTableValue (*row, Id::name)));
+        jam::String rows;
+        rows.append (manifest.getTableValue (*row, Id::name));
         rows.append (lineSeparator);
         rows.append (bytesLabel);
-        rows.append (jam::Strings::getView (juce::String (byteCount)));
+        jam::String::appendDecimal (rows, byteCount);
         rows.append (exitLabel);
-        rows.append (jam::Strings::getView (juce::String (exitCode)));
-        jam::Format::appendUtf8 (rows, Chars::newline);
+        jam::String::appendDecimal (rows, exitCode);
+        jam::Codec::Utf8::appendEncoded (rows, Chars::newline);
         fwrite (rows.data(), sizeof (char), rows.size(), stdout);
         fflush (stdout);
     }

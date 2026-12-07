@@ -71,7 +71,7 @@ private:
          * @param manifestFile       Manifest file of the workspace.
          * @param toolchainArgument  Toolchain flag, or empty when none is given.
          */
-        Workspace (Server& newOwner, const juce::String& newKey, const juce::File& manifestFile, const juce::String& toolchainArgument);
+        Workspace (Server& newOwner, std::string_view newKey, const juce::File& manifestFile, std::string_view toolchainArgument);
         /** @brief Removes this workspace from its model listeners. */
         ~Workspace() override;
 
@@ -119,7 +119,7 @@ private:
         /** @brief Parent server that owns this workspace and broadcasts notifications. */
         Server& owner;
         /** @brief Project key identifying this workspace in @c owner. */
-        const juce::String key;
+        const jam::String key;
         /** @brief Shared state model for this workspace. */
         LINGModel model;
         /** @brief Runs parse, index, and query jobs on @c owner.pool. */
@@ -127,7 +127,7 @@ private:
         /** @brief Loads and reloads the workspace manifest into @c model. */
         Manifest manifest { model };
         /** @brief Connections child tree of @c model.state holding attached client rows. */
-        juce::ValueTree state { model.state.getChildWithName (jam::Format::toType (Id::connections)) };
+        juce::ValueTree state { model.state.getChildWithName (jam::Identifier::toType (Id::connections).toJuceIdentifier()) };
         /** @brief Parameter attachment broadcasting overlay error messages as JSON-RPC notifications. */
         jam::Model::ParameterAttachment message;
         /** @brief Parameter attachment broadcasting pending job counts as JSON-RPC progress notifications. */
@@ -159,7 +159,7 @@ private:
      * @param manifestFile       Manifest file identifying the workspace.
      * @param toolchainArgument  Toolchain flag, or empty when none is given.
      */
-    void attachConnection (Connection& connection, juce::ValueTree& connectionState, const juce::File& manifestFile, const juce::String& toolchainArgument);
+    void attachConnection (Connection& connection, juce::ValueTree& connectionState, const juce::File& manifestFile, std::string_view toolchainArgument);
     /**
      * @brief Removes @p connectionState from whichever workspace owns it.
      *
@@ -171,7 +171,7 @@ private:
      *
      * @param key  Project key of the workspace to remove.
      */
-    void removeWorkspace (const juce::String& key);
+    void removeWorkspace (const jam::String& key);
     /**
      * @brief Sends @p message to every connection attached to @p workspaceConnections.
      *
@@ -202,7 +202,7 @@ private:
     /** @brief Shared thread pool passed to every Workspace processor. */
     std::shared_ptr<juce::ThreadPool> pool { std::make_shared<juce::ThreadPool> (Processor::getPoolOptions (LINGModel::getDefaultThreads())) };
     /** @brief Active workspaces keyed by project name. */
-    jam::HashMap<juce::String, std::unique_ptr<Workspace>> workspaces;
+    jam::HashMap<jam::String, std::unique_ptr<Workspace>> workspaces;
     /** @brief Owns all active client Connection objects. */
     jam::Owner<Connection> connections;
     /** @brief Watches the executable folder so the daemon exits when its binary updates. */

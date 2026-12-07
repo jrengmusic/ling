@@ -35,14 +35,14 @@ public:
          * @param path     File path to register.
          * @param unitRow  Owning unit row index.
          */
-        void addIfAbsent (const juce::String& path, int unitRow);
+        void addIfAbsent (std::string_view path, int unitRow);
         /**
          * @brief Returns the owning unit row index for @p path, or @c noRow when absent.
          *
          * @param path  File path to look up.
          * @return Owning unit row index, or @c noRow.
          */
-        int getRow (juce::StringRef path) const;
+        int getRow (std::string_view path) const;
         /**
          * @brief Tells whether @p recordPath belongs to another unit or lies outside @c roots.
          *
@@ -131,7 +131,7 @@ public:
      * @param document    Parsed document to store, or nullptr to erase the entry.
      * @param sourceHash  Wyhash digest of the source bytes, or zero when erasing.
      */
-    void addDocument (const juce::String& path, std::unique_ptr<jam::Document> document, juce::int64 sourceHash);
+    void addDocument (std::string_view path, std::unique_ptr<jam::Document> document, juce::int64 sourceHash);
 
     /**
      * @brief Records @p sourceHash for @p path and drops any cached document so it reloads from swap on demand.
@@ -139,7 +139,7 @@ public:
      * @param path        Source file path.
      * @param sourceHash  Wyhash digest of the source bytes.
      */
-    void addSourceHash (const juce::String& path, juce::int64 sourceHash);
+    void addSourceHash (std::string_view path, juce::int64 sourceHash);
 
     /**
      * @brief Returns the parsed document for @p pathIndex, loading and caching it from swap when absent.
@@ -527,10 +527,10 @@ public:
     std::shared_ptr<const UnitOwners> unitOwners { std::make_shared<const UnitOwners>() };
 
     /** @brief Maps each file path in files to its row index in files. */
-    jam::HashMap<juce::String, int> pathRows;
+    jam::HashMap<jam::String, int> pathRows;
 
     /** @brief Maps each filename stem in files to all row indices sharing that stem. */
-    jam::HashMap<juce::String, jam::Array<int>> stemRows;
+    jam::HashMap<jam::String, jam::Array<int>> stemRows;
 
 private:
     /**
@@ -582,7 +582,7 @@ private:
      * @param path  Source path string.
      * @return Stable pathIndex in paths.
      */
-    int getOrCreatePathIndex (const juce::String& path);
+    int getOrCreatePathIndex (std::string_view path);
 
     /**
      * @brief Loads and validates the syntax swap document for @p pathIndex from disk.

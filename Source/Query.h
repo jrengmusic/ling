@@ -294,8 +294,8 @@ public:
 
             jam::JsonWriter::appendKey (message, lsp::Member::id);
 
-            if (request.hasProperty (Id::id))
-                jam::Format::appendBytes (message, jam::Strings::getView (request[Id::id].toString()));
+            if (request.hasProperty (Id::id.toJuceIdentifier()))
+                jam::String::appendBytes (message, jam::String { request[Id::id.toJuceIdentifier()].toString() });
             else
                 jam::JsonWriter::appendNull (message);
 
@@ -303,7 +303,7 @@ public:
             appendValue (message);
         });
 
-        request.setProperty (Id::result, juce::var (std::move (json)), nullptr);
+        request.setProperty (Id::result.toJuceIdentifier(), juce::var (std::move (json)), nullptr);
     }
 
     /**
@@ -320,7 +320,7 @@ public:
      * @param request  The request row that holds Id::command.
      * @return The command identifier, or an empty identifier when the request has no command.
      */
-    static juce::Identifier getCommand (const juce::ValueTree& request);
+    static jam::Identifier getCommand (const juce::ValueTree& request);
 
     /**
      * @brief Returns the parameter shape identifier (position, range, file, or query) for @p operation.
@@ -328,7 +328,7 @@ public:
      * @param operation  Operation identifier looked up in map::Parameters.
      * @return Shape identifier, or null identifier when @p operation is unknown.
      */
-    static juce::Identifier getArgumentShape (const juce::Identifier& operation);
+    static jam::Identifier getArgumentShape (const jam::Identifier& operation);
 
 private:
     /** @brief The index of the file argument of a request. The line and the column follow it. */
@@ -576,7 +576,7 @@ private:
     template <typename Function>
     static void applyToSymbolFile (const juce::File& file, const Function& function, const Index& index)
     {
-        const auto pathIndex { index.paths.indexOf (file.getFullPathName(), false, 0) };
+        const auto pathIndex { index.paths.indexOf (jam::Strings::getView (file.getFullPathName()), false, 0) };
 
         if (const auto entry { index.symbolFiles.find (pathIndex) }; entry != index.symbolFiles.end())
         {
@@ -601,7 +601,7 @@ private:
     template <typename Function>
     void applyToPosition (juce::ValueTree& request, const Function& function, const Index& index, std::string_view encoding, int columnOffset = 0) const
     {
-        const auto& arguments { *request[Id::arguments].getArray() };
+        const auto& arguments { *request[Id::arguments.toJuceIdentifier()].getArray() };
         const int line { arguments[lineIndex] };
         const int column { arguments[columnIndex] };
         const auto pathIndex { getPathIndex (request, index) };
@@ -642,7 +642,7 @@ private:
     template <typename Function>
     void applyToDocument (juce::ValueTree& request, const Index& index, const Function& function) const
     {
-        const auto& encodingText { request[Id::positionEncoding].toString() };
+        const auto& encodingText { request[Id::positionEncoding.toJuceIdentifier()].toString() };
         const auto encoding { jam::Strings::getView (encodingText) };
         const auto pathIndex { getPathIndex (request, index) };
 
@@ -668,7 +668,7 @@ private:
     template <typename Function>
     void applyToArrayResult (juce::ValueTree& request, const Function& function) const
     {
-        const auto& encodingText { request[Id::positionEncoding].toString() };
+        const auto& encodingText { request[Id::positionEncoding.toJuceIdentifier()].toString() };
         const auto encoding { jam::Strings::getView (encodingText) };
 
         setResult (request, [encoding, &function] (juce::MemoryBlock& message)
@@ -1175,7 +1175,7 @@ private:
      * @param offset     Target byte offset.
      * @return Resolved byte range, or empty when @p typeName is unknown or unmatched.
      */
-    static juce::Range<size_t> getTextObjectRange (const jam::Document& document, const Language& language, const juce::String& typeName, const juce::Identifier& scopeName, size_t offset);
+    static juce::Range<size_t> getTextObjectRange (const jam::Document& document, const Language& language, std::string_view typeName, const jam::Identifier& scopeName, size_t offset);
 
     /**
      * @brief Serializes a JSON-RPC notification object for @p method onto @p request Id::result.
@@ -1201,7 +1201,7 @@ private:
             appendParams (message);
         });
 
-        request.setProperty (Id::result, juce::var (std::move (json)), nullptr);
+        request.setProperty (Id::result.toJuceIdentifier(), juce::var (std::move (json)), nullptr);
     }
 
     /**
@@ -1261,7 +1261,7 @@ private:
      * @param token     Source token span.
      * @param encoding  Negotiated LSP position encoding.
      */
-    static void appendLocation (juce::MemoryBlock& json, const juce::String& path, const jam::Document& document, const jam::Document::Token& token, std::string_view encoding);
+    static void appendLocation (juce::MemoryBlock& json, std::string_view path, const jam::Document& document, const jam::Document::Token& token, std::string_view encoding);
 
     /**
      * @brief Appends an LSP Location for the @p tokenIndex name token of @p element.
@@ -1273,7 +1273,7 @@ private:
      * @param tokenIndex  Index inside @p element's Id::nameTokens.
      * @param encoding    Negotiated LSP position encoding.
      */
-    static void appendNameLocation (juce::MemoryBlock& json, const juce::String& path, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, std::string_view encoding);
+    static void appendNameLocation (juce::MemoryBlock& json, std::string_view path, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, std::string_view encoding);
 
     /**
      * @brief Appends a fallback LSP Location from the symbol's HoverEntry definition span when no indexed declaration exists.
@@ -1298,7 +1298,7 @@ private:
      * @param index       The index providing symbol type classification.
      * @param encoding    Negotiated LSP position encoding.
      */
-    static void appendItem (juce::MemoryBlock& json, const juce::String& path, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index, std::string_view encoding);
+    static void appendItem (juce::MemoryBlock& json, std::string_view path, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index, std::string_view encoding);
 
     /**
      * @brief Appends an LSP DocumentHighlight object (`range`, `type`) for @p token.

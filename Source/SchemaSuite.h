@@ -26,7 +26,7 @@ private:
      * @param caseIndex  Zero-based index of the test case inside the top-level tests array.
      * @return Number of failing test assertions in this case.
      */
-    static int runCase (const juce::String& fileName, const std::string& fileText, int caseIndex);
+    static int runCase (std::string_view fileName, std::string_view fileText, int caseIndex);
 
     /**
      * @brief Validates each data instance in a test case against the compiled case schema.
@@ -38,7 +38,7 @@ private:
      * @param caseToken   Token pointing to the test case object.
      * @return Number of failing test assertions in this case.
      */
-    static int runTests (const jam::JsonSchema& schemas, const jam::JsonDocument& document, const juce::String& fileName, const jam::Document::Element& caseParent, const jam::Document::Token& caseToken);
+    static int runTests (const jam::JsonSchema& schemas, const jam::JsonDocument& document, std::string_view fileName, const jam::Document::Element& caseParent, const jam::Document::Token& caseToken);
 
     /**
      * @brief Prints one formatted failure line to stdout for a mismatched test assertion.
@@ -48,7 +48,7 @@ private:
      * @param caseDescription  Token of the enclosing test case description.
      * @param testDescription  Token of the failing test description.
      */
-    static void printFailure (const juce::String& fileName, const jam::JsonDocument& document, const jam::Document::Token& caseDescription, const jam::Document::Token& testDescription);
+    static void printFailure (std::string_view fileName, const jam::JsonDocument& document, const jam::Document::Token& caseDescription, const jam::Document::Token& testDescription);
 
     /**
      * @brief Appends a `/` segment for @p member onto @p parentPointer.
@@ -57,7 +57,7 @@ private:
      * @param member         Escaped member name or array index segment.
      * @return Combined JSON Pointer string.
      */
-    static juce::String getPointer (const juce::String& parentPointer, std::string_view member);
+    static jam::String getPointer (std::string_view parentPointer, std::string_view member);
 
     /**
      * @brief Tells whether @p testCase applies to draft 2020-12 without format assertions.

@@ -26,7 +26,7 @@ public:
      * @param path  Canonical source file path.
      * @return Pair of parsed document (or nullptr on failure) and optional symbol document.
      */
-    virtual std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> parse (std::string_view text, const juce::String& path) const = 0;
+    virtual std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> parse (std::string_view text, const jam::String& path) const = 0;
 
     /**
      * @brief Validates syntax of @p text without building an index entry.
@@ -126,7 +126,7 @@ public:
      * @param extension  Source file extension without a leading dot.
      * @return Ordered list of paired counterpart extensions in jam::Strings, or empty when none exist.
      */
-    virtual jam::Strings getCounterparts (const juce::String& extension) const = 0;
+    virtual jam::Strings getCounterparts (const jam::String& extension) const = 0;
 
     /**
      * @brief Builds an in-memory SymbolDocument directly from a parsed @p document.
@@ -135,5 +135,5 @@ public:
      * @param path      Canonical source file path.
      * @return Built SymbolDocument, or nullptr when symbols are produced by index().
      */
-    virtual std::unique_ptr<SymbolDocument> getSymbols (const jam::Document& document, const juce::String& path) const = 0;
+    virtual std::unique_ptr<SymbolDocument> getSymbols (const jam::Document& document, const jam::String& path) const = 0;
 };

@@ -21,7 +21,7 @@ public:
      * @param path  File path of the source document.
      * @return Parsed document and symbol document pair.
      */
-    std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> parse (std::string_view text, const juce::String& path) const override;
+    std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> parse (std::string_view text, const jam::String& path) const override;
 
     /**
      * @brief Restores a CSS document from serialized storage.

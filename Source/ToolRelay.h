@@ -30,7 +30,7 @@ public:
      * @param newManifestName       The file name that a request manifest must match.
      * @param newToolchainArgument  The toolchain argument that the clients receive.
      */
-    ToolRelay (LINGModel& newModel, const juce::File& newManifestFile, const juce::String& newManifestName, const juce::String& newToolchainArgument);
+    ToolRelay (LINGModel& newModel, const juce::File& newManifestFile, std::string_view newManifestName, std::string_view newToolchainArgument);
 
     /**
      * @brief Starts the daemon client of the manifest and opens the MCP standard input server.
@@ -52,7 +52,7 @@ private:
      * @param command    The ling operation identifier for the tool.
      * @param shape      The argument shape identifier from Query::getArgumentShape().
      */
-    void addRequest (const juce::String& requestId, const jam::JsonDocument& document, const jam::Document::Element& arguments, const juce::Identifier& command, const juce::Identifier& shape);
+    void addRequest (std::string_view requestId, const jam::JsonDocument& document, const jam::Document::Element& arguments, const jam::Identifier& command, const jam::Identifier& shape);
 
     /**
      * @brief Extracts the positional argument array of a request row from MCP tool arguments.
@@ -65,7 +65,7 @@ private:
      * @param shape      The argument shape identifier selecting which fields to extract.
      * @return Ordered argument values for the request row.
      */
-    static juce::Array<juce::var> getRequestArguments (const jam::JsonDocument& document, const jam::Document::Element& arguments, const juce::Identifier& shape);
+    static juce::Array<juce::var> getRequestArguments (const jam::JsonDocument& document, const jam::Document::Element& arguments, const jam::Identifier& shape);
 
     /**
      * @brief Returns the manifest of a request: the manifest found upward from the folder of its file, or manifestFile.
@@ -78,7 +78,7 @@ private:
      * @param shape    The argument shape identifier from Query::getArgumentShape().
      * @return The manifest file of the request.
      */
-    juce::File getManifestFile (const juce::ValueTree& request, const juce::Identifier& shape) const;
+    juce::File getManifestFile (const juce::ValueTree& request, const jam::Identifier& shape) const;
 
     /**
      * @brief Returns the client of a manifest, and creates and starts it when no client exists for the manifest path.
@@ -95,16 +95,16 @@ private:
     const juce::File manifestFile;
 
     /** @brief The file name that a request manifest must have. getManifestFile() searches upward for it. */
-    const juce::String manifestName;
+    const jam::String manifestName;
 
     /** @brief The toolchain argument that each client receives. */
-    const juce::String toolchainArgument;
+    const jam::String toolchainArgument;
 
     /** @brief MCP server exposing the tools from @c files::lingTools over standard input and output. */
-    jam::ModelContextServer server { BinaryData::getString (files::lingTools).toStdString(), ProjectInfo::projectName, ProjectInfo::versionString };
+    jam::ModelContextServer server { BinaryData::getString (files::lingTools), ProjectInfo::projectName, ProjectInfo::versionString };
 
     /** @brief One ToolClient for each manifest, keyed by the full path name of the manifest. */
-    jam::HashMap<juce::String, std::unique_ptr<ToolClient>> clients;
+    jam::HashMap<jam::String, std::unique_ptr<ToolClient>> clients;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ToolRelay)
 };

@@ -25,14 +25,14 @@ namespace map
 {
 /*_____________________________________________________________________________*/
 
-extern const jam::HashMap<juce::String, juce::String> banner;
+extern const jam::HashMap<jam::String, jam::String> banner;
 
 //==============================================================================
 
 /** @brief The tree whose Id::isIndexed each operation waits for: the file row or the files child. */
-struct Readiness : public jam::HashMap<juce::Identifier, juce::Identifier>
+struct Readiness : public jam::HashMap<jam::Identifier, jam::Identifier>
 {
-    Readiness() : jam::HashMap<juce::Identifier, juce::Identifier> {
+    Readiness() : jam::HashMap<jam::Identifier, jam::Identifier> {
     { Id::documentSymbol,       Id::file },
     { Id::hover,                Id::file },
     { Id::inlayHint,            Id::file },
@@ -59,14 +59,20 @@ struct Readiness : public jam::HashMap<juce::Identifier, juce::Identifier>
     { Id::rename,               Id::files },
     { Id::impact,               Id::files },
     } {}
+
+    static const Readiness* getInstance() noexcept
+    {
+        static const Readiness instance;
+        return &instance;
+    }
 };
 
 //==============================================================================
 
 /** @brief The argument shape of each operation: a position, a file, or a query. */
-struct Parameters : public jam::HashMap<juce::Identifier, juce::Identifier>
+struct Parameters : public jam::HashMap<jam::Identifier, jam::Identifier>
 {
-    Parameters() : jam::HashMap<juce::Identifier, juce::Identifier> {
+    Parameters() : jam::HashMap<jam::Identifier, jam::Identifier> {
     { Id::goToDefinition,       Id::position },
     { Id::findReferences,       Id::position },
     { Id::hover,                Id::position },
@@ -93,14 +99,20 @@ struct Parameters : public jam::HashMap<juce::Identifier, juce::Identifier>
     { Id::setBuffer,            Id::file },
     { Id::removeBuffer,         Id::file },
     } {}
+
+    static const Parameters* getInstance() noexcept
+    {
+        static const Parameters instance;
+        return &instance;
+    }
 };
 
 //==============================================================================
 
 /** @brief The ling operation that answers each LSP request method. */
-struct Operations : public jam::HashMap<juce::String, juce::Identifier>
+struct Operations : public jam::HashMap<jam::String, jam::Identifier>
 {
-    Operations() : jam::HashMap<juce::String, juce::Identifier> {
+    Operations() : jam::HashMap<jam::String, jam::Identifier> {
     { "textDocument/definition",           Id::goToDefinition },
     { "textDocument/references",           Id::findReferences },
     { "textDocument/hover",                Id::hover },
@@ -123,14 +135,20 @@ struct Operations : public jam::HashMap<juce::String, juce::Identifier>
     { "textDocument/codeAction",           Id::codeAction },
     { "textDocument/switchSourceHeader",   Id::switchSourceHeader },
     } {}
+
+    static const Operations* getInstance() noexcept
+    {
+        static const Operations instance;
+        return &instance;
+    }
 };
 
 //==============================================================================
 
 /** @brief The extension and the name of each built-in language. */
-struct Languages : public jam::HashMap<juce::String, juce::String>
+struct Languages : public jam::HashMap<jam::String, jam::String>
 {
-    Languages() : jam::HashMap<juce::String, juce::String> {
+    Languages() : jam::HashMap<jam::String, jam::String> {
     { "md",   "markdown" },
     { "mmd",  "mermaid" },
     { "json", "json" },
@@ -138,14 +156,20 @@ struct Languages : public jam::HashMap<juce::String, juce::String>
     { "xml",  "xml" },
     { "html", "html" },
     } {}
+
+    static const Languages* getInstance() noexcept
+    {
+        static const Languages instance;
+        return &instance;
+    }
 };
 
 //==============================================================================
 
 /** @brief The role and the symbol type of each markdown element that holds a name. A heading declares its text. A link refers to its destination. */
-struct MarkdownElements : public jam::HashMap<juce::Identifier, jam::Union<uint8_t, uint8_t>>
+struct MarkdownElements : public jam::HashMap<jam::Identifier, jam::Union<uint8_t, uint8_t>>
 {
-    MarkdownElements() : jam::HashMap<juce::Identifier, jam::Union<uint8_t, uint8_t>> {
+    MarkdownElements() : jam::HashMap<jam::Identifier, jam::Union<uint8_t, uint8_t>> {
     { map::HeadingTag::getInstance()->get (map::HeadingTag::h1), jam::Union<uint8_t, uint8_t>::pack (jam::LanguageRole::declaration, lsp::SymbolType::String) },
     { map::HeadingTag::getInstance()->get (map::HeadingTag::h2), jam::Union<uint8_t, uint8_t>::pack (jam::LanguageRole::declaration, lsp::SymbolType::String) },
     { map::HeadingTag::getInstance()->get (map::HeadingTag::h3), jam::Union<uint8_t, uint8_t>::pack (jam::LanguageRole::declaration, lsp::SymbolType::String) },
@@ -154,27 +178,45 @@ struct MarkdownElements : public jam::HashMap<juce::Identifier, jam::Union<uint8
     { map::HeadingTag::getInstance()->get (map::HeadingTag::h6), jam::Union<uint8_t, uint8_t>::pack (jam::LanguageRole::declaration, lsp::SymbolType::String) },
     { Id::a,                                                     jam::Union<uint8_t, uint8_t>::pack (jam::LanguageRole::reference, lsp::SymbolType::String) },
     } {}
+
+    static const MarkdownElements* getInstance() noexcept
+    {
+        static const MarkdownElements instance;
+        return &instance;
+    }
 };
 
 //==============================================================================
 
 /** @brief The role and the symbol type of each mermaid element that holds a name. A node declares its id. An edge refers to the ids of its two ends. */
-struct MermaidElements : public jam::HashMap<juce::Identifier, jam::Union<uint8_t, uint8_t>>
+struct MermaidElements : public jam::HashMap<jam::Identifier, jam::Union<uint8_t, uint8_t>>
 {
-    MermaidElements() : jam::HashMap<juce::Identifier, jam::Union<uint8_t, uint8_t>> {
+    MermaidElements() : jam::HashMap<jam::Identifier, jam::Union<uint8_t, uint8_t>> {
     { Id::node, jam::Union<uint8_t, uint8_t>::pack (jam::LanguageRole::declaration, lsp::SymbolType::Object) },
     { Id::edge, jam::Union<uint8_t, uint8_t>::pack (jam::LanguageRole::reference, lsp::SymbolType::Object) },
     } {}
+
+    static const MermaidElements* getInstance() noexcept
+    {
+        static const MermaidElements instance;
+        return &instance;
+    }
 };
 
 //==============================================================================
 
 /** @brief The role and the symbol type of each json element that holds a name. A key declares its text. */
-struct JsonElements : public jam::HashMap<juce::Identifier, jam::Union<uint8_t, uint8_t>>
+struct JsonElements : public jam::HashMap<jam::Identifier, jam::Union<uint8_t, uint8_t>>
 {
-    JsonElements() : jam::HashMap<juce::Identifier, jam::Union<uint8_t, uint8_t>> {
+    JsonElements() : jam::HashMap<jam::Identifier, jam::Union<uint8_t, uint8_t>> {
     { Id::key, jam::Union<uint8_t, uint8_t>::pack (jam::LanguageRole::declaration, lsp::SymbolType::Key) },
     } {}
+
+    static const JsonElements* getInstance() noexcept
+    {
+        static const JsonElements instance;
+        return &instance;
+    }
 };
 
 //==============================================================================
@@ -185,6 +227,12 @@ struct CssElements : public jam::HashMap<int, jam::Union<uint8_t, uint8_t>>
     CssElements() : jam::HashMap<int, jam::Union<uint8_t, uint8_t>> {
     { 0, jam::Union<uint8_t, uint8_t>::pack (jam::LanguageRole::declaration, lsp::SymbolType::Class) },
     } {}
+
+    static const CssElements* getInstance() noexcept
+    {
+        static const CssElements instance;
+        return &instance;
+    }
 };
 
 //==============================================================================
@@ -196,6 +244,12 @@ struct XmlElements : public jam::HashMap<int, jam::Union<uint8_t, uint8_t>>
     { 0, jam::Union<uint8_t, uint8_t>::pack (jam::LanguageRole::declaration, lsp::SymbolType::Object) },
     { 1, jam::Union<uint8_t, uint8_t>::pack (jam::LanguageRole::declaration, lsp::SymbolType::Constant) },
     } {}
+
+    static const XmlElements* getInstance() noexcept
+    {
+        static const XmlElements instance;
+        return &instance;
+    }
 };
 
 //==============================================================================
@@ -208,6 +262,12 @@ struct HtmlElements : public jam::HashMap<int, jam::Union<uint8_t, uint8_t>>
     { 1, jam::Union<uint8_t, uint8_t>::pack (jam::LanguageRole::declaration, lsp::SymbolType::Constant) },
     { 2, jam::Union<uint8_t, uint8_t>::pack (jam::LanguageRole::reference, lsp::SymbolType::String) },
     } {}
+
+    static const HtmlElements* getInstance() noexcept
+    {
+        static const HtmlElements instance;
+        return &instance;
+    }
 };
 
 /**______________________________END OF NAMESPACE______________________________*/

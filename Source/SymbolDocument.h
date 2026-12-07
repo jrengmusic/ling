@@ -411,8 +411,8 @@ public:
 
         jam::Array<FileBuilder> files;
         jam::Array<int64_t> typeSymbols;
-        std::string stringPool;
-        jam::HashMap<std::string, int> pathIndices;
+        jam::String stringPool;
+        jam::HashMap<jam::String, int> pathIndices;
     };
 
     /**

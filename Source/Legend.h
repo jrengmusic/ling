@@ -28,7 +28,7 @@ public:
      * @param name  Semantic token type name registered in getTypes().
      * @return Zero-based index in getTypes().
      */
-    static int getTypeIndex (juce::StringRef name);
+    static int getTypeIndex (std::string_view name);
 
     /**
      * @brief Returns the bitmask (`1 << index`) for modifier @p name, asserting that it exists.
@@ -36,7 +36,7 @@ public:
      * @param name  Semantic token modifier name registered in getModifiers().
      * @return Single-bit integer mask for @p name.
      */
-    static int getModifierBit (juce::StringRef name);
+    static int getModifierBit (std::string_view name);
 
 private:
     /**

@@ -18,7 +18,7 @@ public:
      * @param path  Canonical source file path.
      * @return Pair of parsed jam::Document and its built SymbolDocument.
      */
-    std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> parse (std::string_view text, const juce::String& path) const override;
+    std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> parse (std::string_view text, const jam::String& path) const override;
 
     /**
      * @brief Reconstructs a cached HTML jam::Document from @p text and swap bytes @p stored.

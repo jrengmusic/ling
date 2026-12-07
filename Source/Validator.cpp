@@ -1,17 +1,17 @@
 #include "Validator.h"
 
-juce::String Validator::getFlagValue (const juce::String& flags, const juce::String& flagName)
+jam::String Validator::getFlagValue (std::string_view flags, std::string_view flagName)
 {
-    const jam::Strings arguments (jam::ChildProcess::getArguments (jam::Strings::getView (flags)));
+    const jam::Strings arguments (jam::ChildProcess::getArguments (flags));
 
     for (int argumentIndex { 0 }; argumentIndex + 1 < arguments.size(); ++argumentIndex)
-        if (arguments.getView (argumentIndex).compare (jam::Strings::getView (flagName)) == 0)
-            return jam::Strings::fromView (arguments.getView (argumentIndex + 1));
+        if (arguments.getView (argumentIndex).compare (flagName) == 0)
+            return arguments.at (argumentIndex + 1);
 
     return {};
 }
 
-static void addAliasFailures (const jam::MarkdownDocument& manifest, const juce::Identifier& tableId, const juce::Identifier& columnId, jam::Strings& failures)
+static void addAliasFailures (const jam::MarkdownDocument& manifest, const jam::Identifier& tableId, const jam::Identifier& columnId, jam::Strings& failures)
 {
     for (const auto* table : manifest.getTables (tableId))
     {
@@ -19,8 +19,8 @@ static void addAliasFailures (const jam::MarkdownDocument& manifest, const juce:
         {
             const auto cell { manifest.getTableValue (*row, columnId) };
 
-            if (cell.startsWithChar (Chars::at) and manifest.getTableValue (Id::index, Id::symbol, juce::Identifier { cell }).isEmpty())
-                failures.add (jam::MarkdownValidator::getLocation (*table, *row, columnId.toString())
+            if (not cell.isEmpty() and cell.front() == static_cast<char> (Chars::at) and manifest.getTableValue (Id::index, Id::symbol, jam::Identifier { cell }).isEmpty())
+                failures.add (jam::MarkdownValidator::getLocation (*table, *row, jam::Strings::getView (columnId.toString()))
                               + Id::diagnosticSeparator
                               + text::Diagnostics::failIndexAlias
                               + Id::diagnosticSeparator
@@ -29,20 +29,20 @@ static void addAliasFailures (const jam::MarkdownDocument& manifest, const juce:
     }
 }
 
-static void addColumnFailures (const jam::MarkdownDocument& manifest, const juce::Identifier& tableId, const juce::Identifier& columnId, jam::Strings& failures)
+static void addColumnFailures (const jam::MarkdownDocument& manifest, const jam::Identifier& tableId, const jam::Identifier& columnId, jam::Strings& failures)
 {
     for (const auto* table : manifest.getTables (tableId))
     {
         if (const auto* headerRow { manifest.getTableRow (*table, Id::headerRow) }; headerRow != nullptr)
         {
             if (manifest.getTableCell (*headerRow, columnId) == nullptr)
-                failures.add (jam::MarkdownValidator::getLocation (*table, *headerRow, tableId.toString())
+                failures.add (jam::MarkdownValidator::getLocation (*table, *headerRow, jam::Strings::getView (tableId.toString()))
                               + Id::diagnosticSeparator
                               + text::Diagnostics::failPatternColumn);
             else
                 for (const auto* row : manifest.getTableRows (*table))
                     if (manifest.getTableValue (*row, columnId).isEmpty())
-                        failures.add (jam::MarkdownValidator::getLocation (*table, *row, columnId.toString())
+                        failures.add (jam::MarkdownValidator::getLocation (*table, *row, jam::Strings::getView (columnId.toString()))
                                       + Id::diagnosticSeparator
                                       + text::Diagnostics::failPatternEmpty);
         }
@@ -57,7 +57,7 @@ static void addToolchainRowFailures (const jam::MarkdownDocument& manifest, cons
         const auto flag { manifest.getTableValue (*row, Id::flag) };
 
         if (command.compare (files::ninjaCommand) == 0 and Validator::getFlagValue (flag, files::flagDependencyDirectory).isEmpty())
-            failures.add (jam::MarkdownValidator::getLocation (table, *row, Id::flag.toString())
+            failures.add (jam::MarkdownValidator::getLocation (table, *row, jam::Strings::getView (Id::flag.toString()))
                           + Id::diagnosticSeparator
                           + text::Diagnostics::failToolchainFlag);
     }
@@ -71,7 +71,7 @@ static void addToolchainFailures (const jam::MarkdownDocument& manifest, jam::St
         {
             if (manifest.getTableCell (*headerRow, Id::command) == nullptr
                 or manifest.getTableCell (*headerRow, Id::flag) == nullptr)
-                failures.add (jam::MarkdownValidator::getLocation (*table, *headerRow, Id::toolchain.toString())
+                failures.add (jam::MarkdownValidator::getLocation (*table, *headerRow, jam::Strings::getView (Id::toolchain.toString()))
                               + Id::diagnosticSeparator
                               + text::Diagnostics::failToolchainColumn);
             else
@@ -80,7 +80,7 @@ static void addToolchainFailures (const jam::MarkdownDocument& manifest, jam::St
     }
 }
 
-static bool hasSelectedLane (const jam::MarkdownDocument& manifest, const juce::String& selectedLane)
+static bool hasSelectedLane (const jam::MarkdownDocument& manifest, std::string_view selectedLane)
 {
     for (const auto* table : manifest.getTables (Id::toolchain))
         for (const auto* row : manifest.getTableRows (*table))
@@ -95,25 +95,25 @@ static juce::Result isValidRowBuild (const jam::MarkdownDocument& manifest, cons
     const auto command { manifest.getTableValue (row, Id::command) };
     const auto flag { manifest.getTableValue (row, Id::flag) };
 
-    if (command.compare (Id::cmake.toString()) == 0)
+    if (command.compare (jam::Strings::getView (Id::cmake.toString())) == 0)
     {
         if (const auto directoryFlag { Validator::getFlagValue (flag, files::flagBuildDirectory) }; directoryFlag.isNotEmpty())
         {
-            const auto compilerManifest { project.getChildFile (directoryFlag).getChildFile (files::compilerManifest) };
+            const auto compilerManifest { project.getChildFile (directoryFlag.toJuceString()).getChildFile (files::compilerManifest.toString().toJuceString()) };
 
             if (not compilerManifest.existsAsFile())
                 return juce::Result::fail (text::Diagnostics::failNoBuild);
 
-            const auto text { compilerManifest.loadFileAsString() };
+            const jam::String text { compilerManifest.loadFileAsString() };
 
-            if (jam::JsonDocument::read (jam::Strings::getView (text)) == nullptr)
+            if (jam::JsonDocument::read (text) == nullptr)
                 return juce::Result::fail (text::Diagnostics::failBuildManifestInvalid);
         }
     }
     else if (command.compare (files::ninjaCommand) == 0)
     {
         if (const auto directoryFlag { Validator::getFlagValue (flag, files::flagDependencyDirectory) }; directoryFlag.isNotEmpty())
-            if (not project.getChildFile (directoryFlag).getChildFile (files::dependencyRecord).existsAsFile())
+            if (not project.getChildFile (directoryFlag.toJuceString()).getChildFile (files::dependencyRecord.toString().toJuceString()).existsAsFile())
                 return juce::Result::fail (text::Diagnostics::failNoBuild);
     }
 
@@ -124,8 +124,8 @@ void Validator::addRules (Rules& rules)
 {
     jam::MarkdownValidator::addRules (rules);
 
-    rules.add (Id::index.toString(),
-        [] (const juce::String&, const jam::Document& document) -> juce::Result
+    rules.add (Id::index,
+        [] (const jam::String&, const jam::Document& document) -> juce::Result
         {
             const auto& manifest { static_cast<const jam::MarkdownDocument&> (document) };
             jam::Strings failures;
@@ -138,8 +138,8 @@ void Validator::addRules (Rules& rules)
             return getFailures (failures);
         });
 
-    rules.add (Id::sourceGlob.toString(),
-        [] (const juce::String&, const jam::Document& document) -> juce::Result
+    rules.add (Id::sourceGlob,
+        [] (const jam::String&, const jam::Document& document) -> juce::Result
         {
             const auto& manifest { static_cast<const jam::MarkdownDocument&> (document) };
             jam::Strings failures;
@@ -152,8 +152,8 @@ void Validator::addRules (Rules& rules)
             return getFailures (failures);
         });
 
-    rules.add (Id::toolchain.toString(),
-        [] (const juce::String&, const jam::Document& document) -> juce::Result
+    rules.add (Id::toolchain,
+        [] (const jam::String&, const jam::Document& document) -> juce::Result
         {
             const auto& manifest { static_cast<const jam::MarkdownDocument&> (document) };
             jam::Strings failures;
@@ -162,10 +162,10 @@ void Validator::addRules (Rules& rules)
             return getFailures (failures);
         });
 
-    rules.add (Id::daemon.toString(),
-        [] (const juce::String&, const jam::Document& document) -> juce::Result
+    rules.add (Id::daemon,
+        [] (const jam::String&, const jam::Document& document) -> juce::Result
         {
-            static const std::array<std::pair<juce::Identifier, const char*>, 3> positiveRows { { { Id::timeout, text::Diagnostics::failDaemonTimeout },
+            static const std::array<std::pair<jam::Identifier, const char*>, 3> positiveRows { { { Id::timeout, text::Diagnostics::failDaemonTimeout },
                                                                                                     { Id::threads, text::Diagnostics::failDaemonThreads },
                                                                                                     { Id::coalesce, text::Diagnostics::failDaemonCoalesce } } };
             const auto& manifest { static_cast<const jam::MarkdownDocument&> (document) };
@@ -179,8 +179,8 @@ void Validator::addRules (Rules& rules)
                     {
                         const auto value { manifest.getTableValue (*row, Id::value) };
 
-                        if (juce::String (value.getIntValue()).compare (value) != 0 or value.getIntValue() <= 0)
-                            failures.add (getLocation (*table, *row, Id::value.toString())
+                        if (jam::String { value.getIntValue() }.compare (value) != 0 or value.getIntValue() <= 0)
+                            failures.add (getLocation (*table, *row, jam::Strings::getView (Id::value.toString()))
                                           + Id::diagnosticSeparator
                                           + diagnostic);
                     }
@@ -205,10 +205,10 @@ const Validator::Rules& Validator::getRules() const
     return rules;
 }
 
-juce::Result Validator::isValidBuild (const jam::MarkdownDocument& manifest, const juce::File& project, const juce::String& toolchainArgument, const juce::String& selectedLane)
+juce::Result Validator::isValidBuild (const jam::MarkdownDocument& manifest, const juce::File& project, std::string_view toolchainArgument, std::string_view selectedLane)
 {
-    if (toolchainArgument.isNotEmpty() and not hasSelectedLane (manifest, selectedLane))
-        return juce::Result::fail (toolchainArgument + Id::diagnosticSeparator + text::Diagnostics::failToolchainArgument);
+    if (not toolchainArgument.empty() and not hasSelectedLane (manifest, selectedLane))
+        return juce::Result::fail ((jam::String { toolchainArgument } + Id::diagnosticSeparator + text::Diagnostics::failToolchainArgument).toJuceString());
 
     for (const auto* table : manifest.getTables (Id::toolchain))
     {

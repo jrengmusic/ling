@@ -17,7 +17,7 @@ public:
      * @param newToolchainArgument  The toolchain argument, or empty when none is given.
      * @param newRequest            Serialized Id::request ValueTree bytes moved into the client.
      */
-    Operation (LINGModel& newModel, const juce::File& newManifestFile, const juce::String& newToolchainArgument, juce::MemoryBlock&& newRequest);
+    Operation (LINGModel& newModel, const juce::File& newManifestFile, std::string_view newToolchainArgument, juce::MemoryBlock&& newRequest);
 
     /** @brief Removes the listener from state and disconnects from the daemon socket. */
     ~Operation() override;

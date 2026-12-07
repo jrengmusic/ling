@@ -33,7 +33,7 @@ public:
      *
      * @param text  Diagnostic or status message text.
      */
-    void setMessage (const juce::String& text);
+    void setMessage (std::string_view text);
 
     /** @brief Default idle daemon timeout in milliseconds when the manifest sets none or fails validation. */
     static constexpr int defaultTimeoutMs { 60000 };
@@ -59,7 +59,7 @@ public:
      * @param toolchainArgument  Toolchain argument, or empty when none is given.
      * @return Hexadecimal project identifier string.
      */
-    static std::string getProjectName (const juce::File& manifest, std::string_view toolchainArgument);
+    static jam::String getProjectName (const juce::File& manifest, std::string_view toolchainArgument);
 
     /**
      * @brief Returns the Wyhash hex digest of the current executable binary.
@@ -69,7 +69,7 @@ public:
      *
      * @return Hexadecimal daemon identifier string.
      */
-    static std::string getDaemonName();
+    static jam::String getDaemonName();
 
     /**
      * @brief Returns the base LING cache folder.
@@ -140,7 +140,7 @@ public:
      * @param fileName  The file name to find.
      * @return The file found, or an empty juce::File when no folder up to the root holds it.
      */
-    static juce::File getManifestFile (const juce::File& folder, const juce::String& fileName);
+    static juce::File getManifestFile (const juce::File& folder, std::string_view fileName);
 
     /**
      * @brief Returns the patched JUCE cache directory keyed by SHA-256 of @p version and @p patchFiles.
@@ -165,7 +165,7 @@ public:
      * @param extension  Swap file extension (such as files::lingSwap or files::lingSymbols).
      * @return Swap file path inside the matching root's swap tree or hashed under the project cache.
      */
-    juce::File getSwapFile (const juce::File& file, juce::StringRef extension) const;
+    juce::File getSwapFile (const juce::File& file, std::string_view extension) const;
 
     /**
      * @brief Returns the swap file path for @p file with @p extension and creates its parent directory.
@@ -177,7 +177,7 @@ public:
      * @param extension  Swap file extension (such as files::lingSwap or files::lingSymbols).
      * @return Swap file path whose parent directory exists on disk.
      */
-    juce::File getOrCreateSwapFile (const juce::File& file, juce::StringRef extension) const;
+    juce::File getOrCreateSwapFile (const juce::File& file, std::string_view extension) const;
 
     /**
      * @brief Tells whether @p file equals or lies beneath any directory in @p roots.

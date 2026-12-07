@@ -64,7 +64,7 @@ private:
          * @param manifestPathToUse       The path of the manifest.
          * @param toolchainArgumentToUse  The toolchain argument.
          */
-        ManifestJob (Manifest& ownerToUse, const juce::String& manifestPathToUse, const juce::String& toolchainArgumentToUse);
+        ManifestJob (Manifest& ownerToUse, std::string_view manifestPathToUse, std::string_view toolchainArgumentToUse);
 
         /**
          * @brief Parses, validates, and reads the manifest. Runs on a pool thread.
@@ -74,8 +74,8 @@ private:
         JobStatus runJob() override;
 
         Manifest& owner;///< The manifest that owns the reading. The job signals it when it ends.
-        juce::String manifestPath;///< The path of the manifest, copied from the model on the calling thread.
-        juce::String toolchainArgument;///< The toolchain argument, copied from the model on the calling thread.
+        jam::String manifestPath;///< The path of the manifest, copied from the model on the calling thread.
+        jam::String toolchainArgument;///< The toolchain argument, copied from the model on the calling thread.
         juce::ValueTree toolchain;///< The toolchain child that the job builds. It holds the message property when validation fails.
         juce::ValueTree roots;///< The roots child that the job builds.
         int timeout { 0 };///< The timeout in milliseconds, from the daemon table, or the default timeout.
@@ -112,7 +112,7 @@ private:
      * @param defaultValue  Fallback integer returned when no daemon table contains @p rowId.
      * @return The configured integer value, or @p defaultValue.
      */
-    static int getDaemonValue (const jam::MarkdownDocument& manifest, const juce::Identifier& rowId, int defaultValue);
+    static int getDaemonValue (const jam::MarkdownDocument& manifest, const jam::Identifier& rowId, int defaultValue);
 
     /**
      * @brief Builds the roots child holding the project root and any user-module and patched-JUCE roots.
@@ -136,7 +136,7 @@ private:
      * @param manifestFile       Manifest file used to resolve build and pattern-row directories.
      * @return An Id::toolchain ValueTree containing matching command rows, pattern rows, and Id::buildFiles.
      */
-    static juce::ValueTree getToolchain (const jam::MarkdownDocument& manifest, const juce::String& toolchainArgument, const juce::File& manifestFile);
+    static juce::ValueTree getToolchain (const jam::MarkdownDocument& manifest, std::string_view toolchainArgument, const juce::File& manifestFile);
 
     /**
      * @brief Appends sourceGlob, layoutGlob, and binary pattern rows from @p manifest onto @p toolchain.

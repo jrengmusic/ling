@@ -1,6 +1,6 @@
 #include "MermaidLanguage.h"
 
-std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> MermaidLanguage::parse (std::string_view text, const juce::String& path) const
+std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> MermaidLanguage::parse (std::string_view text, const jam::String& path) const
 {
     return getParsed (jam::MermaidDiagram::parse (text), path);
 }

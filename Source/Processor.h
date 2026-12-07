@@ -30,7 +30,7 @@ public:
      * Each entry takes the request row, reads its arguments, and writes its
      * result. The key is the command word of the request.
      */
-    using Events = jam::Function::Map<juce::Identifier, jam::Function::pointerCapacity, void (juce::ValueTree&)>;
+    using Events = jam::Function::Map<jam::Identifier, jam::Function::pointerCapacity, void (juce::ValueTree&)>;
 
     /**
      * @brief Registers the processor as a listener of @p newModel, populates event tables, and registers languages.
@@ -115,7 +115,7 @@ private:
      * @param path  Full file path to look up.
      * @return The owning unit row, or an invalid ValueTree when @p path has no unit.
      */
-    juce::ValueTree getUnit (const juce::String& path) const;
+    juce::ValueTree getUnit (std::string_view path) const;
 
     /**
      * @brief Packs the Id::arguments array of @p unit into a null-delimited byte buffer.
@@ -201,7 +201,7 @@ private:
      * @param command  Request command identifier.
      * @return @c true for strict-lane commands, @c false for fast-lane syntactic commands.
      */
-    static bool isStrictCommand (const juce::Identifier& command);
+    static bool isStrictCommand (const jam::Identifier& command);
 
     /**
      * @brief Returns the readiness scope of the command of @p request.
@@ -212,7 +212,7 @@ private:
      * @param request  The request row whose command and file give the scope.
      * @return The scope identifier.
      */
-    juce::Identifier getScope (const juce::ValueTree& request) const;
+    jam::Identifier getScope (const juce::ValueTree& request) const;
 
     /**
      * @brief Returns the unit rows that @p request waits for.
@@ -242,7 +242,7 @@ private:
      * @param rows  The row indices to report.
      * @return The joined text.
      */
-    juce::String getMessage (const jam::Array<int>& rows) const;
+    jam::String getMessage (const jam::Array<int>& rows) const;
 
     /**
      * @brief Returns the failure text for @p request from failed unit rows or from a unit-list message on Id::files.
@@ -250,7 +250,7 @@ private:
      * @param request  The request row to check.
      * @return The joined failure text, or empty when no failure applies to @p request.
      */
-    juce::String getRequestError (const juce::ValueTree& request) const;
+    jam::String getRequestError (const juce::ValueTree& request) const;
 
     /**
      * @brief Marks the target unit requested and moves its blocking parse and index jobs to the front of @c pool.
@@ -378,7 +378,7 @@ private:
          * @param familyToUse        Language family identifier.
          * @param bufferToUse        Optional unsaved editor text overriding disk contents.
          */
-        ParseJob (Processor& ownerToUse, int rowIndexToUse, const juce::String& pathToUse, const juce::File& swapFileToUse, std::shared_ptr<const Language> languageToUse, juce::int64 languageHashToUse, int familyToUse, std::optional<juce::String> bufferToUse);
+        ParseJob (Processor& ownerToUse, int rowIndexToUse, std::string_view pathToUse, const juce::File& swapFileToUse, std::shared_ptr<const Language> languageToUse, juce::int64 languageHashToUse, int familyToUse, std::optional<jam::String> bufferToUse);
 
         /**
          * @brief Loads from swap or parses the source, catches boundary exceptions, and signals the processor.
@@ -389,14 +389,14 @@ private:
 
         Processor& owner;///< Processor notified via triggerAsyncUpdate() on completion.
         int rowIndex { 0 };///< Index of the file row in the files child.
-        juce::String path;///< Path of the file copied on the calling thread.
+        jam::String path;///< Path of the file copied on the calling thread.
         juce::File swapFile;///< Syntax swap file read or updated when no buffer override is present.
         std::shared_ptr<const Language> language;///< Language instance kept alive for the job's duration.
         juce::int64 languageHash { 0 };///< Language hash required for swap cache hits.
         int family { 0 };///< Language family identifier stored on swap documents.
         /** @brief Wyhash digest of the parsed source bytes, or zero on failure. */
         juce::int64 sourceHash { 0 };
-        std::optional<juce::String> buffer;///< Unsaved buffer text overriding disk contents when present.
+        std::optional<jam::String> buffer;///< Unsaved buffer text overriding disk contents when present.
         std::unique_ptr<jam::Document> document;///< Parsed syntax document moved into @c index on the message thread.
         std::unique_ptr<SymbolDocument> symbols;///< Optional SymbolDocument produced directly by built-in languages.
         juce::Result result { juce::Result::ok() };///< Validation, parse, or exception error result.
@@ -430,7 +430,7 @@ private:
          * @param bufferTextsToUse     Open editor buffer contents aligned with @p bufferPathsToUse.
          * @param unitOwnersToUse      Shared file-to-unit ownership and roots snapshot.
          */
-        IndexJob (Processor& ownerToUse, int rowIndexToUse, const juce::String& pathToUse, const juce::String& directoryToUse, jam::Array<char> argumentsToUse, juce::int64 hashToUse, const juce::File& symbolSwapFileToUse, juce::int64 languageHashToUse, std::shared_ptr<const Language> languageToUse, int familyToUse, juce::StringArray bufferPathsToUse, juce::StringArray bufferTextsToUse, std::shared_ptr<const Index::UnitOwners> unitOwnersToUse);
+        IndexJob (Processor& ownerToUse, int rowIndexToUse, std::string_view pathToUse, std::string_view directoryToUse, jam::Array<char> argumentsToUse, juce::int64 hashToUse, const juce::File& symbolSwapFileToUse, juce::int64 languageHashToUse, std::shared_ptr<const Language> languageToUse, int familyToUse, jam::Strings bufferPathsToUse, jam::Strings bufferTextsToUse, std::shared_ptr<const Index::UnitOwners> unitOwnersToUse);
 
         /**
          * @brief Opens the symbol swap cache or runs addSymbols(), catching std::exception at the thread boundary.
@@ -583,16 +583,16 @@ private:
 
         Processor& owner;///< Processor notified via triggerAsyncUpdate() on completion.
         int rowIndex { 0 };///< Index of the unit row in the files child.
-        juce::String path;///< Source file path of the unit.
-        juce::String directory;///< Working directory of the compile command.
+        jam::String path;///< Source file path of the unit.
+        jam::String directory;///< Working directory of the compile command.
         jam::Array<char> arguments;///< Null-delimited compile arguments.
         juce::int64 hash { 0 };///< Unit content hash key for symbol swap validation.
         juce::File symbolSwapFile;///< Binary SymbolDocument swap file path.
         juce::int64 languageHash { 0 };///< Language hash required for swap cache hits.
         std::shared_ptr<const Language> language;///< Language instance kept alive for the job's duration.
         int family { 0 };///< Language family identifier stored in the SymbolDocument header.
-        juce::StringArray bufferPaths;///< Paths of open editor buffers passed to the indexer.
-        juce::StringArray bufferTexts;///< Text contents of open editor buffers aligned with @c bufferPaths.
+        jam::Strings bufferPaths;///< Paths of open editor buffers passed to the indexer.
+        jam::Strings bufferTexts;///< Text contents of open editor buffers aligned with @c bufferPaths.
         /** @brief Shared unit ownership and project roots snapshot queried by isForeign(). */
         std::shared_ptr<const Index::UnitOwners> unitOwners;
         SymbolDocument::Builder builder;///< Accumulator populated by static indexer callbacks.
@@ -628,7 +628,7 @@ private:
          * @param buildFilesToUse      Lane build file paths watched for manifest reload.
          * @param messagesToUse        Initial validation messages carried from the toolchain.
          */
-        UnitsJob (Processor& ownerToUse, jam::Array<char> argumentsToUse, jam::Array<int> argumentCountsToUse, const juce::String& directoryToUse, const juce::String& cacheDirectoryToUse, jam::HashMap<int, std::shared_ptr<const Language>> languagesToUse, jam::HashMap<juce::String, int> familiesToUse, jam::Array<juce::File> rootsToUse, juce::Array<juce::var> buildFilesToUse, jam::Strings messagesToUse);
+        UnitsJob (Processor& ownerToUse, jam::Array<char> argumentsToUse, jam::Array<int> argumentCountsToUse, std::string_view directoryToUse, std::string_view cacheDirectoryToUse, jam::HashMap<int, std::shared_ptr<const Language>> languagesToUse, jam::HashMap<jam::String, int> familiesToUse, jam::Array<juce::File> rootsToUse, juce::Array<juce::var> buildFilesToUse, jam::Strings messagesToUse);
 
         /**
          * @brief Invokes addUnits() for each language, stores buildFiles, catches boundary exceptions, and signals @c owner.
@@ -680,7 +680,7 @@ private:
          * @param family  Language family identifier for newly added rows.
          * @return Zero-based row index in @c files.
          */
-        int getOrCreatePathIndex (const juce::String& path, int family);
+        int getOrCreatePathIndex (std::string_view path, int family);
 
         /**
          * @brief Converts @p filePathCount C-strings in @p filePaths to an array of @c files row indices.
@@ -712,13 +712,13 @@ private:
         Processor& owner;///< Processor notified via triggerAsyncUpdate() on completion.
         jam::Array<char> arguments;///< Null-delimited command arguments across toolchain rows.
         jam::Array<int> argumentCounts;///< Number of arguments per toolchain row.
-        juce::String directory;///< Project root directory.
-        juce::String cacheDirectory;///< Project cache directory.
+        jam::String directory;///< Project root directory.
+        jam::String cacheDirectory;///< Project cache directory.
         jam::HashMap<int, std::shared_ptr<const Language>> languages;///< Snapshot of loaded languages.
-        jam::HashMap<juce::String, int> families;///< Maps file extensions to language family identifiers.
+        jam::HashMap<jam::String, int> families;///< Maps file extensions to language family identifiers.
         /** @brief Project root directories filtering indexed dependencies. */
         jam::Array<juce::File> roots;
-        juce::ValueTree files { jam::Format::toType (Id::files) };///< Discovered files tree applied to @c model on completion.
+        juce::ValueTree files { jam::Identifier::toType (Id::files).toJuceIdentifier() };///< Discovered files tree applied to @c model on completion.
         jam::Strings paths;///< Deduplicated file paths indexed in row order of @c files.
         juce::Array<juce::var> buildFiles;///< Build system files collected via addBuildFile().
         jam::Strings messages;///< Deduplicated unit-list messages collected via addMessage().

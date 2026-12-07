@@ -10,8 +10,8 @@ void Query::setError (juce::ValueTree& request, int code, std::string_view messa
 
         jam::JsonWriter::appendKey (message, lsp::Member::id);
 
-        if (request.hasProperty (Id::id))
-            jam::Format::appendBytes (message, jam::Strings::getView (request[Id::id].toString()));
+        if (request.hasProperty (Id::id.toJuceIdentifier()))
+            jam::String::appendBytes (message, jam::String { request[Id::id.toJuceIdentifier()].toString() });
         else
             jam::JsonWriter::appendNull (message);
 
@@ -19,31 +19,31 @@ void Query::setError (juce::ValueTree& request, int code, std::string_view messa
         jam::JsonWriter::appendObject (message, [code, messageText] (juce::MemoryBlock& members)
         {
             jam::JsonWriter::appendKey (members, lsp::Member::code);
-            jam::Format::appendDecimal (members, code);
+            jam::String::appendDecimal (members, code);
 
             jam::JsonWriter::appendKey (members, lsp::Member::message);
             jam::JsonWriter::appendString (members, messageText, juce::JSON::Encoding::utf8);
         });
     });
 
-    request.setProperty (Id::result, juce::var (std::move (json)), nullptr);
+    request.setProperty (Id::result.toJuceIdentifier(), juce::var (std::move (json)), nullptr);
 }
 
 void Query::setError (juce::ValueTree& request, int code)
 {
-    const auto command { request[Id::command].toString() };
+    const auto command { request[Id::command.toJuceIdentifier()].toString() };
 
     setError (request, code, jam::Strings::getView (command));
 }
 
-juce::Identifier Query::getCommand (const juce::ValueTree& request)
+jam::Identifier Query::getCommand (const juce::ValueTree& request)
 {
-    const auto word { request[Id::command].toString() };
+    const auto word { request[Id::command.toJuceIdentifier()].toString() };
 
-    return word.isNotEmpty() ? juce::Identifier { word } : juce::Identifier {};
+    return word.isNotEmpty() ? jam::Identifier { jam::String { word } } : jam::Identifier {};
 }
 
-juce::Identifier Query::getArgumentShape (const juce::Identifier& operation)
+jam::Identifier Query::getArgumentShape (const jam::Identifier& operation)
 {
     static const map::Parameters parameters;
 
@@ -63,7 +63,7 @@ bool Query::isValidRequest (const juce::ValueTree& request)
     static constexpr int rangeArgumentCount { 5 };
     static constexpr int fileArgumentCount { 1 };
 
-    const auto& arguments { *request[Id::arguments].getArray() };
+    const auto& arguments { *request[Id::arguments.toJuceIdentifier()].getArray() };
     const auto shape { getArgumentShape (getCommand (request)) };
 
     if (shape == Id::position)
@@ -78,10 +78,10 @@ bool Query::isValidRequest (const juce::ValueTree& request)
 
 juce::File Query::getCounterpart (const juce::File& file, const Index& index)
 {
-    const auto fileRows { index.model.state.getChildWithName (jam::Format::toType (Id::files)) };
+    const auto fileRows { index.model.state.getChildWithName (jam::Identifier::toType (Id::files).toJuceIdentifier()) };
     juce::ValueTree fileRow;
 
-    if (const auto entry { index.pathRows.find (file.getFullPathName()) }; entry != index.pathRows.end())
+    if (const auto entry { index.pathRows.find (jam::String { file.getFullPathName() }) }; entry != index.pathRows.end())
     {
         const auto& [rowPath, rowIndex] { *entry };
 
@@ -90,28 +90,28 @@ juce::File Query::getCounterpart (const juce::File& file, const Index& index)
 
     if (fileRow.isValid())
     {
-        if (const auto entry { index.languages.find (static_cast<int> (fileRow[Id::family])) }; entry != index.languages.end())
+        if (const auto entry { index.languages.find (static_cast<int> (fileRow[Id::family.toJuceIdentifier()])) }; entry != index.languages.end())
         {
             const auto& [languageFamily, language] { *entry };
-            const auto extensions { language->getCounterparts (file.getFileExtension().substring (1)) };
+            const auto extensions { language->getCounterparts (jam::String { file.getFileExtension().substring (1) }) };
 
-            for (const auto& extension : extensions)
+            for (const auto extension : extensions)
             {
-                const auto sameFolderCandidate { file.withFileExtension (extension) };
+                const auto sameFolderCandidate { file.withFileExtension (extension.toJuceString()) };
 
-                if (index.paths.indexOf (sameFolderCandidate.getFullPathName(), false, 0) >= 0)
+                if (index.paths.indexOf (jam::String { sameFolderCandidate.getFullPathName() }, false, 0) >= 0)
                     return sameFolderCandidate;
             }
 
-            if (const auto stemEntry { index.stemRows.find (file.getFileNameWithoutExtension()) }; stemEntry != index.stemRows.end())
+            if (const auto stemEntry { index.stemRows.find (jam::String { file.getFileNameWithoutExtension() }) }; stemEntry != index.stemRows.end())
             {
                 const auto& [stem, stemRowIndices] { *stemEntry };
 
                 for (const auto rowIndex : stemRowIndices)
                 {
-                    const juce::File candidate { fileRows.getChild (rowIndex)[Id::path].toString() };
+                    const juce::File candidate { fileRows.getChild (rowIndex)[Id::path.toJuceIdentifier()].toString() };
 
-                    if (extensions.contains (candidate.getFileExtension().substring (1), false))
+                    if (extensions.contains (jam::String { candidate.getFileExtension().substring (1) }, false))
                         return candidate;
                 }
             }
@@ -123,12 +123,12 @@ juce::File Query::getCounterpart (const juce::File& file, const Index& index)
 
 juce::File Query::getFile (const juce::ValueTree& request)
 {
-    return juce::File { request[Id::directory].toString() }.getChildFile ((*request[Id::arguments].getArray())[fileIndex].toString());
+    return juce::File { request[Id::directory.toJuceIdentifier()].toString() }.getChildFile ((*request[Id::arguments.toJuceIdentifier()].getArray())[fileIndex].toString());
 }
 
 int Query::getPathIndex (const juce::ValueTree& request, const Index& index) const
 {
-    return index.paths.indexOf (getFile (request).getFullPathName(), false, 0);
+    return index.paths.indexOf (jam::Strings::getView (getFile (request).getFullPathName()), false, 0);
 }
 
 int Query::getLastTokenIndex (const jam::Document::Element& element)
@@ -151,10 +151,10 @@ void Query::appendPosition (juce::MemoryBlock& json, int line, int character)
     jam::JsonWriter::appendObject (json, [line, character] (juce::MemoryBlock& members)
     {
         jam::JsonWriter::appendKey (members, lsp::Member::line);
-        jam::Format::appendDecimal (members, line);
+        jam::String::appendDecimal (members, line);
 
         jam::JsonWriter::appendKey (members, lsp::Member::character);
-        jam::Format::appendDecimal (members, character);
+        jam::String::appendDecimal (members, character);
     });
 }
 
@@ -180,37 +180,37 @@ void Query::appendUri (juce::MemoryBlock& json, const juce::File& file)
     jam::JsonWriter::appendString (json, jam::Strings::getView (juce::URL (file).toString (false)));
 }
 
-void Query::appendLocation (juce::MemoryBlock& json, const juce::String& path, const jam::Document& document, const jam::Document::Token& token, std::string_view encoding)
+void Query::appendLocation (juce::MemoryBlock& json, std::string_view path, const jam::Document& document, const jam::Document::Token& token, std::string_view encoding)
 {
-    jam::JsonWriter::appendObject (json, [&path, &document, &token, encoding] (juce::MemoryBlock& members)
+    jam::JsonWriter::appendObject (json, [path, &document, &token, encoding] (juce::MemoryBlock& members)
     {
         jam::JsonWriter::appendKey (members, lsp::Member::uri);
-        appendUri (members, juce::File (path));
+        appendUri (members, juce::File (jam::String { path }.toJuceString()));
 
         jam::JsonWriter::appendKey (members, lsp::Member::range);
         appendRange (members, document, token.span.getStart(), token.span.getEnd(), encoding);
     });
 }
 
-void Query::appendNameLocation (juce::MemoryBlock& json, const juce::String& path, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, std::string_view encoding)
+void Query::appendNameLocation (juce::MemoryBlock& json, std::string_view path, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, std::string_view encoding)
 {
     appendLocation (json, path, document, element.get<jam::Document::Tokens> (Id::nameTokens)->at (tokenIndex), encoding);
 }
 
-void Query::appendItem (juce::MemoryBlock& json, const juce::String& path, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index, std::string_view encoding)
+void Query::appendItem (juce::MemoryBlock& json, std::string_view path, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index, std::string_view encoding)
 {
     const auto& token { element.get<jam::Document::Tokens> (Id::nameTokens)->at (tokenIndex) };
 
-    jam::JsonWriter::appendObject (json, [&path, &document, &element, &token, &index, encoding] (juce::MemoryBlock& members)
+    jam::JsonWriter::appendObject (json, [path, &document, &element, &token, &index, encoding] (juce::MemoryBlock& members)
     {
         jam::JsonWriter::appendKey (members, lsp::Member::name);
         jam::JsonWriter::appendString (members, document.getView (token));
 
         jam::JsonWriter::appendKey (members, lsp::Member::type);
-        jam::Format::appendDecimal (members, index.getSymbolType (document, element));
+        jam::String::appendDecimal (members, index.getSymbolType (document, element));
 
         jam::JsonWriter::appendKey (members, lsp::Member::uri);
-        appendUri (members, juce::File (path));
+        appendUri (members, juce::File (jam::String { path }.toJuceString()));
 
         jam::JsonWriter::appendKey (members, lsp::Member::range);
         appendRange (members, document, token.span.getStart(), token.span.getEnd(), encoding);
@@ -228,7 +228,7 @@ void Query::appendHighlight (juce::MemoryBlock& json, const jam::Document& docum
         appendRange (members, document, token.span.getStart(), token.span.getEnd(), encoding);
 
         jam::JsonWriter::appendKey (members, lsp::Member::type);
-        jam::Format::appendDecimal (members, lsp::DocumentHighlightType::Text);
+        jam::String::appendDecimal (members, lsp::DocumentHighlightType::Text);
     });
 }
 
@@ -312,8 +312,8 @@ void Query::appendChanges (juce::MemoryBlock& json, const Index& index, const Oc
         const auto runPathIndex { getOccurrencePath (takesDeclaration ? declarations.at (declarationPosition) : references.at (referencePosition)) };
 
         jam::JsonWriter::appendSeparator (json);
-        appendUri (json, juce::File (index.paths.at (runPathIndex)));
-        jam::Format::appendUtf8 (json, Chars::colon);
+        appendUri (json, juce::File (index.paths.at (runPathIndex).toJuceString()));
+        jam::Codec::Utf8::appendEncoded (json, Chars::colon);
 
         jam::JsonWriter::appendArray (json, [&index, &declarations, &references, &declarationPosition, &referencePosition, runPathIndex, newName, encoding] (juce::MemoryBlock& edits)
         {
@@ -378,7 +378,7 @@ void Query::appendHoverDefinition (juce::MemoryBlock& entries, int pathIndex, co
             jam::JsonWriter::appendObject (entries, [&hoverEntry, definitionPath] (juce::MemoryBlock& members)
             {
                 jam::JsonWriter::appendKey (members, lsp::Member::uri);
-                appendUri (members, juce::File { jam::Strings::fromView (definitionPath) });
+                appendUri (members, juce::File { jam::String { definitionPath }.toJuceString() });
                 jam::JsonWriter::appendKey (members, lsp::Member::range);
                 jam::JsonWriter::appendObject (members, [&hoverEntry] (juce::MemoryBlock& range)
                 {
@@ -430,9 +430,9 @@ void Query::documentHighlight (juce::ValueTree& request, const Index& index) con
 
 void Query::rename (juce::ValueTree& request, const Index& index) const
 {
-    const auto& encodingText { request[Id::positionEncoding].toString() };
+    const auto& encodingText { request[Id::positionEncoding.toJuceIdentifier()].toString() };
     const auto encoding { jam::Strings::getView (encodingText) };
-    const auto newName { request[Id::newName].toString() };
+    const auto newName { request[Id::newName.toJuceIdentifier()].toString() };
     const SymbolDocument::SymbolRecord* symbolRecord {};
 
     applyToPosition (request, [this, &index, &symbolRecord] (int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex)
@@ -459,7 +459,7 @@ void Query::rename (juce::ValueTree& request, const Index& index) const
 
 void Query::hover (juce::ValueTree& request, const Index& index) const
 {
-    const auto& encodingText { request[Id::positionEncoding].toString() };
+    const auto& encodingText { request[Id::positionEncoding.toJuceIdentifier()].toString() };
     const auto encoding { jam::Strings::getView (encodingText) };
     int hoverPathIndex { 0 };
     const jam::Document::Element* hoverElement { nullptr };
@@ -498,7 +498,7 @@ void Query::hover (juce::ValueTree& request, const Index& index) const
 
                 if (not definitionPath.empty())
                 {
-                    if (const auto* definitionDocument { index.getOrCreateDocument (index.paths.indexOf (jam::Strings::fromView (definitionPath), false, 0)) }; definitionDocument != nullptr)
+                    if (const auto* definitionDocument { index.getOrCreateDocument (index.paths.indexOf (definitionPath, false, 0)) }; definitionDocument != nullptr)
                         definition = definitionDocument->getView (jam::Document::Token (definitionDocument->getByteOffset (static_cast<uint32_t> (hoverEntry.line), static_cast<uint32_t> (hoverEntry.column)),
                                                                                          definitionDocument->getByteOffset (static_cast<uint32_t> (hoverEntry.endLine), static_cast<uint32_t> (hoverEntry.endColumn))));
                 }
@@ -512,10 +512,10 @@ void Query::hover (juce::ValueTree& request, const Index& index) const
                         jam::JsonWriter::appendString (contents, lsp::MarkupType::PlainText);
 
                         jam::JsonWriter::appendKey (contents, lsp::Member::value);
-                        jam::Format::appendUtf8 (contents, Chars::doubleQuote);
+                        jam::Codec::Utf8::appendEncoded (contents, Chars::doubleQuote);
                         jam::JsonWriter::appendStringBody (contents, hover);
                         jam::JsonWriter::appendStringBody (contents, definition);
-                        jam::Format::appendUtf8 (contents, Chars::doubleQuote);
+                        jam::Codec::Utf8::appendEncoded (contents, Chars::doubleQuote);
                     });
 
                     jam::JsonWriter::appendKey (members, lsp::Member::range);
@@ -544,7 +544,7 @@ void Query::semanticTokens (juce::ValueTree& request, const Index& index) const
 
 void Query::semanticTokensRange (juce::ValueTree& request, const Index& index) const
 {
-    const auto& arguments { *request[Id::arguments].getArray() };
+    const auto& arguments { *request[Id::arguments.toJuceIdentifier()].getArray() };
 
     applyToDocument (request, index, [this, &index, &arguments] (juce::MemoryBlock& message, int pathIndex, const jam::Document& document, std::string_view encoding)
     {
@@ -557,7 +557,7 @@ void Query::semanticTokensRange (juce::ValueTree& request, const Index& index) c
 
 void Query::selectionRange (juce::ValueTree& request, const Index& index) const
 {
-    const auto& arguments { *request[Id::arguments].getArray() };
+    const auto& arguments { *request[Id::arguments.toJuceIdentifier()].getArray() };
 
     applyToDocument (request, index, [&arguments] (juce::MemoryBlock& message, int, const jam::Document& document, std::string_view encoding)
     {
@@ -572,11 +572,11 @@ void Query::selectionRange (juce::ValueTree& request, const Index& index) const
 
 void Query::textObject (juce::ValueTree& request, const Index& index) const
 {
-    const auto typeName { request[Id::type].toString() };
-    const juce::Identifier scopeName { request[Id::scope].toString() };
-    const auto& arguments { *request[Id::arguments].getArray() };
+    const jam::String typeName { request[Id::type.toJuceIdentifier()].toString() };
+    const jam::Identifier scopeName { jam::String { request[Id::scope.toJuceIdentifier()].toString() } };
+    const auto& arguments { *request[Id::arguments.toJuceIdentifier()].getArray() };
 
-    applyToDocument (request, index, [&index, &arguments, typeName, scopeName] (juce::MemoryBlock& message, int, const jam::Document& document, std::string_view encoding)
+    applyToDocument (request, index, [&index, &arguments, &typeName, scopeName] (juce::MemoryBlock& message, int, const jam::Document& document, std::string_view encoding)
     {
         const auto& language { *index.languages.at (*document.getRoot()->get<int> (Id::family)) };
         const auto range { getTextObjectRange (document, language, typeName, scopeName, getOffset (document, static_cast<int> (arguments[lineIndex]), static_cast<int> (arguments[columnIndex]), encoding)) };
@@ -621,7 +621,7 @@ void Query::inlayHint (juce::ValueTree& request, const Index& index) const
                         jam::JsonWriter::appendString (object, symbolDocument.getString (hint.labelOffset, hint.labelLength));
 
                         jam::JsonWriter::appendKey (object, lsp::Member::type);
-                        jam::Format::appendDecimal (object, hint.type);
+                        jam::String::appendDecimal (object, hint.type);
 
                         jam::JsonWriter::appendKey (object, lsp::Member::paddingLeft);
                         jam::JsonWriter::appendBoolean (object, hint.paddingLeft != 0);
@@ -648,7 +648,7 @@ void Query::diagnostics (juce::ValueTree& request, const Index& index) const
 
 void Query::publishDiagnostics (juce::ValueTree& request, const Index& index) const
 {
-    const auto& encodingText { request[Id::positionEncoding].toString() };
+    const auto& encodingText { request[Id::positionEncoding.toJuceIdentifier()].toString() };
     const auto encoding { jam::Strings::getView (encodingText) };
 
     setNotification (request, lsp::Method::publishDiagnostics, [this, &index, &request, encoding] (juce::MemoryBlock& message)
@@ -683,7 +683,7 @@ void Query::appendDiagnostics (juce::MemoryBlock& json, const juce::File& file, 
                 appendRange (object, document, document.getByteOffset (static_cast<uint32_t> (diagnostic.line), static_cast<uint32_t> (diagnostic.column)), document.getByteOffset (static_cast<uint32_t> (diagnostic.endLine), static_cast<uint32_t> (diagnostic.endColumn)), encoding);
 
                 jam::JsonWriter::appendKey (object, lsp::Member::severity);
-                jam::Format::appendDecimal (object, diagnostic.severity);
+                jam::String::appendDecimal (object, diagnostic.severity);
 
                 jam::JsonWriter::appendKey (object, lsp::Member::message);
                 jam::JsonWriter::appendString (object, symbolDocument.getString (diagnostic.messageOffset, diagnostic.messageLength));
@@ -722,7 +722,7 @@ int Query::appendOutline (juce::MemoryBlock& json, const jam::Document& document
     jam::JsonWriter::appendString (json, document.getView (jam::Document::Token (start, nameEnd)));
 
     jam::JsonWriter::appendKey (json, lsp::Member::type);
-    jam::Format::appendDecimal (json, outline.type);
+    jam::String::appendDecimal (json, outline.type);
 
     jam::JsonWriter::appendKey (json, lsp::Member::range);
     appendRange (json, document, start, end, encoding);
@@ -769,13 +769,13 @@ void Query::appendCompletionItem (juce::MemoryBlock& json, const SymbolDocument&
         jam::JsonWriter::appendString (members, symbolDocument.getString (completion.labelOffset, completion.labelLength));
 
         jam::JsonWriter::appendKey (members, lsp::Member::type);
-        jam::Format::appendDecimal (members, language.getCompletionType (completion.type));
+        jam::String::appendDecimal (members, language.getCompletionType (completion.type));
 
         jam::JsonWriter::appendKey (members, lsp::Member::insertText);
         jam::JsonWriter::appendString (members, snippet);
 
         jam::JsonWriter::appendKey (members, lsp::Member::insertTextFormat);
-        jam::Format::appendDecimal (members, snippet.find (static_cast<char> (Chars::dollarSign)) == std::string_view::npos ? lsp::InsertTextFormat::PlainText : lsp::InsertTextFormat::Snippet);
+        jam::String::appendDecimal (members, snippet.find (static_cast<char> (Chars::dollarSign)) == std::string_view::npos ? lsp::InsertTextFormat::PlainText : lsp::InsertTextFormat::Snippet);
     });
 }
 
@@ -812,7 +812,7 @@ void Query::appendCodeAction (juce::MemoryBlock& json, const juce::File& file, c
             {
                 jam::JsonWriter::appendSeparator (changes);
                 appendUri (changes, file);
-                jam::Format::appendUtf8 (changes, Chars::colon);
+                jam::Codec::Utf8::appendEncoded (changes, Chars::colon);
 
                 jam::JsonWriter::appendArray (changes, [&document, &range, newText, encoding] (juce::MemoryBlock& textEdits)
                 {
@@ -895,7 +895,7 @@ void Query::appendFileCodeActions (juce::MemoryBlock& json, const juce::File& fi
 
 void Query::codeAction (juce::ValueTree& request, const Index& index) const
 {
-    const auto& arguments { *request[Id::arguments].getArray() };
+    const auto& arguments { *request[Id::arguments.toJuceIdentifier()].getArray() };
 
     applyToArrayResult (request, [this, &index, &request, &arguments] (juce::MemoryBlock& entries, std::string_view encoding)
     {
@@ -928,7 +928,8 @@ void Query::completion (juce::ValueTree& request, const Index& index) const
     {
         applyToPosition (request, [this, &index, &entries] (int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex)
         {
-            std::string prefixQuery (1, static_cast<char> (Chars::caret));
+            jam::String prefixQuery;
+            prefixQuery.pushBack (static_cast<char> (Chars::caret));
             prefixQuery.append (document.getView (element.get<jam::Document::Tokens> (Id::nameTokens)->at (tokenIndex)));
             const auto pattern { jam::Fuzzy::Pattern::parse (prefixQuery, jam::Fuzzy::CaseMode::smart, shouldNormalize, jam::Fuzzy::Scheme::standard) };
             const auto& language { *index.languages.at (*document.getRoot()->get<int> (Id::family)) };
@@ -1033,19 +1034,19 @@ void Query::appendSegment (juce::MemoryBlock& json, const jam::Document& documen
     const auto length { Index::getCharacter (document, endOffset, encoding) - character };
 
     jam::JsonWriter::appendSeparator (json);
-    jam::Format::appendDecimal (json, deltaLine);
+    jam::String::appendDecimal (json, deltaLine);
 
     jam::JsonWriter::appendSeparator (json);
-    jam::Format::appendDecimal (json, deltaStart);
+    jam::String::appendDecimal (json, deltaStart);
 
     jam::JsonWriter::appendSeparator (json);
-    jam::Format::appendDecimal (json, length);
+    jam::String::appendDecimal (json, length);
 
     jam::JsonWriter::appendSeparator (json);
-    jam::Format::appendDecimal (json, type);
+    jam::String::appendDecimal (json, type);
 
     jam::JsonWriter::appendSeparator (json);
-    jam::Format::appendDecimal (json, modifiers);
+    jam::String::appendDecimal (json, modifiers);
 }
 
 size_t Query::getOffset (const jam::Document& document, int line, int column, std::string_view encoding)
@@ -1094,7 +1095,7 @@ const jam::Document::Element* Query::getOuterLevel (const jam::Document::Element
     return nullptr;
 }
 
-juce::Range<size_t> Query::getTextObjectRange (const jam::Document& document, const Language& language, const juce::String& typeName, const juce::Identifier& scopeName, size_t offset)
+juce::Range<size_t> Query::getTextObjectRange (const jam::Document& document, const Language& language, std::string_view typeName, const jam::Identifier& scopeName, size_t offset)
 {
     static constexpr std::string_view functionType { "function" };
     static constexpr std::string_view classType { "class" };
@@ -1102,7 +1103,7 @@ juce::Range<size_t> Query::getTextObjectRange (const jam::Document& document, co
     static constexpr std::string_view conditionalType { "conditional" };
     static constexpr int noDelimiters { 0 };
     static constexpr int classDelimiters { 1 };
-    static const juce::Identifier innerScope { "inner" };
+    static const jam::Identifier innerScope { "inner" };
     static const jam::HashMap<std::string_view, jam::Union<int, int>> textObjects {
         { functionType,    jam::Union<int, int>::pack (jam::LanguageRole::function,    noDelimiters) },
         { classType,       jam::Union<int, int>::pack (jam::LanguageRole::classToken,  classDelimiters) },
@@ -1110,7 +1111,7 @@ juce::Range<size_t> Query::getTextObjectRange (const jam::Document& document, co
         { conditionalType, jam::Union<int, int>::pack (jam::LanguageRole::conditional, noDelimiters) }
     };
 
-    if (const auto entry { textObjects.find (jam::Strings::getView (typeName)) }; entry != textObjects.end())
+    if (const auto entry { textObjects.find (typeName) }; entry != textObjects.end())
     {
         const auto& [entryType, roleDelimiters] { *entry };
         const auto [role, delimiters] { roleDelimiters };
@@ -1189,7 +1190,7 @@ juce::Range<size_t> Query::getInnerRange (const jam::Document& document, const j
         return { body.offset() - delimiterCount, body.offset() + body.length() + delimiterCount };
 
     const auto view { document.getView (body) };
-    const auto trimmed { jam::Format::trim (view) };
+    const auto trimmed { jam::String::trim (view) };
     const auto startOffset { trimmed.empty() ? size_t { 0 } : static_cast<size_t> (trimmed.data() - view.data()) };
 
     return { body.offset() + startOffset, body.offset() + startOffset + static_cast<size_t> (trimmed.size()) };
@@ -1249,7 +1250,7 @@ Query::Matches Query::getMatches (const jam::Fuzzy::Pattern& pattern, const Inde
 
 void Query::workspaceSymbol (juce::ValueTree& request, const Index& index) const
 {
-    const auto& arguments { *request[Id::arguments].getArray() };
+    const auto& arguments { *request[Id::arguments.toJuceIdentifier()].getArray() };
 
     applyToArrayResult (request, [this, &index, &arguments] (juce::MemoryBlock& entries, std::string_view encoding)
     {
@@ -1270,7 +1271,7 @@ void Query::workspaceSymbol (juce::ValueTree& request, const Index& index) const
                     jam::JsonWriter::appendString (members, document->getView (token));
 
                     jam::JsonWriter::appendKey (members, lsp::Member::type);
-                    jam::Format::appendDecimal (members, symbolType);
+                    jam::String::appendDecimal (members, symbolType);
 
                     jam::JsonWriter::appendKey (members, lsp::Member::location);
                     appendLocation (members, path, *document, token, encoding);
@@ -1491,10 +1492,10 @@ void Query::appendImpact (juce::MemoryBlock& entries, int pathIndex, const jam::
                                     jam::JsonWriter::appendString (members, referenceDocument.getView (token));
 
                                     jam::JsonWriter::appendKey (members, lsp::Member::type);
-                                    jam::Format::appendDecimal (members, index.getSymbolType (referenceDocument, *enclosing));
+                                    jam::String::appendDecimal (members, index.getSymbolType (referenceDocument, *enclosing));
 
                                     jam::JsonWriter::appendKey (members, lsp::Member::uri);
-                                    appendUri (members, juce::File (index.paths.at (referenceIndex)));
+                                    appendUri (members, juce::File (index.paths.at (referenceIndex).toJuceString()));
 
                                     jam::JsonWriter::appendKey (members, lsp::Member::range);
                                     appendRange (members, referenceDocument, token.span.getStart(), token.span.getEnd(), encoding);
@@ -1503,7 +1504,7 @@ void Query::appendImpact (juce::MemoryBlock& entries, int pathIndex, const jam::
                                     appendRange (members, referenceDocument, token.span.getStart(), token.span.getEnd(), encoding);
 
                                     jam::JsonWriter::appendKey (members, jam::Strings::getView (Id::depth.toString()));
-                                    jam::Format::appendDecimal (members, nextDepth);
+                                    jam::String::appendDecimal (members, nextDepth);
                                 });
 
                                 ++affectedCount;
@@ -1527,10 +1528,10 @@ void Query::appendImpact (juce::MemoryBlock& entries, int pathIndex, const jam::
 
 void Query::impact (juce::ValueTree& request, const Index& index) const
 {
-    const auto& encodingText { request[Id::positionEncoding].toString() };
+    const auto& encodingText { request[Id::positionEncoding.toJuceIdentifier()].toString() };
     const auto encoding { jam::Strings::getView (encodingText) };
-    const auto files { index.model.state.getChildWithName (jam::Format::toType (Id::files)) };
-    const auto tierIdentifier { static_cast<bool> (files[Id::isIndexed]) ? Id::semantic : Id::syntactic };
+    const auto files { index.model.state.getChildWithName (jam::Identifier::toType (Id::files).toJuceIdentifier()) };
+    const auto tierIdentifier { static_cast<bool> (files[Id::isIndexed.toJuceIdentifier()]) ? Id::semantic : Id::syntactic };
 
     setResult (request, [this, &index, &request, &tierIdentifier, encoding] (juce::MemoryBlock& message)
     {

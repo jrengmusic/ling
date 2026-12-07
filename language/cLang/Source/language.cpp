@@ -333,6 +333,8 @@ namespace Chars
     static constexpr const char* const triangleRight          { "\xe2\x96\xb8" };
     static constexpr const char* const triangleUp             { "\xe2\x96\xb4" };
     static constexpr const char* const triangleLeft           { "\xe2\x97\x82" };
+    static constexpr const char* const checkMark              { "\xe2\x9c\x93" };
+    static constexpr const char* const crossMark              { "\xe2\x9c\x97" };
     static constexpr const char* const carriageReturnNewline  { "\r\n" };
     static constexpr const char* const cdataClose             { "]]>" };
     static constexpr const char* const cdataOpen              { "<![CDATA[" };
@@ -395,6 +397,7 @@ namespace Chars
     static constexpr const char* const urlOpen                { "url(" };
     static constexpr const char* const utf8                   { "UTF-8" };
     static constexpr const char* const varFunction            { "var" };
+    static constexpr const char* const whitespace             { " \t\r\n" };
     static constexpr const char* const wwwAutolinkPrefix      { "www." };
     static constexpr const char* const xml                    { "xml" };
 }

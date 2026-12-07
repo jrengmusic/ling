@@ -24,7 +24,7 @@ public:
      *
      * @param extensionToUse  File extension without a leading dot (such as "md" or "html").
      */
-    explicit BuiltInLanguage (const juce::String& extensionToUse) : extension (extensionToUse) {}
+    explicit BuiltInLanguage (std::string_view extensionToUse) : extension (extensionToUse) {}
 
     /**
      * @brief Returns a parse failure result because built-in languages validate during parse().
@@ -33,7 +33,7 @@ public:
      */
     juce::Result isValid (std::string_view) const override
     {
-        return juce::Result::fail (juce::String (text::Diagnostics::failLanguageParse));
+        return juce::Result::fail (text::Diagnostics::failLanguageParse);
     }
 
     /**
@@ -72,7 +72,7 @@ public:
 
         for (int rowIndex { 0 }; rowIndex < rowCount; ++rowIndex)
         {
-            const juce::Identifier command { arguments[offset] };
+            const jam::Identifier command { arguments[offset] };
 
             if (command == Id::sourceGlob or command == Id::layoutGlob or command == Id::binary)
                 addUnits (juce::File { juce::String::fromUTF8 (arguments[offset + 1]) }, directory, callbacks);
@@ -88,7 +88,7 @@ public:
      *
      * @return Empty jam::Strings.
      */
-    jam::Strings getCounterparts (const juce::String&) const override
+    jam::Strings getCounterparts (const jam::String&) const override
     {
         return {};
     }
@@ -103,11 +103,11 @@ public:
      * @param path      Canonical source file path.
      * @return In-memory SymbolDocument holding all emitted symbol and outline entries.
      */
-    std::unique_ptr<SymbolDocument> getSymbols (const jam::Document& document, const juce::String& path) const override
+    std::unique_ptr<SymbolDocument> getSymbols (const jam::Document& document, const jam::String& path) const override
     {
         SymbolDocument::Builder builder;
-        const auto fileIndex { builder.getOrCreateFile (jam::Strings::getView (path)) };
-        const juce::File source { path };
+        const auto fileIndex { builder.getOrCreateFile (path) };
+        const juce::File source { path.toJuceString() };
         jam::Array<const jam::Document::Element*> declarations;
 
         for (const auto* child : document)
@@ -200,7 +200,7 @@ protected:
      * @param path      Canonical source file path.
      * @return Pair of @p document and its generated SymbolDocument (or nullptr).
      */
-    std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> getParsed (std::unique_ptr<jam::Document> document, const juce::String& path) const
+    std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> getParsed (std::unique_ptr<jam::Document> document, const jam::String& path) const
     {
         std::unique_ptr<SymbolDocument> symbols;
 
@@ -226,22 +226,22 @@ protected:
      * @brief Hashes @p file path and normalized @p anchor into a 64-bit symbol identifier.
      *
      * @param file    Target source file.
-     * @param anchor  Anchor or identifier text normalized with jam::Format::toValidID.
+     * @param anchor  Anchor or identifier text normalized with jam::Format::toValidId.
      * @return 64-bit folded Wyhash symbol identifier.
      */
     static juce::int64 getSymbolHash (const juce::File& file, std::string_view anchor)
     {
-        const auto path { file.getFullPathName() };
-        const auto text { jam::Format::toValidID (jam::Strings::fromView (anchor), true) };
+        const jam::String path { file.getFullPathName() };
+        const jam::String text { jam::String::toValidId (anchor, true) };
 
-        return static_cast<juce::int64> (jam::Wyhash::fold (jam::Wyhash::hashBytes (path.toRawUTF8(), path.getNumBytesAsUTF8()), jam::Wyhash::hashBytes (text.toRawUTF8(), text.getNumBytesAsUTF8())));
+        return static_cast<juce::int64> (jam::Wyhash::fold (jam::Wyhash::hashBytes (path.data(), path.size()), jam::Wyhash::hashBytes (text.data(), text.size())));
     }
 
 private:
     static constexpr int noModifiers { 0 };///< Semantic modifier bitmask for built-in grammars.
     static constexpr int noQualifierLength { 0 };///< Qualifier prefix byte length for built-in outlines.
 
-    const juce::String extension;///< Lowercase file extension (without leading dot) handled by this instance.
+    const jam::String extension;///< Lowercase file extension (without leading dot) handled by this instance.
 
     /**
      * @brief Collects files matching @p wildcard into sorted jam::Strings and registers each unit.
@@ -252,18 +252,18 @@ private:
      */
     void addUnits (const juce::File& wildcard, const char* directory, const jam::LanguageCallbacks& callbacks) const
     {
-        if (wildcard.getFileExtension().substring (1).compare (extension) == 0)
+        if (jam::String { wildcard.getFileExtension() }.substring (1).compare (extension) == 0)
         {
             const auto files (wildcard.getParentDirectory().findChildFiles (juce::File::findFiles, false, wildcard.getFileName()));
             jam::Strings paths;
 
             for (const auto& file : files)
-                paths.add (file.getFullPathName());
+                paths.add (file.getFullPathName().toRawUTF8());
 
             paths.sort (false);
 
-            for (const auto& path : paths)
-                callbacks.addUnit (callbacks.context, path.toRawUTF8(), directory, "", nullptr, 0, nullptr, 0, nullptr, 0);
+            for (const auto path : paths)
+                callbacks.addUnit (callbacks.context, path.c_str(), directory, "", nullptr, 0, nullptr, 0, nullptr, 0);
         }
     }
 
@@ -284,7 +284,7 @@ private:
      * @param element  Document element whose id is the key.
      * @return Element identifier key.
      */
-    static juce::Identifier getKey (const jam::Document::Element& element, int, const juce::Identifier*)
+    static jam::Identifier getKey (const jam::Document::Element& element, int, const jam::Identifier*)
     {
         return element.id;
     }

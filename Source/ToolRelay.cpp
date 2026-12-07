@@ -1,28 +1,28 @@
 #include "ToolRelay.h"
 
-juce::Array<juce::var> ToolRelay::getRequestArguments (const jam::JsonDocument& document, const jam::Document::Element& arguments, const juce::Identifier& shape)
+juce::Array<juce::var> ToolRelay::getRequestArguments (const jam::JsonDocument& document, const jam::Document::Element& arguments, const jam::Identifier& shape)
 {
     juce::Array<juce::var> requestArguments;
 
     if (shape == Id::position)
     {
-        requestArguments.add (jam::Strings::fromView (document.getString (document.get (arguments, jam::Strings::getView (Id::file.toString())))));
-        requestArguments.add (jam::Format::getNumber<int> (document.getView (document.get (arguments, jam::Strings::getView (Id::line.toString())))));
-        requestArguments.add (jam::Format::getNumber<int> (document.getView (document.get (arguments, jam::Strings::getView (Id::column.toString())))));
+        requestArguments.add (jam::String { document.getString (document.get (arguments, jam::Strings::getView (Id::file.toString()))) }.toJuceString());
+        requestArguments.add (jam::String::getNumber<int> (document.getView (document.get (arguments, jam::Strings::getView (Id::line.toString())))));
+        requestArguments.add (jam::String::getNumber<int> (document.getView (document.get (arguments, jam::Strings::getView (Id::column.toString())))));
     }
     else if (shape == Id::file)
     {
-        requestArguments.add (jam::Strings::fromView (document.getString (document.get (arguments, jam::Strings::getView (Id::file.toString())))));
+        requestArguments.add (jam::String { document.getString (document.get (arguments, jam::Strings::getView (Id::file.toString()))) }.toJuceString());
     }
     else if (shape == Id::query)
     {
-        requestArguments.add (jam::Strings::fromView (document.getString (document.get (arguments, jam::Strings::getView (Id::query.toString())))));
+        requestArguments.add (jam::String { document.getString (document.get (arguments, jam::Strings::getView (Id::query.toString()))) }.toJuceString());
     }
 
     return requestArguments;
 }
 
-ToolRelay::ToolRelay (LINGModel& newModel, const juce::File& newManifestFile, const juce::String& newManifestName, const juce::String& newToolchainArgument)
+ToolRelay::ToolRelay (LINGModel& newModel, const juce::File& newManifestFile, std::string_view newManifestName, std::string_view newToolchainArgument)
     : model (newModel)
     , manifestFile (newManifestFile)
     , manifestName (newManifestName)
@@ -34,7 +34,7 @@ ToolRelay::ToolRelay (LINGModel& newModel, const juce::File& newManifestFile, co
                                  Id::workspaceSymbol, Id::impact })
     {
         server.addTool (jam::Strings::getView (command.toString()),
-                        [this] (const juce::Identifier& name, const juce::String& requestId, const jam::JsonDocument& document, const jam::Document::Element& arguments)
+                        [this] (const jam::Identifier& name, const jam::String& requestId, const jam::JsonDocument& document, const jam::Document::Element& arguments)
                         {
                             addRequest (requestId, document, arguments, name, Query::getArgumentShape (name));
                         });
@@ -46,13 +46,13 @@ ToolRelay::ToolRelay (LINGModel& newModel, const juce::File& newManifestFile, co
         juce::JUCEApplicationBase::quit();
     };
 
-    server.onCancelled = [this] (const juce::String& requestId)
+    server.onCancelled = [this] (const jam::String& requestId)
     {
         for (const auto& [path, client] : clients)
         {
-            juce::ValueTree cancel { jam::Format::toType (Id::cancel) };
+            juce::ValueTree cancel { jam::Identifier::toType (Id::cancel).toJuceIdentifier() };
 
-            cancel.setProperty (Id::id, requestId, nullptr);
+            cancel.setProperty (Id::id.toJuceIdentifier(), requestId.toJuceString(), nullptr);
             client->addRequest (cancel);
         }
     };
@@ -64,19 +64,19 @@ void ToolRelay::start()
     server.start();
 }
 
-void ToolRelay::addRequest (const juce::String& requestId, const jam::JsonDocument& document, const jam::Document::Element& arguments, const juce::Identifier& command, const juce::Identifier& shape)
+void ToolRelay::addRequest (std::string_view requestId, const jam::JsonDocument& document, const jam::Document::Element& arguments, const jam::Identifier& command, const jam::Identifier& shape)
 {
-    juce::ValueTree request { jam::Format::toType (Id::request) };
+    juce::ValueTree request { jam::Identifier::toType (Id::request).toJuceIdentifier() };
 
-    request.setProperty (Id::command, command.toString(), nullptr);
-    request.setProperty (Id::id, requestId, nullptr);
-    request.setProperty (Id::positionEncoding, jam::Strings::fromView (lsp::PositionEncodingType::UTF16), nullptr);
-    request.setProperty (Id::directory, juce::File::getCurrentWorkingDirectory().getFullPathName(), nullptr);
-    request.setProperty (Id::arguments, getRequestArguments (document, arguments, shape), nullptr);
+    request.setProperty (Id::command.toJuceIdentifier(), command.toString().toJuceString(), nullptr);
+    request.setProperty (Id::id.toJuceIdentifier(), jam::String { requestId }.toJuceString(), nullptr);
+    request.setProperty (Id::positionEncoding.toJuceIdentifier(), jam::String { lsp::PositionEncodingType::UTF16 }.toJuceString(), nullptr);
+    request.setProperty (Id::directory.toJuceIdentifier(), juce::File::getCurrentWorkingDirectory().getFullPathName(), nullptr);
+    request.setProperty (Id::arguments.toJuceIdentifier(), getRequestArguments (document, arguments, shape), nullptr);
     getOrCreateClient (getManifestFile (request, shape)).addRequest (request);
 }
 
-juce::File ToolRelay::getManifestFile (const juce::ValueTree& request, const juce::Identifier& shape) const
+juce::File ToolRelay::getManifestFile (const juce::ValueTree& request, const jam::Identifier& shape) const
 {
     if (shape != Id::query)
     {
@@ -91,7 +91,7 @@ juce::File ToolRelay::getManifestFile (const juce::ValueTree& request, const juc
 
 ToolClient& ToolRelay::getOrCreateClient (const juce::File& requestManifest)
 {
-    const auto [entry, isAdded] { clients.try_emplace (requestManifest.getFullPathName()) };
+    const auto [entry, isAdded] { clients.try_emplace (jam::String { requestManifest.getFullPathName() }) };
     auto& [path, client] { *entry };
 
     if (isAdded)

@@ -24,7 +24,7 @@ public:
      * @param path  Canonical source file path (unused by the library parser).
      * @return Pair of parsed document and nullptr.
      */
-    std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> parse (std::string_view text, const juce::String& path) const override;
+    std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> parse (std::string_view text, const jam::String& path) const override;
 
     /**
      * @brief Validates syntax of @p text using the loaded language library.
@@ -124,7 +124,7 @@ public:
      * @param extension  Source file extension without a leading dot.
      * @return Paired extensions as jam::Strings, or empty when @p extension is unpaired.
      */
-    jam::Strings getCounterparts (const juce::String& extension) const override;
+    jam::Strings getCounterparts (const jam::String& extension) const override;
 
     /**
      * @brief Returns nullptr because library languages build SymbolDocument records during index().
@@ -133,7 +133,7 @@ public:
      * @param path      Source file path (unused).
      * @return nullptr.
      */
-    std::unique_ptr<SymbolDocument> getSymbols (const jam::Document& document, const juce::String& path) const override;
+    std::unique_ptr<SymbolDocument> getSymbols (const jam::Document& document, const jam::String& path) const override;
 
 private:
     enum class SyntacticGroup : std::uint64_t

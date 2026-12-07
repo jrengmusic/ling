@@ -17,7 +17,7 @@ class Connection : public juce::InterprocessConnection,
 {
 public:
     /** @brief Callback attaching this connection to a workspace when its manifest message arrives. */
-    using Attach = std::function<void (Connection&, juce::ValueTree&, const juce::File&, const juce::String&)>;
+    using Attach = std::function<void (Connection&, juce::ValueTree&, const juce::File&, std::string_view)>;
     /** @brief Callback detaching this connection from its workspace when the socket disconnects. */
     using Detach = std::function<void (Connection&, juce::ValueTree&)>;
 

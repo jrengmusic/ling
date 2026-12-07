@@ -14,10 +14,10 @@ juce::Result SchemaSuite::run (const juce::File& folder)
 
     for (const juce::File& file : files)
     {
-        const std::string fileText { file.loadFileAsString().toStdString() };
+        const jam::String fileText { file.loadFileAsString() };
         const auto suite { jam::JsonDocument::read (fileText) };
         jassert (suite != nullptr);
-        const auto [casesParent, cases] { jam::JsonPointer::get (*suite, *suite->getRoot(), suite->getValue(), jam::Strings::getView (getPointer ({}, tests))) };
+        const auto [casesParent, cases] { jam::JsonPointer::get (*suite, *suite->getRoot(), suite->getValue(), getPointer ({}, tests)) };
         const jam::Document::Element& casesElement { *suite->getChildByToken (*casesParent, *cases) };
         const jam::Document::Tokens& caseTokens { *casesElement.get<jam::Document::Tokens> (Id::tokens) };
 
@@ -26,14 +26,14 @@ juce::Result SchemaSuite::run (const juce::File& folder)
             const jam::Document::Element& testCase { *suite->getChildByToken (casesElement, caseTokens.at (caseIndex)) };
 
             if (isApplicable (*suite, testCase))
-                numFailures += runCase (file.getFileName(), fileText, caseIndex);
+                numFailures += runCase (jam::String { file.getFileName() }, fileText, caseIndex);
         }
     }
 
-    return numFailures == 0 ? juce::Result::ok() : juce::Result::fail (juce::String (numFailures) + jam::Strings::fromView (failed));
+    return numFailures == 0 ? juce::Result::ok() : juce::Result::fail ((jam::String { numFailures } + failed).toJuceString());
 }
 
-int SchemaSuite::runCase (const juce::String& fileName, const std::string& fileText, int caseIndex)
+int SchemaSuite::runCase (std::string_view fileName, std::string_view fileText, int caseIndex)
 {
     static constexpr std::string_view externalSchemas { "externalSchemas" };
     static constexpr std::string_view schema { "schema" };
@@ -41,8 +41,8 @@ int SchemaSuite::runCase (const juce::String& fileName, const std::string& fileT
     jam::JsonSchema schemas;
     const int index { schemas.add (jam::JsonDocument::read (fileText)) };
     const jam::JsonDocument& document { schemas.getDocument (index) };
-    const juce::String casePointer { getPointer (getPointer ({}, tests), jam::Strings::getView (juce::String (caseIndex))) };
-    const auto [caseParent, caseToken] { jam::JsonPointer::get (document, *document.getRoot(), document.getValue(), jam::Strings::getView (casePointer)) };
+    const auto casePointer { getPointer (getPointer ({}, tests), jam::String { caseIndex }) };
+    const auto [caseParent, caseToken] { jam::JsonPointer::get (document, *document.getRoot(), document.getValue(), casePointer) };
     const jam::Document::Element& testCase { *document.getChildByToken (*caseParent, *caseToken) };
 
     if (document.contains (testCase, externalSchemas))
@@ -52,35 +52,35 @@ int SchemaSuite::runCase (const juce::String& fileName, const std::string& fileT
 
         for (int keyIndex { 0 }; keyIndex < keyTokens.size(); keyIndex += jam::JsonDocument::numMemberTokens)
         {
-            const std::string key { document.getString (keyTokens.at (keyIndex)) };
-            const juce::String externalPointer { getPointer (getPointer (casePointer, externalSchemas), jam::JsonPointer::getEscapedText (key)) };
-            schemas.addSchema (index, jam::Strings::getView (externalPointer), jam::Strings::fromView (key));
+            const jam::String key { document.getString (keyTokens.at (keyIndex)) };
+            const auto externalPointer { getPointer (getPointer (casePointer, externalSchemas), jam::JsonPointer::getEscapedText (key)) };
+            schemas.addSchema (index, externalPointer, key);
         }
     }
 
-    schemas.addSchema (index, jam::Strings::getView (getPointer (casePointer, schema)), jam::Strings::fromView (caseUri));
+    schemas.addSchema (index, getPointer (casePointer, schema), caseUri);
 
     return runTests (schemas, document, fileName, *caseParent, *caseToken);
 }
 
-int SchemaSuite::runTests (const jam::JsonSchema& schemas, const jam::JsonDocument& document, const juce::String& fileName, const jam::Document::Element& caseParent, const jam::Document::Token& caseToken)
+int SchemaSuite::runTests (const jam::JsonSchema& schemas, const jam::JsonDocument& document, std::string_view fileName, const jam::Document::Element& caseParent, const jam::Document::Token& caseToken)
 {
     static constexpr std::string_view data { "data" };
     static constexpr std::string_view valid { "valid" };
     static constexpr std::string_view description { "description" };
 
-    const auto [testsParent, testsToken] { jam::JsonPointer::get (document, caseParent, caseToken, jam::Strings::getView (getPointer ({}, tests))) };
+    const auto [testsParent, testsToken] { jam::JsonPointer::get (document, caseParent, caseToken, getPointer ({}, tests)) };
     const jam::Document::Element& testsElement { *document.getChildByToken (*testsParent, *testsToken) };
     const jam::Document::Tokens& testTokens { *testsElement.get<jam::Document::Tokens> (Id::tokens) };
-    const auto [caseDescriptionParent, caseDescriptionToken] { jam::JsonPointer::get (document, caseParent, caseToken, jam::Strings::getView (getPointer ({}, description))) };
+    const auto [caseDescriptionParent, caseDescriptionToken] { jam::JsonPointer::get (document, caseParent, caseToken, getPointer ({}, description)) };
     int numFailures { 0 };
 
     for (int testIndex { 0 }; testIndex < testTokens.size(); ++testIndex)
     {
-        const auto [dataParent, dataToken] { jam::JsonPointer::get (document, testsElement, testTokens.at (testIndex), jam::Strings::getView (getPointer ({}, data))) };
-        const auto [validParent, validToken] { jam::JsonPointer::get (document, testsElement, testTokens.at (testIndex), jam::Strings::getView (getPointer ({}, valid))) };
-        const auto [testDescriptionParent, testDescriptionToken] { jam::JsonPointer::get (document, testsElement, testTokens.at (testIndex), jam::Strings::getView (getPointer ({}, description))) };
-        const juce::Result result { schemas.isValid (document, *dataParent, *dataToken, jam::Strings::fromView (caseUri)) };
+        const auto [dataParent, dataToken] { jam::JsonPointer::get (document, testsElement, testTokens.at (testIndex), getPointer ({}, data)) };
+        const auto [validParent, validToken] { jam::JsonPointer::get (document, testsElement, testTokens.at (testIndex), getPointer ({}, valid)) };
+        const auto [testDescriptionParent, testDescriptionToken] { jam::JsonPointer::get (document, testsElement, testTokens.at (testIndex), getPointer ({}, description)) };
+        const juce::Result result { schemas.isValid (document, *dataParent, *dataToken, caseUri) };
 
         if (result.wasOk() != document.getBoolean (*validToken))
         {
@@ -92,23 +92,23 @@ int SchemaSuite::runTests (const jam::JsonSchema& schemas, const jam::JsonDocume
     return numFailures;
 }
 
-void SchemaSuite::printFailure (const juce::String& fileName, const jam::JsonDocument& document, const jam::Document::Token& caseDescription, const jam::Document::Token& testDescription)
+void SchemaSuite::printFailure (std::string_view fileName, const jam::JsonDocument& document, const jam::Document::Token& caseDescription, const jam::Document::Token& testDescription)
 {
     static constexpr std::string_view lineSeparator { ": " };
 
-    std::string rows;
-    rows.append (jam::Strings::getView (fileName));
+    jam::String rows;
+    rows.append (fileName);
     rows.append (lineSeparator);
     rows.append (document.getString (caseDescription));
     rows.append (lineSeparator);
     rows.append (document.getString (testDescription));
-    jam::Format::appendUtf8 (rows, Chars::newline);
+    jam::Codec::Utf8::appendEncoded (rows, Chars::newline);
     fwrite (rows.data(), sizeof (char), rows.size(), stdout);
 }
 
-juce::String SchemaSuite::getPointer (const juce::String& parentPointer, std::string_view member)
+jam::String SchemaSuite::getPointer (std::string_view parentPointer, std::string_view member)
 {
-    return parentPointer + juce::String::charToString (Chars::slash) + jam::Strings::fromView (member);
+    return jam::String { parentPointer } + static_cast<char> (Chars::slash) + member;
 }
 
 bool SchemaSuite::isApplicable (const jam::JsonDocument& suite, const jam::Document::Element& testCase)
@@ -153,7 +153,7 @@ bool SchemaSuite::isCompatible (std::string_view constraints)
         const std::string_view constraint { constraints.substr (start, end - start) };
         const bool isAtMost { constraint.compare (0, atMost.size(), atMost) == 0 };
         const bool isExactly { not isAtMost and constraint.compare (0, exactly.size(), exactly) == 0 };
-        const int version { jam::Format::getNumber<int> (constraint.substr (isAtMost ? atMost.size() : (isExactly ? exactly.size() : 0))) };
+        const int version { jam::String::getNumber<int> (constraint.substr (isAtMost ? atMost.size() : (isExactly ? exactly.size() : 0))) };
         isCompatibleVersion = isAtMost ? versionUnderTest <= version : (isExactly ? versionUnderTest == version : versionUnderTest >= version);
 
         if (versionUnderTest <= version)

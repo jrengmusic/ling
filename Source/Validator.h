@@ -36,7 +36,7 @@ struct Validator : jam::MarkdownValidator
      * @param flagName  Flag token to locate (such as @c -B or @c -C).
      * @return The following argument value, or an empty string when @p flagName is absent.
      */
-    static juce::String getFlagValue (const juce::String& flags, const juce::String& flagName);
+    static jam::String getFlagValue (std::string_view flags, std::string_view flagName);
 
     /**
      * @brief Validates explicit toolchain lane declaration and build readiness (compile_commands.json and .ninja_deps) for @p selectedLane.
@@ -47,5 +47,5 @@ struct Validator : jam::MarkdownValidator
      * @param selectedLane       Effective lane selected for indexing.
      * @return juce::Result::ok() when the lane is declared and built, or a plain-language failure.
      */
-    static juce::Result isValidBuild (const jam::MarkdownDocument& manifest, const juce::File& project, const juce::String& toolchainArgument, const juce::String& selectedLane);
+    static juce::Result isValidBuild (const jam::MarkdownDocument& manifest, const juce::File& project, std::string_view toolchainArgument, std::string_view selectedLane);
 };
