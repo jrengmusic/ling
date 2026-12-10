@@ -66,6 +66,11 @@ void Index::removeDocuments (const juce::ValueTree& files)
     }
 }
 
+jam::String Index::getDecodedText (std::string_view bytes)
+{
+    return bytes.find (static_cast<char> (Chars::escapeCharacter)) == std::string_view::npos ? jam::String {} : jam::AnsiDocument::getText (bytes);
+}
+
 std::unique_ptr<jam::Document> Index::readSwapFile (const juce::File& swapFile, std::string_view sourceText, const std::shared_ptr<const Language>& language, juce::int64 hash, juce::int64 languageHash, int family)
 {
     const juce::MemoryMappedFile mapped { swapFile, juce::MemoryMappedFile::readOnly };
@@ -160,7 +165,7 @@ std::unique_ptr<jam::Document> Index::getSwapDocument (int pathIndex, juce::int6
             {
                 const jam::String diskText { file.loadFileAsString() };
                 const std::string_view bytes { diskText };
-                const jam::String decoded { bytes.find (static_cast<char> (Chars::escapeCharacter)) == std::string_view::npos ? jam::String {} : jam::AnsiDocument::getText (bytes) };
+                const jam::String decoded { getDecodedText (bytes) };
                 const std::string_view view { decoded.isEmpty() ? bytes : std::string_view { decoded } };
 
                 return readSwapFile (swapFile, view, languages.at (family), storedHash, languageHash, family);
@@ -192,7 +197,7 @@ const jam::Document* Index::getOrCreateDocument (int pathIndex) const
 
         if (auto loaded { getSwapDocument (pathIndex, storedHash) }; loaded != nullptr)
         {
-            documents.addOrReplace (pathIndex, std::move (loaded));
+            documents.set (pathIndex, std::move (loaded));
             cachedDocuments.add (pathIndex);
             evictCachedDocuments();
             return documents.at (pathIndex).get();
@@ -210,8 +215,8 @@ void Index::addDocument (std::string_view path, std::unique_ptr<jam::Document> d
 
     if (document != nullptr)
     {
-        sourceHashes.addOrReplace (pathIndex, sourceHash);
-        documents.addOrReplace (pathIndex, std::move (document));
+        sourceHashes.set (pathIndex, sourceHash);
+        documents.set (pathIndex, std::move (document));
     }
     else
     {
@@ -224,7 +229,7 @@ void Index::addSourceHash (std::string_view path, juce::int64 sourceHash)
 {
     const auto pathIndex { getOrCreatePathIndex (path) };
 
-    sourceHashes.addOrReplace (pathIndex, sourceHash);
+    sourceHashes.set (pathIndex, sourceHash);
     documents.erase (pathIndex);
     removeCachedDocument (pathIndex);
 }
@@ -283,12 +288,12 @@ void Index::addSyntacticBindings (int unitPathIndex, std::unique_ptr<SymbolDocum
                 if (symbolFiles.contains (pathIndex))
                     removeSymbols (pathIndex);
 
-                symbolFiles.addOrReplace (pathIndex, std::make_pair (unitPathIndex, &file));
+                symbolFiles.set (pathIndex, std::make_pair (unitPathIndex, &file));
                 addSymbols (pathIndex, *symbolDocument, file);
             }
         }
 
-        symbolDocuments.addOrReplace (unitPathIndex, std::move (symbolDocument));
+        symbolDocuments.set (unitPathIndex, std::move (symbolDocument));
     }
 }
 
@@ -328,12 +333,12 @@ void Index::addSemanticBindings (int rowIndex, int unitPathIndex, std::unique_pt
                 }
             }
 
-            symbolFiles.addOrReplace (pathIndex, std::make_pair (unitPathIndex, &file));
+            symbolFiles.set (pathIndex, std::make_pair (unitPathIndex, &file));
             addSymbols (pathIndex, *symbolDocument, file);
         }
     }
 
-    symbolDocuments.addOrReplace (unitPathIndex, std::move (symbolDocument));
+    symbolDocuments.set (unitPathIndex, std::move (symbolDocument));
 }
 
 juce::Result Index::addBindings (int rowIndex, const juce::TemporaryFile& temporary, juce::int64 hash, juce::int64 languageHash, int family)

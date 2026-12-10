@@ -55,12 +55,15 @@ static jam::Strings getStyleSheets (std::string_view themeSheet, std::string_vie
     return names;
 }
 
-static juce::NamedValueSet getProperties (const juce::StringPairArray& properties)
+static jam::Properties<jam::PropertyValue> getProperties (const juce::StringPairArray& properties)
 {
-    juce::NamedValueSet named;
+    jam::Properties<jam::PropertyValue> named;
+    const auto& keys { properties.getAllKeys() };
+    const auto& values { properties.getAllValues() };
 
     for (int index { 0 }; index < properties.size(); ++index)
-        named.set (juce::Identifier { properties.getAllKeys()[index] }, properties.getAllValues()[index]);
+        if (values[index].isNotEmpty())
+            named.set (jam::Identifier { jam::String { keys[index] } }, jam::String { values[index] });
 
     return named;
 }
@@ -90,8 +93,8 @@ static jam::Document::Tokens getSyntax (std::string_view text, const jam::Docume
     for (const auto& token : tokens)
     {
         const auto colour { colours[token.type] };
-        const auto start { juce::jmax (token.span.getStart(), span.getStart()) };
-        const auto end { juce::jmin (token.span.getEnd(), span.getEnd()) };
+        const auto start { jam::Math::max (token.span.getStart(), span.getStart()) };
+        const auto end { jam::Math::min (token.span.getEnd(), span.getEnd()) };
 
         if (colour != noColour and start < end and (token.type != map::SyntaxTokenType::identifier or isCallToken (text, token)))
             syntax.add (jam::Document::Token { start - span.getStart(), end - span.getStart(), colour });
@@ -106,7 +109,7 @@ static jam::Document::Numbers getNumbers (juce::Span<const int> values, juce::Ra
 
     if (not values.empty())
     {
-        jassert (lineIndexes.getEnd() <= static_cast<int> (values.size()));
+        assert (lineIndexes.getEnd() <= static_cast<int> (values.size()) and "getNumbers: the line indexes lie within the values");
 
         for (int index { lineIndexes.getStart() }; index < lineIndexes.getEnd(); ++index)
             numbers.add (static_cast<double> (values[static_cast<size_t> (index)]));
@@ -121,8 +124,8 @@ static jam::Document::Tokens getHighlights (juce::Span<const juce::Range<int>> h
 
     for (const auto& highlight : highlights)
     {
-        const auto start { juce::jmax (highlight.getStart(), lines.getStart()) };
-        const auto end { juce::jmin (highlight.getEnd(), lines.getEnd()) };
+        const auto start { jam::Math::max (highlight.getStart(), lines.getStart()) };
+        const auto end { jam::Math::min (highlight.getEnd(), lines.getEnd()) };
 
         if (start < end)
             highlightTokens.add (jam::Document::Token { static_cast<size_t> (start - lines.getStart()), static_cast<size_t> (end - lines.getStart()) });
@@ -137,7 +140,7 @@ static size_t getLinesEnd (std::string_view text, size_t offset, int numLines)
     size_t end { offset };
 
     for (int count { 0 }; count < numLines; ++count)
-        end = juce::jmin (jam::simd::findByte (text.data(), text.size(), end, newlineByte) + 1, text.size());
+        end = jam::Math::min (jam::simd::findByte (text.data(), text.size(), end, newlineByte) + 1, text.size());
 
     return end;
 }
@@ -153,14 +156,14 @@ static void addBlocks (jam::TerminalPage& page, std::string_view text, const jam
     for (size_t index { 0 }; index < lines.size(); ++index)
     {
         const auto& range { lines[index] };
-        jassert (range.getStart() >= lineNumber);
+        assert (range.getStart() >= lineNumber and "addBlocks: the range starts at or after the current line");
 
         const auto blockStart { getLinesEnd (text, lineOffset, range.getStart() - lineNumber) };
         const auto blockEnd { getLinesEnd (text, blockStart, range.getLength()) };
         const juce::Range<int> lineIndexes { range.getStart() - firstLineNumber, range.getEnd() - firstLineNumber };
 
         page.addFile (text.substr (blockStart, blockEnd - blockStart),
-                      index == 0 ? getProperties (properties) : juce::NamedValueSet {},
+                      index == 0 ? getProperties (properties) : jam::Properties<jam::PropertyValue> {},
                       getSyntax (text, tokens, juce::Range<size_t> { blockStart, blockEnd }),
                       getNumbers (numbers, lineIndexes),
                       getNumbers (changes, lineIndexes),
@@ -205,7 +208,7 @@ int ling_write_page (std::string_view text, const jam::Document::Tokens& tokens,
     setPage (*page, text, tokens, properties, columns, isWrapping, lines, numbers, changes, highlights);
 
     if (not isWrapping)
-        page->setSize (juce::jmax (page->getWidth(), page->getContentWidth()), 0);
+        page->setSize (jam::Math::max (page->getWidth(), page->getContentWidth()), 0);
 
     page->writeToStream (output);
     return 1;

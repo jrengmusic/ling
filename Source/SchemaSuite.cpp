@@ -149,7 +149,7 @@ bool SchemaSuite::isCompatible (std::string_view constraints)
 
     for (size_t start { 0 }; start <= constraints.size();)
     {
-        const size_t end { juce::jmin (constraints.find (static_cast<char> (Chars::comma), start), constraints.size()) };
+        const size_t end { jam::Math::min (constraints.find (static_cast<char> (Chars::comma), start), constraints.size()) };
         const std::string_view constraint { constraints.substr (start, end - start) };
         const bool isAtMost { constraint.compare (0, atMost.size(), atMost) == 0 };
         const bool isExactly { not isAtMost and constraint.compare (0, exactly.size(), exactly) == 0 };

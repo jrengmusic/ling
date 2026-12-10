@@ -450,7 +450,9 @@ public:
      * @return Validated SymbolDocument, or nullptr when missing or mismatched.
      */
     static std::unique_ptr<SymbolDocument>
-    readSwapFile (const juce::File& swapFile, juce::int64 hash, juce::int64 languageHash, int family);
+    readSwapFile (const juce::File& swapFile, int64_t hash, int64_t languageHash, int family);
+
+    static jam::String getDecodedText (std::string_view bytes);
 
     /**
      * @brief Stamps @p document, writes it to a temporary file, and overwrites @p swapFile with that file.

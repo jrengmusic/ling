@@ -186,7 +186,7 @@ void WordMap::add (unsigned long long key, unsigned long long word)
 
 void WordMap::set (unsigned long long key, unsigned long long word)
 {
-    implementation->map.addOrReplace (key, word);
+    implementation->map.set (key, word);
 }
 
 bool WordMap::contains (unsigned long long key) const
@@ -230,7 +230,7 @@ bool WordSet::contains (unsigned long long word) const
 
 struct TextMap::Implementation
 {
-    jam::HashMap<std::string, unsigned long long> map;
+    jam::HashMap<jam::String, unsigned long long> map;
 };
 
 TextMap::TextMap()
@@ -242,14 +242,14 @@ TextMap::TextMap (std::initializer_list<std::pair<std::string_view, int>> entrie
     : implementation (std::make_unique<Implementation>())
 {
     for (const auto& [key, word] : entries)
-        implementation->map.emplace (std::string (key), static_cast<unsigned long long> (word));
+        implementation->map.emplace (jam::String { key }, static_cast<unsigned long long> (word));
 }
 
 TextMap::TextMap (std::initializer_list<std::pair<std::string_view, const void*>> entries)
     : implementation (std::make_unique<Implementation>())
 {
     for (const auto& [key, pointer] : entries)
-        implementation->map.emplace (std::string (key), reinterpret_cast<std::uintptr_t> (pointer));
+        implementation->map.emplace (jam::String { key }, reinterpret_cast<std::uintptr_t> (pointer));
 }
 
 TextMap::TextMap (TextMap&& other) noexcept = default;
@@ -258,22 +258,22 @@ TextMap::~TextMap() = default;
 
 void TextMap::add (std::string_view key, unsigned long long word)
 {
-    implementation->map.try_emplace (std::string (key), word);
+    implementation->map.try_emplace (jam::String { key }, word);
 }
 
 void TextMap::set (std::string_view key, unsigned long long word)
 {
-    implementation->map.addOrReplace (std::string (key), word);
+    implementation->map.set (jam::String { key }, word);
 }
 
 bool TextMap::contains (std::string_view key) const
 {
-    return implementation->map.contains (std::string (key));
+    return implementation->map.contains (key);
 }
 
 unsigned long long TextMap::at (std::string_view key) const
 {
-    return implementation->map.at (std::string (key));
+    return implementation->map.at (key);
 }
 
 const void* TextMap::getAddress (std::string_view key) const

@@ -430,7 +430,7 @@ private:
          * @param bufferTextsToUse     Open editor buffer contents aligned with @p bufferPathsToUse.
          * @param unitOwnersToUse      Shared file-to-unit ownership and roots snapshot.
          */
-        IndexJob (Processor& ownerToUse, int rowIndexToUse, std::string_view pathToUse, std::string_view directoryToUse, jam::Array<char> argumentsToUse, juce::int64 hashToUse, const juce::File& symbolSwapFileToUse, juce::int64 languageHashToUse, std::shared_ptr<const Language> languageToUse, int familyToUse, jam::Strings bufferPathsToUse, jam::Strings bufferTextsToUse, std::shared_ptr<const Index::UnitOwners> unitOwnersToUse);
+        IndexJob (Processor& ownerToUse, int rowIndexToUse, std::string_view pathToUse, std::string_view directoryToUse, jam::Array<char> argumentsToUse, int64_t hashToUse, const juce::File& symbolSwapFileToUse, int64_t languageHashToUse, std::shared_ptr<const Language> languageToUse, int familyToUse, jam::Array<jam::String> bufferPathsToUse, jam::Array<jam::String> bufferTextsToUse, std::shared_ptr<const Index::UnitOwners> unitOwnersToUse);
 
         /**
          * @brief Opens the symbol swap cache or runs addSymbols(), catching std::exception at the thread boundary.
@@ -591,8 +591,8 @@ private:
         juce::int64 languageHash { 0 };///< Language hash required for swap cache hits.
         std::shared_ptr<const Language> language;///< Language instance kept alive for the job's duration.
         int family { 0 };///< Language family identifier stored in the SymbolDocument header.
-        jam::Strings bufferPaths;///< Paths of open editor buffers passed to the indexer.
-        jam::Strings bufferTexts;///< Text contents of open editor buffers aligned with @c bufferPaths.
+        jam::Array<jam::String> bufferPaths;///< Paths of open editor buffers passed to the indexer.
+        jam::Array<jam::String> bufferTexts;///< Text contents of open editor buffers aligned with @c bufferPaths.
         /** @brief Shared unit ownership and project roots snapshot queried by isForeign(). */
         std::shared_ptr<const Index::UnitOwners> unitOwners;
         SymbolDocument::Builder builder;///< Accumulator populated by static indexer callbacks.

@@ -685,7 +685,7 @@ void Processor::setLanguage (juce::ValueTree languageRow)
 
         if (auto language { jam::LanguageLibrary::getLanguageLibrary (library, entryName) }; language != nullptr)
         {
-            index.languages.addOrReplace (static_cast<int> (languageRow[Id::family.toJuceIdentifier()]), std::make_shared<const LibraryLanguage> (language));
+            index.languages.set (static_cast<int> (languageRow[Id::family.toJuceIdentifier()]), std::make_shared<const LibraryLanguage> (language));
             index.loadedLanguages.add (index.languages.at (static_cast<int> (languageRow[Id::family.toJuceIdentifier()])));
             languageRow.setProperty (Id::hash.toJuceIdentifier(), hash, nullptr);
         }
@@ -817,7 +817,7 @@ int Processor::addBuiltInLanguages()
         languageRow.setProperty (Id::family.toJuceIdentifier(), family, nullptr);
         languageRow.setProperty (Id::extensions.toJuceIdentifier(), languageExtensions, nullptr);
         languageRow.setProperty (Id::hash.toJuceIdentifier(), hash, nullptr);
-        index.languages.addOrReplace (family, builtInLanguages.at (extension) (extension));
+        index.languages.set (family, builtInLanguages.at (extension) (extension));
         model.state.appendChild (languageRow, nullptr);
         ++family;
     }
@@ -966,7 +966,7 @@ juce::ThreadPoolJob::JobStatus Processor::ParseJob::runJob()
         if (buffer.has_value())
         {
             const std::string_view bytes { *buffer };
-            const jam::String decoded { bytes.find (static_cast<char> (Chars::escapeCharacter)) == std::string_view::npos ? jam::String {} : jam::AnsiDocument::getText (bytes) };
+            const jam::String decoded { Index::getDecodedText (bytes) };
             const std::string_view view { decoded.isEmpty() ? bytes : std::string_view { decoded } };
             auto [parsedDocument, parsedSymbols] { language->parse (view, path) };
 
@@ -985,7 +985,7 @@ juce::ThreadPoolJob::JobStatus Processor::ParseJob::runJob()
             const jam::String diskText { file.loadFileAsString() };
             const std::string_view bytes { diskText };
             const auto hash { static_cast<juce::int64> (jam::Wyhash::hashBytes (bytes.data(), bytes.size())) };
-            const jam::String decoded { bytes.find (static_cast<char> (Chars::escapeCharacter)) == std::string_view::npos ? jam::String {} : jam::AnsiDocument::getText (bytes) };
+            const jam::String decoded { Index::getDecodedText (bytes) };
             const std::string_view view { decoded.isEmpty() ? bytes : std::string_view { decoded } };
 
             document = Index::readSwapFile (swapFile, view, language, hash, languageHash, family);
@@ -1028,7 +1028,7 @@ juce::ThreadPoolJob::JobStatus Processor::ParseJob::runJob()
     return jobHasFinished;
 }
 
-Processor::IndexJob::IndexJob (Processor& ownerToUse, int rowIndexToUse, std::string_view pathToUse, std::string_view directoryToUse, jam::Array<char> argumentsToUse, juce::int64 hashToUse, const juce::File& symbolSwapFileToUse, juce::int64 languageHashToUse, std::shared_ptr<const Language> languageToUse, int familyToUse, jam::Strings bufferPathsToUse, jam::Strings bufferTextsToUse, std::shared_ptr<const Index::UnitOwners> unitOwnersToUse)
+Processor::IndexJob::IndexJob (Processor& ownerToUse, int rowIndexToUse, std::string_view pathToUse, std::string_view directoryToUse, jam::Array<char> argumentsToUse, int64_t hashToUse, const juce::File& symbolSwapFileToUse, int64_t languageHashToUse, std::shared_ptr<const Language> languageToUse, int familyToUse, jam::Array<jam::String> bufferPathsToUse, jam::Array<jam::String> bufferTextsToUse, std::shared_ptr<const Index::UnitOwners> unitOwnersToUse)
     : juce::ThreadPoolJob (jam::String { pathToUse }.toJuceString()),
       owner (ownerToUse),
       rowIndex (rowIndexToUse),
@@ -1073,25 +1073,14 @@ juce::ThreadPoolJob::JobStatus Processor::IndexJob::runJob()
 void Processor::IndexJob::addSymbols()
 {
     const auto pointers (getArgumentPointers (arguments));
-    jam::Array<jam::String> ownedBufferPaths;
-    jam::Array<jam::String> ownedBufferTexts;
     jam::Array<const char*> bufferPathPointers;
     jam::Array<const char*> bufferTextPointers;
     jam::LanguageCallbacks callbacks {};
 
-    ownedBufferPaths.ensureStorageAllocated (bufferPaths.size());
-    ownedBufferTexts.ensureStorageAllocated (bufferTexts.size());
-
-    for (int bufferIndex { 0 }; bufferIndex < bufferPaths.size(); ++bufferIndex)
-        ownedBufferPaths.add (jam::String { bufferPaths.getView (bufferIndex) });
-
-    for (int bufferIndex { 0 }; bufferIndex < bufferTexts.size(); ++bufferIndex)
-        ownedBufferTexts.add (jam::String { bufferTexts.getView (bufferIndex) });
-
-    for (const auto& bufferPath : ownedBufferPaths)
+    for (const auto& bufferPath : bufferPaths)
         bufferPathPointers.add (bufferPath.c_str());
 
-    for (const auto& bufferText : ownedBufferTexts)
+    for (const auto& bufferText : bufferTexts)
         bufferTextPointers.add (bufferText.c_str());
     callbacks.context = this;
     callbacks.addSymbol = &IndexJob::addSymbol;
@@ -1175,7 +1164,7 @@ int Processor::IndexJob::addOutline (void* context, const char* recordPath, int 
     {
         const auto outlineIndex { job.builder.addOutline (fileIndex, line, column, endLine, endColumn, nameLength, qualifierLength, type, job.getOutlineParent (parent, fileIndex)) };
 
-        job.outlineKeys.addOrReplace (static_cast<juce::int64> (keyHash), outlineIndex);
+        job.outlineKeys.set (static_cast<int64_t> (keyHash), outlineIndex);
         job.outlineSlots.add ({ fileIndex, outlineIndex });
     }
 
@@ -1240,8 +1229,8 @@ void Processor::addJob (const juce::ValueTree& row, int rowIndex)
 void Processor::addIndexJob (juce::ValueTree row, int rowIndex)
 {
     auto arguments (getArguments (row));
-    jam::Strings bufferPaths;
-    jam::Strings bufferTexts;
+    jam::Array<jam::String> bufferPaths;
+    jam::Array<jam::String> bufferTexts;
 
     if (const auto running { indexJobs.find (rowIndex) }; running != indexJobs.end())
     {
@@ -1257,13 +1246,13 @@ void Processor::addIndexJob (juce::ValueTree row, int rowIndex)
 
     for (const auto& buffer : buffers)
     {
-        bufferPaths.add (jam::Strings::getView (buffer[Id::path.toJuceIdentifier()].toString()));
-        bufferTexts.add (jam::Strings::getView (buffer[Id::text.toJuceIdentifier()].toString()));
+        bufferPaths.add (jam::String { jam::Strings::getView (buffer[Id::path.toJuceIdentifier()].toString()) });
+        bufferTexts.add (jam::String { jam::Strings::getView (buffer[Id::text.toJuceIdentifier()].toString()) });
     }
 
     row.removeProperty (Id::message.toJuceIdentifier(), nullptr);
 
-    nextIndexJobs.addOrReplace (rowIndex, std::make_unique<IndexJob> (*this, rowIndex, jam::Strings::getView (row[Id::path.toJuceIdentifier()].toString()), jam::Strings::getView (row[Id::directory.toJuceIdentifier()].toString()), std::move (arguments), hash, model.getOrCreateSwapFile (juce::File { row[Id::path.toJuceIdentifier()].toString() }, files::lingSymbols), static_cast<juce::int64> (model.state.getChildWithProperty (Id::family.toJuceIdentifier(), family)[Id::hash.toJuceIdentifier()]), index.languages.at (family), family, std::move (bufferPaths), std::move (bufferTexts), index.unitOwners));
+    nextIndexJobs.set (rowIndex, std::make_unique<IndexJob> (*this, rowIndex, jam::Strings::getView (row[Id::path.toJuceIdentifier()].toString()), jam::Strings::getView (row[Id::directory.toJuceIdentifier()].toString()), std::move (arguments), hash, model.getOrCreateSwapFile (juce::File { row[Id::path.toJuceIdentifier()].toString() }, files::lingSymbols), static_cast<int64_t> (model.state.getChildWithProperty (Id::family.toJuceIdentifier(), family)[Id::hash.toJuceIdentifier()]), index.languages.at (family), family, std::move (bufferPaths), std::move (bufferTexts), index.unitOwners));
     setUnitIndexed (row, rowIndex);
     setIndexed();
 }
@@ -1303,7 +1292,7 @@ void Processor::addIndexJobs()
 
     for (const auto rowIndex : rows)
     {
-        indexJobs.addOrReplace (rowIndex, std::move (nextIndexJobs.at (rowIndex)));
+        indexJobs.set (rowIndex, std::move (nextIndexJobs.at (rowIndex)));
         nextIndexJobs.erase (rowIndex);
         pool->addJob (indexJobs.at (rowIndex).get(), false);
     }
@@ -1545,7 +1534,7 @@ std::unique_ptr<Processor::UnitsJob> Processor::getUnitsJob (const juce::ValueTr
     for (const auto& language : model.state)
         if (language.hasType (jam::Identifier::toType (Id::language).toJuceIdentifier()))
             for (const auto& extension : *language[Id::extensions.toJuceIdentifier()].getArray())
-                families.addOrReplace (jam::String { extension.toString() }, static_cast<int> (language[Id::family.toJuceIdentifier()]));
+                families.set (jam::String { extension.toString() }, static_cast<int> (language[Id::family.toJuceIdentifier()]));
 
     for (const auto& root : model.state.getChildWithName (jam::Identifier::toType (Id::roots).toJuceIdentifier()))
         roots.add (juce::File { root[Id::path.toJuceIdentifier()].toString() });

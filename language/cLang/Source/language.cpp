@@ -329,10 +329,6 @@ namespace Chars
     static constexpr const char* const boxTopRight            { "\xe2\x94\x90" };
     static constexpr const char* const boxVertical            { "\xe2\x94\x82" };
     static constexpr const char* const byteOrderMark          { "\xef\xbb\xbf" };
-    static constexpr const char* const triangleDown           { "\xe2\x96\xbe" };
-    static constexpr const char* const triangleRight          { "\xe2\x96\xb8" };
-    static constexpr const char* const triangleUp             { "\xe2\x96\xb4" };
-    static constexpr const char* const triangleLeft           { "\xe2\x97\x82" };
     static constexpr const char* const checkMark              { "\xe2\x9c\x93" };
     static constexpr const char* const crossMark              { "\xe2\x9c\x97" };
     static constexpr const char* const carriageReturnNewline  { "\r\n" };
@@ -348,7 +344,6 @@ namespace Chars
     static constexpr const char* const doubleDash             { "--" };
     static constexpr const char* const doubleDashChevronRight { "-->" };
     static constexpr const char* const doubleDot              { ".." };
-    static constexpr const char* const doublePercent          { "%%" };
     static constexpr const char* const doubleSlash            { "//" };
     static constexpr const char* const elseToken              { "else" };
     static constexpr const char* const encoding               { "encoding" };
@@ -369,8 +364,6 @@ namespace Chars
     static constexpr const char* const labelKeyPrefix         { "*label-" };
     static constexpr const char* const linkAnnotationOpen     { "<< /Type /Annot /Subtype /Link /Border [0 0 0] /Rect [" };
     static constexpr const char* const markupCommentOpen      { "<!--" };
-    static constexpr const char* const messageReverseSolid    { "<-" };
-    static constexpr const char* const messageSolid           { "->" };
     static constexpr const char* const pageDictionaryOpen     { "<< /Type /Page /Parent %d 0 R /MediaBox [0 0 " };
     static constexpr const char* const pageResources          { "] /Resources %d 0 R /Contents %d 0 R " };
     static constexpr const char* const preCloseTag            { "</pre>" };
