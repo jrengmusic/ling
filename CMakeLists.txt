@@ -220,6 +220,7 @@ endif()
 message(STATUS "CAST: JUCE ${CAST_FOUND_JUCE_VERSION} patched at ${CAST_JUCE_PATH}")
 
 juce_add_module("${CMAKE_CURRENT_SOURCE_DIR}/../jam/jam_core")             # JAM Core
+juce_add_module("${CMAKE_CURRENT_SOURCE_DIR}/../jam/jam_json")             # Clean-room RFC 8259 JSON parser, validator, writer, and optional jq filter
 juce_add_module("${CMAKE_CURRENT_SOURCE_DIR}/../jam/jam_document")         # Universal line break and reflow (UAX #14)
 juce_add_module("${CMAKE_CURRENT_SOURCE_DIR}/../jam/jam_markdown")         # Clean-room native CommonMark + GFM markdown parsing and rendering
 juce_add_module("${CMAKE_CURRENT_SOURCE_DIR}/../jam/jam_freetype")         # Vendored FreeType font rasterization library
@@ -316,6 +317,7 @@ juce_gui_basics
 juce_cryptography
 juce_audio_processors
 jam_core
+jam_json
 jam_document
 jam_markdown
 jam_freetype
@@ -340,6 +342,7 @@ juce_graphics
 juce_gui_basics
 juce_cryptography
 jam_core
+jam_json
 jam_document
 jam_markdown
 jam_web

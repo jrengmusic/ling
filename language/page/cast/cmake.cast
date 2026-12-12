@@ -29,7 +29,6 @@ set (CAST_USER_MODULES
 jam_core
 jam_document
 jam_markdown
-jam_freetype
 jam_graphics
 jam_data_structures
 jam_web
@@ -68,7 +67,7 @@ HAVE_FREETYPE
 )
 
 target_compile_definitions (page PRIVATE ${CAST_COMPILE_DEFINITIONS})
-target_include_directories (page PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source ${CMAKE_CURRENT_SOURCE_DIR}/Source/generated "${CAST_USER_MODULE_PATH}" "${CAST_USER_MODULE_PATH}/jam_freetype/freetype/include" "${CAST_JUCE_PATH}/modules/juce_graphics/fonts/harfbuzz")
+target_include_directories (page PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source ${CMAKE_CURRENT_SOURCE_DIR}/Source/generated "${CAST_USER_MODULE_PATH}")
 target_link_libraries (page PRIVATE
     ${CAST_USER_MODULES}
     pageData
@@ -77,13 +76,13 @@ target_link_libraries (page PRIVATE
 
 if(MSVC)
     set_source_files_properties(
-        "${CAST_USER_MODULE_PATH}/jam_freetype/jam_freetype.cpp"
+        "${CAST_USER_MODULE_PATH}/jam_graphics/jam_graphics_FreeType.cpp"
         PROPERTIES COMPILE_FLAGS "/wd4005 /wd4804"
     )
 else()
     set_source_files_properties(
-        "${CAST_USER_MODULE_PATH}/jam_freetype/jam_freetype.cpp"
-        "${CAST_USER_MODULE_PATH}/jam_freetype/jam_freetype.mm"
+        "${CAST_USER_MODULE_PATH}/jam_graphics/jam_graphics_FreeType.cpp"
+        "${CAST_USER_MODULE_PATH}/jam_graphics/jam_graphics_FreeType.mm"
         PROPERTIES COMPILE_FLAGS "-Wno-macro-redefined"
     )
 endif()
