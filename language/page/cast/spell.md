@@ -8,7 +8,7 @@
 | @page         | page.cast                            |
 | @cmake        | cmake.cast                           |
 | @juce         | ../../../../jam/cast/juce.cast       |
-| @modules      | ../../../../jam/user-modules-info.md |
+| @modules      | ../../../../jam/modules.md           |
 | @Source       | ../Source/page.cpp                   |
 | @CMakeLists   | ../CMakeLists.txt                    |
 | @JuceHeader   | ../Source/JuceHeader.h               |
