@@ -4,7 +4,6 @@
 | alias        | symbol                                       |
 +==============+==============================================+
 | @char        | const char* const                            |
-| @juce-path   | ${CMAKE_CURRENT_SOURCE_DIR}/../../../../JUCE |
 | @user-module | ${CMAKE_CURRENT_SOURCE_DIR}/../../../jam     |
 | @source      | ${CMAKE_CURRENT_SOURCE_DIR}/Source           |
 | @generated   | ${CMAKE_CURRENT_SOURCE_DIR}/Source/generated |
@@ -18,17 +17,62 @@
 Every field is a complete literal; nothing downstream derives, concatenates, or restates a value.
 ```
 
-+------------------+-------+--------------------------------------------------+-----------+-------------------------------------+
-| name             | type  | value                                            | format    | description                         |
-+==================+=======+==================================================+===========+=====================================+
-| projectName      | @char | ling-page                                        | toLiteral | Product name.                       |
-| companyName      | @char | JRENG                                            | toLiteral | Company name.                       |
-| legalCompanyName | @char | Jubilant Research of Eclectic Novelty Generation | toLiteral | Full legal company name.            |
-| versionString    | @char | 0.0.1                                            | toLiteral | Product version string.             |
-| versionNumber    | int   | 0x1                                              |           | Product version, JUCE hex encoding. |
-| productWebsite   | @char | `https://jrengmusic.com`                         |           | Product website URL.                |
-| companyEmail     | @char | info@jrengmusic.com                              | toLiteral | Company contact email.              |
-+------------------+-------+--------------------------------------------------+-----------+-------------------------------------+
++------------------+-------+--------------------------------------------------+-----------+--------------------------------+
+| name             | type  | value                                            | format    | description                    |
++==================+=======+==================================================+===========+================================+
+| projectName      | @char | ling-page                                        | toLiteral | Product name.                  |
+| companyName      | @char | JRENG                                            | toLiteral | Company name.                  |
+| legalCompanyName | @char | Jubilant Research of Eclectic Novelty Generation | toLiteral | Full legal company name.       |
+| versionString    | @char | 0.0.1                                            | toLiteral | Product version string.        |
+| versionNumber    | int   | 0x1                                              |           | Product version, hex encoding. |
+| productWebsite   | @char | `https://jrengmusic.com`                         |           | Product website URL.           |
+| companyEmail     | @char | info@jrengmusic.com                              | toLiteral | Company contact email.         |
++------------------+-------+--------------------------------------------------+-----------+--------------------------------+
+
+## modules
+
++--------------+-----------------------+-----------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------+
+| root         | name                  | dependencies                                                                                              | description                                                                                      |
++==============+=======================+===========================================================================================================+==================================================================================================+
+| @user-module | jam_core              | Threads::Threads                                                                                          | JAM Core                                                                                         |
+| @user-module | jam_events            | jam_core                                                                                                  | Clean-room MessageManager, Timer, MessageUpdater, ChangeBroadcaster, and IPC                     |
+| @user-module | jam_data_structures   | jam_core jam_events                                                                                       | Properties tree, lock-free Parameters, and the Model over both                                   |
+| @user-module | jam_document          | jam_core                                                                                                  | Universal line break and reflow (UAX #14)                                                        |
+| @user-module | jam_web               | jam_core                                                                                                  | HTML authored-subset and CSS Syntax Level 3 subset tokenizers and parsers                        |
+| @user-module | jam_style             | jam_core                                                                                                  | JAM Style — colour, font, icon and metric ids                                                    |
+| @user-module | jam_markdown          | jam_core jam_document jam_web                                                                             | Clean-room native CommonMark + GFM markdown parsing and rendering                                |
+| @user-module | jam_graphics          | jam_core jam_data_structures jam_events jam_style                                                         | Graphics utilities, blur, shadows, colours, fonts, mesh                                          |
+| @user-module | jam_gui_basics        | jam_core jam_events jam_graphics jam_data_structures jam_style jam_document                               | GUI foundation — Component, Window, widgets and style                                            |
+| @user-module | jam_mermaid_diagram   | jam_core jam_document jam_web                                                                             | Clean-room native mermaid diagram parsing over jam::Document producing the semantic Element tree |
+| @user-module | jam_syntax_tree       | jam_core                                                                                                  | Language syntax tree definitions                                                                 |
+| @user-module | jam_terminal          | jam_core jam_events jam_data_structures                                                                   | VT read-side engine, TTY, protocol vocabulary, keyboard encoding                                 |
+| @user-module | jam_markdown_graphics | jam_core jam_document jam_graphics jam_gui_basics jam_markdown jam_mermaid_diagram jam_style jam_terminal | Markdown and mermaid materialisation, layout and view component                                  |
+| @user-module | jam_tui               | jam_core jam_events jam_graphics jam_style jam_markdown jam_markdown_graphics jam_gui_basics jam_terminal | Terminal user interface components, painted through the terminal graphics context                |
++--------------+-----------------------+-----------------------------------------------------------------------------------------------------------+--------------------------------------------------------------------------------------------------+
+
+## binary
+
++-------------------------------------------------------------------+-------------------+
+| value                                                             | description       |
++===================================================================+===================+
+| "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_tui/page/style.css" | Base style sheet. |
+| "${CMAKE_CURRENT_SOURCE_DIR}/page.css"                            | Page style sheet. |
+| ${CAST_JAM_SVG}                                                   | JAM SVG icons.    |
++-------------------------------------------------------------------+-------------------+
+
+## macro
+
++---------------------------------------------------+----------------------------------+
+| value                                             | description                      |
++===================================================+==================================+
+| `$<$<PLATFORM_ID:Windows>:WIN32_LEAN_AND_MEAN=1>` | Windows header slimming macro.   |
+| `$<$<PLATFORM_ID:Windows>:NOMINMAX=1>`            | Suppress Windows min/max macros. |
+| `$<$<PLATFORM_ID:Windows>:_WIN32_IE=0x0A00>`      | Windows IE target version.       |
+| HAVE_FREETYPE                                     | Enable FreeType support.         |
+| `$<$<NOT:$<PLATFORM_ID:Windows>>:HAVE_UNISTD_H>`  | POSIX unistd.h availability.     |
+| `$<$<CONFIG:Debug>:DEBUG=1;_DEBUG=1>`             | Debug build definitions.         |
+| `$<$<NOT:$<CONFIG:Debug>>:NDEBUG=1>`              | Release build definition.        |
++---------------------------------------------------+----------------------------------+
 
 ## toolchain
 
@@ -62,12 +106,10 @@ Every field is a complete literal; nothing downstream derives, concatenates, or 
 
 ## pack
 
-+----------+------------------------------+--------------------------------+-----------------------------------+
-| name     | mac                          | win                            | description                       |
-+==========+==============================+================================+===================================+
-| folder   | ../../Source/languages/macOS | ../../Source/languages/Windows | Archive folder                    |
-+----------+------------------------------+--------------------------------+-----------------------------------+
-| format   | zip                          | zip                            | Archive format                    |
-+----------+------------------------------+--------------------------------+-----------------------------------+
-| platform | macOS                        | Windows                        | Platform word in the archive name |
-+----------+------------------------------+--------------------------------+-----------------------------------+
++--------+------------------------------+--------------------------------+----------------+
+| name   | mac                          | win                            | description    |
++========+==============================+================================+================+
+| folder | ../../Source/languages/macOS | ../../Source/languages/Windows | Archive folder |
++--------+------------------------------+--------------------------------+----------------+
+| format | zip                          | zip                            | Archive format |
++--------+------------------------------+--------------------------------+----------------+

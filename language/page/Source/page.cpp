@@ -14,7 +14,7 @@
                          FOR YOUR EYES ONLY, DO NOT EDIT
 ********************************************************************************/
 
-#include <JuceHeader.h>
+#include <jam.h>
 
 static constexpr std::string_view baseSheet { "style.css" };
 static constexpr std::string_view pageSheet { "page.css" };
@@ -42,9 +42,10 @@ static jam::Strings getStyleSheets (std::string_view themeSheet, std::string_vie
 {
     static constexpr std::string_view themeFolder { "theme" };
     static constexpr std::string_view gridFolder { "grid" };
+    static constexpr std::string_view pageFolder { "page" };
     jam::Strings names;
     names.add (baseSheet);
-    addStyleSheet (names, pageSheet, BinaryData::getString (jam::Strings::fromView (pageSheet)));
+    addStyleSheet (names, pageFolder, BinaryData::getString (jam::Strings::fromView (pageSheet)));
 
     if (not themeSheet.empty())
         addStyleSheet (names, themeFolder, jam::String { themeSheet });
@@ -55,26 +56,13 @@ static jam::Strings getStyleSheets (std::string_view themeSheet, std::string_vie
     return names;
 }
 
-static jam::Properties<jam::PropertyValue> getProperties (const juce::StringPairArray& properties)
-{
-    jam::Properties<jam::PropertyValue> named;
-    const auto& keys { properties.getAllKeys() };
-    const auto& values { properties.getAllValues() };
-
-    for (int index { 0 }; index < properties.size(); ++index)
-        if (values[index].isNotEmpty())
-            named.set (jam::Identifier { jam::String { keys[index] } }, jam::String { values[index] });
-
-    return named;
-}
-
 static bool isCallToken (std::string_view text, const jam::Document::Token& token)
 {
     const auto nextIndex { token.span.getEnd() };
     return nextIndex < text.size() and text.at (nextIndex) == '(';
 }
 
-static jam::Document::Tokens getSyntax (std::string_view text, const jam::Document::Tokens& tokens, juce::Range<size_t> span)
+static jam::Document::Tokens getSyntax (std::string_view text, const jam::Document::Tokens& tokens, jam::Range<size_t> span)
 {
     static constexpr int noColour { -1 };
     static const jam::LookupTable<int, int, map::SyntaxTokenType::base + 1> colours
@@ -93,8 +81,8 @@ static jam::Document::Tokens getSyntax (std::string_view text, const jam::Docume
     for (const auto& token : tokens)
     {
         const auto colour { colours[token.type] };
-        const auto start { jam::Math::max (token.span.getStart(), span.getStart()) };
-        const auto end { jam::Math::min (token.span.getEnd(), span.getEnd()) };
+        const auto start { jam::findMaximum (token.span.getStart(), span.getStart()) };
+        const auto end { jam::findMinimum (token.span.getEnd(), span.getEnd()) };
 
         if (colour != noColour and start < end and (token.type != map::SyntaxTokenType::identifier or isCallToken (text, token)))
             syntax.add (jam::Document::Token { start - span.getStart(), end - span.getStart(), colour });
@@ -103,29 +91,29 @@ static jam::Document::Tokens getSyntax (std::string_view text, const jam::Docume
     return syntax;
 }
 
-static jam::Document::Numbers getNumbers (juce::Span<const int> values, juce::Range<int> lineIndexes)
+static jam::Document::Numbers getNumbers (jam::Span<const int> values, jam::Range<int> lineIndexes)
 {
     jam::Document::Numbers numbers;
 
     if (not values.empty())
     {
-        assert (lineIndexes.getEnd() <= static_cast<int> (values.size()) and "getNumbers: the line indexes lie within the values");
+        EXPECT (lineIndexes.getEnd() <= static_cast<int> (values.size()) and "getNumbers: the line indexes lie within the values");
 
         for (int index { lineIndexes.getStart() }; index < lineIndexes.getEnd(); ++index)
-            numbers.add (static_cast<double> (values[static_cast<size_t> (index)]));
+            numbers.add (static_cast<double> (values.at (static_cast<size_t> (index))));
     }
 
     return numbers;
 }
 
-static jam::Document::Tokens getHighlights (juce::Span<const juce::Range<int>> highlights, juce::Range<int> lines)
+static jam::Document::Tokens getHighlights (jam::Span<const jam::Range<int>> highlights, jam::Range<int> lines)
 {
     jam::Document::Tokens highlightTokens;
 
     for (const auto& highlight : highlights)
     {
-        const auto start { jam::Math::max (highlight.getStart(), lines.getStart()) };
-        const auto end { jam::Math::min (highlight.getEnd(), lines.getEnd()) };
+        const auto start { jam::findMaximum (highlight.getStart(), lines.getStart()) };
+        const auto end { jam::findMinimum (highlight.getEnd(), lines.getEnd()) };
 
         if (start < end)
             highlightTokens.add (jam::Document::Token { static_cast<size_t> (start - lines.getStart()), static_cast<size_t> (end - lines.getStart()) });
@@ -140,31 +128,32 @@ static size_t getLinesEnd (std::string_view text, size_t offset, int numLines)
     size_t end { offset };
 
     for (int count { 0 }; count < numLines; ++count)
-        end = jam::Math::min (jam::simd::findByte (text.data(), text.size(), end, newlineByte) + 1, text.size());
+        end = jam::findMinimum (jam::simd::findByte (text.data(), text.size(), end, newlineByte) + 1, text.size());
 
     return end;
 }
 
-static void addBlocks (jam::TerminalPage& page, std::string_view text, const jam::Document::Tokens& tokens, const juce::StringPairArray& properties,
-                       juce::Span<const juce::Range<int>> lines, juce::Span<const int> numbers, juce::Span<const int> changes,
-                       juce::Span<const juce::Range<int>> highlights)
+static void addBlocks (jam::TerminalPage& page, std::string_view text, const jam::Document::Tokens& tokens, const jam::HashMap<jam::Identifier, jam::PropertyValue>& properties,
+                       jam::Span<const jam::Range<int>> lines, jam::Span<const int> numbers, jam::Span<const int> changes,
+                       jam::Span<const jam::Range<int>> highlights)
 {
     static constexpr int firstLineNumber { 1 };
+    static const jam::HashMap<jam::Identifier, jam::PropertyValue> emptyProperties;
     size_t lineOffset { 0 };
     int lineNumber { firstLineNumber };
 
     for (size_t index { 0 }; index < lines.size(); ++index)
     {
-        const auto& range { lines[index] };
-        assert (range.getStart() >= lineNumber and "addBlocks: the range starts at or after the current line");
+        const auto& range { lines.at (index) };
+        EXPECT (range.getStart() >= lineNumber and "addBlocks: the range starts at or after the current line");
 
         const auto blockStart { getLinesEnd (text, lineOffset, range.getStart() - lineNumber) };
         const auto blockEnd { getLinesEnd (text, blockStart, range.getLength()) };
-        const juce::Range<int> lineIndexes { range.getStart() - firstLineNumber, range.getEnd() - firstLineNumber };
+        const jam::Range<int> lineIndexes { range.getStart() - firstLineNumber, range.getEnd() - firstLineNumber };
 
         page.addFile (text.substr (blockStart, blockEnd - blockStart),
-                      index == 0 ? getProperties (properties) : jam::Properties<jam::PropertyValue> {},
-                      getSyntax (text, tokens, juce::Range<size_t> { blockStart, blockEnd }),
+                      index == 0 ? properties : emptyProperties,
+                      getSyntax (text, tokens, jam::Range<size_t> { blockStart, blockEnd }),
                       getNumbers (numbers, lineIndexes),
                       getNumbers (changes, lineIndexes),
                       getHighlights (highlights, range));
@@ -174,9 +163,9 @@ static void addBlocks (jam::TerminalPage& page, std::string_view text, const jam
     }
 }
 
-static void setPage (jam::TerminalPage& page, std::string_view text, const jam::Document::Tokens& tokens, const juce::StringPairArray& properties,
-                     int columns, bool isWrapping, juce::Span<const juce::Range<int>> lines, juce::Span<const int> numbers,
-                     juce::Span<const int> changes, juce::Span<const juce::Range<int>> highlights)
+static void setPage (jam::TerminalPage& page, std::string_view text, const jam::Document::Tokens& tokens, const jam::HashMap<jam::Identifier, jam::PropertyValue>& properties,
+                     int columns, bool isWrapping, jam::Span<const jam::Range<int>> lines, jam::Span<const int> numbers,
+                     jam::Span<const int> changes, jam::Span<const jam::Range<int>> highlights)
 {
     page.setSize (columns > 0 ? columns : getTerminalColumns(), 0);
     page.setLineNumbersShown (not numbers.empty());
@@ -196,22 +185,28 @@ extern "C" __declspec (dllexport)
 #else
 extern "C" __attribute__ ((visibility ("default")))
 #endif
-int ling_write_page (std::string_view text, const jam::Document::Tokens& tokens, const juce::StringPairArray& properties,
+int ling_write_page (std::string_view text, const jam::Document::Tokens& tokens, const jam::HashMap<jam::Identifier, jam::PropertyValue>& properties,
                      std::string_view themeSheet, std::string_view gridSheet, int columns, bool isWrapping,
-                     juce::Span<const juce::Range<int>> lines, juce::Span<const int> numbers, juce::Span<const int> changes,
-                     juce::Span<const juce::Range<int>> highlights, juce::OutputStream& output)
+                     jam::Span<const jam::Range<int>> lines, jam::Span<const int> numbers, jam::Span<const int> changes,
+                     jam::Span<const jam::Range<int>> highlights, jam::OutputStream& output)
 {
-    juce::ScopedJuceInitialiser_GUI juceInitialiser;
-    jam::SharedInstance<jam::SharedDocuments> documents { std::in_place };
-    auto page { getTerminalPage (themeSheet, gridSheet) };
+    try
+    {
+        jam::SharedInstance<jam::SharedDocuments> documents { std::in_place };
+        auto page { getTerminalPage (themeSheet, gridSheet) };
 
-    setPage (*page, text, tokens, properties, columns, isWrapping, lines, numbers, changes, highlights);
+        setPage (*page, text, tokens, properties, columns, isWrapping, lines, numbers, changes, highlights);
 
-    if (not isWrapping)
-        page->setSize (jam::Math::max (page->getWidth(), page->getContentWidth()), 0);
+        if (not isWrapping)
+            page->setSize (jam::findMaximum (page->getWidth(), page->getContentWidth()), 0);
 
-    page->writeToStream (output);
-    return 1;
+        page->writeToStream (output);
+        return 1;
+    }
+    catch (...)
+    {
+        return 0;
+    }
 }
 
 #if defined (_WIN32)
@@ -219,25 +214,31 @@ extern "C" __declspec (dllexport)
 #else
 extern "C" __attribute__ ((visibility ("default")))
 #endif
-int ling_run_page (std::string_view text, const jam::Document::Tokens& tokens, const juce::StringPairArray& properties,
+int ling_run_page (std::string_view text, const jam::Document::Tokens& tokens, const jam::HashMap<jam::Identifier, jam::PropertyValue>& properties,
                    std::string_view themeSheet, std::string_view gridSheet, int columns, bool isWrapping,
-                   juce::Span<const juce::Range<int>> lines, juce::Span<const int> numbers, juce::Span<const int> changes,
-                   juce::Span<const juce::Range<int>> highlights, bool isAlwaysShown)
+                   jam::Span<const jam::Range<int>> lines, jam::Span<const int> numbers, jam::Span<const int> changes,
+                   jam::Span<const jam::Range<int>> highlights, bool isAlwaysShown)
 {
-    juce::ScopedJuceInitialiser_GUI juceInitialiser;
-    jam::SharedInstance<jam::SharedDocuments> documents { std::in_place };
-    auto page { getTerminalPage (themeSheet, gridSheet) };
-
-    setPage (*page, text, tokens, properties, columns, isWrapping, lines, numbers, changes, highlights);
-
-    jam::TerminalReader reader;
-    const auto bounds { reader.getBounds() };
-
-    if ((isAlwaysShown or page->getContentHeight() > bounds.getHeight()) and reader.open())
+    try
     {
-        reader.run (std::move (page));
-        return 1;
-    }
+        jam::SharedInstance<jam::SharedDocuments> documents { std::in_place };
+        auto page { getTerminalPage (themeSheet, gridSheet) };
 
-    return 0;
+        setPage (*page, text, tokens, properties, columns, isWrapping, lines, numbers, changes, highlights);
+
+        jam::TerminalReader reader;
+        const auto bounds { reader.getBounds() };
+
+        if ((isAlwaysShown or page->getContentHeight() > bounds.getHeight()) and reader.open())
+        {
+            reader.run (std::move (page));
+            return 1;
+        }
+
+        return 0;
+    }
+    catch (...)
+    {
+        return 0;
+    }
 }

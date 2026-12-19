@@ -19,13 +19,24 @@ cmake_minimum_required (VERSION 3.25)
 set (CMAKE_CXX_STANDARD 17)
 set (CMAKE_CXX_STANDARD_REQUIRED ON)
 set (CMAKE_CXX_EXTENSIONS OFF)
+set (CMAKE_OBJCXX_STANDARD 17)
+set (CMAKE_OBJCXX_STANDARD_REQUIRED ON)
+set (CMAKE_OBJCXX_EXTENSIONS OFF)
 set (CMAKE_BUILD_TYPE Release CACHE STRING "")
 set (CMAKE_C_VISIBILITY_PRESET hidden)
 set (CMAKE_CXX_VISIBILITY_PRESET hidden)
 set (CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 set (CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
 
+if(WIN32)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded$<$<CONFIG:Debug>:Debug>)
+endif()
+
 project (page LANGUAGES C CXX)
+
+if(APPLE)
+    enable_language(OBJC OBJCXX)
+endif()
 
 find_program(CAST_CCACHE ccache NO_CACHE REQUIRED)
 get_property(CAST_LANGUAGES GLOBAL PROPERTY ENABLED_LANGUAGES)
@@ -34,175 +45,550 @@ foreach(CAST_LANGUAGE ${CAST_LANGUAGES})
     set(CMAKE_${CAST_LANGUAGE}_COMPILER_LAUNCHER "${CAST_CCACHE}")
 endforeach()
 
-set (CAST_JUCE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../../../../JUCE")
 set (CAST_USER_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
-set (CAST_JUCE_VERSION 8.0.17)
 
-find_package(Git REQUIRED)
+find_package(Threads REQUIRED)
 
-set(CAST_JUCE_PATCHES
-"${CAST_USER_MODULE_PATH}/patch/juce-image-subsection-hook.patch"       # Modifies `modules/juce_graphics/images/juce_Image.h` and `modules/ juce_graphics/images/juce_Image.cpp` to add virtual  `getSourcePixelData()`, `getSubsection()`, `addListener()`, and  `removeListener()` methods on ImagePixelData and override  `getSubsection()` and `getSourcePixelData()` on the subsection pixel-data  subclass.
-"${CAST_USER_MODULE_PATH}/patch/juce-adhoc-sign-hook.patch"             # Modifies `extras/Build/CMake/JUCEUtils.cmake` to remove the  `_juce_adhoc_sign(${target_name`}) call after setting VST3 copy  properties.
-"${CAST_USER_MODULE_PATH}/patch/juce-plugin-transparency-hook.patch"    # Modifies `modules/juce_audio_plugin_client/ juce_audio_plugin_client_VST3.cpp`, `modules/juce_audio_plugin_client/ juce_audio_plugin_client_VST2.cpp`, `modules/juce_audio_processors/ format_types/juce_VSTPluginFormat.cpp`, `modules/juce_audio_processors/ format_types/juce_VST3PluginFormat.cpp`, `modules/juce_audio_processors/ format_types/juce_AudioUnitPluginFormat.mm`, `modules/ juce_audio_processors/utilities/juce_NSViewComponentWithParent.h`, and  `modules/juce_gui_basics/native/juce_Windowing_windows.cpp` to disable  forced opacity and solid background fills in plugin wrappers and hosted  plugin views (including conditional non-opacity when `isEND()` is true),  return NO from NSViewComponentWithParent isOpaque, and restrict Windows  per-pixel transparency parent-bounds adjustment to top-level windows with  parentToAddTo == nullptr.
-"${CAST_USER_MODULE_PATH}/patch/juce-plugin-host-type-hook.patch"       # Modifies `modules/juce_audio_processors/utilities/juce_PluginHostType.h`  and `modules/juce_audio_processors/utilities/juce_PluginHostType.cpp` to  add the END host enum value, `isEND()` predicate, END description string,  and hostFilename.startsWith ("END") detection on macOS, Windows, Linux,  and BSD.
-"${CAST_USER_MODULE_PATH}/patch/juce-plugin-window-focus-hook.patch"    # Modifies `modules/juce_audio_processors/format_types/ juce_VSTPluginFormat.cpp`, `modules/juce_audio_processors/format_types/ juce_AudioUnitPluginFormat.mm`, `modules/juce_gui_basics/native/ juce_Windowing_windows.cpp`, `modules/juce_gui_basics/windows/ juce_ComponentPeer.h`, `modules/juce_gui_basics/windows/ juce_ComponentPeer.cpp`, and `modules/juce_gui_basics/components/ juce_Component.cpp` to enable keyboard focus and forward focusGained to  hosted VST and AU native views on macOS, Windows, and Linux/BSD, treat  Windows child HWNDs as focused in `HWNDComponentPeer::isFocused` and  suppress `handleFocusLoss()` when focus moves to a child HWND, and add  `ComponentPeer::setLastFocusedSubcomponent` called before  `peer->grabFocus()`.
-"${CAST_USER_MODULE_PATH}/patch/juce-plugin-editor-once-hook.patch"     # Modifies `modules/juce_audio_plugin_client/ juce_audio_plugin_client_VST2.cpp` to remove the deleteEditor (true) call  immediately before `createEditorComp()`.
-"${CAST_USER_MODULE_PATH}/patch/juce-plugin-window-size-hook.patch"     # Modifies `modules/juce_audio_processors/format_types/ juce_VSTPluginFormat.cpp` on Windows to query `Vst2::effEditGetRect` and  resize the embedded plugin HWND with SetWindowPos under  ScopedThreadDPIAwarenessSetter.
-"${CAST_USER_MODULE_PATH}/patch/juce-value-tree-synchroniser-hook.patch"# Modifies `modules/juce_data_structures/values/juce_ValueTree.h`, `modules/ juce_data_structures/values/juce_ValueTree.cpp`, `modules/ juce_data_structures/values/juce_ValueTreeSynchroniser.h`, and `modules/ juce_data_structures/values/juce_ValueTreeSynchroniser.cpp` to add  removePropertyExcludingListener, addChildExcludingListener,  removeChildExcludingListener, and moveChildExcludingListener on ValueTree,  plus a member `ValueTreeSynchroniser::applyChange` overload that excludes  this from listener notifications while applying encoded changes.
-"${CAST_USER_MODULE_PATH}/patch/juce-posix-file-hook.patch"             # Modifies `modules/juce_core/juce_core.h`, `modules/juce_core/native/ juce_Files_mac.mm`, `modules/juce_core/native/juce_Network_mac.mm`,  `modules/juce_core/native/juce_SharedCode_posix.h`, `modules/juce_core/ native/juce_Strings_mac.mm`, `modules/juce_core/native/ juce_SystemStats_mac.mm`, and `modules/juce_core/native/ juce_Threads_mac.mm` to add `JUCE_USE_FOUNDATION` (providing POSIX and BSD  fallbacks using copyfile, `HOME/getpwuid_r`, lstat/readlink, opendir/ readdir/fnmatch, sysctlbyname, sysconf, and no-op stubs when 0) and  `JUCE_USE_RESILIENT_MAPPING` (mapping read-only MemoryMappedFile on macOS  with `MAP_PRIVATE` and `MAP_RESILIENT_MEDIA`).
-"${CAST_USER_MODULE_PATH}/patch/juce-sha256-hook.patch"                 # Modifies `modules/juce_cryptography/hashing/juce_SHA256.cpp` to add an ARM  NEON SHA-2 hardware-accelerated processFullBlock path guarded by  `__ARM_FEATURE_SHA2`, move the round constants to a static constexpr  member, and process raw memory buffers directly in 64-byte blocks inside  `SHA256::process` instead of using MemoryInputStream.
-"${CAST_USER_MODULE_PATH}/patch/juce-posix-event-hook.patch"            # Modifies `modules/juce_core/memory/juce_Memory.h`, `modules/juce_core/ native/juce_SharedCode_posix.h`, `modules/juce_events/juce_events.h`,  `modules/juce_events/juce_events.cpp`, `modules/juce_events/messages/ juce_ApplicationBase.cpp`, `modules/juce_events/messages/ juce_MessageManager.cpp`, and `modules/juce_events/native/ juce_ScopedLowPowerModeDisabler.cpp` to add the `JUCE_USE_APPKIT` config  macro so macOS programs built with `JUCE_USE_FOUNDATION=0` and without  `juce_gui_basics` run the Linux/POSIX event loop, use  `pthread_setname_np`, disable `JUCE_AUTORELEASEPOOL` and  `JUCE_HANDLE_MULTIPLE_INSTANCES`, and omit AppKit and IOKit imports.
-"${CAST_USER_MODULE_PATH}/patch/juce-child-process-hook.patch"          # Modifies `modules/juce_events/interprocess/juce_ChildProcessManager.h` and  `modules/juce_events/interprocess/juce_ChildProcessManager.cpp` to replace  `JUCE_DECLARE_SINGLETON_SINGLETHREADED_MINIMAL_INLINE` with  `JUCE_DECLARE_SINGLETON_SINGLETHREADED_MINIMAL` and add  `JUCE_IMPLEMENT_SINGLETON` (ChildProcessManager) in the source file.
-)
-
-if(WIN32)
-    set(CAST_JUCE_CACHE_DIR "$ENV{LOCALAPPDATA}/cast/juce")
-else()
-    set(CAST_JUCE_CACHE_DIR "$ENV{HOME}/.cache/cast/juce")
-endif()
-
-set(CAST_JUCE_PATCH_SET_CONCAT "${CAST_JUCE_VERSION}")
-foreach(CAST_JUCE_PATCH ${CAST_JUCE_PATCHES})
-    file(READ "${CAST_JUCE_PATCH}" CAST_JUCE_PATCH_CONTENT)
-    string(APPEND CAST_JUCE_PATCH_SET_CONCAT "${CAST_JUCE_PATCH_CONTENT}")
-endforeach()
-
-set(CAST_JUCE_PATCH_SET_CONCAT_FILE "${CMAKE_BINARY_DIR}/cast_juce_patch_set_concat.tmp")
-file(WRITE "${CAST_JUCE_PATCH_SET_CONCAT_FILE}" "${CAST_JUCE_PATCH_SET_CONCAT}")
-file(SHA256 "${CAST_JUCE_PATCH_SET_CONCAT_FILE}" CAST_JUCE_PATCH_SET_HASH)
-file(REMOVE "${CAST_JUCE_PATCH_SET_CONCAT_FILE}")
-
-set(CAST_PATCHED_JUCE_PATH "${CAST_JUCE_CACHE_DIR}/${CAST_JUCE_PATCH_SET_HASH}")
-set(CAST_JUCE_PATCH_STAMP_FILE "${CAST_PATCHED_JUCE_PATH}/.patch-stamp")
-
-if(NOT EXISTS "${CAST_JUCE_PATCH_STAMP_FILE}")
-    message(STATUS "CAST: patching JUCE into ${CAST_PATCHED_JUCE_PATH}")
-
-    if(EXISTS "${CAST_PATCHED_JUCE_PATH}")
-        file(REMOVE_RECURSE "${CAST_PATCHED_JUCE_PATH}")
+add_library(jam_core INTERFACE)
+file(GLOB _jam_mod_sources_jam_core CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_core/jam_core*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_core/jam_core*.cc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_core/jam_core*.cpp")
+foreach(_jam_mod_src IN LISTS _jam_mod_sources_jam_core)
+    if(APPLE)
+        string(REGEX REPLACE "\\.cpp$" ".mm" _jam_mod_mm "${_jam_mod_src}")
+        if(NOT "${_jam_mod_mm}" STREQUAL "${_jam_mod_src}" AND EXISTS "${_jam_mod_mm}")
+            set(_jam_mod_src "${_jam_mod_mm}")
+        endif()
     endif()
-
-    file(REAL_PATH "${CAST_JUCE_PATH}" CAST_JUCE_PATH)
-
-    file(COPY "${CAST_JUCE_PATH}/"
-        DESTINATION "${CAST_PATCHED_JUCE_PATH}"
-        PATTERN ".git" EXCLUDE
-        PATTERN "docs" EXCLUDE
-        PATTERN "DOCS.html" EXCLUDE
-    )
-
-    foreach(CAST_JUCE_PATCH ${CAST_JUCE_PATCHES})
-        get_filename_component(CAST_JUCE_PATCH_NAME "${CAST_JUCE_PATCH}" NAME)
-
-        execute_process(
-            COMMAND "${GIT_EXECUTABLE}" apply --check --ignore-whitespace "${CAST_JUCE_PATCH}"
-            WORKING_DIRECTORY "${CAST_PATCHED_JUCE_PATH}"
-            RESULT_VARIABLE CAST_JUCE_PATCH_CHECK_RESULT
-            ERROR_VARIABLE CAST_JUCE_PATCH_CHECK_ERROR
-        )
-        if(NOT CAST_JUCE_PATCH_CHECK_RESULT EQUAL 0)
-            message(FATAL_ERROR "CAST: JUCE patch failed --check: ${CAST_JUCE_PATCH_NAME}\n${CAST_JUCE_PATCH_CHECK_ERROR}")
+    target_sources(jam_core INTERFACE "${_jam_mod_src}")
+    set_source_files_properties("${_jam_mod_src}" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    if("${_jam_mod_src}" MATCHES "\\.c$")
+        set_source_files_properties("${_jam_mod_src}" PROPERTIES LANGUAGE C C_STANDARD 11 C_STANDARD_REQUIRED ON)
+        if(MSVC AND NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+            set_source_files_properties("${_jam_mod_src}" PROPERTIES COMPILE_OPTIONS "/experimental:c11atomics")
         endif()
-
-        execute_process(
-            COMMAND "${GIT_EXECUTABLE}" apply --ignore-whitespace "${CAST_JUCE_PATCH}"
-            WORKING_DIRECTORY "${CAST_PATCHED_JUCE_PATH}"
-            RESULT_VARIABLE CAST_JUCE_PATCH_RESULT
-            ERROR_VARIABLE CAST_JUCE_PATCH_ERROR
-        )
-        if(NOT CAST_JUCE_PATCH_RESULT EQUAL 0)
-            message(FATAL_ERROR "CAST: JUCE patch failed to apply: ${CAST_JUCE_PATCH_NAME}\n${CAST_JUCE_PATCH_ERROR}")
-        endif()
-    endforeach()
-
-    file(WRITE "${CAST_JUCE_PATCH_STAMP_FILE}" "${CAST_JUCE_PATCH_SET_HASH}")
-endif()
-
-set(CAST_JUCE_PATH "${CAST_PATCHED_JUCE_PATH}")
-
-set(CAST_JUCE_PATCH_SET_STAMP_FILE "${CMAKE_BINARY_DIR}/cast_juce_patch_set")
-
-if(EXISTS "${CAST_JUCE_PATCH_SET_STAMP_FILE}")
-    file(READ "${CAST_JUCE_PATCH_SET_STAMP_FILE}" CAST_BUILT_JUCE_PATCH_SET_HASH)
-endif()
-
-if(NOT "${CAST_BUILT_JUCE_PATCH_SET_HASH}" STREQUAL "${CAST_JUCE_PATCH_SET_HASH}")
-    file(REMOVE_RECURSE "${CMAKE_BINARY_DIR}/JUCE" "${CMAKE_BINARY_DIR}/vst3_helpers")
-    file(WRITE "${CAST_JUCE_PATCH_SET_STAMP_FILE}" "${CAST_JUCE_PATCH_SET_HASH}")
-endif()
-
-add_subdirectory("${CAST_JUCE_PATH}" "${CMAKE_BINARY_DIR}/JUCE")
-
-get_directory_property(CAST_FOUND_JUCE_VERSION DIRECTORY "${CAST_JUCE_PATH}" DEFINITION JUCE_VERSION)
-
-if(NOT CAST_FOUND_JUCE_VERSION VERSION_EQUAL CAST_JUCE_VERSION)
-    message(FATAL_ERROR "CAST: JUCE ${CAST_FOUND_JUCE_VERSION} found, ${CAST_JUCE_VERSION} required — exact match")
-endif()
-
-message(STATUS "CAST: JUCE ${CAST_FOUND_JUCE_VERSION} patched at ${CAST_JUCE_PATH}")
-
-set (CAST_USER_MODULES
-jam_core
-jam_document
-jam_markdown
-jam_freetype
-jam_graphics
-jam_data_structures
-jam_web
-jam_style
-jam_gui
-jam_mermaid_diagram
-jam_markdown_graphics
-jam_terminal
-jam_tui
+    endif()
+endforeach()
+target_include_directories(jam_core INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
+target_compile_definitions(jam_core INTERFACE
+    JAM_MODULE_AVAILABLE_jam_core=1
+    $<$<NOT:$<CONFIG:Debug>>:NDEBUG=1>
 )
 
-foreach (CAST_MODULE ${CAST_USER_MODULES})
-    juce_add_module ("${CAST_USER_MODULE_PATH}/${CAST_MODULE}")
-endforeach ()
+add_library(jam_events INTERFACE)
+file(GLOB _jam_mod_sources_jam_events CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_events/jam_events*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_events/jam_events*.cc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_events/jam_events*.cpp")
+foreach(_jam_mod_src IN LISTS _jam_mod_sources_jam_events)
+    if(APPLE)
+        string(REGEX REPLACE "\\.cpp$" ".mm" _jam_mod_mm "${_jam_mod_src}")
+        if(NOT "${_jam_mod_mm}" STREQUAL "${_jam_mod_src}" AND EXISTS "${_jam_mod_mm}")
+            set(_jam_mod_src "${_jam_mod_mm}")
+        endif()
+    endif()
+    target_sources(jam_events INTERFACE "${_jam_mod_src}")
+    set_source_files_properties("${_jam_mod_src}" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    if("${_jam_mod_src}" MATCHES "\\.c$")
+        set_source_files_properties("${_jam_mod_src}" PROPERTIES LANGUAGE C C_STANDARD 11 C_STANDARD_REQUIRED ON)
+        if(MSVC AND NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+            set_source_files_properties("${_jam_mod_src}" PROPERTIES COMPILE_OPTIONS "/experimental:c11atomics")
+        endif()
+    endif()
+endforeach()
+target_include_directories(jam_events INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
+target_compile_definitions(jam_events INTERFACE
+    JAM_MODULE_AVAILABLE_jam_events=1
+    $<$<NOT:$<CONFIG:Debug>>:NDEBUG=1>
+)
+
+add_library(jam_data_structures INTERFACE)
+file(GLOB _jam_mod_sources_jam_data_structures CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_data_structures/jam_data_structures*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_data_structures/jam_data_structures*.cc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_data_structures/jam_data_structures*.cpp")
+foreach(_jam_mod_src IN LISTS _jam_mod_sources_jam_data_structures)
+    if(APPLE)
+        string(REGEX REPLACE "\\.cpp$" ".mm" _jam_mod_mm "${_jam_mod_src}")
+        if(NOT "${_jam_mod_mm}" STREQUAL "${_jam_mod_src}" AND EXISTS "${_jam_mod_mm}")
+            set(_jam_mod_src "${_jam_mod_mm}")
+        endif()
+    endif()
+    target_sources(jam_data_structures INTERFACE "${_jam_mod_src}")
+    set_source_files_properties("${_jam_mod_src}" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    if("${_jam_mod_src}" MATCHES "\\.c$")
+        set_source_files_properties("${_jam_mod_src}" PROPERTIES LANGUAGE C C_STANDARD 11 C_STANDARD_REQUIRED ON)
+        if(MSVC AND NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+            set_source_files_properties("${_jam_mod_src}" PROPERTIES COMPILE_OPTIONS "/experimental:c11atomics")
+        endif()
+    endif()
+endforeach()
+target_include_directories(jam_data_structures INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
+target_compile_definitions(jam_data_structures INTERFACE
+    JAM_MODULE_AVAILABLE_jam_data_structures=1
+    $<$<NOT:$<CONFIG:Debug>>:NDEBUG=1>
+)
+
+add_library(jam_document INTERFACE)
+file(GLOB _jam_mod_sources_jam_document CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_document/jam_document*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_document/jam_document*.cc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_document/jam_document*.cpp")
+foreach(_jam_mod_src IN LISTS _jam_mod_sources_jam_document)
+    if(APPLE)
+        string(REGEX REPLACE "\\.cpp$" ".mm" _jam_mod_mm "${_jam_mod_src}")
+        if(NOT "${_jam_mod_mm}" STREQUAL "${_jam_mod_src}" AND EXISTS "${_jam_mod_mm}")
+            set(_jam_mod_src "${_jam_mod_mm}")
+        endif()
+    endif()
+    target_sources(jam_document INTERFACE "${_jam_mod_src}")
+    set_source_files_properties("${_jam_mod_src}" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    if("${_jam_mod_src}" MATCHES "\\.c$")
+        set_source_files_properties("${_jam_mod_src}" PROPERTIES LANGUAGE C C_STANDARD 11 C_STANDARD_REQUIRED ON)
+        if(MSVC AND NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+            set_source_files_properties("${_jam_mod_src}" PROPERTIES COMPILE_OPTIONS "/experimental:c11atomics")
+        endif()
+    endif()
+endforeach()
+target_include_directories(jam_document INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
+target_compile_definitions(jam_document INTERFACE
+    JAM_MODULE_AVAILABLE_jam_document=1
+    $<$<NOT:$<CONFIG:Debug>>:NDEBUG=1>
+)
+
+add_library(jam_web INTERFACE)
+file(GLOB _jam_mod_sources_jam_web CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_web/jam_web*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_web/jam_web*.cc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_web/jam_web*.cpp")
+foreach(_jam_mod_src IN LISTS _jam_mod_sources_jam_web)
+    if(APPLE)
+        string(REGEX REPLACE "\\.cpp$" ".mm" _jam_mod_mm "${_jam_mod_src}")
+        if(NOT "${_jam_mod_mm}" STREQUAL "${_jam_mod_src}" AND EXISTS "${_jam_mod_mm}")
+            set(_jam_mod_src "${_jam_mod_mm}")
+        endif()
+    endif()
+    target_sources(jam_web INTERFACE "${_jam_mod_src}")
+    set_source_files_properties("${_jam_mod_src}" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    if("${_jam_mod_src}" MATCHES "\\.c$")
+        set_source_files_properties("${_jam_mod_src}" PROPERTIES LANGUAGE C C_STANDARD 11 C_STANDARD_REQUIRED ON)
+        if(MSVC AND NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+            set_source_files_properties("${_jam_mod_src}" PROPERTIES COMPILE_OPTIONS "/experimental:c11atomics")
+        endif()
+    endif()
+endforeach()
+target_include_directories(jam_web INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
+target_compile_definitions(jam_web INTERFACE
+    JAM_MODULE_AVAILABLE_jam_web=1
+    $<$<NOT:$<CONFIG:Debug>>:NDEBUG=1>
+)
+
+add_library(jam_style INTERFACE)
+file(GLOB _jam_mod_sources_jam_style CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_style/jam_style*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_style/jam_style*.cc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_style/jam_style*.cpp")
+foreach(_jam_mod_src IN LISTS _jam_mod_sources_jam_style)
+    if(APPLE)
+        string(REGEX REPLACE "\\.cpp$" ".mm" _jam_mod_mm "${_jam_mod_src}")
+        if(NOT "${_jam_mod_mm}" STREQUAL "${_jam_mod_src}" AND EXISTS "${_jam_mod_mm}")
+            set(_jam_mod_src "${_jam_mod_mm}")
+        endif()
+    endif()
+    target_sources(jam_style INTERFACE "${_jam_mod_src}")
+    set_source_files_properties("${_jam_mod_src}" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    if("${_jam_mod_src}" MATCHES "\\.c$")
+        set_source_files_properties("${_jam_mod_src}" PROPERTIES LANGUAGE C C_STANDARD 11 C_STANDARD_REQUIRED ON)
+        if(MSVC AND NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+            set_source_files_properties("${_jam_mod_src}" PROPERTIES COMPILE_OPTIONS "/experimental:c11atomics")
+        endif()
+    endif()
+endforeach()
+target_include_directories(jam_style INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
+target_compile_definitions(jam_style INTERFACE
+    JAM_MODULE_AVAILABLE_jam_style=1
+    $<$<NOT:$<CONFIG:Debug>>:NDEBUG=1>
+)
+
+add_library(jam_markdown INTERFACE)
+file(GLOB _jam_mod_sources_jam_markdown CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_markdown/jam_markdown*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_markdown/jam_markdown*.cc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_markdown/jam_markdown*.cpp")
+foreach(_jam_mod_src IN LISTS _jam_mod_sources_jam_markdown)
+    if(APPLE)
+        string(REGEX REPLACE "\\.cpp$" ".mm" _jam_mod_mm "${_jam_mod_src}")
+        if(NOT "${_jam_mod_mm}" STREQUAL "${_jam_mod_src}" AND EXISTS "${_jam_mod_mm}")
+            set(_jam_mod_src "${_jam_mod_mm}")
+        endif()
+    endif()
+    target_sources(jam_markdown INTERFACE "${_jam_mod_src}")
+    set_source_files_properties("${_jam_mod_src}" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    if("${_jam_mod_src}" MATCHES "\\.c$")
+        set_source_files_properties("${_jam_mod_src}" PROPERTIES LANGUAGE C C_STANDARD 11 C_STANDARD_REQUIRED ON)
+        if(MSVC AND NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+            set_source_files_properties("${_jam_mod_src}" PROPERTIES COMPILE_OPTIONS "/experimental:c11atomics")
+        endif()
+    endif()
+endforeach()
+target_include_directories(jam_markdown INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
+target_compile_definitions(jam_markdown INTERFACE
+    JAM_MODULE_AVAILABLE_jam_markdown=1
+    $<$<NOT:$<CONFIG:Debug>>:NDEBUG=1>
+)
+
+add_library(jam_graphics INTERFACE)
+file(GLOB _jam_mod_sources_jam_graphics CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_graphics/jam_graphics*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_graphics/jam_graphics*.cc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_graphics/jam_graphics*.cpp")
+foreach(_jam_mod_src IN LISTS _jam_mod_sources_jam_graphics)
+    if(APPLE)
+        string(REGEX REPLACE "\\.cpp$" ".mm" _jam_mod_mm "${_jam_mod_src}")
+        if(NOT "${_jam_mod_mm}" STREQUAL "${_jam_mod_src}" AND EXISTS "${_jam_mod_mm}")
+            set(_jam_mod_src "${_jam_mod_mm}")
+        endif()
+    endif()
+    target_sources(jam_graphics INTERFACE "${_jam_mod_src}")
+    set_source_files_properties("${_jam_mod_src}" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    if("${_jam_mod_src}" MATCHES "\\.c$")
+        set_source_files_properties("${_jam_mod_src}" PROPERTIES LANGUAGE C C_STANDARD 11 C_STANDARD_REQUIRED ON)
+        if(MSVC AND NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+            set_source_files_properties("${_jam_mod_src}" PROPERTIES COMPILE_OPTIONS "/experimental:c11atomics")
+        endif()
+    endif()
+endforeach()
+target_include_directories(jam_graphics INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
+target_compile_definitions(jam_graphics INTERFACE
+    JAM_MODULE_AVAILABLE_jam_graphics=1
+    $<$<NOT:$<CONFIG:Debug>>:NDEBUG=1>
+)
+
+add_library(jam_gui_basics INTERFACE)
+file(GLOB _jam_mod_sources_jam_gui_basics CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_gui_basics/jam_gui_basics*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_gui_basics/jam_gui_basics*.cc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_gui_basics/jam_gui_basics*.cpp")
+foreach(_jam_mod_src IN LISTS _jam_mod_sources_jam_gui_basics)
+    if(APPLE)
+        string(REGEX REPLACE "\\.cpp$" ".mm" _jam_mod_mm "${_jam_mod_src}")
+        if(NOT "${_jam_mod_mm}" STREQUAL "${_jam_mod_src}" AND EXISTS "${_jam_mod_mm}")
+            set(_jam_mod_src "${_jam_mod_mm}")
+        endif()
+    endif()
+    target_sources(jam_gui_basics INTERFACE "${_jam_mod_src}")
+    set_source_files_properties("${_jam_mod_src}" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    if("${_jam_mod_src}" MATCHES "\\.c$")
+        set_source_files_properties("${_jam_mod_src}" PROPERTIES LANGUAGE C C_STANDARD 11 C_STANDARD_REQUIRED ON)
+        if(MSVC AND NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+            set_source_files_properties("${_jam_mod_src}" PROPERTIES COMPILE_OPTIONS "/experimental:c11atomics")
+        endif()
+    endif()
+endforeach()
+target_include_directories(jam_gui_basics INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
+target_compile_definitions(jam_gui_basics INTERFACE
+    JAM_MODULE_AVAILABLE_jam_gui_basics=1
+    $<$<NOT:$<CONFIG:Debug>>:NDEBUG=1>
+)
+
+add_library(jam_mermaid_diagram INTERFACE)
+file(GLOB _jam_mod_sources_jam_mermaid_diagram CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_mermaid_diagram/jam_mermaid_diagram*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_mermaid_diagram/jam_mermaid_diagram*.cc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_mermaid_diagram/jam_mermaid_diagram*.cpp")
+foreach(_jam_mod_src IN LISTS _jam_mod_sources_jam_mermaid_diagram)
+    if(APPLE)
+        string(REGEX REPLACE "\\.cpp$" ".mm" _jam_mod_mm "${_jam_mod_src}")
+        if(NOT "${_jam_mod_mm}" STREQUAL "${_jam_mod_src}" AND EXISTS "${_jam_mod_mm}")
+            set(_jam_mod_src "${_jam_mod_mm}")
+        endif()
+    endif()
+    target_sources(jam_mermaid_diagram INTERFACE "${_jam_mod_src}")
+    set_source_files_properties("${_jam_mod_src}" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    if("${_jam_mod_src}" MATCHES "\\.c$")
+        set_source_files_properties("${_jam_mod_src}" PROPERTIES LANGUAGE C C_STANDARD 11 C_STANDARD_REQUIRED ON)
+        if(MSVC AND NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+            set_source_files_properties("${_jam_mod_src}" PROPERTIES COMPILE_OPTIONS "/experimental:c11atomics")
+        endif()
+    endif()
+endforeach()
+target_include_directories(jam_mermaid_diagram INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
+target_compile_definitions(jam_mermaid_diagram INTERFACE
+    JAM_MODULE_AVAILABLE_jam_mermaid_diagram=1
+    $<$<NOT:$<CONFIG:Debug>>:NDEBUG=1>
+)
+
+add_library(jam_syntax_tree INTERFACE)
+file(GLOB _jam_mod_sources_jam_syntax_tree CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_syntax_tree/jam_syntax_tree*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_syntax_tree/jam_syntax_tree*.cc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_syntax_tree/jam_syntax_tree*.cpp")
+foreach(_jam_mod_src IN LISTS _jam_mod_sources_jam_syntax_tree)
+    if(APPLE)
+        string(REGEX REPLACE "\\.cpp$" ".mm" _jam_mod_mm "${_jam_mod_src}")
+        if(NOT "${_jam_mod_mm}" STREQUAL "${_jam_mod_src}" AND EXISTS "${_jam_mod_mm}")
+            set(_jam_mod_src "${_jam_mod_mm}")
+        endif()
+    endif()
+    target_sources(jam_syntax_tree INTERFACE "${_jam_mod_src}")
+    set_source_files_properties("${_jam_mod_src}" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    if("${_jam_mod_src}" MATCHES "\\.c$")
+        set_source_files_properties("${_jam_mod_src}" PROPERTIES LANGUAGE C C_STANDARD 11 C_STANDARD_REQUIRED ON)
+        if(MSVC AND NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+            set_source_files_properties("${_jam_mod_src}" PROPERTIES COMPILE_OPTIONS "/experimental:c11atomics")
+        endif()
+    endif()
+endforeach()
+target_include_directories(jam_syntax_tree INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
+target_compile_definitions(jam_syntax_tree INTERFACE
+    JAM_MODULE_AVAILABLE_jam_syntax_tree=1
+    $<$<NOT:$<CONFIG:Debug>>:NDEBUG=1>
+)
+
+add_library(jam_terminal INTERFACE)
+file(GLOB _jam_mod_sources_jam_terminal CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_terminal/jam_terminal*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_terminal/jam_terminal*.cc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_terminal/jam_terminal*.cpp")
+foreach(_jam_mod_src IN LISTS _jam_mod_sources_jam_terminal)
+    if(APPLE)
+        string(REGEX REPLACE "\\.cpp$" ".mm" _jam_mod_mm "${_jam_mod_src}")
+        if(NOT "${_jam_mod_mm}" STREQUAL "${_jam_mod_src}" AND EXISTS "${_jam_mod_mm}")
+            set(_jam_mod_src "${_jam_mod_mm}")
+        endif()
+    endif()
+    target_sources(jam_terminal INTERFACE "${_jam_mod_src}")
+    set_source_files_properties("${_jam_mod_src}" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    if("${_jam_mod_src}" MATCHES "\\.c$")
+        set_source_files_properties("${_jam_mod_src}" PROPERTIES LANGUAGE C C_STANDARD 11 C_STANDARD_REQUIRED ON)
+        if(MSVC AND NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+            set_source_files_properties("${_jam_mod_src}" PROPERTIES COMPILE_OPTIONS "/experimental:c11atomics")
+        endif()
+    endif()
+endforeach()
+target_include_directories(jam_terminal INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
+target_compile_definitions(jam_terminal INTERFACE
+    JAM_MODULE_AVAILABLE_jam_terminal=1
+    $<$<NOT:$<CONFIG:Debug>>:NDEBUG=1>
+)
+
+add_library(jam_markdown_graphics INTERFACE)
+file(GLOB _jam_mod_sources_jam_markdown_graphics CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_markdown_graphics/jam_markdown_graphics*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_markdown_graphics/jam_markdown_graphics*.cc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_markdown_graphics/jam_markdown_graphics*.cpp")
+foreach(_jam_mod_src IN LISTS _jam_mod_sources_jam_markdown_graphics)
+    if(APPLE)
+        string(REGEX REPLACE "\\.cpp$" ".mm" _jam_mod_mm "${_jam_mod_src}")
+        if(NOT "${_jam_mod_mm}" STREQUAL "${_jam_mod_src}" AND EXISTS "${_jam_mod_mm}")
+            set(_jam_mod_src "${_jam_mod_mm}")
+        endif()
+    endif()
+    target_sources(jam_markdown_graphics INTERFACE "${_jam_mod_src}")
+    set_source_files_properties("${_jam_mod_src}" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    if("${_jam_mod_src}" MATCHES "\\.c$")
+        set_source_files_properties("${_jam_mod_src}" PROPERTIES LANGUAGE C C_STANDARD 11 C_STANDARD_REQUIRED ON)
+        if(MSVC AND NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+            set_source_files_properties("${_jam_mod_src}" PROPERTIES COMPILE_OPTIONS "/experimental:c11atomics")
+        endif()
+    endif()
+endforeach()
+target_include_directories(jam_markdown_graphics INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
+target_compile_definitions(jam_markdown_graphics INTERFACE
+    JAM_MODULE_AVAILABLE_jam_markdown_graphics=1
+    $<$<NOT:$<CONFIG:Debug>>:NDEBUG=1>
+)
+
+add_library(jam_tui INTERFACE)
+file(GLOB _jam_mod_sources_jam_tui CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_tui/jam_tui*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_tui/jam_tui*.cc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_tui/jam_tui*.cpp")
+foreach(_jam_mod_src IN LISTS _jam_mod_sources_jam_tui)
+    if(APPLE)
+        string(REGEX REPLACE "\\.cpp$" ".mm" _jam_mod_mm "${_jam_mod_src}")
+        if(NOT "${_jam_mod_mm}" STREQUAL "${_jam_mod_src}" AND EXISTS "${_jam_mod_mm}")
+            set(_jam_mod_src "${_jam_mod_mm}")
+        endif()
+    endif()
+    target_sources(jam_tui INTERFACE "${_jam_mod_src}")
+    set_source_files_properties("${_jam_mod_src}" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    if("${_jam_mod_src}" MATCHES "\\.c$")
+        set_source_files_properties("${_jam_mod_src}" PROPERTIES LANGUAGE C C_STANDARD 11 C_STANDARD_REQUIRED ON)
+        if(MSVC AND NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+            set_source_files_properties("${_jam_mod_src}" PROPERTIES COMPILE_OPTIONS "/experimental:c11atomics")
+        endif()
+    endif()
+endforeach()
+target_include_directories(jam_tui INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
+target_compile_definitions(jam_tui INTERFACE
+    JAM_MODULE_AVAILABLE_jam_tui=1
+    $<$<NOT:$<CONFIG:Debug>>:NDEBUG=1>
+)
+
+
+target_link_libraries(jam_core              INTERFACE Threads::Threads)
+target_link_libraries(jam_events            INTERFACE jam_core)
+target_link_libraries(jam_data_structures   INTERFACE jam_core jam_events)
+target_link_libraries(jam_document          INTERFACE jam_core)
+target_link_libraries(jam_web               INTERFACE jam_core)
+target_link_libraries(jam_style             INTERFACE jam_core)
+target_link_libraries(jam_markdown          INTERFACE jam_core jam_document jam_web)
+target_link_libraries(jam_graphics          INTERFACE jam_core jam_data_structures jam_events jam_style)
+target_link_libraries(jam_gui_basics        INTERFACE jam_core jam_events jam_graphics jam_data_structures jam_style jam_document)
+target_link_libraries(jam_mermaid_diagram   INTERFACE jam_core jam_document jam_web)
+target_link_libraries(jam_syntax_tree       INTERFACE jam_core)
+target_link_libraries(jam_terminal          INTERFACE jam_core jam_events jam_data_structures)
+target_link_libraries(jam_markdown_graphics INTERFACE jam_core jam_document jam_graphics jam_gui_basics jam_markdown jam_mermaid_diagram jam_style jam_terminal)
+target_link_libraries(jam_tui               INTERFACE jam_core jam_events jam_graphics jam_style jam_markdown jam_markdown_graphics jam_gui_basics jam_terminal)
+
+if(MSVC)
+    set_source_files_properties("${CAST_USER_MODULE_PATH}/jam_graphics/jam_graphics_FreeType.cpp" PROPERTIES COMPILE_FLAGS "/wd4804")
+else()
+    set_source_files_properties("${CAST_USER_MODULE_PATH}/jam_graphics/jam_graphics_FreeType.cpp" PROPERTIES COMPILE_FLAGS "")
+endif()
+if(MSVC)
+    set_source_files_properties("${CAST_USER_MODULE_PATH}/jam_graphics/jam_graphics_HarfBuzz.cpp" PROPERTIES COMPILE_FLAGS "")
+else()
+    set_source_files_properties("${CAST_USER_MODULE_PATH}/jam_graphics/jam_graphics_HarfBuzz.cpp" PROPERTIES COMPILE_FLAGS "-Wno-nontrivial-memcall")
+endif()
+
+include("${CAST_USER_MODULE_PATH}/generated/jam_Banner.cmake")
+
+function(jam_link_module_libraries CAST_MODULE CAST_MODULE_FRAMEWORKS CAST_MODULE_WINDOWS_LIBS CAST_MODULE_LINUX_LIBS CAST_MODULE_SEARCH_PATHS)
+    if(TARGET ${CAST_MODULE})
+        string(REGEX MATCHALL "[^, \n]+" CAST_SEARCH_PATHS "${CAST_MODULE_SEARCH_PATHS}")
+        list(TRANSFORM CAST_SEARCH_PATHS PREPEND "${CAST_USER_MODULE_PATH}/${CAST_MODULE}/")
+        target_include_directories(${CAST_MODULE} INTERFACE ${CAST_SEARCH_PATHS})
+
+        if(APPLE)
+            string(REGEX MATCHALL "[^, \n]+" CAST_LIBRARIES "${CAST_MODULE_FRAMEWORKS}")
+            list(TRANSFORM CAST_LIBRARIES PREPEND "-framework ")
+        elseif(WIN32)
+            string(REGEX MATCHALL "[^, \n]+" CAST_LIBRARIES "${CAST_MODULE_WINDOWS_LIBS}")
+        else()
+            string(REGEX MATCHALL "[^, \n]+" CAST_LIBRARIES "${CAST_MODULE_LINUX_LIBS}")
+        endif()
+
+        target_link_libraries(${CAST_MODULE} INTERFACE ${CAST_LIBRARIES})
+    endif()
+endfunction()
+
+jam_link_module_libraries(jam_animation              ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_audio_devices          ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_audio_processors       "AudioToolbox, CoreAudio, CoreFoundation, CoreMIDI, Cocoa"                         "ole32 user32"                                              "dl"     "../sdk/CLAP ../sdk/VST2 ../sdk/VST3")
+jam_link_module_libraries(jam_clap                   ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_core                   "CoreFoundation, CoreServices, IOKit, Security"                                    "advapi32 shell32 ole32 shlwapi version ws2_32 iphlpapi"    ""       "")
+jam_link_module_libraries(jam_cryptography           ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_data_structures        ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_debug                  ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_document               ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_js                     ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_dsp                    ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_events                 "CoreFoundation, CoreServices"                                                     "user32 ws2_32 shell32 ole32"                               ""       "")
+jam_link_module_libraries(jam_finder                 ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_fuzzy                  ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_git                    ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_graphics               "Accelerate, CoreText, CoreFoundation, CoreGraphics, ApplicationServices, ImageIO" "d2d1 dwrite windowscodecs shlwapi"                         ""       "fonts/freetype/include fonts/harfbuzz unicode/sheenbidi/Headers image_formats/zlib")
+jam_link_module_libraries(jam_gui_basics             "Cocoa, CoreGraphics, QuartzCore, CoreVideo"                                       "dwmapi user32 imm32 gdi32 shell32 comdlg32 comctl32 ole32" ""       "")
+jam_link_module_libraries(jam_markdown               ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_markdown_graphics      ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_mermaid_diagram        ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_model_context_protocol ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_opentype               ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_pdf                    ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_plugin_client          "AudioToolbox, CoreAudio, CoreFoundation, Cocoa"                                   "ole32 user32 gdi32 shell32 comdlg32"                       ""       "../sdk/CLAP ../sdk/VST2 ../sdk/VST3 ../sdk/AAX/Interfaces ../sdk/AAX/Interfaces/ACF")
+jam_link_module_libraries(jam_profiler               ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_style                  ""                                                                                 ""                                                          ""       ".")
+jam_link_module_libraries(jam_syntax_tree            ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_terminal               ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_tui                    ""                                                                                 ""                                                          ""       "")
+jam_link_module_libraries(jam_vulkan                 "QuartzCore Metal IOSurface"                                                       "d3d11 dxgi dcomp"                                          "vulkan" "")
+jam_link_module_libraries(jam_web                    ""                                                                                 ""                                                          ""       ".")
 
 file (GLOB CAST_JAM_SVG "${CAST_USER_MODULE_PATH}/resources/svg/*.svg")
-juce_add_binary_data (pageData NAMESPACE "BinaryData" SOURCES ${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_tui/page/style.css page.css ${CAST_JAM_SVG})
+find_program(CAST_EXECUTABLE cast REQUIRED)
+set(CAST_BINARY_DATA_DIR_pageData "${CMAKE_CURRENT_BINARY_DIR}/jam_binarydata_pageData")
+add_custom_command(
+    OUTPUT "${CAST_BINARY_DATA_DIR_pageData}/BinaryData.h" "${CAST_BINARY_DATA_DIR_pageData}/BinaryData.cpp"
+    COMMAND "${CAST_EXECUTABLE}" --binary "${CAST_BINARY_DATA_DIR_pageData}" --namespace=BinaryData --header=BinaryData.h "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_tui/page/style.css"
+"${CMAKE_CURRENT_SOURCE_DIR}/page.css"
+${CAST_JAM_SVG}
+    DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_tui/page/style.css"
+"${CMAKE_CURRENT_SOURCE_DIR}/page.css"
+${CAST_JAM_SVG}
+    COMMENT "CAST: binary data (pageData)"
+    VERBATIM
+)
+add_library(pageData STATIC "${CAST_BINARY_DATA_DIR_pageData}/BinaryData.cpp" "${CAST_BINARY_DATA_DIR_pageData}/BinaryData.h")
+target_include_directories(pageData PUBLIC "${CAST_BINARY_DATA_DIR_pageData}")
 set_target_properties (pageData PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_library (page SHARED Source/page.cpp)
 
 set (CAST_COMPILE_DEFINITIONS
-DONT_SET_USING_JUCE_NAMESPACE=1
-JUCE_DONT_DECLARE_PROJECTINFO=1
-JUCE_STRICT_REFCOUNTEDPOINTER=1
-JUCE_WEB_BROWSER=0
-JUCE_USE_CURL=0
 "$<$<PLATFORM_ID:Windows>:WIN32_LEAN_AND_MEAN=1>"
 "$<$<PLATFORM_ID:Windows>:NOMINMAX=1>"
 "$<$<PLATFORM_ID:Windows>:_WIN32_IE=0x0A00>"
-"$<$<PLATFORM_ID:Windows>:JUCE_CORE_INCLUDE_NATIVE_HEADERS=1>"
-"$<$<PLATFORM_ID:Windows>:JUCE_GRAPHICS_INCLUDE_DIRECT2D_HELPERS=1>"
-"$<$<PLATFORM_ID:Windows>:JUCE_CORE_INCLUDE_COM_SMART_PTR=1>"
 HAVE_FREETYPE
 "$<$<NOT:$<PLATFORM_ID:Windows>>:HAVE_UNISTD_H>"
+"$<$<CONFIG:Debug>:DEBUG=1;_DEBUG=1>"
+"$<$<NOT:$<CONFIG:Debug>>:NDEBUG=1>"
 )
 
 target_compile_definitions (page PRIVATE ${CAST_COMPILE_DEFINITIONS})
-target_include_directories (page PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source ${CMAKE_CURRENT_SOURCE_DIR}/Source/generated "${CAST_USER_MODULE_PATH}" "${CAST_USER_MODULE_PATH}/jam_freetype/freetype/include" "${CAST_JUCE_PATH}/modules/juce_graphics/fonts/harfbuzz")
-target_link_libraries (page PRIVATE
-    ${CAST_USER_MODULES}
-    pageData
-    juce::juce_recommended_config_flags
-)
+target_include_directories (page PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source ${CMAKE_CURRENT_SOURCE_DIR}/Source/generated "${CAST_USER_MODULE_PATH}")
 
-if(MSVC)
-    set_source_files_properties(
-        "${CAST_USER_MODULE_PATH}/jam_freetype/jam_freetype.cpp"
-        PROPERTIES COMPILE_FLAGS "/wd4005 /wd4804"
-    )
-else()
-    set_source_files_properties(
-        "${CAST_USER_MODULE_PATH}/jam_freetype/jam_freetype.cpp"
-        "${CAST_USER_MODULE_PATH}/jam_freetype/jam_freetype.mm"
-        PROPERTIES COMPILE_FLAGS "-Wno-macro-redefined"
-    )
+set(CAST_HEADER_MODULES_page
+    jam_core
+    jam_events
+    jam_data_structures
+    jam_document
+    jam_web
+    jam_style
+    jam_markdown
+    jam_graphics
+    jam_gui_basics
+    jam_mermaid_diagram
+    jam_syntax_tree
+    jam_terminal
+    jam_markdown_graphics
+    jam_tui
+)
+set(CAST_HEADER_DIRECTORY_page "${CMAKE_CURRENT_BINARY_DIR}/jam_header_page")
+set(CAST_HEADER_INCLUDES_page "")
+foreach(CAST_HEADER_MODULE IN LISTS CAST_HEADER_MODULES_page)
+    string(APPEND CAST_HEADER_INCLUDES_page "#include <${CAST_HEADER_MODULE}/${CAST_HEADER_MODULE}.h>\n")
+endforeach()
+file(CONFIGURE
+    OUTPUT "${CAST_HEADER_DIRECTORY_page}/jam.h"
+    CONTENT "#pragma once\n\n${CAST_HEADER_INCLUDES_page}\n#if __has_include (<BinaryData.h>)\n#include <BinaryData.h>\n#endif\n"
+    @ONLY
+)
+target_include_directories(page PRIVATE "${CAST_HEADER_DIRECTORY_page}")
+target_precompile_headers(page PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:<jam.h$<ANGLE-R>>")
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    target_compile_options(page PRIVATE "SHELL:-Xclang -fno-pch-timestamp")
 endif()
+
+target_link_libraries (page PRIVATE
+    jam_core
+    jam_events
+    jam_data_structures
+    jam_document
+    jam_web
+    jam_style
+    jam_markdown
+    jam_graphics
+    jam_gui_basics
+    jam_mermaid_diagram
+    jam_syntax_tree
+    jam_terminal
+    jam_markdown_graphics
+    jam_tui
+    pageData
+)
 
 # ==============================================================================
 # POST BUILD — pack
@@ -217,11 +603,6 @@ if(APPLE)
     set(CAST_PACK_format "zip")
 elseif(WIN32)
     set(CAST_PACK_format "zip")
-endif()
-if(APPLE)
-    set(CAST_PACK_platform "macOS")
-elseif(WIN32)
-    set(CAST_PACK_platform "Windows")
 endif()
 
 get_filename_component(CAST_PACK_NAME "${CMAKE_SOURCE_DIR}" NAME)

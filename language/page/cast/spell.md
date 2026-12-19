@@ -1,17 +1,16 @@
 ## index
 
-| alias         | symbol                               |
-| ------------- | ------------------------------------ |
-| @code         | ../../../../jam/cast/code.cast       |
-| @project-info | ../project-info.md                   |
-| @ProjectInfo  | ../Source/generated/ProjectInfo.h    |
-| @page         | page.cast                            |
-| @cmake        | cmake.cast                           |
-| @juce         | ../../../../jam/cast/juce.cast       |
-| @modules      | ../../../../jam/modules.md           |
-| @Source       | ../Source/page.cpp                   |
-| @CMakeLists   | ../CMakeLists.txt                    |
-| @JuceHeader   | ../Source/JuceHeader.h               |
+| alias         | symbol                            |
+| ------------- | --------------------------------- |
+| @code         | ../../../../jam/cast/code.cast    |
+| @project-info | ../project-info.md                |
+| @ProjectInfo  | ../Source/generated/ProjectInfo.h |
+| @page         | page.cast                         |
+| @cmake        | cmake.cast                        |
+| @jam          | ../../../../jam/cast/jam.cast     |
+| @modules      | ../../../../jam/modules.md        |
+| @Source       | ../Source/page.cpp                |
+| @CMakeLists   | ../CMakeLists.txt                 |
 
 ## headers
 
@@ -26,21 +25,33 @@
 
 ## output
 
-+----------------------------------------+-----------+------------------------------------+--------------+
-| list                                   | separator | structure                          | file         |
-+========================================+===========+====================================+==============+
-|                                        |           | @cmake:cmake                       | @CMakeLists  |
-|                                        |           | - patched-juce: @juce:patched-juce |              |
-| - [list]: @modules:patch               |           | - [list]: @juce:patch              |              |
-| - [list]: @project-info:pack           |           | - [list]: @cmake:pack-value        |              |
-+----------------------------------------+-----------+------------------------------------+--------------+
-|                                        |           | @page:source                       | @Source      |
-+----------------------------------------+-----------+------------------------------------+--------------+
-|                                        |           | @page:juce-header                  | @JuceHeader  |
-+----------------------------------------+-----------+------------------------------------+--------------+
-| > - [list]: @project-info:project info |           | @code:namespace                    | @ProjectInfo |
-|                                        |           | - macro: #pragma once              |              |
-|                                        |           | - name: ProjectInfo                |              |
-|                                        |           | - [description]: @headers:brief    |              |
-|                                        |           | > - [list]: @code:constant         |              |
-+----------------------------------------+-----------+------------------------------------+--------------+
++----------------------------------------+-----------+-------------------------------------------+--------------+
+| list                                   | separator | structure                                 | file         |
++========================================+===========+===========================================+==============+
+| - [list]: @modules:framework           |           | @cmake:cmake                              | @CMakeLists  |
+| - [list]: @project-info:modules        |           | - [list]: @jam:module                     |              |
+| - [list]: @project-info:modules        |           | - [list]: @jam:module-link                |              |
+| - [list]: @modules:source flag         |           | - [list]: @jam:source-flag                |              |
+| - [list]: @project-info:macro          |           | - [list]: @cmake:value                    |              |
+| - [list]: @project-info:modules        |           | - [list]: @cmake:link                     |              |
+| - [list]: @project-info:pack           |           | - [list]: @cmake:pack-value               |              |
+|                                        |           | - module-libraries: @jam:module-libraries |              |
+| - [list]: @modules:library             |           | - [list]: @jam:module-library             |              |
+|                                        |           | - binary-data: @jam:binary-data           |              |
+|                                        |           | - target: pageData                        |              |
+|                                        |           | - namespace: BinaryData                   |              |
+|                                        |           | - header: BinaryData.h                    |              |
+| > - [list]: @project-info:binary       |           | > - [list]: @cmake:value                  |              |
+| > - [list]: @project-info:binary       |           | > - [list]: @cmake:value                  |              |
+|                                        |           | - framework-header: @jam:framework-header |              |
+|                                        |           | - target: page                            |              |
+| - [list]: @project-info:modules        |           | - [list]: @cmake:link                     |              |
++----------------------------------------+-----------+-------------------------------------------+--------------+
+|                                        |           | @page:source                              | @Source      |
++----------------------------------------+-----------+-------------------------------------------+--------------+
+| > - [list]: @project-info:project info |           | @code:namespace                           | @ProjectInfo |
+|                                        |           | - macro: #pragma once                     |              |
+|                                        |           | - name: ProjectInfo                       |              |
+|                                        |           | - [description]: @headers:brief           |              |
+|                                        |           | > - [list]: @code:constant                |              |
++----------------------------------------+-----------+-------------------------------------------+--------------+
