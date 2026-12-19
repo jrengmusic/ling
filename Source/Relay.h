@@ -277,11 +277,11 @@ private:
     /** @brief The notification handlers, keyed by method name. Each handler takes the document and the root. */
     jam::Function::Map<jam::Identifier, jam::Function::pointerCapacity, void (const jam::JsonDocument&, const jam::Document::Element&)> notificationMethods;
 
-    /** @brief Attaches the numMessages property of the messages tree to a parameter with initial value zero. The callback calls model.flush(). */
-    jam::Model::ParameterAttachment numMessagesAttachment { model.createAndAddParameter<jam::Parameter<int>> (messages, Id::numMessages, 0), [this] (const juce::var&) { model.flush(); } };
+    /** @brief Attaches the numMessages property of the messages tree to a parameter with initial value zero. */
+    jam::Model::ParameterAttachment numMessagesAttachment { model.createAndAddParameter<jam::Parameter<int>> (messages, Id::numMessages, 0), [] (const juce::var&) {} };
 
-    /** @brief Attaches the isOpen property of the messages tree to a parameter with initial value one. The callback calls model.flush(). */
-    jam::Model::ParameterAttachment isOpenAttachment { model.createAndAddParameter<jam::Parameter<int>> (messages, Id::isOpen, 1), [this] (const juce::var&) { model.flush(); } };
+    /** @brief Attaches the isOpen property of the messages tree to a parameter with initial value one. */
+    jam::Model::ParameterAttachment isOpenAttachment { model.createAndAddParameter<jam::Parameter<int>> (messages, Id::isOpen, 1), [] (const juce::var&) {} };
 
     /** @brief The standard input and the standard output of the process. */
     jam::StdioServer stdio;
