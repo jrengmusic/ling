@@ -56,6 +56,7 @@ struct Method
     static constexpr std::string_view rename               { "textDocument/rename"               };
     static constexpr std::string_view codeAction           { "textDocument/codeAction"           };
     static constexpr std::string_view switchSourceHeader   { "textDocument/switchSourceHeader"   };
+    static constexpr std::string_view noPort               { "ling/noPort"                       };
 };
 /** @brief The LSP 3.17 member names of the messages that ling writes. */
 struct Member

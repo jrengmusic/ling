@@ -1,72 +1,66 @@
+/**
+ * @file SymbolDocument.h
+ * @brief The symbols of one translation unit, in a file format that needs no parse.
+ */
 #pragma once
-#include <JuceHeader.h>
+#include <jam.h>
 #include "generated/Generated.h"
 
 /**
  * @class SymbolDocument
- * @brief Memory-mapped or owned binary index of symbols, completions, hovers, hints, diagnostics, outlines, and fix-its for one translation unit.
+ * @brief Gives the symbols of a unit at the speed of a memory map.
  *
- * Builder collects records on a pool thread and writes one aligned, little-endian
- * buffer with a fixed Header, typed section tables, and a trailing string pool.
- * SymbolDocument validates the buffer once in isValidBuffer() and exposes typed
- * Span views directly over the validated bytes.
+ * The daemon of a large project holds millions of records, and it must be ready soon after a start. The file on the disk
+ * therefore has the same layout as the memory. To open it is to map it: no record is copied, and the system reads only
+ * the pages that a query touches.
+ *
+ * The buffer holds a `Header`, one table for each record type, and a pool with all text. Each file of the unit has a
+ * `FileEntry` with its part of each table. A record refers to a text with an offset and a length, because a pointer would
+ * have no meaning in another process.
+ *
+ * `open()` checks the complete buffer one time. After that, each function trusts the offsets and tests nothing.
+ *
+ * A document is complete and never changes. Use `Builder` to make one.
+ *
+ * @code{.cpp}
+ * if (const auto symbols { SymbolDocument::open (swapFile, hash, languageHash, family) }; symbols != nullptr)
+ *     for (const auto& file : symbols->getFiles())
+ *         for (const auto& record : symbols->getSymbols (file))
+ *             printRecord (symbols->getString (file.pathOffset, file.pathLength), record.line, record.column);
+ * @endcode
+ *
+ * @see Index
  */
 class SymbolDocument
 {
 public:
-    /** @brief Sentinel symbol identifier for global or root scope. */
-    static constexpr juce::int64 noSymbol { 0 };
+    /** @brief Symbol number of the global scope, which has no symbol of its own. */
+    static constexpr int64_t noSymbol { 0 };
 
-    /** @brief Sentinel parent index for top-level outline entries. */
+    /** @brief Parent index of an outline entry at the top level. */
     static constexpr int noParent { -1 };
 
-    /** @brief Provenance tier of a SymbolDocument index buffer. */
+    /**
+     * @enum Tier
+     * @brief States where the records come from, so that better data can replace weaker data and not the reverse.
+     */
     enum class Tier : uint32_t
     {
+        /** @brief No records. */
         none = 0,
+        /** @brief Records from the text alone. They exist soon after the parse, but a name can match the wrong declaration. */
         syntactic = 1,
+        /** @brief Final records: from the compiler with types and overloads, or from a built-in language, whose text holds everything. */
         semantic = 2
     };
 
     /**
-     * @struct Span
-     * @brief Non-owning typed view over a contiguous slice of records inside a SymbolDocument buffer.
-     *
-     * @tparam Element  The record type in the backing table.
-     */
-    template <typename Element>
-    struct Span
-    {
-        const Element* ptr { nullptr };///< First element in the slice, or nullptr when empty.
-        uint32_t count { 0 };///< Number of elements in the slice.
-
-        /** @return Pointer to the first element in the slice. */
-        const Element* begin() const noexcept { return ptr; }
-
-        /** @return Pointer one past the last element in the slice. */
-        const Element* end() const noexcept { return ptr + count; }
-
-        /** @return Number of elements in the slice. */
-        uint32_t size() const noexcept { return count; }
-
-        /** @return True when the slice holds zero elements. */
-        bool empty() const noexcept { return count == 0; }
-
-        /**
-         * @brief Returns the element at @p index after asserting bounds.
-         *
-         * @param index  Zero-based element index in [0, count).
-         * @return Reference to the element at @p index.
-         */
-        const Element& at (uint32_t index) const noexcept { jassert (index < count); return ptr[index]; }
-    };
-
-    /**
      * @struct Header
-     * @brief Fixed binary header at offset zero of a serialized SymbolDocument buffer.
+     * @brief Identifies the buffer, and gives the place of each table.
      *
-     * Stores format identity, validation stamps, byte offsets and counts for each
-     * section table, and the string pool range. Readers copy it via std::memcpy.
+     * The stamps state the inputs: the text, the language library and the version of ling. A file with other stamps is
+     * old, and `open()` rejects it. The padding fields are explicit, so that the file holds no undefined bytes and the
+     * same input gives the same file.
      */
     struct Header
     {
@@ -112,10 +106,9 @@ public:
 
     /**
      * @struct FileEntry
-     * @brief Index slice for one source file inside a SymbolDocument.
+     * @brief The part of each table that belongs to one file.
      *
-     * Stores the file path range in the string pool and the [start, start + count)
-     * subrange of that file inside each section table.
+     * The records of a file are next to each other, so a query about one file reads one range.
      */
     struct FileEntry
     {
@@ -139,7 +132,10 @@ public:
 
     /**
      * @struct SymbolRecord
-     * @brief One indexed symbol occurrence at a 1-based line and column.
+     * @brief One place in the text that names a symbol: a declaration, a definition or a use.
+     *
+     * The records of a file are sorted by position. Two records can have the same position, when one name stands for two
+     * symbols.
      */
     struct SymbolRecord
     {
@@ -148,7 +144,7 @@ public:
         int32_t column { 0 };///< 1-based byte column of the occurrence.
         int32_t nameLength { 0 };///< Byte length of the symbol name at this location.
         int32_t role { 0 };///< Bitmask of jam::LanguageRole flags for this occurrence.
-        int32_t type { 0 };///< Token type (map::SyntaxTokenType) of the symbol.
+        int32_t type { 0 };///< Type the language reports: the library token type, or the packed symbol type of a built-in grammar.
         int32_t hover { 0 };///< Index into the file's HoverEntry slice, or jam::LanguageCallbacks::noHover.
         uint32_t typeSymbolsStart { 0 };///< Start index in the type-symbols table.
         uint32_t typeSymbolsCount { 0 };///< Number of associated type symbol identifiers.
@@ -156,7 +152,7 @@ public:
 
     /**
      * @struct CompletionRecord
-     * @brief One completion item associated with a scope symbol.
+     * @brief One member that the editor can offer inside a scope.
      */
     struct CompletionRecord
     {
@@ -172,7 +168,9 @@ public:
 
     /**
      * @struct HoverEntry
-     * @brief Hover documentation text and definition range for a symbol.
+     * @brief The text for a symbol under the cursor, and the range of its definition.
+     *
+     * Many records of a file share one entry.
      */
     struct HoverEntry
     {
@@ -188,7 +186,7 @@ public:
 
     /**
      * @struct InlayHintEntry
-     * @brief One inlay hint anchored at a 1-based line and column.
+     * @brief A label that the editor shows between two characters, such as the name of a parameter.
      */
     struct InlayHintEntry
     {
@@ -204,7 +202,7 @@ public:
 
     /**
      * @struct DiagnosticEntry
-     * @brief One compiler diagnostic span and message for a source file.
+     * @brief An error or a warning of the compiler, with its range.
      */
     struct DiagnosticEntry
     {
@@ -215,12 +213,14 @@ public:
         int32_t severity { 0 };///< LSP diagnostic severity level.
         uint32_t messageOffset { 0 };///< Byte offset of the diagnostic text in the string pool.
         uint32_t messageLength { 0 };///< Byte length of the diagnostic text.
-        uint32_t padding { 0 };///< Alignment padding to 4-byte record boundary.
+        uint32_t padding { 0 };///< Alignment padding to 8-byte record boundary.
     };
 
     /**
      * @struct OutlineEntry
-     * @brief One hierarchical document-symbol entry stored in depth-first preorder.
+     * @brief A declaration in the tree of a file.
+     *
+     * A parent always comes before its children, so one pass over the table builds the tree.
      */
     struct OutlineEntry
     {
@@ -236,7 +236,7 @@ public:
 
     /**
      * @struct FixItEntry
-     * @brief One text replacement edit associated with a file diagnostic.
+     * @brief An edit that the compiler proposes for a diagnostic.
      */
     struct FixItEntry
     {
@@ -250,49 +250,64 @@ public:
 
     /**
      * @class Builder
-     * @brief Accumulates per-file symbol tables on a worker thread and serializes them into a SymbolDocument.
+     * @brief Collects the records of a unit in any order, and writes them as one document.
      *
-     * Collects records and string pool data, sorts outline trees into preorder,
-     * removes duplicate inlay hints and fix-its, and emits an aligned binary image.
+     * A compiler front end reports records as it finds them, and it jumps between files. The builder keeps one set of
+     * tables for each file until the unit is complete. It belongs to one worker thread and needs no lock.
+     *
+     * Use it in this order:
+     * 1. `getOrCreateFile()`, then the `add` functions.
+     * 2. `sortAndDeduplicate()`, one time, after the last record.
+     * 3. `writeSwapFile()` for a document on the disk, or `buildInMemory()`.
+     *
+     * @code{.cpp}
+     * SymbolDocument::Builder builder;
+     * const auto file { builder.getOrCreateFile (path) };
+     *
+     * builder.addSymbol (file, symbol, 12, 5, 7, jam::LanguageRole::declaration, type, jam::LanguageCallbacks::noHover, nullptr, 0);
+     * builder.sortAndDeduplicate();
+     *
+     * const auto symbols { builder.buildInMemory (hash, languageHash, family) };
+     * @endcode
      */
     class Builder
     {
     public:
         /**
-         * @brief Returns the file index for @p path, creating a new FileBuilder entry when absent.
+         * @brief Returns the number of a file, for the `add` functions.
          *
-         * @param path  File path recorded in the document.
-         * @return Zero-based file index in this builder.
+         * @param path  Path of the file.
+         * @return Index of the file in this builder.
          */
         int getOrCreateFile (std::string_view path);
 
         /**
-         * @brief Appends one symbol occurrence and its associated type symbols to a file entry.
+         * @brief Adds one place that names a symbol.
          *
-         * @param fileIndex       File index returned by getOrCreateFile().
-         * @param symbol          Unique symbol identifier.
-         * @param line            1-based source line.
-         * @param column          1-based byte column.
-         * @param nameLength      Byte length of the symbol name.
-         * @param role            Bitmask of jam::LanguageRole flags.
-         * @param type            Token type of the symbol.
-         * @param hover           Hover entry index in the file, or jam::LanguageCallbacks::noHover.
-         * @param newTypeSymbols  Array of associated type symbol identifiers.
-         * @param typeCount       Number of entries in @p newTypeSymbols.
+         * @param fileIndex       File from `getOrCreateFile()`.
+         * @param symbol          Number of the symbol. The same symbol has the same number in all units.
+         * @param line            Line, from 1.
+         * @param column          Byte column, from 1.
+         * @param nameLength      Length of the name in bytes.
+         * @param role            Bits from `jam::LanguageRole`.
+         * @param type            Token type that the language reports.
+         * @param hover           Index from `addHover()` for the same file, or `jam::LanguageCallbacks::noHover`.
+         * @param newTypeSymbols  Symbols of the types of this name, for "go to type definition". Can be `nullptr` when `typeCount` is 0.
+         * @param typeCount       Number of entries in `newTypeSymbols`.
          */
         void addSymbol (int fileIndex, int64_t symbol, int32_t line, int32_t column, int32_t nameLength, int32_t role, int32_t type, int32_t hover, const unsigned long long* newTypeSymbols, int typeCount);
 
         /**
-         * @brief Appends one hover entry to a file and returns its per-file index.
+         * @brief Adds one hover text. Add it before the records that refer to it.
          *
-         * @param fileIndex       File index returned by getOrCreateFile().
-         * @param text            Hover documentation text.
-         * @param definitionPath  Definition file path, or empty.
-         * @param line            1-based start line.
-         * @param column          1-based start column.
-         * @param endLine         1-based end line.
-         * @param endColumn       1-based end column.
-         * @return Zero-based index of the added HoverEntry within the file.
+         * @param fileIndex       File from `getOrCreateFile()`.
+         * @param text            Text for the editor.
+         * @param definitionPath  File that holds the definition. Empty when it has none.
+         * @param line            First line of the definition, from 1.
+         * @param column          First column, from 1.
+         * @param endLine         Last line, from 1.
+         * @param endColumn       Last column, from 1.
+         * @return Index for the `hover` argument of `addSymbol()`.
          */
         int addHover (int fileIndex, std::string_view text, std::string_view definitionPath, int32_t line, int32_t column, int32_t endLine, int32_t endColumn);
 
@@ -323,18 +338,18 @@ public:
         void addDiagnostic (int fileIndex, int32_t line, int32_t column, int32_t endLine, int32_t endColumn, int32_t severity, std::string_view message);
 
         /**
-         * @brief Appends one outline entry to a file and returns its pre-sort index.
+         * @brief Adds one declaration to the outline of a file.
          *
-         * @param fileIndex        File index returned by getOrCreateFile().
-         * @param line             1-based start line.
-         * @param column           1-based start column.
-         * @param endLine          1-based end line.
-         * @param endColumn        1-based end column.
-         * @param nameLength       Byte length of the symbol name.
-         * @param qualifierLength  Byte length of the scope qualifier.
+         * @param fileIndex        File from `getOrCreateFile()`.
+         * @param line             First line, from 1.
+         * @param column           First column, from 1.
+         * @param endLine          Last line, from 1.
+         * @param endColumn        Last column, from 1.
+         * @param nameLength       Length of the name in bytes.
+         * @param qualifierLength  Length of the scope in front of the name, such as `Index::`, in bytes.
          * @param type             LSP symbol kind.
-         * @param parent           Parent index within the file, or noParent.
-         * @return Zero-based index of the added OutlineEntry before sortAndDeduplicate().
+         * @param parent           Index that an earlier call returned for the same file, or `noParent`.
+         * @return Index for the `parent` argument. It is not valid after `sortAndDeduplicate()`.
          */
         int addOutline (int fileIndex, int32_t line, int32_t column, int32_t endLine, int32_t endColumn, int32_t nameLength, int32_t qualifierLength, int32_t type, int32_t parent);
 
@@ -363,35 +378,45 @@ public:
         void addFixIt (int fileIndex, int32_t line, int32_t column, int32_t endLine, int32_t endColumn, std::string_view text);
 
         /**
-         * @brief Reorders each file's outlines into preorder and removes duplicate inlay hints and fix-its.
+         * @brief Puts the records in the order that the readers expect. Call it one time, before the write.
+         *
+         * The symbols are sorted by position, for a binary search. The outline gets each parent before its children. A
+         * front end can visit one template more than one time, so equal inlay hints and equal fix-its are removed.
          */
         void sortAndDeduplicate();
 
         /**
-         * @brief Serializes the built tables and writes them directly to swapFile.
+         * @brief Writes the document to a file, for `open()`.
          *
-         * @param swapFile      The swap file to write.
-         * @param hash          Content hash of the unit inputs.
-         * @param languageHash  Hash of the producing language library.
-         * @param family        Language family identifier.
-         * @param tier          Indexing tier recorded in the swap header.
-         * @return ok when the write succeeds. Otherwise the text is text::Diagnostics::failSwapWrite,
-         *         the full path of swapFile, and the system error text, separated by Id::diagnosticSeparator.
+         * Write to a temporary file and move it to its place, so that no reader maps a file that is not complete.
+         *
+         * @param swapFile      File to write.
+         * @param hash          Hash of the inputs of the unit.
+         * @param languageHash  Hash of the language library.
+         * @param family        Family number of the language.
+         * @param tier          Source of the records.
+         * @return Success, or a failure with the path and the text of the system.
          */
-        juce::Result writeSwapFile (const juce::File& swapFile, juce::int64 hash, juce::int64 languageHash, int family, Tier tier = Tier::semantic) const;
+        jam::Result writeSwapFile (const jam::File& swapFile, int64_t hash, int64_t languageHash, int family, Tier tier = Tier::semantic) const;
 
         /**
-         * @brief Serializes the built tables into an owned memory block and wraps it in a SymbolDocument.
+         * @brief Returns the document without a file, for the records of a parse.
          *
-         * @param hash          Content hash of the unit inputs.
-         * @param languageHash  Hash of the producing language library.
-         * @param family        Language family identifier.
-         * @param tier          Indexing tier recorded in the document header.
-         * @return In-memory SymbolDocument owning the serialized bytes.
+         * The syntax tree has its own swap file, and these records follow from the tree, so they need no second file.
+         *
+         * @param hash          Hash of the inputs of the unit.
+         * @param languageHash  Hash of the language library.
+         * @param family        Family number of the language.
+         * @param tier          Source of the records.
+         * @return The document, which owns its bytes.
          */
-        std::unique_ptr<SymbolDocument> buildInMemory (juce::int64 hash, juce::int64 languageHash, int family, Tier tier = Tier::semantic) const;
+        std::unique_ptr<SymbolDocument> buildInMemory (int64_t hash, int64_t languageHash, int family, Tier tier = Tier::semantic) const;
 
     private:
+        /**
+         * @struct FileBuilder
+         * @brief Per-file accumulator holding the path slice and every record table of one file during `Builder` construction.
+         */
         struct FileBuilder
         {
             uint32_t pathOffset { 0 };
@@ -405,9 +430,12 @@ public:
             jam::Array<FixItEntry> fixIts;
         };
 
+        /** @brief Appends `text` to the string pool and returns its `(offset, length)` pair. */
         std::pair<uint32_t, uint32_t> addString (std::string_view text);
+        /** @brief Returns the string-pool view of `length` bytes at `offset`. */
         std::string_view getString (uint32_t offset, uint32_t length) const noexcept;
-        juce::MemoryBlock serialize (juce::int64 hash, juce::int64 languageHash, int family, Tier tier) const;
+        /** @brief Serializes all accumulated sections into an aligned binary `SymbolDocument` buffer. */
+        jam::MemoryBlock serialize (int64_t hash, int64_t languageHash, int family, Tier tier) const;
 
         jam::Array<FileBuilder> files;
         jam::Array<int64_t> typeSymbols;
@@ -416,18 +444,22 @@ public:
     };
 
     /**
-     * @brief Maps @p swapFile read-only and returns a SymbolDocument when isValidBuffer() succeeds.
+     * @brief Maps a symbol file, and checks that it is complete, correct and current.
      *
-     * @param swapFile      Swap file to map.
-     * @param hash          Expected content hash of the unit inputs.
-     * @param languageHash  Expected hash of the language library.
-     * @param family        Expected language family identifier.
-     * @return Validated SymbolDocument, or nullptr when mapping or validation fails.
+     * @param swapFile      File to map. It can be absent.
+     * @param hash          Hash of the inputs of the unit.
+     * @param languageHash  Hash of the language library.
+     * @param family        Family number of the language.
+     * @return The document, or `nullptr` when the unit must be indexed again.
      */
-    static std::unique_ptr<SymbolDocument> open (const juce::File& swapFile, juce::int64 hash, juce::int64 languageHash, int family);
+    static std::unique_ptr<SymbolDocument> open (const jam::File& swapFile, int64_t hash, int64_t languageHash, int family);
 
-    /** @return Span of all FileEntry records in the document. */
-    Span<FileEntry> getFiles() const noexcept;
+    /**
+     * @brief Returns an entry for each file with records. Start here, and pass an entry to the other functions.
+     *
+     * @return Entries, in the order of the builder. They stay valid as long as the document.
+     */
+    jam::Span<const FileEntry> getFiles() const noexcept;
 
     /**
      * @brief Returns the SymbolRecord slice belonging to @p file.
@@ -435,15 +467,15 @@ public:
      * @param file  File entry within this document.
      * @return Span of symbol records for @p file.
      */
-    Span<SymbolRecord> getSymbols (const FileEntry& file) const noexcept;
+    jam::Span<const SymbolRecord> getSymbols (const FileEntry& file) const noexcept;
 
     /**
-     * @brief Returns the type-symbol identifiers associated with @p record.
+     * @brief Returns the types of a name, such as the class of a variable.
      *
-     * @param record  Symbol record within this document.
-     * @return Span of type symbol identifiers for @p record.
+     * @param record  Record of this document.
+     * @return Symbol numbers.
      */
-    Span<int64_t> getTypeSymbols (const SymbolRecord& record) const noexcept;
+    jam::Span<const int64_t> getTypeSymbols (const SymbolRecord& record) const noexcept;
 
     /**
      * @brief Returns the CompletionRecord slice belonging to @p file.
@@ -451,15 +483,15 @@ public:
      * @param file  File entry within this document.
      * @return Span of completion records for @p file.
      */
-    Span<CompletionRecord> getCompletions (const FileEntry& file) const noexcept;
+    jam::Span<const CompletionRecord> getCompletions (const FileEntry& file) const noexcept;
 
     /**
-     * @brief Returns the HoverEntry slice belonging to @p file.
+     * @brief Returns the hover texts of a file. `SymbolRecord::hover` is an index in this span.
      *
-     * @param file  File entry within this document.
-     * @return Span of hover entries for @p file.
+     * @param file  Entry of this document.
+     * @return Hover entries.
      */
-    Span<HoverEntry> getHovers (const FileEntry& file) const noexcept;
+    jam::Span<const HoverEntry> getHovers (const FileEntry& file) const noexcept;
 
     /**
      * @brief Returns the InlayHintEntry slice belonging to @p file.
@@ -467,7 +499,7 @@ public:
      * @param file  File entry within this document.
      * @return Span of inlay hint entries for @p file.
      */
-    Span<InlayHintEntry> getInlayHints (const FileEntry& file) const noexcept;
+    jam::Span<const InlayHintEntry> getInlayHints (const FileEntry& file) const noexcept;
 
     /**
      * @brief Returns the DiagnosticEntry slice belonging to @p file.
@@ -475,15 +507,15 @@ public:
      * @param file  File entry within this document.
      * @return Span of diagnostic entries for @p file.
      */
-    Span<DiagnosticEntry> getDiagnostics (const FileEntry& file) const noexcept;
+    jam::Span<const DiagnosticEntry> getDiagnostics (const FileEntry& file) const noexcept;
 
     /**
-     * @brief Returns the OutlineEntry slice belonging to @p file.
+     * @brief Returns the outline of a file. `OutlineEntry::parent` is an index in this span.
      *
-     * @param file  File entry within this document.
-     * @return Span of outline entries in preorder for @p file.
+     * @param file  Entry of this document.
+     * @return Outline entries, each parent before its children.
      */
-    Span<OutlineEntry> getOutlines (const FileEntry& file) const noexcept;
+    jam::Span<const OutlineEntry> getOutlines (const FileEntry& file) const noexcept;
 
     /**
      * @brief Returns the FixItEntry slice belonging to @p file.
@@ -491,101 +523,106 @@ public:
      * @param file  File entry within this document.
      * @return Span of fix-it entries for @p file.
      */
-    Span<FixItEntry> getFixIts (const FileEntry& file) const noexcept;
+    jam::Span<const FixItEntry> getFixIts (const FileEntry& file) const noexcept;
 
     /**
-     * @brief Returns a string-pool slice at [@p offset, @p offset + @p length).
+     * @brief Returns a text that a record refers to.
      *
-     * @param offset  Byte offset inside the string pool.
-     * @param length  Byte length of the slice.
-     * @return View into the validated string pool.
+     * @param offset  Offset from the record.
+     * @param length  Length from the record.
+     * @return View of the text. It stays valid as long as the document.
      */
     std::string_view getString (uint32_t offset, uint32_t length) const noexcept;
 
     /**
-     * @brief Returns the content stamp hash stored in the binary header.
+     * @brief Returns the hash of the inputs, to find out whether a unit is old.
      *
-     * @return 64-bit hash value from Header::hash.
+     * @return Hash that the builder got.
      */
-    juce::int64 getHash() const noexcept;
+    int64_t getHash() const noexcept;
 
     /**
-     * @brief Returns the provenance tier stored in the binary header.
+     * @brief Returns the source of the records.
      *
-     * @return Tier value from Header::tier.
+     * @return `Tier::syntactic` or `Tier::semantic`.
      */
     Tier getTier() const noexcept;
 
 private:
+    /**
+     * @struct Access
+     * @brief Lets only `open()` and `Builder` call the public constructors, which `std::make_unique` needs.
+     *
+     * A document from another source would skip `isValidBuffer()`.
+     */
     struct Access {};
 
+    /** @brief First bytes of each symbol file: `LING` in ASCII. */
     static constexpr uint32_t fileMagic { 0x4c494e47 };
-    /** @brief Binary format version written by Builder::serialize() and checked by isValidBuffer(). */
+    /** @brief Version of the layout. Increase it with each change of a record, so that older files are not read. */
     static constexpr uint32_t currentFormatVersion { 3 };
+    /** @brief Alignment of each table, the largest alignment of a record. The reader can then use the records in place. */
     static constexpr uint64_t sectionAlignment { 8 };
 
 public:
     /**
-     * @brief Constructs a SymbolDocument backed by a validated memory-mapped file.
+     * @brief Creates a document on a mapped file. Call `open()`.
      *
-     * The private Access passkey restricts construction to open() and Builder.
-     *
-     * @param mappedFile  Validated read-only mapped file.
+     * @param mappedFile  File that `isValidBuffer()` accepted.
      */
-    SymbolDocument (Access, std::unique_ptr<juce::MemoryMappedFile> mappedFile);
+    SymbolDocument (Access, std::unique_ptr<jam::MemoryMappedFile> mappedFile);
 
     /**
-     * @brief Constructs a SymbolDocument backed by an owned serialized memory block.
+     * @brief Creates a document on its own memory. Call `Builder::buildInMemory()`.
      *
-     * The private Access passkey restricts construction to open() and Builder.
-     *
-     * @param ownedBlock  Serialized buffer produced by Builder::serialize().
+     * @param ownedBlock  Buffer from `Builder::serialize()`.
      */
-    SymbolDocument (Access, juce::MemoryBlock ownedBlock);
+    SymbolDocument (Access, jam::MemoryBlock ownedBlock);
 
 private:
     /**
-     * @brief Validates header stamps, section alignment and bounds, version string, and all per-record indices and string-pool slices.
+     * @brief Checks a buffer completely, so that no later function has to.
      *
-     * Ensures no section overflows @p size, every non-empty section offset satisfies
-     * alignof(Record), and every FileEntry, SymbolRecord, HoverEntry, CompletionRecord,
-     * InlayHintEntry, DiagnosticEntry, and FixItEntry index or string slice is in bounds.
+     * A cache file can be old, cut off or damaged. The function compares the stamps first, which is fast and rejects most
+     * files. It then checks that each table, each index and each text is inside the buffer.
      *
-     * @param data          Start of the candidate buffer.
-     * @param size          Byte size of the buffer.
-     * @param hash          Expected content hash.
-     * @param languageHash  Expected language library hash.
-     * @param family        Expected language family identifier.
-     * @return True when the entire binary layout passes validation.
+     * @param data          First byte of the buffer. Can be `nullptr`.
+     * @param size          Size of the buffer in bytes.
+     * @param hash          Hash that the file must have.
+     * @param languageHash  Hash of the language library that the file must have.
+     * @param family        Family number that the file must have.
+     * @return `true` when every offset in the buffer is safe to use.
      */
-    static bool isValidBuffer (const uint8_t* data, size_t size, juce::int64 hash, juce::int64 languageHash, int family) noexcept;
+    static bool isValidBuffer (const uint8_t* data, size_t size, int64_t hash, int64_t languageHash, int family) noexcept;
 
     /**
-     * @brief Copies the Header from @p base by value via std::memcpy.
+     * @brief Returns the header.
      *
-     * @return Copy of the buffer Header without unaligned or type-punned access.
+     * @return Copy of the first bytes of the buffer.
      */
     Header getHeader() const noexcept;
 
     /**
-     * @brief Returns a typed pointer to a validated section table at @p offset.
+     * @brief Returns a table of the buffer.
      *
-     * @tparam Record  Trivially copyable record type of the target section.
-     * @param offset   Section byte offset from the Header.
-     * @return Pointer to the first Record in the section.
+     * @tparam Record  Record type of the table.
+     * @param offset   Offset of the table from the header.
+     * @return First record.
      */
     template <typename Record>
     const Record* getTable (uint64_t offset) const noexcept
     {
-        // Builder::serialize aligns every section to sectionAlignment (8 bytes) and
-        // isValidBuffer verifies (offset % alignof(Record)) == 0 and byte bounds when count > 0.
+        // The buffer is raw bytes, so a cast is the only way to a record without a copy. The builder aligns each
+        // table to sectionAlignment, and isValidBuffer() checks the alignment and the bounds of a mapped file.
         return reinterpret_cast<const Record*> (base + offset);
     }
 
-    std::unique_ptr<juce::MemoryMappedFile> mapped;
-    juce::MemoryBlock owned;
+    /** @brief Memory map, for a document from `open()`. */
+    std::unique_ptr<jam::MemoryMappedFile> mapped;
+    /** @brief Own memory, for a document from the builder. */
+    jam::MemoryBlock owned;
+    /** @brief First byte of the buffer, in the map or in the own memory. */
     const uint8_t* base { nullptr };
-    size_t byteSize { 0 };
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (SymbolDocument)
+    JAM_DECLARE_NON_COPYABLE (SymbolDocument)
 };

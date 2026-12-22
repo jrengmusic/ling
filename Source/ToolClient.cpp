@@ -1,37 +1,40 @@
 #include "ToolClient.h"
 
-ToolClient::ToolClient (LINGModel& newModel, const juce::File& newManifestFile, std::string_view newToolchainArgument, jam::ModelContextServer& newServer)
-    : Client (newModel, newManifestFile, newToolchainArgument)
-    , server (newServer)
+ToolClient::ToolClient (LINGModel& newModel, const jam::File& newManifestFile, std::string_view newToolchainArgument, jam::ModelContextServer& newServer)
+    : Client { newModel, newManifestFile, newToolchainArgument }
+    , server { newServer }
 {
-    state.addListener (this);
 }
 
-ToolClient::~ToolClient()
+ToolClient::~ToolClient() = default;
+
+void ToolClient::addRequest (const jam::Properties& request)
 {
-    state.removeListener (this);
-    disconnect();
+    requests.appendChild (request);
 }
 
-void ToolClient::addRequest (const juce::ValueTree& request)
-{
-    requests.appendChild (request, nullptr);
-}
-
-void ToolClient::messageReceived (const juce::MemoryBlock& reply)
+void ToolClient::messageReceived (const jam::MemoryBlock& reply)
 {
     const auto document { jam::JsonDocument::read (std::string_view { static_cast<const char*> (reply.getData()), reply.getSize() }) };
-    jassert (document != nullptr);
+    EXPECT (document != nullptr);
     const auto& root { *document->getChildByToken (*document->getRoot(), document->getValue()) };
 
     if (document->contains (root, lsp::Member::method))
     {
         setMessage (*document, root);
+
+        if (hasNoPort())
+        {
+            for (const auto& id : pendingRequests)
+                sendNoDaemonError (id);
+
+            pendingRequests.clear();
+        }
     }
     else if (document->contains (root, lsp::Member::result))
     {
         const auto id { document->getView (document->get (root, lsp::Member::id)) };
-        pendingRequests.erase (jam::String { id });
+        pendingRequests.erase (id);
         const auto& resultToken { document->get (root, lsp::Member::result) };
         const auto* resultElement { document->getChildByToken (root, resultToken) };
         const auto resultView { resultElement != nullptr ? document->getView (resultElement->get<jam::Document::Tokens> (Id::range)->at (0))
@@ -39,13 +42,11 @@ void ToolClient::messageReceived (const juce::MemoryBlock& reply)
 
         server.sendResponse (id, resultView);
     }
-    else if (document->contains (root, lsp::Member::error))
+    else if (const auto* error { document->getChildByToken (root, lsp::Member::error) }; error != nullptr)
     {
         const auto id { document->getView (document->get (root, lsp::Member::id)) };
-        pendingRequests.erase (jam::String { id });
-        const auto& error { *document->getChildByToken (root, document->get (root, lsp::Member::error)) };
-
-        server.sendToolError (id, document->getString (document->get (error, lsp::Member::message)));
+        pendingRequests.erase (id);
+        server.sendToolError (id, document->getString (document->get (*error, lsp::Member::message)));
     }
 }
 
@@ -58,47 +59,26 @@ void ToolClient::connectionLost()
     reconnect();
 }
 
-void ToolClient::sendRequest (const juce::ValueTree& row)
+void ToolClient::sendRequest (const jam::Properties& row)
 {
-    if (row.hasType (jam::Identifier::toType (Id::request).toJuceIdentifier()) and row.hasProperty (Id::id.toJuceIdentifier()))
-        pendingRequests.emplace (jam::String { row[Id::id.toJuceIdentifier()].toString() });
+    if (row.hasType (jam::Identifier::toType (Id::request)) and row.hasProperty (Id::id))
+        pendingRequests.emplace (jam::PropertyConvert::toString (row.getProperty (Id::id)));
 
     Client::sendRequest (row);
 }
 
-void ToolClient::valueTreeChildAdded (juce::ValueTree& parentTree, juce::ValueTree& childWhichHasBeenAdded)
+void ToolClient::onNoPort (const jam::Properties& row)
 {
-    if (parentTree == requests)
-    {
-        if (isConnected())
-            sendRequest (childWhichHasBeenAdded);
-        else if (static_cast<int> (state[Id::port.toJuceIdentifier()]) == Server::noPort)
-            sendNoDaemonError (childWhichHasBeenAdded);
-    }
+    if (row.hasType (jam::Identifier::toType (Id::request)) and row.hasProperty (Id::id))
+        sendNoDaemonError (jam::PropertyConvert::toString (row.getProperty (Id::id)));
+
+    requests.removeChild (row);
 }
 
-void ToolClient::valueTreePropertyChanged (juce::ValueTree& tree, const juce::Identifier& property)
+void ToolClient::sendNoDaemonError (std::string_view id)
 {
-    if (tree == state and jam::Identifier { property } == Id::port and static_cast<int> (tree[property]) == Server::noPort)
-    {
-        while (requests.getNumChildren() > 0)
-        {
-            const auto row { requests.getChild (0) };
-
-            sendNoDaemonError (row);
-        }
-    }
-}
-
-void ToolClient::sendNoDaemonError (const juce::ValueTree& row)
-{
-    if (row.hasType (jam::Identifier::toType (Id::request).toJuceIdentifier()) and row.hasProperty (Id::id.toJuceIdentifier()))
-    {
-        jam::String errorMessage { text::Diagnostics::failNoDaemon };
-        errorMessage.append (Id::diagnosticSeparator);
-        errorMessage.append (jam::String { manifestFile.getFullPathName() });
-        server.sendToolError (jam::String { row[Id::id.toJuceIdentifier()].toString() }, errorMessage);
-    }
-
-    requests.removeChild (row, nullptr);
+    jam::String errorMessage { text::Diagnostics::failNoDaemon };
+    errorMessage.append (Id::diagnosticSeparator);
+    errorMessage.append (manifestFile.getFullPathName());
+    server.sendToolError (id, errorMessage);
 }

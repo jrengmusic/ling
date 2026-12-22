@@ -1,230 +1,282 @@
+/**
+ * @file LINGModel.h
+ * @brief The state of one ling process or workspace, and the paths of everything that ling stores on the disk.
+ */
 #pragma once
-#include <JuceHeader.h>
+#include <jam.h>
 #include "generated/Generated.h"
 
 /**
  * @class LINGModel
- * @brief Shared state of one LING run: files, roots, connections, buffers, languages, overlay parameters, and directory watcher.
+ * @brief Holds the state that every part of ling reads, so that no part has to ask another one.
  *
- * Holds the state trees of one run. Changing Id::manifest watches the manifest
- * folder; adding Id::files watches row folders and Id::buildFiles folders; adding
- * Id::language watches the language folder. File changes notify the manifest,
- * language row, or file row via property change messages.
+ * `Manifest`, `Processor`, `Connection` and `Server` never call each other for data. Each one writes its result to
+ * this model and listens for the state that it needs. One change of a property starts the whole chain:
+ *
+ * 1. A caller sets `Id::manifest`. `Manifest` reads the file and appends the `toolchain` and `roots` trees.
+ * 2. `Processor` sees the `toolchain` tree, finds the translation units, and replaces the `files` tree.
+ * 3. `Processor` parses each row of `files`, and answers the request rows of `connections`.
+ *
+ * The model also watches the disk. It adds the folder of each path that enters the tree, and turns a change on the
+ * disk into a property change message on the row that names the file. A listener therefore handles an edited file
+ * and a new row with the same function.
+ *
+ * The tree holds the state of the project. The `overlay` parameters hold the message and the job counts for the
+ * user.
+ *
+ * @code{.cpp}
+ * LINGModel model;
+ * Processor processor { model };
+ * Manifest manifest { model };
+ *
+ * model.getProperties().setProperty (Id::toolchainArgument, jam::String { "debug" });
+ * model.getProperties().setProperty (Id::manifest, manifestFile.getFullPathName());
+ * @endcode
+ *
+ * @note Create the listeners before you set `Id::manifest`. A listener does not see an earlier change.
  */
 class LINGModel
     : public jam::Model
-    , private jam::File::Watcher::Listener
+    , private jam::FileWatcher::Listener
 {
 public:
     /**
-     * @brief Initializes state children, overlay parameters, default timeout, and file watcher listener.
+     * @brief Creates the empty trees, the overlay parameters and the default times, and starts the file watcher.
      *
-     * Creates files, roots, connections, buffers, and overlay (with Id::message,
-     * Id::jobCount, and Id::pendingJobCount), stores defaultTimeoutMs in
-     * Id::timeout, and configures watcher coalescing with coalesceMs.
+     * Every tree exists from the start, so a listener can look up a child without a test. The default times apply
+     * until a manifest states other values.
      */
     LINGModel();
 
-    /** @brief Releases the model. Members release their own resources. */
-    ~LINGModel() override = default;
+    /** @brief Stops the file watcher and the tree listener. */
+    ~LINGModel() override;
 
     /**
-     * @brief Writes @p text to the Id::message parameter of the overlay row.
+     * @brief Reports one message to the user.
      *
-     * @param text  Diagnostic or status message text.
+     * The owner of the model decides where it goes: the application prints it to stderr, and the daemon sends it to
+     * each client as `window/showMessage`. A new message replaces the old one.
+     *
+     * @param text  Text of the message, at most 4096 bytes.
      */
     void setMessage (std::string_view text);
 
-    /** @brief Default idle daemon timeout in milliseconds when the manifest sets none or fails validation. */
+    /** @brief Time in milliseconds that the daemon keeps an index with no client. A manifest can state another value. */
     static constexpr int defaultTimeoutMs { 60000 };
 
     /**
-     * @brief Returns the default worker thread count used at Processor startup and when the manifest sets none or fails validation.
+     * @brief Returns the number of worker threads for this machine.
      *
-     * @return Default worker thread count.
+     * Two CPUs stay free, so that the editor and the build stay responsive while ling indexes. The result is at
+     * least 2, so that one long unit does not stop all other work.
+     *
+     * @return Number of threads.
      */
     static int getDefaultThreads();
 
-    /** @brief Coalescing window in milliseconds for merging repeated watcher events on the same file. */
+    /** @brief Time in milliseconds that a watcher of the port file or the executable waits to join events. */
     static constexpr int coalesceMs { 300 };
-    /** @brief Default file-watcher coalescing window in milliseconds when the manifest sets none or fails validation. */
+    /** @brief Time in milliseconds that the watcher of the project waits to join events. It is longer, because a build or a git command changes many files. */
     static constexpr int defaultCoalesceMs { 1000 };
 
     /**
-     * @brief Returns the Wyhash hex identifier for @p manifest and @p toolchainArgument.
+     * @brief Returns the name that separates one index from another.
      *
-     * Hashes the full path of @p manifest, a newline, and @p toolchainArgument.
+     * The same source file gives other symbols under another manifest or another toolchain argument, because the
+     * compiler flags differ. The name is a hash of both.
      *
-     * @param manifest           Manifest file identifying the project.
-     * @param toolchainArgument  Toolchain argument, or empty when none is given.
-     * @return Hexadecimal project identifier string.
+     * @param manifest           Manifest of the project.
+     * @param toolchainArgument  Toolchain argument. Empty when none is given.
+     * @return Hexadecimal text.
      */
-    static jam::String getProjectName (const juce::File& manifest, std::string_view toolchainArgument);
+    static jam::String getProjectName (const jam::File& manifest, std::string_view toolchainArgument);
 
     /**
-     * @brief Returns the Wyhash hex digest of the current executable binary.
+     * @brief Returns the hash of the running executable.
      *
-     * Isolates the daemon port file per built executable so rebuilt binaries do not
-     * collide with older daemons.
+     * It changes with each build. It names the daemon, and it is the version of the built-in languages in each swap
+     * file. The first call reads the whole executable, and later calls return the same value.
      *
-     * @return Hexadecimal daemon identifier string.
+     * @return Hash of the bytes of the executable.
+     */
+    static uint64_t getBuildHash();
+    /**
+     * @brief Returns the name of the daemon of this build, for its lock and its port file.
+     *
+     * A client must not talk to a daemon of another build, because the message format can differ. The hash in the
+     * name lets two builds run at the same time.
+     *
+     * @return Hexadecimal text of `getBuildHash()`.
      */
     static jam::String getDaemonName();
 
     /**
-     * @brief Returns the base LING cache folder.
+     * @brief Returns the folder for the files that ling can build again: indexes, languages and port files.
      *
-     * Uses local application data on Windows and the home folder elsewhere. Does
-     * not create the folder on disk.
+     * Does not create the folder.
      *
-     * @return Base cache folder.
+     * @return `~/.cache/ling`, or `ling` in the local application data folder on Windows.
      */
-    static juce::File getCacheDirectory();
+    static jam::File getCacheDirectory();
 
     /**
-     * @brief Returns the LING config folder inside the user home directory.
+     * @brief Returns the folder for the files that the user can edit: the language folders.
      *
-     * Does not create the folder on disk. Language subdirectories live under its
-     * language child folder.
+     * Does not create the folder.
      *
-     * @return Base config folder.
+     * @return Configuration folder in the home folder.
      */
-    static juce::File getConfigDirectory();
+    static jam::File getConfigDirectory();
 
     /**
-     * @brief Returns sorted language subdirectories in config that contain a construction file.
+     * @brief Returns each language folder of the user.
      *
-     * @return Sorted array of valid language folders.
+     * A folder is a language when it holds a construction file. The order is sorted, because the position of a folder
+     * gives the family number of its language.
+     *
+     * @return Sorted folders. Empty when the user has none.
      */
-    static juce::Array<juce::File> getLanguageDirectories();
+    static jam::Array<jam::File> getLanguageDirectories();
 
     /**
-     * @brief Returns language directories, seeding the default language files from BinaryData if none exist.
+     * @brief Returns each language folder, and writes the default language on the first run.
      *
-     * @return Sorted array of valid language folders.
+     * The default files come from the executable, so ling works with no setup. When a language folder exists, the
+     * function writes nothing.
+     *
+     * @return Sorted folders.
      */
-    static juce::Array<juce::File> getOrCreateLanguageDirectories();
+    static jam::Array<jam::File> getOrCreateLanguageDirectories();
 
     /**
-     * @brief Returns the host platform dynamic library file path inside @p languageFolder.
+     * @brief Returns the path of the language library in a language folder.
      *
-     * @param languageFolder  Language directory containing the built grammar library.
-     * @return Expected dynamic library file for the host OS.
+     * The file does not have to exist. A user builds it with `ling --build`. Without it, ling loads the library that
+     * the executable carries.
+     *
+     * @param languageFolder  Folder of the language.
+     * @return Path of the library for this platform.
      */
-    static juce::File getLanguageLibrary (const juce::File& languageFolder);
+    static jam::File getLanguageLibrary (const jam::File& languageFolder);
 
     /**
-     * @brief Returns the per-project cache directory for @p manifest and @p toolchainArgument.
+     * @brief Returns the cache folder of one project, for the files outside its roots.
      *
-     * @param manifest           Manifest file identifying the project.
-     * @param toolchainArgument  Toolchain argument, or empty when none is given.
-     * @return Project cache directory under getCacheDirectory().
+     * @param manifest           Manifest of the project.
+     * @param toolchainArgument  Toolchain argument. Empty when none is given.
+     * @return Folder in `getCacheDirectory()`, with the name from `getProjectName()`.
      */
-    static juce::File getCacheDirectory (const juce::File& manifest, std::string_view toolchainArgument);
+    static jam::File getCacheDirectory (const jam::File& manifest, std::string_view toolchainArgument);
 
     /**
-     * @brief Returns the project root folder for @p manifest.
+     * @brief Returns the folder that the relative paths of a manifest start from.
      *
-     * @param manifest  Manifest file or project directory.
-     * @return @p manifest if it is a directory, otherwise its parent directory.
+     * @param manifest  Manifest file, or a folder when the project has no manifest.
+     * @return The folder itself, or the parent folder of the file.
      */
-    static juce::File getProjectDirectory (const juce::File& manifest);
+    static jam::File getProjectDirectory (const jam::File& manifest);
 
     /**
-     * @brief Returns the file named fileName, searched from folder upward through the parent folders.
+     * @brief Finds the manifest that a folder belongs to.
      *
-     * The search stops at the first folder that holds the file, or at the root folder. A link is
-     * resolved to its linked target.
+     * Searches the folder, then each parent folder, as git does for its repository. The nearest manifest wins. A link
+     * returns its target, so that two paths to one manifest give one index.
      *
-     * @param folder    The folder where the search starts.
-     * @param fileName  The file name to find.
-     * @return The file found, or an empty juce::File when no folder up to the root holds it.
+     * @code{.cpp}
+     * const auto manifest { LINGModel::getManifestFile (sourceFile.getParentDirectory(), "project-info.md") };
+     *
+     * if (manifest != jam::File {})
+     *     addProject (manifest);
+     * @endcode
+     *
+     * @param folder    Folder where the search starts.
+     * @param fileName  File name of a manifest.
+     * @return The manifest, or an empty file when no folder holds one.
      */
-    static juce::File getManifestFile (const juce::File& folder, std::string_view fileName);
+    static jam::File getManifestFile (const jam::File& folder, std::string_view fileName);
 
     /**
-     * @brief Returns the patched JUCE cache directory keyed by SHA-256 of @p version and @p patchFiles.
+     * @brief Returns the path of a swap file for a source file.
      *
-     * Strips CR before LF from each patch file so line endings produce stable
-     * hashes across platforms.
+     * A swap file goes into the cache folder of the root that holds the source, so that two projects with the same
+     * framework share the work. When more than one root holds the file, the longest path wins. The path in the cache
+     * depends on the extension:
+     * - `files::lingSwap`: the syntax tree. It depends only on the text, so all projects share it.
+     * - `files::lingSymbols`: the symbols. They depend on the compiler flags, so each project has its own folder.
      *
-     * @param version     JUCE version identifier string.
-     * @param patchFiles  Ordered list of patch file paths applied to JUCE.
-     * @return Cache folder for the hashed patch set.
+     * A file outside all roots goes to the cache folder of the project, under a hash of its path.
+     *
+     * @param file       Source file.
+     * @param extension  Extension of the swap file.
+     * @return Path of the swap file. The file and its folder can be absent.
      */
-    static juce::File getPatchedDirectory (std::string_view version, const jam::Strings& patchFiles);
+    jam::File getSwapFile (const jam::File& file, std::string_view extension) const;
 
     /**
-     * @brief Returns the swap file path for @p file with @p extension under the longest matching root or project cache.
+     * @brief Returns the path of a swap file and creates its folder.
      *
-     * Under a matching root's swap directory, syntax swaps (files::lingSwap) share a
-     * common tree while other extensions (such as files::lingSymbols) nest under the
-     * per-project toolchain identifier.
+     * Use it before a write. Use `getSwapFile()` for a read, so that a lookup does not change the disk.
      *
-     * @param file       Source file whose swap path is requested.
-     * @param extension  Swap file extension (such as files::lingSwap or files::lingSymbols).
-     * @return Swap file path inside the matching root's swap tree or hashed under the project cache.
+     * @param file       Source file.
+     * @param extension  Extension of the swap file.
+     * @return Path of the swap file. Its folder exists.
      */
-    juce::File getSwapFile (const juce::File& file, std::string_view extension) const;
+    jam::File getOrCreateSwapFile (const jam::File& file, std::string_view extension) const;
 
     /**
-     * @brief Returns the swap file path for @p file with @p extension and creates its parent directory.
+     * @brief Tells whether a file belongs to the project, so that ling does not index the headers of the system.
      *
-     * Establishes the parent directory invariant at the path owner so write jobs never fail on a
-     * missing directory, while getSwapFile() stays read-only for lookup callers.
-     *
-     * @param file       Source file whose swap path is requested.
-     * @param extension  Swap file extension (such as files::lingSwap or files::lingSymbols).
-     * @return Swap file path whose parent directory exists on disk.
+     * @param roots  Root folders of the project.
+     * @param file   File to test.
+     * @return `true` when a root is or holds the file, and also when `roots` is empty.
      */
-    juce::File getOrCreateSwapFile (const juce::File& file, std::string_view extension) const;
-
-    /**
-     * @brief Tells whether @p file equals or lies beneath any directory in @p roots.
-     *
-     * Returns @c true unconditionally when @p roots is empty.
-     *
-     * @param roots  Root directories restricting indexed dependencies.
-     * @param file   Candidate file to test.
-     * @return @c true when @p roots is empty or contains @p file.
-     */
-    static bool isWithinRoots (const jam::Array<juce::File>& roots, const juce::File& file);
+    static bool isWithinRoots (const jam::Array<jam::File>& roots, const jam::File& file);
 
 private:
-    /**
-     * @brief Adds the manifest folder to @c watcher when Id::manifest changes on @c state.
-     *
-     * @param tree      Tree whose property changed.
-     * @param property  Identifier of the changed property.
-     */
-    void valueTreePropertyChanged (juce::ValueTree& tree, const juce::Identifier& property) override;
+    /** @brief Adds a folder to the watcher when a path enters the tree. */
+    struct PropertiesListener final : jam::Properties::Listener
+    {
+        /**
+         * @brief Constructs the listener bound to `ownerToUse`.
+         *
+         * @param ownerToUse  Owning `LINGModel` whose watcher is updated on tree changes.
+         */
+        explicit PropertiesListener (LINGModel& ownerToUse);
+        /**
+         * @brief Watches the project folder when `Id::manifest` changes, and sets the watcher coalescing when `Id::coalesce` changes.
+         *
+         * @param tree      Property tree whose property changed.
+         * @param property  Identifier of the changed property.
+         */
+        void propertyChanged (jam::Properties& tree, const jam::Identifier& property) override;
+        /**
+         * @brief Starts watching newly added file, build-file, or language folders.
+         *
+         * @param parentTree             Parent tree receiving the new child.
+         * @param childWhichHasBeenAdded Newly appended child tree.
+         */
+        void childAdded (jam::Properties& parentTree, jam::Properties& childWhichHasBeenAdded) override;
+
+        /** @brief Owning model instance notified on property-tree changes. */
+        LINGModel& owner;
+    };
 
     /**
-     * @brief Adds watched folders when Id::files or Id::language children are added.
+     * @brief Sends a property change message to the row that names a changed file.
      *
-     * For Id::files, watches existing parent directories of file rows and walks each
-     * Id::buildFiles entry up to its nearest existing ancestor directory before watching.
-     * For Id::language with Id::path, watches the language directory.
+     * A change of the manifest or of a build file sends `Id::manifest`, because both can change the units. A language
+     * library sends `Id::path` of its language row, and a source file sends `Id::path` of its file row. Other files
+     * have no effect.
      *
-     * @param parentTree              Tree receiving the child.
-     * @param childWhichHasBeenAdded  Added child tree.
+     * @param file   File that changed.
+     * @param event  Type of the change. Not used, because each listener reads the file again.
      */
-    void valueTreeChildAdded (juce::ValueTree& parentTree, juce::ValueTree& childWhichHasBeenAdded) override;
+    void fileChanged (const jam::File& file, jam::FileWatcher::Event event) override;
 
-    /**
-     * @brief Routes file-system changes to Id::manifest, an Id::language row, or an Id::file row.
-     *
-     * Manifest and Id::buildFiles changes emit Id::manifest; files or compiled
-     * libraries inside a watched language folder emit Id::path on that language
-     * row; matching source paths emit Id::path on their file row.
-     *
-     * @param file   Changed file reported by @c watcher.
-     * @param event  Watcher event kind (unused).
-     */
-    void fileChanged (const juce::File& file, jam::File::Watcher::Event event) override;
-
+    /** @brief Property-tree listener wiring model mutations to `watcher`. */
+    PropertiesListener propertiesListener { *this };
     /** @brief Directory watcher reporting changes for manifest, build, language, and source files. */
-    jam::File::Watcher watcher;
+    jam::FileWatcher watcher;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (LINGModel)
+    JAM_DECLARE_NON_COPYABLE (LINGModel)
 };

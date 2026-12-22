@@ -9,8 +9,6 @@
 +=========================+===============================+=====================================================================================+
 | archiveExtension        | `zip`                         | Extension of the language archives in the binary data.                              |
 | buildLog                | `.ninja_log`                  | Build log written by Ninja inside a lane build folder.                              |
-| castJuceCache           | `.cache/cast/juce`            | Cache folder of the patched JUCE of cast below the home folder.                     |
-| castJuceLocalCache      | `cast/juce`                   | Cache folder of the patched JUCE of cast in %LOCALAPPDATA%.                         |
 | compilerManifest        | `compile_commands.json`       | Compilation database written by CMake inside a lane build folder.                   |
 | core                    | `core.md`                     | Character and token table file of a language build.                                 |
 | debugLane               | `debug`                       | Fallback toolchain lane when no lane has a build.                                   |
@@ -22,6 +20,7 @@
 | language                | `language`                    | Folder of the language folders, below the config folder and below the cache folder. |
 | languageConstruction    | `construction.md`             | Construction table file of a language.                                              |
 | languageCore            | `core`                        | Folder of the carried library in the language archives.                             |
+| languageEntry           | `ling_get_language`           | Entry point exported by a language library.                                         |
 | languageInterface       | `jam_LanguageInterface.h`     | Boundary header of a language library.                                              |
 | languageLibrary         | `build/liblanguage.dylib`     | Library that a language build writes, below its cache folder.                       |
 | languageLibraryWindows  | `build/language.dll`          | Library that a language build writes on Windows, below its cache folder.            |
@@ -39,6 +38,4 @@
 | screenErase             | `erase.frame`                 | Screen erase sequence.                                                              |
 | sourceDirectoryVariable | `${CMAKE_CURRENT_SOURCE_DIR}` | The CMake variable that a manifest cell uses for the project folder.                |
 | syntaxTree              | `syntax_tree.md`              | Syntax table file of a language build.                                              |
-| userModulePathVariable  | `${CAST_USER_MODULE_PATH}`    | The CMake variable that a manifest cell uses for the user module folder.            |
-| userModulesInfo         | `user-modules-info.md`        | File name of the module table in the user module folder.                            |
 +-------------------------+-------------------------------+-------------------------------------------------------------------------------------+

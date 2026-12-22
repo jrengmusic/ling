@@ -100,6 +100,7 @@ public:
 
     void add (unsigned long long word);
     bool contains (unsigned long long word) const;
+    void applyToKeys (const std::function<void (unsigned long long key)>& function) const;
 
 private:
     struct Implementation;
@@ -252,7 +253,7 @@ public:
     DynamicLibrary& operator= (const DynamicLibrary&) = delete;
     ~DynamicLibrary();
 
-    void* getFunction (const char* name);
+    void* getFunction (const char* name) const;
 
 private:
     struct Implementation;
@@ -278,9 +279,7 @@ private:
 
 ```source
 #include "ling_LanguageCore.h"
-#include <juce_core/juce_core.h>
-#include <jam_core/jam_core.h>
-#include <jam_subprocess/jam_subprocess.h>
+#include <jam.h>
 
 static constexpr int capacity { 512 };
 
@@ -292,12 +291,12 @@ struct Words::Implementation
 };
 
 Words::Words()
-    : implementation (std::make_unique<Implementation>())
+    : implementation { std::make_unique<Implementation>() }
 {
 }
 
 Words::Words (std::initializer_list<unsigned long long> words)
-    : implementation (std::make_unique<Implementation>())
+    : implementation { std::make_unique<Implementation>() }
 {
     implementation->words.insertArray (0, words.begin(), static_cast<int> (words.size()));
 }
@@ -352,7 +351,7 @@ struct WordLists::Implementation
 };
 
 WordLists::WordLists()
-    : implementation (std::make_unique<Implementation>())
+    : implementation { std::make_unique<Implementation>() }
 {
 }
 
@@ -393,8 +392,11 @@ bool WordLists::contains (unsigned long long key) const
 
 int WordLists::getSize (unsigned long long key) const
 {
-    if (implementation->lists.contains (key))
-        return implementation->lists.at (key).size();
+    if (const auto found { implementation->lists.find (key) }; found != implementation->lists.end())
+    {
+        const auto& [foundKey, words] { *found };
+        return words.size();
+    }
 
     return 0;
 }
@@ -427,12 +429,12 @@ struct WordMap::Implementation
 };
 
 WordMap::WordMap()
-    : implementation (std::make_unique<Implementation>())
+    : implementation { std::make_unique<Implementation>() }
 {
 }
 
 WordMap::WordMap (std::initializer_list<std::pair<int, const void*>> entries)
-    : implementation (std::make_unique<Implementation>())
+    : implementation { std::make_unique<Implementation>() }
 {
     for (const auto& [key, pointer] : entries)
         implementation->map.emplace (static_cast<unsigned long long> (key), reinterpret_cast<std::uintptr_t> (pointer));
@@ -473,7 +475,7 @@ struct WordSet::Implementation
 };
 
 WordSet::WordSet()
-    : implementation (std::make_unique<Implementation>())
+    : implementation { std::make_unique<Implementation>() }
 {
 }
 
@@ -491,25 +493,31 @@ bool WordSet::contains (unsigned long long word) const
     return implementation->set.contains (word);
 }
 
+void WordSet::applyToKeys (const std::function<void (unsigned long long key)>& function) const
+{
+    for (const auto& key : implementation->set)
+        function (key);
+}
+
 struct TextMap::Implementation
 {
     jam::HashMap<jam::String, unsigned long long> map;
 };
 
 TextMap::TextMap()
-    : implementation (std::make_unique<Implementation>())
+    : implementation { std::make_unique<Implementation>() }
 {
 }
 
 TextMap::TextMap (std::initializer_list<std::pair<std::string_view, int>> entries)
-    : implementation (std::make_unique<Implementation>())
+    : implementation { std::make_unique<Implementation>() }
 {
     for (const auto& [key, word] : entries)
         implementation->map.emplace (jam::String { key }, static_cast<unsigned long long> (word));
 }
 
 TextMap::TextMap (std::initializer_list<std::pair<std::string_view, const void*>> entries)
-    : implementation (std::make_unique<Implementation>())
+    : implementation { std::make_unique<Implementation>() }
 {
     for (const auto& [key, pointer] : entries)
         implementation->map.emplace (jam::String { key }, reinterpret_cast<std::uintptr_t> (pointer));
@@ -552,12 +560,12 @@ void TextMap::applyToEntries (const std::function<void (std::string_view key, un
 
 struct Texts::Implementation
 {
-    juce::StringArray texts;
-    jam::Array<int> sizes;
+    jam::Array<jam::String> texts;
+    jam::HashSet<jam::String> present;
 };
 
 Texts::Texts()
-    : implementation (std::make_unique<Implementation>())
+    : implementation { std::make_unique<Implementation>() }
 {
 }
 
@@ -567,24 +575,25 @@ Texts::~Texts() = default;
 
 int Texts::add (std::string_view text)
 {
-    implementation->texts.add (juce::String::fromUTF8 (text.data(), static_cast<int> (text.size())));
-    implementation->sizes.add (static_cast<int> (implementation->texts.getReference (implementation->texts.size() - 1).getNumBytesAsUTF8()));
+    jam::String value { text };
+    implementation->present.emplace (value);
+    implementation->texts.add (std::move (value));
     return implementation->texts.size() - 1;
 }
 
 bool Texts::contains (std::string_view text) const
 {
-    return implementation->texts.contains (juce::String::fromUTF8 (text.data(), static_cast<int> (text.size())));
+    return implementation->present.contains (text);
 }
 
 std::string_view Texts::get (int index) const
 {
-    return std::string_view (implementation->texts.getReference (index).toRawUTF8(), static_cast<std::size_t> (implementation->sizes.at (index)));
+    return implementation->texts.at (index).view();
 }
 
 const char* Texts::getPointer (int index) const
 {
-    return implementation->texts.getReference (index).toRawUTF8();
+    return implementation->texts.at (index).c_str();
 }
 
 int Texts::size() const
@@ -598,7 +607,7 @@ struct Pointers::Implementation
 };
 
 Pointers::Pointers()
-    : implementation (std::make_unique<Implementation>())
+    : implementation { std::make_unique<Implementation>() }
 {
 }
 
@@ -632,7 +641,7 @@ struct Tokens::Implementation
 };
 
 Tokens::Tokens()
-    : implementation (std::make_unique<Implementation>())
+    : implementation { std::make_unique<Implementation>() }
 {
 }
 
@@ -665,28 +674,35 @@ const jam::LanguageToken* Tokens::end() const
     return implementation->tokens.data() + implementation->tokens.size();
 }
 
+template <typename Value>
+static jam::LookupTable<int, Value, capacity> getLookupTable (std::initializer_list<std::pair<int, Value>> entries)
+{
+    EXPECT (entries.size() > 0 and entries.size() <= static_cast<std::size_t> (capacity));
+
+    jam::LookupEntry<int, Value> rows[capacity] {};
+    jam::Span<jam::LookupEntry<int, Value>> rowSpan { rows };
+    int index { 0 };
+
+    for (const auto& [key, value] : entries)
+    {
+        rowSpan.at (static_cast<std::size_t> (index)) = { key, value };
+        ++index;
+    }
+
+    for (; index < capacity; ++index)
+        rowSpan.at (static_cast<std::size_t> (index)) = rowSpan.at (0);
+
+    return jam::LookupTable<int, Value, capacity> (rows);
+}
+
 struct LookupTable::Implementation
 {
     jam::LookupTable<int, int, capacity> table;
 };
 
 LookupTable::LookupTable (std::initializer_list<std::pair<int, int>> entries)
+    : implementation { std::make_unique<Implementation> (Implementation { getLookupTable (entries) }) }
 {
-    jassert (entries.size() > 0 and entries.size() <= static_cast<std::size_t> (capacity));
-
-    jam::LookupEntry<int, int> rows[capacity];
-    int index { 0 };
-
-    for (const auto& [key, word] : entries)
-    {
-        rows[index] = { key, word };
-        ++index;
-    }
-
-    for (; index < capacity; ++index)
-        rows[index] = rows[0];
-
-    implementation = std::make_unique<Implementation> (Implementation { jam::LookupTable<int, int, capacity> (rows) });
 }
 
 LookupTable::~LookupTable() = default;
@@ -707,22 +723,8 @@ struct AddressTable::Implementation
 };
 
 AddressTable::AddressTable (std::initializer_list<std::pair<int, const void*>> entries)
+    : implementation { std::make_unique<Implementation> (Implementation { getLookupTable (entries) }) }
 {
-    jassert (entries.size() > 0 and entries.size() <= static_cast<std::size_t> (capacity));
-
-    jam::LookupEntry<int, const void*> rows[capacity];
-    int index { 0 };
-
-    for (const auto& [key, pointer] : entries)
-    {
-        rows[index] = { key, pointer };
-        ++index;
-    }
-
-    for (; index < capacity; ++index)
-        rows[index] = rows[0];
-
-    implementation = std::make_unique<Implementation> (Implementation { jam::LookupTable<int, const void*, capacity> (rows) });
 }
 
 AddressTable::~AddressTable() = default;
@@ -759,13 +761,13 @@ unsigned long long Wyhash::mix (unsigned long long first, unsigned long long sec
 
 std::optional<std::string> Subprocess::getOutput (std::string_view commandLine, const char* workingDirectory)
 {
-    juce::WaitableEvent finished;
+    jam::WaitableEvent finished;
     int exitCode { -1 };
     std::string output;
 
     jam::Subprocess subprocess;
     subprocess.launch (jam::ChildProcess::getArguments (commandLine),
-                       juce::File { juce::String::fromUTF8 (workingDirectory) },
+                       jam::File { std::string_view { workingDirectory } },
                        [&finished, &exitCode] (int processExitCode, const jam::String&)
                        {
                            exitCode = processExitCode;
@@ -786,28 +788,28 @@ std::optional<std::string> Subprocess::getOutput (std::string_view commandLine, 
 
 struct DynamicLibrary::Implementation
 {
-    juce::DynamicLibrary library;
+    jam::DynamicLibrary library;
 };
 
 DynamicLibrary::DynamicLibrary (const char* path)
-    : implementation (std::make_unique<Implementation> (Implementation { juce::DynamicLibrary { juce::String::fromUTF8 (path) } }))
+    : implementation { std::make_unique<Implementation> (Implementation { jam::DynamicLibrary { std::string_view { path } } }) }
 {
 }
 
 DynamicLibrary::~DynamicLibrary() = default;
 
-void* DynamicLibrary::getFunction (const char* name)
+void* DynamicLibrary::getFunction (const char* name) const
 {
-    return implementation->library.getFunction (juce::String::fromUTF8 (name));
+    return implementation->library.getFunction (std::string_view { name });
 }
 
 struct File::Implementation
 {
-    juce::File file;
+    jam::File file;
 };
 
 File::File (const char* path)
-    : implementation (std::make_unique<Implementation> (Implementation { juce::File { juce::String::fromUTF8 (path) } }))
+    : implementation { std::make_unique<Implementation> (Implementation { jam::File { std::string_view { path } } }) }
 {
 }
 
@@ -815,17 +817,7 @@ File::~File() = default;
 
 std::string File::loadFileAsString() const
 {
-    return implementation->file.loadFileAsString().toStdString();
+    return std::string { implementation->file.loadFileAsString().view() };
 }
 }
 ```
-
-```juce-header
-#pragma once
-
-#include <juce_core/juce_core.h>
-#include <juce_events/juce_events.h>
-#include <jam_core/jam_core.h>
-#include <jam_subprocess/jam_subprocess.h>
-```
-

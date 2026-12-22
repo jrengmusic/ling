@@ -1,24 +1,43 @@
+/**
+ * @file SwapValidator.h
+ * @brief The check of a syntax tree from a swap file.
+ */
+
 #pragma once
-#include <JuceHeader.h>
+#include <jam.h>
 #include "generated/Generated.h"
 
 /**
  * @struct SwapValidator
- * @brief Validates deserialized swap jam::Document trees before Index::readSwapFile() accepts them.
+ * @brief Rejects a swap file that this version of ling did not write.
+ *
+ * A swap file stays on the disk after an update of ling, and the layout of a tree can change between two versions. The
+ * check runs before the first use of the tree. After it, a reader can get the stamps of the root without a test.
+ *
+ * It does not compare the hashes. `Index::readSwapFile()` does that, because only the caller knows the expected values.
+ *
+ * @code{.cpp}
+ * auto document { jam::Document::getValid (language->read (text, bytes), SwapValidator {}) };
+ *
+ * if (document == nullptr)
+ *     parseAgain (text);
+ * @endcode
  */
 struct SwapValidator : jam::Document::Validator
 {
     /**
-     * @brief Registers root-element rules requiring matching Id::version and presence of Id::hash, Id::language, and Id::family.
+     * @brief Adds the rules for the root of the tree.
      *
-     * @param rules  The rule set that receives the swap validation entries.
+     * The version must be the version of ling, and the source hash, the language hash and the family must exist.
+     *
+     * @param rules  Rule set that receives the rules.
      */
     static void addRules (Rules& rules);
 
     /**
-     * @brief Returns the swap validation rule set, built once on first use.
+     * @brief Returns the rules, which the first call builds.
      *
-     * @return The rule set of the swap validator.
+     * @return Rule set that all validators share.
      */
     const Rules& getRules() const override;
 };

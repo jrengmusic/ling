@@ -1,9 +1,10 @@
 {
+  "instructions": "ling answers questions about C++ source from the compiler AST: definitions, references, implementations, call paths and blast radius.\nUse ling for a name. A text search on C++ source does not prove absence and does not give the blast radius.\nStart with workspaceSymbol: it gives the position of a name. All other tools take a position (file, line and column, each from 1) or a file.\ngoToDefinition gives the definition. findReferences gives the uses. goToImplementation gives the implementations of a virtual function. impact gives the blast radius.\nprepareCallHierarchy, then incomingCalls or outgoingCalls, gives the call paths. documentSymbol gives the symbols and lines of one file.\nhover gives the declaration and comment. completion gives completions before the cursor. switchSourceHeader gives the counterpart file. inlayHint gives parameter hints. diagnostics gives compiler diagnostics.\nThen read only the lines that ling gives.",
   "tools": [
     {
       "name": "goToDefinition",
       "title": "Go to definition",
-      "description": "Definitions of the symbol at the position: an array of {uri, range}.",
+      "description": "Use after workspaceSymbol or from a known position to locate where a symbol is declared or defined. Definitions of the symbol at the position: an array of {uri, range}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -32,11 +33,10 @@
       "annotations": {
         "readOnlyHint": true
       }
-    },
-    {
+    },    {
       "name": "findReferences",
       "title": "Find references",
-      "description": "References to the symbol at the position: an array of {uri, range}.",
+      "description": "Use to find every use of a symbol across the workspace. References to the symbol at the position: an array of {uri, range}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -65,11 +65,10 @@
       "annotations": {
         "readOnlyHint": true
       }
-    },
-    {
+    },    {
       "name": "hover",
       "title": "Hover",
-      "description": "Declaration and comment of the symbol at the position: {contents, range}, or null.",
+      "description": "Use to read the type signature and documentation comment of a symbol without opening its file. Declaration and comment of the symbol at the position: {contents, range}, or null.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -98,11 +97,10 @@
       "annotations": {
         "readOnlyHint": true
       }
-    },
-    {
+    },    {
       "name": "completion",
       "title": "Completion",
-      "description": "Completion items at the position: an array of {label, kind, insertText, insertTextFormat}.",
+      "description": "Use to list members or identifiers valid before the cursor. Completion items at the position: an array of {label, kind, insertText, insertTextFormat}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -131,11 +129,10 @@
       "annotations": {
         "readOnlyHint": true
       }
-    },
-    {
+    },    {
       "name": "goToImplementation",
       "title": "Go to implementation",
-      "description": "Implementations of the virtual function at the position: an array of {uri, range}.",
+      "description": "Use on a virtual function or base class to locate its overrides and derived classes. Implementations of the virtual function at the position: an array of {uri, range}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -164,11 +161,10 @@
       "annotations": {
         "readOnlyHint": true
       }
-    },
-    {
+    },    {
       "name": "prepareCallHierarchy",
       "title": "Prepare call hierarchy",
-      "description": "The call hierarchy item at the position: an array of {name, kind, uri, range, selectionRange}.",
+      "description": "Use before incomingCalls or outgoingCalls to resolve the callable symbol at a position. The call hierarchy item at the position: an array of {name, kind, uri, range, selectionRange}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -197,11 +193,10 @@
       "annotations": {
         "readOnlyHint": true
       }
-    },
-    {
+    },    {
       "name": "incomingCalls",
       "title": "Incoming calls",
-      "description": "Callers of the function at the position: an array of {from, fromRanges}.",
+      "description": "Use to trace callers of a function. Callers of the function at the position: an array of {from, fromRanges}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -230,11 +225,42 @@
       "annotations": {
         "readOnlyHint": true
       }
-    },
-    {
+    },    {
       "name": "outgoingCalls",
       "title": "Outgoing calls",
-      "description": "Callees of the function at the position: an array of {to, fromRanges}.",
+      "description": "Use to trace functions called from inside a function body. Callees of the function at the position: an array of {to, fromRanges}.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "Source file path, absolute or relative to the working folder of the server."
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Line number, from 1."
+          },
+          "column": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Column, from 1, in UTF-16 code units."
+          }
+        },
+        "required": [
+          "file",
+          "line",
+          "column"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true
+      }
+    },    {
+      "name": "impact",
+      "title": "Impact analysis",
+      "description": "Use before editing a symbol to measure its blast radius across the workspace. Transitive 2-hop callers and referencing declarations of the symbol at the position: {tier, affected: [{name, kind, uri, range, selectionRange, depth}]}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -267,7 +293,7 @@
     {
       "name": "documentSymbol",
       "title": "Document symbol",
-      "description": "Symbols of the file as a tree: an array of {name, kind, range, selectionRange, children}.",
+      "description": "Use to list every symbol and line range in one file before reading specific lines. Symbols of the file as a tree: an array of {name, kind, range, selectionRange, children}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -284,11 +310,10 @@
       "annotations": {
         "readOnlyHint": true
       }
-    },
-    {
+    },    {
       "name": "switchSourceHeader",
       "title": "Switch source header",
-      "description": "The counterpart header or source file: a uri, or null.",
+      "description": "Use to jump between a C++ header and its counterpart source file. The counterpart header or source file: a uri, or null.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -305,11 +330,10 @@
       "annotations": {
         "readOnlyHint": true
       }
-    },
-    {
+    },    {
       "name": "inlayHint",
       "title": "Inlay hint",
-      "description": "Parameter-name hints of the file: an array of {position, label, kind, paddingLeft, paddingRight}.",
+      "description": "Use to inspect inferred argument parameter names across a file. Parameter-name hints of the file: an array of {position, label, kind, paddingLeft, paddingRight}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -326,11 +350,10 @@
       "annotations": {
         "readOnlyHint": true
       }
-    },
-    {
+    },    {
       "name": "diagnostics",
       "title": "Diagnostics",
-      "description": "Diagnostics of the file: an array of {range, severity, message}.",
+      "description": "Use to read compiler errors and warnings for one file. Diagnostics of the file: an array of {range, severity, message}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -351,7 +374,7 @@
     {
       "name": "workspaceSymbol",
       "title": "Workspace symbol",
-      "description": "Symbols of the workspace that match the query: an array of {name, kind, location}.",
+      "description": "Use first when you have a symbol name and need its file, line, and column. Symbols of the workspace that match the query: an array of {name, kind, location}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -362,39 +385,6 @@
         },
         "required": [
           "query"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "readOnlyHint": true
-      }
-    },
-    {
-      "name": "impact",
-      "title": "Impact analysis",
-      "description": "Transitive 2-hop callers and referencing declarations of the symbol at the position: {tier, affected: [{name, kind, uri, range, selectionRange, depth}]}.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "file": {
-            "type": "string",
-            "description": "Source file path, absolute or relative to the working folder of the server."
-          },
-          "line": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "Line number, from 1."
-          },
-          "column": {
-            "type": "integer",
-            "minimum": 1,
-            "description": "Column, from 1, in UTF-16 code units."
-          }
-        },
-        "required": [
-          "file",
-          "line",
-          "column"
         ],
         "additionalProperties": false
       },

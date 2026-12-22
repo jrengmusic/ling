@@ -4,8 +4,7 @@
 | alias        | symbol                                       |
 +==============+==============================================+
 | @char        | const char* const                            |
-| @juce-path   | ${CMAKE_CURRENT_SOURCE_DIR}/../../../../JUCE |
-| @user-module | ${CMAKE_CURRENT_SOURCE_DIR}/../../../jam     |
+| @module-path | ${CMAKE_CURRENT_SOURCE_DIR}/../../../jam     |
 | @source      | ${CMAKE_CURRENT_SOURCE_DIR}/Source           |
 | @generated   | ${CMAKE_CURRENT_SOURCE_DIR}/Source/generated |
 +--------------+----------------------------------------------+
@@ -18,17 +17,39 @@
 Every field is a complete literal; nothing downstream derives, concatenates, or restates a value.
 ```
 
-+------------------+-------+--------------------------------------------------+-----------+-------------------------------------+
-| name             | type  | value                                            | format    | description                         |
-+==================+=======+==================================================+===========+=====================================+
-| projectName      | @char | ling-core                                        | toLiteral | Product name.                       |
-| companyName      | @char | JRENG                                            | toLiteral | Company name.                       |
-| legalCompanyName | @char | Jubilant Research of Eclectic Novelty Generation | toLiteral | Full legal company name.            |
-| versionString    | @char | 0.0.1                                            | toLiteral | Product version string.             |
-| versionNumber    | int   | 0x1                                              |           | Product version, JUCE hex encoding. |
-| productWebsite   | @char | `https://jrengmusic.com`                         |           | Product website URL.                |
-| companyEmail     | @char | info@jrengmusic.com                              | toLiteral | Company contact email.              |
-+------------------+-------+--------------------------------------------------+-----------+-------------------------------------+
++------------------+-------+--------------------------------------------------+-----------+--------------------------------+
+| name             | type  | value                                            | format    | description                    |
++==================+=======+==================================================+===========+================================+
+| projectName      | @char | ling-core                                        | toLiteral | Product name.                  |
+| companyName      | @char | JRENG                                            | toLiteral | Company name.                  |
+| legalCompanyName | @char | Jubilant Research of Eclectic Novelty Generation | toLiteral | Full legal company name.       |
+| versionString    | @char | 0.0.1                                            | toLiteral | Product version string.        |
+| versionNumber    | int   | 0x1                                              |           | Product version, hex encoding. |
+| productWebsite   | @char | `https://jrengmusic.com`                         |           | Product website URL.           |
+| companyEmail     | @char | info@jrengmusic.com                              | toLiteral | Company contact email.         |
++------------------+-------+--------------------------------------------------+-----------+--------------------------------+
+
+## modules
+
++--------------+----------+------------------+-------------+
+| root         | name     | dependencies     | description |
++==============+==========+==================+=============+
+| @module-path | jam_core | Threads::Threads | JAM Core    |
++--------------+----------+------------------+-------------+
+
+## macro
+
++---------------------------------------------------+----------------------------------+
+| value                                             | description                      |
++===================================================+==================================+
+| `$<$<PLATFORM_ID:Windows>:WIN32_LEAN_AND_MEAN=1>` | Windows header slimming macro.   |
+| `$<$<PLATFORM_ID:Windows>:NOMINMAX=1>`            | Suppress Windows min/max macros. |
+| `$<$<PLATFORM_ID:Windows>:_WIN32_IE=0x0A00>`      | Windows IE target version.       |
+| `$<$<NOT:$<PLATFORM_ID:Windows>>:HAVE_UNISTD_H>`  | POSIX unistd.h availability.     |
+| JAM_BUILDING_SHARED_LIB=1                         | Shared library build.            |
+| `$<$<CONFIG:Debug>:DEBUG=1;_DEBUG=1>`             | Debug build definitions.         |
+| `$<$<NOT:$<CONFIG:Debug>>:NDEBUG=1>`              | Release build definition.        |
++---------------------------------------------------+----------------------------------+
 
 ## toolchain
 
@@ -62,12 +83,10 @@ Every field is a complete literal; nothing downstream derives, concatenates, or 
 
 ## pack
 
-+----------+------------------------------+--------------------------------+-----------------------------------+
-| name     | mac                          | win                            | description                       |
-+==========+==============================+================================+===================================+
-| folder   | ../../Source/languages/macOS | ../../Source/languages/Windows | Archive folder                    |
-+----------+------------------------------+--------------------------------+-----------------------------------+
-| format   | zip                          | zip                            | Archive format                    |
-+----------+------------------------------+--------------------------------+-----------------------------------+
-| platform | macOS                        | Windows                        | Platform word in the archive name |
-+----------+------------------------------+--------------------------------+-----------------------------------+
++--------+------------------------------+--------------------------------+----------------+
+| name   | mac                          | win                            | description    |
++========+==============================+================================+================+
+| folder | ../../Source/languages/macOS | ../../Source/languages/Windows | Archive folder |
++--------+------------------------------+--------------------------------+----------------+
+| format | zip                          | zip                            | Archive format |
++--------+------------------------------+--------------------------------+----------------+

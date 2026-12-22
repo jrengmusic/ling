@@ -2,15 +2,23 @@
 
 ## index
 
-+--------------+----------------------------------------------+
-| alias        | symbol                                       |
-+==============+==============================================+
-| @char        | const char* const                            |
-| @juce-path   | ${CMAKE_CURRENT_SOURCE_DIR}/../../JUCE       |
-| @user-module | ${CMAKE_CURRENT_SOURCE_DIR}/../jam           |
-| @source      | ${CMAKE_CURRENT_SOURCE_DIR}/Source           |
-| @generated   | ${CMAKE_CURRENT_SOURCE_DIR}/Source/generated |
-+--------------+----------------------------------------------+
++----------------+----------------------------------------------+
+| alias          | symbol                                       |
++================+==============================================+
+| @char          | const char* const                            |
+| @module-path   | ${CMAKE_CURRENT_SOURCE_DIR}/../jam           |
+| @source        | ${CMAKE_CURRENT_SOURCE_DIR}/Source           |
+| @generated     | ${CMAKE_CURRENT_SOURCE_DIR}/Source/generated |
+| @versionString | 0.0.1                                        |
++----------------+----------------------------------------------+
+
+## root
+
++------+--------------+--------------------+
+| name | value        | description        |
++======+==============+====================+
+| jam  | @module-path | JAM framework root |
++------+--------------+--------------------+
 
 ## project info
 
@@ -20,165 +28,96 @@
 Every field is a complete literal; nothing downstream derives, concatenates, or restates a value.
 ```
 
-+------------------+-------+--------------------------------------------------+-----------+--------------------------------------------------+
-| name             | type  | value                                            | format    | description                                      |
-+==================+=======+==================================================+===========+==================================================+
-| projectName      | @char | ling                                             | toLiteral | Language Index Navigation Graph                  |
-| companyName      | @char | JRENG                                            | toLiteral | Company name.                                    |
-| legalCompanyName | @char | Jubilant Research of Eclectic Novelty Generation | toLiteral | Full legal company name.                         |
-| versionString    | @char | 0.0.1                                            | toLiteral | Product version string.                          |
-| versionNumber    | int   | 0x1                                              |           | Product version, JUCE hex encoding.              |
-| productWebsite   | @char | `https://jrengmusic.com`                         |           | Product website URL.                             |
-| companyEmail     | @char | info@jrengmusic.com                              | toLiteral | Company contact email.                           |
-| presetExtension  | @char | ling                                             | toLiteral | Preset file extension, without the leading dot.  |
-| presetDefault    | @char | INIT                                             | toLiteral | Default init preset name, without the extension. |
-+------------------+-------+--------------------------------------------------+-----------+--------------------------------------------------+
++------------------+-------+--------------------------------------------------+-----------+---------------------------------+
+| name             | type  | value                                            | format    | description                     |
++==================+=======+==================================================+===========+=================================+
+| projectName      | @char | ling                                             | toLiteral | Language Index Navigation Graph |
+| companyName      | @char | JRENG                                            | toLiteral | Company name.                   |
+| legalCompanyName | @char | Jubilant Research of Eclectic Novelty Generation | toLiteral | Full legal company name.        |
+| versionString    | @char | @versionString                                   | toLiteral | Product version string.         |
+| versionNumber    | int   | 0x1                                              |           | Product version, hex encoding.  |
+| productWebsite   | @char | `https://jrengmusic.com`                         |           | Product website URL.            |
+| companyEmail     | @char | info@jrengmusic.com                              | toLiteral | Company contact email.          |
++------------------+-------+--------------------------------------------------+-----------+---------------------------------+
 
 ## cmake
 
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| key                         | value                                         | description                                      |
-+=============================+===============================================+==================================================+
-| projectDescription          | Language Index Navigation Graph               | Project description, single line                 |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| minimumVersion              | 3.25                                          | CMake minimum version                            |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| juceTargetFunction          | juce_add_console_app                          | JUCE target-creation function                    |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| juceVersion                 | 8.0.17                                        | Required JUCE version, exact                     |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| cxxStandard                 | 17                                            | C++ language standard                            |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| deploymentTarget            | `11.0`                                        | Minimum macOS deployment target                  |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| architecture                | x86_64;arm64                                  | macOS architectures                              |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| msvcRuntime                 | `MultiThreaded$<$<CONFIG:Debug>:Debug>`       | MSVC runtime library selection                   |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| jucePath                    | @juce-path                                    | JUCE root                                        |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| userModulePath              | @user-module                                  | User module root                                 |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| installDirectory            | $ENV{HOME}/.local/bin                         | Installed binary directory                       |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| bundleIdentifier            | com.jrengmusic.ling                           | JUCE BUNDLE_ID                                   |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| targetName                  | ling                                          | CMake target name                                |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| companyCopyright            | © 2026 JRENG                                  | JUCE COMPANY_COPYRIGHT                           |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| productName                 | ling                                          | JUCE PRODUCT_NAME                                |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| buildVersion                | 0.0.1                                         | JUCE BUILD_VERSION                               |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| documentExtensions          | ling                                          | JUCE DOCUMENT_EXTENSIONS                         |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| binaryDataNamespace         | BinaryData                                    | juce_add_binary_data NAMESPACE                   |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| needsCurl                   | OFF                                           | JUCE NEEDS_CURL                                  |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| needsWebBrowser             | OFF                                           | JUCE NEEDS_WEB_BROWSER                           |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| needsWebview2               | OFF                                           | JUCE NEEDS_WEBVIEW2                              |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| needsStoreKit               | OFF                                           | JUCE NEEDS_STORE_KIT                             |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| interproceduralOptimization | ON                                            | CMAKE_INTERPROCEDURAL_OPTIMIZATION               |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| compileJobMemory            | 1280                                          | Compile pool RAM per job, MiB                    |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| precompiledHeader           | JuceHeader.h                                  | Project-source precompiled header                |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| repository                  | jrengmusic/ling                               | GitHub repository of the release                 |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| installerResourceDirectory  | ${CMAKE_SOURCE_DIR}/cast/installer/resources  | Installer artwork directory                      |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| installDirectoryWindows     | $PROFILE\\.local\\bin                         | Windows installer default directory              |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| languageManifest            | language/cLang/cast/spell.md                  | Manifest of the language ling carries            |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| languageCoreManifest        | language/core/cast/spell.md                   | Manifest of the carried library of the languages |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| pageManifest                | language/page/cast/spell.md                   | Manifest of the carried page library             |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
-| tokensManifest              | language/tokens/cast/spell.md                 | Manifest of the carried token library            |
-+-----------------------------+-----------------------------------------------+--------------------------------------------------+
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| key                         | value                                                                | description                                      |
++=============================+======================================================================+==================================================+
+| projectDescription          | Language Index Navigation Graph                                      | Project description, single line                 |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| minimumVersion              | 3.25                                                                 | CMake minimum version                            |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| cxxStandard                 | 17                                                                   | C++ language standard                            |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| deploymentTarget            | `11.0`                                                               | Minimum macOS deployment target                  |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| architecture                | x86_64;arm64                                                         | macOS architectures                              |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| msvcRuntime                 | `MultiThreaded$<$<CONFIG:Debug>:Debug>`                              | MSVC runtime library selection                   |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| modulePath                  | @module-path                                                         | Module root                                      |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| installDirectory            | $<IF:$<PLATFORM_ID:Windows>,$ENV{USERPROFILE},$ENV{HOME}>/.local/bin | Installed binary directory                       |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| bundleIdentifier            | com.jrengmusic.ling                                                  | Bundle identifier                                |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| targetName                  | ling                                                                 | CMake target name                                |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| productName                 | ling                                                                 | Product name                                     |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| buildVersion                | @versionString                                                       | Build version string                             |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| interproceduralOptimization | ON                                                                   | CMAKE_INTERPROCEDURAL_OPTIMIZATION               |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| compileJobMemory            | 1280                                                                 | Compile pool RAM per job, MiB                    |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| repository                  | jrengmusic/ling                                                      | GitHub repository of the release                 |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| installerResourceDirectory  | ${CMAKE_SOURCE_DIR}/cast/installer/resources                         | Installer artwork directory                      |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| installDirectoryWindows     | $PROFILE\\.local\\bin                                                | Windows installer default directory              |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| languageManifest            | language/cLang/cast/spell.md                                         | Manifest of the language ling carries            |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| languageCoreManifest        | language/core/cast/spell.md                                          | Manifest of the carried library of the languages |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| pageManifest                | language/page/cast/spell.md                                          | Manifest of the carried page library             |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
+| tokensManifest              | language/tokens/cast/spell.md                                        | Manifest of the carried token library            |
++-----------------------------+----------------------------------------------------------------------+--------------------------------------------------+
 
-## juce module
+## modules
 
-+-----------------+-----------------------+
-| name            | value                 |
-+=================+=======================+
-| core            | juce_core             |
-| dataStructures  | juce_data_structures  |
-| events          | juce_events           |
-| graphics        | juce_graphics         |
-| guiBasics       | juce_gui_basics       |
-| cryptography    | juce_cryptography     |
-| audioProcessors | juce_audio_processors |
-+-----------------+-----------------------+
++--------------+----------------------------+-----------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------+
+| root         | name                       | dependencies                                                                | description                                                                                           |
++==============+============================+=============================================================================+=======================================================================================================+
+| @module-path | jam_core                   | Threads::Threads                                                            | JAM Core                                                                                              |
+| @module-path | jam_events                 | jam_core                                                                    | Clean-room MessageManager, Timer, MessageUpdater, ChangeBroadcaster, and IPC                          |
+| @module-path | jam_data_structures        | jam_core jam_events                                                         | Properties tree, lock-free Parameters, and the Model over both                                        |
+| @module-path | jam_style                  | jam_core                                                                    | JAM Style — colour, font, icon and metric ids                                                         |
+| @module-path | jam_graphics               | jam_core jam_data_structures jam_events jam_style                           | Graphics utilities, blur, shadows, colours, fonts, mesh                                               |
+| @module-path | jam_document               | jam_core                                                                    | Universal line break and reflow (UAX #14)                                                             |
+| @module-path | jam_gui_basics             | jam_core jam_events jam_graphics jam_data_structures jam_style jam_document | GUI foundation — Component, Window, widgets and style                                                 |
+| @module-path | jam_web                    | jam_core                                                                    | HTML authored-subset and CSS Syntax Level 3 subset tokenizers and parsers                             |
+| @module-path | jam_markdown               | jam_core jam_document jam_web                                               | Clean-room native CommonMark + GFM markdown parsing and rendering                                     |
+| @module-path | jam_mermaid_diagram        | jam_core jam_document jam_web                                               | Clean-room native mermaid diagram parsing over jam::Document producing the semantic Element tree      |
+| @module-path | jam_syntax_tree            | jam_core                                                                    | Programming-language tokenizers and parsers over jam::Document                                        |
+| @module-path | jam_fuzzy                  | jam_core                                                                    | Fuzzy search (Levenshtein) and fzf-algorithm matching engine                                          |
+| @module-path | jam_profiler               | jam_core jam_markdown                                                       | Profiler zones and samples                                                                            |
+| @module-path | jam_terminal               | jam_core jam_events jam_data_structures                                     | VT read-side engine, TTY, protocol vocabulary, keyboard encoding                                      |
+| @module-path | jam_model_context_protocol | jam_core jam_events jam_data_structures jam_terminal                        | Model Context Protocol over stdio: newline framing, JSON Schema 2020-12 validation, server and client |
++--------------+----------------------------+-----------------------------------------------------------------------------+-------------------------------------------------------------------------------------------------------+
 
-## user module
+## help modules
 
-+--------------+-----------------------+--------------------------------------------------------------------------------------------------+
-| root         | name                  | description                                                                                      |
-+==============+=======================+==================================================================================================+
-| @user-module | jam_core              | JAM Core                                                                                         |
-| @user-module | jam_events            | Clean-room MessageManager, Timer, MessageUpdater, ChangeBroadcaster, and IPC                     |
-| @user-module | jam_json              | Clean-room RFC 8259 JSON parser, validator, writer, and optional jq filter                       |
-| @user-module | jam_document          | Universal line break and reflow (UAX #14)                                                        |
-| @user-module | jam_markdown          | Clean-room native CommonMark + GFM markdown parsing and rendering                                |
-| @user-module | jam_graphics          | Graphics utilities, blur, shadows, colours, fonts, mesh                                          |
-| @user-module | jam_data_structures   | ValueTree management and data model utilities — model, parameters                                |
-| @user-module | jam_web               | HTML authored-subset and CSS Syntax Level 3 subset tokenizers and parsers                        |
-| @user-module | jam_style             | JAM Style — colour, font, icon and metric ids                                                    |
-| @user-module | jam_gui               | GUI foundation — Component, Window, widgets and style                                            |
-| @user-module | jam_mermaid_diagram   | Clean-room native mermaid diagram parsing over jam::Document producing the semantic Element tree |
-| @user-module | jam_markdown_graphics | Markdown and mermaid materialisation, layout and view component                                  |
-| @user-module | jam_terminal          | VT read-side engine, TTY, protocol vocabulary, keyboard encoding                                 |
-| @user-module | jam_tui               | Terminal user interface components, painted through the terminal graphics context                |
-| @user-module | jam_profiler          | Profiler zones and samples                                                                       |
-+--------------+-----------------------+--------------------------------------------------------------------------------------------------+
-
-## program module
-
-+-------------------------+----------------------------+
-| name                    | value                      |
-+=========================+============================+
-| core                    | juce_core                  |
-| dataStructures          | juce_data_structures       |
-| events                  | juce_events                |
-| graphics                | juce_graphics              |
-| guiBasics               | juce_gui_basics            |
-| cryptography            | juce_cryptography          |
-| jamCore                 | jam_core                   |
-| jamJson                 | jam_json                   |
-| jamDocument             | jam_document               |
-| jamMarkdown             | jam_markdown               |
-| jamWeb                  | jam_web                    |
-| jamMermaidDiagram       | jam_mermaid_diagram        |
-| jamGraphics             | jam_graphics               |
-| jamStyle                | jam_style                  |
-| jamEvents               | jam_events                 |
-| jamDataStructures       | jam_data_structures        |
-| jamTerminal             | jam_terminal               |
-| jamSyntaxTree           | jam_syntax_tree            |
-| jamSubprocess           | jam_subprocess             |
-| jamFuzzy                | jam_fuzzy                  |
-| jamProfiler             | jam_profiler               |
-| jamModelContextProtocol | jam_model_context_protocol |
-+-------------------------+----------------------------+
-
-## program user module
-
-+--------------+----------------------------+-------------------------------------------------------------------------------------------------------+
-| root         | name                       | description                                                                                           |
-+==============+============================+=======================================================================================================+
-| @user-module | jam_syntax_tree            | Programming-language tokenizers and parsers over jam::Document                                        |
-| @user-module | jam_subprocess             | JUCE-based subprocess launcher with streaming output and byte-cap truncation                          |
-| @user-module | jam_fuzzy                  | Fuzzy search (Levenshtein) and fzf-algorithm matching engine                                          |
-| @user-module | jam_model_context_protocol | Model Context Protocol server over stdio: newline framing, JSON Schema 2020-12 validation, tool calls |
-+--------------+----------------------------+-------------------------------------------------------------------------------------------------------+
++--------------+-----------------------+-----------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------+
+| root         | name                  | dependencies                                                                                              | description                                                                       |
++==============+=======================+===========================================================================================================+===================================================================================+
+| @module-path | jam_markdown_graphics | jam_core jam_document jam_graphics jam_gui_basics jam_markdown jam_mermaid_diagram jam_style jam_terminal | Markdown and mermaid materialisation, layout and view component                   |
+| @module-path | jam_tui               | jam_core jam_events jam_graphics jam_style jam_markdown jam_markdown_graphics jam_gui_basics jam_terminal | Terminal user interface components, painted through the terminal graphics context |
++--------------+-----------------------+-----------------------------------------------------------------------------------------------------------+-----------------------------------------------------------------------------------+
 
 ## source glob
 
@@ -191,34 +130,27 @@ Every field is a complete literal; nothing downstream derives, concatenates, or 
 
 ## macro
 
-+------------------------------------+----------------------------------------------------------------------+---------------------------------------------------------------+
-| name                               | value                                                                | description                                                   |
-+====================================+======================================================================+===============================================================+
-| useJuceNamespace                   | DONT_SET_USING_JUCE_NAMESPACE=1                                      | No using namespace juce in JuceHeader.h                       |
-| declareProjectInfo                 | JUCE_DONT_DECLARE_PROJECTINFO=1                                      | No auto-generated ProjectInfo namespace                       |
-| juceStrictRefCountedPointer        | JUCE_STRICT_REFCOUNTEDPOINTER=1                                      | Strict ReferenceCountedObjectPtr casting                      |
-| juceWebBrowser                     | JUCE_WEB_BROWSER=0                                                   | WebBrowserComponent support                                   |
-| juceUseCurl                        | JUCE_USE_CURL=0                                                      | libcurl for http on Linux                                     |
-| win32LeanAndMean                   | `$<$<PLATFORM_ID:Windows>:WIN32_LEAN_AND_MEAN=1>`                    | Exclude rarely used Windows headers                           |
-| nominmax                           | `$<$<PLATFORM_ID:Windows>:NOMINMAX=1>`                               | No Windows min/max macros                                     |
-| win32Ie                            | `$<$<PLATFORM_ID:Windows>:_WIN32_IE=0x0A00>`                         | Windows IE platform version                                   |
-| juceCoreIncludeNativeHeaders       | `$<$<PLATFORM_ID:Windows>:JUCE_CORE_INCLUDE_NATIVE_HEADERS=1>`       | Native platform headers in juce_core                          |
-| juceGraphicsIncludeDirect2dHelpers | `$<$<PLATFORM_ID:Windows>:JUCE_GRAPHICS_INCLUDE_DIRECT2D_HELPERS=1>` | Direct2D helper visibility, from the framework patch          |
-| juceCoreIncludeComSmartPtr         | `$<$<PLATFORM_ID:Windows>:JUCE_CORE_INCLUDE_COM_SMART_PTR=1>`        | Windows COM smart pointer helpers                             |
-| haveFreetype                       | HAVE_FREETYPE                                                        | FreeType font backend, consumed by juce_graphics_Harfbuzz.cpp |
-| haveUnistdH                        | `$<$<NOT:$<PLATFORM_ID:Windows>>:HAVE_UNISTD_H>`                     | POSIX unistd.h present, non-Windows                           |
-| jamUsingProfiler                   | `$<$<BOOL:${CAST_PROFILE}>:JAM_USING_PROFILER=1>`                    | Profiler zones, profile builds only                           |
-| lingUsingSchema                    | `$<$<BOOL:${CAST_SCHEMA}>:LING_USING_SCHEMA=1>`                      | Schema build runners, schema builds only                      |
-+------------------------------------+----------------------------------------------------------------------+---------------------------------------------------------------+
++------------------+---------------------------------------------------+-------------------------------------------------+
+| name             | value                                             | description                                     |
++==================+===================================================+=================================================+
+| win32LeanAndMean | `$<$<PLATFORM_ID:Windows>:WIN32_LEAN_AND_MEAN=1>` | Exclude rarely used Windows headers             |
+| nominmax         | `$<$<PLATFORM_ID:Windows>:NOMINMAX=1>`            | No Windows min/max macros                       |
+| win32Ie          | `$<$<PLATFORM_ID:Windows>:_WIN32_IE=0x0A00>`      | Windows IE platform version                     |
+| haveFreetype     | HAVE_FREETYPE                                     | FreeType font backend, consumed by jam_graphics |
+| haveUnistdH      | `$<$<NOT:$<PLATFORM_ID:Windows>>:HAVE_UNISTD_H>`  | POSIX unistd.h present, non-Windows             |
+| jamUsingProfiler | `$<$<BOOL:${CAST_PROFILE}>:JAM_USING_PROFILER=1>` | Profiler zones, profile builds only             |
+| lingUsingSchema  | `$<$<BOOL:${CAST_SCHEMA}>:LING_USING_SCHEMA=1>`   | Schema build runners, schema builds only        |
+| debugConfig      | `$<$<CONFIG:Debug>:DEBUG=1;_DEBUG=1>`             | Enable JAM_DEBUG in Debug builds                |
++------------------+---------------------------------------------------+-------------------------------------------------+
 
 ## include
 
-+------------+----------------------------------------------------------+-------------------------------------------+
-| name       | value                                                    | description                               |
-+============+==========================================================+===========================================+
-| userModule | @user-module                                             | User module root, for #include resolution |
-| generated  | @generated                                               | Generated headers                         |
-+------------+----------------------------------------------------------+-------------------------------------------+
++------------+--------------+--------------------------------------+
+| name       | value        | description                          |
++============+==============+======================================+
+| modulePath | @module-path | Module root, for #include resolution |
+| generated  | @generated   | Generated headers                    |
++------------+--------------+--------------------------------------+
 
 ## help
 
@@ -244,6 +176,22 @@ Every field is a complete literal; nothing downstream derives, concatenates, or 
 | languageInterface    | ../jam/jam_syntax_tree/document/jam_LanguageInterface.h                    | Boundary header of the embedded language                  |
 | languages            | `${CMAKE_CURRENT_SOURCE_DIR}/Source/languages/${CAST_PACK_platform}/*.zip` | Carried language libraries, one archive for each language |
 +----------------------+----------------------------------------------------------------------------+-----------------------------------------------------------+
+
+## help binary
+
++------+--------------------+----------------------------------+
+| name | value              | description                      |
++======+====================+==================================+
+| help | ${CAST_HELP_FILES} | Help documents BinaryData inputs |
++------+--------------------+----------------------------------+
+
+## app binary
+
++--------+------------------------------------------+------------------------------------+
+| name   | value                                    | description                        |
++========+==========================================+====================================+
+| binary | ${CAST_FRAME_FILES} ${CAST_BINARY_FILES} | Application BinaryData input files |
++--------+------------------------------------------+------------------------------------+
 
 ## library
 
@@ -283,6 +231,10 @@ Every field is a complete literal; nothing downstream derives, concatenates, or 
 +----------+---------+----------------------------------------------------------------------------+
 | no-sign  | ninja   | -C Builds/Release                                                          |
 +----------+---------+----------------------------------------------------------------------------+
+| doxygen  | cmake   | -S . -B Builds/Release -G Ninja -DCMAKE_BUILD_TYPE=Release -DCAST_SIGN=OFF |
++----------+---------+----------------------------------------------------------------------------+
+| doxygen  | ninja   | -C Builds/Release doxygen                                                  |
++----------+---------+----------------------------------------------------------------------------+
 
 ## pack
 
@@ -303,70 +255,70 @@ Every field is a complete literal; nothing downstream derives, concatenates, or 
 
 ## release
 
-+-------------------------+--------------------------------+----------------+--------+---------------------------------------------------------------------------------------+
-| name                    | mac                            | win            | stage  | description                                                                           |
-+=========================+================================+================+========+=======================================================================================+
-| shadow                  | -Wno-shadow                    | /wd4456        |        | Lambda captures / declarations may shadow intentionally                               |
-+-------------------------+--------------------------------+----------------+--------+---------------------------------------------------------------------------------------+
-| unusedParameter         | -Wno-unused-parameter          | /wd4100        |        | Debug/template code may not use all parameters                                        |
-+-------------------------+--------------------------------+----------------+--------+---------------------------------------------------------------------------------------+
-| floatEqual              | -Wno-float-equal               |                |        | Exact float comparisons                                                               |
-+-------------------------+--------------------------------+----------------+--------+---------------------------------------------------------------------------------------+
-| signConversion          | -Wno-sign-conversion           |                |        | Array indexing, safe in this context                                                  |
-+-------------------------+--------------------------------+----------------+--------+---------------------------------------------------------------------------------------+
-| switchEnum              | -Wno-switch-enum               |                |        | Not every enum needs every case handled                                               |
-+-------------------------+--------------------------------+----------------+--------+---------------------------------------------------------------------------------------+
-| floatToDoubleConversion | -Wno-implicit-float-conversion | /wd4244        |        | double/float conversions                                                              |
-+-------------------------+--------------------------------+----------------+--------+---------------------------------------------------------------------------------------+
-| macroRedefined          | -Wno-macro-redefined           | /wd4005        |        | Macro redefinition                                                                    |
-+-------------------------+--------------------------------+----------------+--------+---------------------------------------------------------------------------------------+
-| permissiveMinus         |                                | /permissive-   |        | Standards conformance matching clang — Function::Map identity-cast deduction needs it |
-+-------------------------+--------------------------------+----------------+--------+---------------------------------------------------------------------------------------+
-| rvalueCast              |                                | /Zc:rvalueCast |        | Off by default, not implied by /permissive- — needed for correct T deduction          |
-+-------------------------+--------------------------------+----------------+--------+---------------------------------------------------------------------------------------+
-| warningLevel4           |                                | /W4            |        | Warning level 4                                                                       |
-+-------------------------+--------------------------------+----------------+--------+---------------------------------------------------------------------------------------+
-| fullPathInPdb           |                                | /FC            |        | Full path in PDB, required for debugger source-line resolution                        |
-+-------------------------+--------------------------------+----------------+--------+---------------------------------------------------------------------------------------+
-| optimization            | -O3                            | /O2            |        | Full optimization                                                                     |
-+-------------------------+--------------------------------+----------------+--------+---------------------------------------------------------------------------------------+
-| linkTimeOptimization    | -flto=thin                     | /GL            |        | Link-time optimization codegen                                                        |
-+-------------------------+--------------------------------+----------------+--------+---------------------------------------------------------------------------------------+
-| linkTimeCodegen         |                                | /LTCG          | linker | MSVC whole-program link-time codegen                                                  |
-+-------------------------+--------------------------------+----------------+--------+---------------------------------------------------------------------------------------+
-| deadCodeStripping       | -dead_strip                    | /OPT:REF       | linker | Strip unreferenced functions and data                                                 |
-+-------------------------+--------------------------------+----------------+--------+---------------------------------------------------------------------------------------+
-| identicalCodeFolding    |                                | /OPT:ICF       | linker | Fold identical COMDATs                                                                |
-+-------------------------+--------------------------------+----------------+--------+---------------------------------------------------------------------------------------+
++-------------------------+--------------------------------+----------------+--------------------------------+--------+---------------------------------------------------------------------------------------+
+| name                    | mac                            | win            | clangCl                        | stage  | description                                                                           |
++=========================+================================+================+================================+========+=======================================================================================+
+| shadow                  | -Wno-shadow                    | /wd4456        | -Wno-shadow                    |        | Lambda captures / declarations may shadow intentionally                               |
++-------------------------+--------------------------------+----------------+--------------------------------+--------+---------------------------------------------------------------------------------------+
+| unusedParameter         | -Wno-unused-parameter          | /wd4100        | -Wno-unused-parameter          |        | Debug/template code may not use all parameters                                        |
++-------------------------+--------------------------------+----------------+--------------------------------+--------+---------------------------------------------------------------------------------------+
+| floatEqual              | -Wno-float-equal               |                | -Wno-float-equal               |        | Exact float comparisons                                                               |
++-------------------------+--------------------------------+----------------+--------------------------------+--------+---------------------------------------------------------------------------------------+
+| signConversion          | -Wno-sign-conversion           |                | -Wno-sign-conversion           |        | Array indexing, safe in this context                                                  |
++-------------------------+--------------------------------+----------------+--------------------------------+--------+---------------------------------------------------------------------------------------+
+| switchEnum              | -Wno-switch-enum               |                | -Wno-switch-enum               |        | Not every enum needs every case handled                                               |
++-------------------------+--------------------------------+----------------+--------------------------------+--------+---------------------------------------------------------------------------------------+
+| floatToDoubleConversion | -Wno-implicit-float-conversion | /wd4244        | -Wno-implicit-float-conversion |        | double/float conversions                                                              |
++-------------------------+--------------------------------+----------------+--------------------------------+--------+---------------------------------------------------------------------------------------+
+| macroRedefined          | -Wno-macro-redefined           | /wd4005        | -Wno-macro-redefined           |        | Macro redefinition                                                                    |
++-------------------------+--------------------------------+----------------+--------------------------------+--------+---------------------------------------------------------------------------------------+
+| permissiveMinus         |                                | /permissive-   |                                |        | Standards conformance matching clang — Function::Map identity-cast deduction needs it |
++-------------------------+--------------------------------+----------------+--------------------------------+--------+---------------------------------------------------------------------------------------+
+| rvalueCast              |                                | /Zc:rvalueCast |                                |        | Off by default, not implied by /permissive- — needed for correct T deduction          |
++-------------------------+--------------------------------+----------------+--------------------------------+--------+---------------------------------------------------------------------------------------+
+| warningLevel4           |                                | /W4            |                                |        | Warning level 4                                                                       |
++-------------------------+--------------------------------+----------------+--------------------------------+--------+---------------------------------------------------------------------------------------+
+| fullPathInPdb           |                                | /FC            |                                |        | Full path in PDB, required for debugger source-line resolution                        |
++-------------------------+--------------------------------+----------------+--------------------------------+--------+---------------------------------------------------------------------------------------+
+| optimization            | -O3                            | /O2            | /clang:-O3                     |        | Full optimization                                                                     |
++-------------------------+--------------------------------+----------------+--------------------------------+--------+---------------------------------------------------------------------------------------+
+| linkTimeOptimization    |                                | /GL            | -flto                          |        | Link-time optimization codegen                                                        |
++-------------------------+--------------------------------+----------------+--------------------------------+--------+---------------------------------------------------------------------------------------+
+| linkTimeCodegen         |                                | /LTCG          |                                | linker | MSVC whole-program link-time codegen                                                  |
++-------------------------+--------------------------------+----------------+--------------------------------+--------+---------------------------------------------------------------------------------------+
+| deadCodeStripping       | -dead_strip                    | /OPT:REF       |                                | linker | Strip unreferenced functions and data                                                 |
++-------------------------+--------------------------------+----------------+--------------------------------+--------+---------------------------------------------------------------------------------------+
+| identicalCodeFolding    |                                | /OPT:ICF       |                                | linker | Fold identical COMDATs                                                                |
++-------------------------+--------------------------------+----------------+--------------------------------+--------+---------------------------------------------------------------------------------------+
 
 ## debug
 
-+-------------------------+--------------------------------+----------------+-------+---------------------------------------------------------------------------------------+
-| name                    | mac                            | win            | stage | description                                                                           |
-+=========================+================================+================+=======+=======================================================================================+
-| shadow                  | -Wno-shadow                    | /wd4456        |       | Lambda captures / declarations may shadow intentionally                               |
-+-------------------------+--------------------------------+----------------+-------+---------------------------------------------------------------------------------------+
-| unusedParameter         | -Wno-unused-parameter          | /wd4100        |       | Debug/template code may not use all parameters                                        |
-+-------------------------+--------------------------------+----------------+-------+---------------------------------------------------------------------------------------+
-| floatEqual              | -Wno-float-equal               |                |       | Exact float comparisons                                                               |
-+-------------------------+--------------------------------+----------------+-------+---------------------------------------------------------------------------------------+
-| signConversion          | -Wno-sign-conversion           |                |       | Array indexing, safe in this context                                                  |
-+-------------------------+--------------------------------+----------------+-------+---------------------------------------------------------------------------------------+
-| switchEnum              | -Wno-switch-enum               |                |       | Not every enum needs every case handled                                               |
-+-------------------------+--------------------------------+----------------+-------+---------------------------------------------------------------------------------------+
-| floatToDoubleConversion | -Wno-implicit-float-conversion | /wd4244        |       | double/float conversions                                                              |
-+-------------------------+--------------------------------+----------------+-------+---------------------------------------------------------------------------------------+
-| macroRedefined          | -Wno-macro-redefined           | /wd4005        |       | Macro redefinition                                                                    |
-+-------------------------+--------------------------------+----------------+-------+---------------------------------------------------------------------------------------+
-| permissiveMinus         |                                | /permissive-   |       | Standards conformance matching clang — Function::Map identity-cast deduction needs it |
-+-------------------------+--------------------------------+----------------+-------+---------------------------------------------------------------------------------------+
-| rvalueCast              |                                | /Zc:rvalueCast |       | Off by default, not implied by /permissive- — needed for correct T deduction          |
-+-------------------------+--------------------------------+----------------+-------+---------------------------------------------------------------------------------------+
-| warningLevel4           |                                | /W4            |       | Warning level 4                                                                       |
-+-------------------------+--------------------------------+----------------+-------+---------------------------------------------------------------------------------------+
-| fullPathInPdb           |                                | /FC            |       | Full path in PDB, required for debugger source-line resolution                        |
-+-------------------------+--------------------------------+----------------+-------+---------------------------------------------------------------------------------------+
-| optimization            | -O0                            | /Od            |       | No optimization                                                                       |
-+-------------------------+--------------------------------+----------------+-------+---------------------------------------------------------------------------------------+
-| debugSymbols            | -g                             |                |       | Debug symbols                                                                         |
-+-------------------------+--------------------------------+----------------+-------+---------------------------------------------------------------------------------------+
++-------------------------+--------------------------------+----------------+--------------------------------+-------+---------------------------------------------------------------------------------------+
+| name                    | mac                            | win            | clangCl                        | stage | description                                                                           |
++=========================+================================+================+================================+=======+=======================================================================================+
+| shadow                  | -Wno-shadow                    | /wd4456        | -Wno-shadow                    |       | Lambda captures / declarations may shadow intentionally                               |
++-------------------------+--------------------------------+----------------+--------------------------------+-------+---------------------------------------------------------------------------------------+
+| unusedParameter         | -Wno-unused-parameter          | /wd4100        | -Wno-unused-parameter          |       | Debug/template code may not use all parameters                                        |
++-------------------------+--------------------------------+----------------+--------------------------------+-------+---------------------------------------------------------------------------------------+
+| floatEqual              | -Wno-float-equal               |                | -Wno-float-equal               |       | Exact float comparisons                                                               |
++-------------------------+--------------------------------+----------------+--------------------------------+-------+---------------------------------------------------------------------------------------+
+| signConversion          | -Wno-sign-conversion           |                | -Wno-sign-conversion           |       | Array indexing, safe in this context                                                  |
++-------------------------+--------------------------------+----------------+--------------------------------+-------+---------------------------------------------------------------------------------------+
+| switchEnum              | -Wno-switch-enum               |                | -Wno-switch-enum               |       | Not every enum needs every case handled                                               |
++-------------------------+--------------------------------+----------------+--------------------------------+-------+---------------------------------------------------------------------------------------+
+| floatToDoubleConversion | -Wno-implicit-float-conversion | /wd4244        | -Wno-implicit-float-conversion |       | double/float conversions                                                              |
++-------------------------+--------------------------------+----------------+--------------------------------+-------+---------------------------------------------------------------------------------------+
+| macroRedefined          | -Wno-macro-redefined           | /wd4005        | -Wno-macro-redefined           |       | Macro redefinition                                                                    |
++-------------------------+--------------------------------+----------------+--------------------------------+-------+---------------------------------------------------------------------------------------+
+| permissiveMinus         |                                | /permissive-   |                                |       | Standards conformance matching clang — Function::Map identity-cast deduction needs it |
++-------------------------+--------------------------------+----------------+--------------------------------+-------+---------------------------------------------------------------------------------------+
+| rvalueCast              |                                | /Zc:rvalueCast |                                |       | Off by default, not implied by /permissive- — needed for correct T deduction          |
++-------------------------+--------------------------------+----------------+--------------------------------+-------+---------------------------------------------------------------------------------------+
+| warningLevel4           |                                | /W4            |                                |       | Warning level 4                                                                       |
++-------------------------+--------------------------------+----------------+--------------------------------+-------+---------------------------------------------------------------------------------------+
+| fullPathInPdb           |                                | /FC            |                                |       | Full path in PDB, required for debugger source-line resolution                        |
++-------------------------+--------------------------------+----------------+--------------------------------+-------+---------------------------------------------------------------------------------------+
+| optimization            | -O0                            | /Od            |                                |       | No optimization                                                                       |
++-------------------------+--------------------------------+----------------+--------------------------------+-------+---------------------------------------------------------------------------------------+
+| debugSymbols            | -g                             | /Zi            | /Z7                            |       | Debug symbols                                                                         |
++-------------------------+--------------------------------+----------------+--------------------------------+-------+---------------------------------------------------------------------------------------+

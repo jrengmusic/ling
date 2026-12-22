@@ -30,7 +30,7 @@ foreach(CAST_LANGUAGE ${CAST_LANGUAGES})
     set(CMAKE_${CAST_LANGUAGE}_COMPILER_LAUNCHER "${CAST_CCACHE}")
 endforeach()
 
-set (CAST_USER_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
+set (CAST_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
 
 find_package(Threads REQUIRED)
 
@@ -42,7 +42,7 @@ find_package(Threads REQUIRED)
 
 :::module-libraries:::
 
-file (GLOB CAST_JAM_SVG "${CAST_USER_MODULE_PATH}/resources/svg/*.svg")
+file (GLOB CAST_JAM_SVG "${CAST_MODULE_PATH}/resources/svg/*.svg")
 :::binary-data:::
 set_target_properties (pageData PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
@@ -53,7 +53,7 @@ set (CAST_COMPILE_DEFINITIONS
 )
 
 target_compile_definitions (page PRIVATE ${CAST_COMPILE_DEFINITIONS})
-target_include_directories (page PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source ${CMAKE_CURRENT_SOURCE_DIR}/Source/generated "${CAST_USER_MODULE_PATH}")
+target_include_directories (page PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source ${CMAKE_CURRENT_SOURCE_DIR}/Source/generated "${CAST_MODULE_PATH}")
 
 :::framework-header:::
 

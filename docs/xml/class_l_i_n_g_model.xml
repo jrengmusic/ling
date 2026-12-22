@@ -2,9 +2,10 @@
 <doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
   <compounddef id="class_l_i_n_g_model" kind="class" language="C++" prot="public">
     <compoundname>LINGModel</compoundname>
-    <basecompoundref prot="public" virt="non-virtual">jam::Model</basecompoundref>
-    <basecompoundref prot="private" virt="non-virtual">jam::File::Watcher::Listener</basecompoundref>
+    <basecompoundref refid="classjam_1_1Model" prot="public" virt="non-virtual">jam::Model</basecompoundref>
+    <basecompoundref refid="classjam_1_1FileWatcher_1_1Listener" prot="private" virt="non-virtual">jam::FileWatcher::Listener</basecompoundref>
     <includes refid="_l_i_n_g_model_8h" local="no">LINGModel.h</includes>
+    <innerclass refid="struct_l_i_n_g_model_1_1_properties_listener" prot="private">LINGModel::PropertiesListener</innerclass>
     <sectiondef kind="public-static-attrib">
       <memberdef kind="variable" id="class_l_i_n_g_model_1a98c415ab589e5c16c6e98d1a8f0859a5" prot="public" static="yes" constexpr="yes" mutable="no">
         <type>int</type>
@@ -14,13 +15,18 @@
         <qualifiedname>LINGModel::defaultTimeoutMs</qualifiedname>
         <initializer>{ 60000 }</initializer>
         <briefdescription>
-<para>Default idle daemon timeout in milliseconds when the manifest sets none or fails validation. </para>
+<para>Time in milliseconds that the daemon keeps an index with no client. </para>
         </briefdescription>
         <detaileddescription>
+<para>A manifest can state another value. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="39" column="26" bodyfile="Source/LINGModel.h" bodystart="39" bodyend="39"/>
+        <location file="LINGModel.h" line="65" column="26" bodyfile="LINGModel.h" bodystart="65" bodyend="65"/>
+        <referencedby refid="class_l_i_n_g_model_1a027340bbc7ee3868a010942469b1f1ec" compoundref="_l_i_n_g_model_8cpp" startline="50" endline="68">LINGModel</referencedby>
+        <referencedby refid="class_server_1a4b4a8f8a05021ff3182f6feba666b7e6" compoundref="_server_8cpp" startline="183" endline="194">Server::removeWorkspace</referencedby>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="147" endline="173">Manifest::ManifestJob::runJob</referencedby>
+        <referencedby refid="class_server_1a7eac07d2582fa01c2671362efa955b31" compoundref="_server_8cpp" startline="120" endline="132">Server::start</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_l_i_n_g_model_1a1c57527a53635e5f4efbcb6d27aa843e" prot="public" static="yes" constexpr="yes" mutable="no">
         <type>int</type>
@@ -30,13 +36,15 @@
         <qualifiedname>LINGModel::coalesceMs</qualifiedname>
         <initializer>{ 300 }</initializer>
         <briefdescription>
-<para>Coalescing window in milliseconds for merging repeated watcher events on the same file. </para>
+<para>Time in milliseconds that a watcher of the port file or the executable waits to join events. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="49" column="26" bodyfile="Source/LINGModel.h" bodystart="49" bodyend="49"/>
+        <location file="LINGModel.h" line="78" column="26" bodyfile="LINGModel.h" bodystart="78" bodyend="78"/>
+        <referencedby refid="class_client_1a0278711a667a0a1e1f1aa3f043f3e052" compoundref="_client_8cpp" startline="20" endline="35">Client::Client</referencedby>
+        <referencedby refid="class_server_1ad5ec9462b520e59f7ea831e157ee5e59" compoundref="_server_8cpp" startline="107" endline="112">Server::Server</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_l_i_n_g_model_1a674f52534ba5188acf86da725adb3077" prot="public" static="yes" constexpr="yes" mutable="no">
         <type>int</type>
@@ -46,19 +54,40 @@
         <qualifiedname>LINGModel::defaultCoalesceMs</qualifiedname>
         <initializer>{ 1000 }</initializer>
         <briefdescription>
-<para>Default file-watcher coalescing window in milliseconds when the manifest sets none or fails validation. </para>
+<para>Time in milliseconds that the watcher of the project waits to join events. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>It is longer, because a build or a git command changes many files. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="LINGModel.h" line="80" column="26" bodyfile="LINGModel.h" bodystart="80" bodyend="80"/>
+        <referencedby refid="class_l_i_n_g_model_1a027340bbc7ee3868a010942469b1f1ec" compoundref="_l_i_n_g_model_8cpp" startline="50" endline="68">LINGModel</referencedby>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="147" endline="173">Manifest::ManifestJob::runJob</referencedby>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-attrib">
+      <memberdef kind="variable" id="class_l_i_n_g_model_1a86ac59c047419523034fe6c38f2050f6" prot="private" static="no" mutable="no">
+        <type><ref refid="struct_l_i_n_g_model_1_1_properties_listener" kindref="compound">PropertiesListener</ref></type>
+        <definition>PropertiesListener LINGModel::propertiesListener</definition>
+        <argsstring></argsstring>
+        <name>propertiesListener</name>
+        <qualifiedname>LINGModel::propertiesListener</qualifiedname>
+        <initializer>{ *this }</initializer>
+        <briefdescription>
+<para>Property-tree listener wiring model mutations to <computeroutput><ref refid="class_l_i_n_g_model_1a6d57b2fd0f06f0e9de14fa929bc8b104" kindref="member">watcher</ref></computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="51" column="26" bodyfile="Source/LINGModel.h" bodystart="51" bodyend="51"/>
+        <location file="LINGModel.h" line="277" column="24" bodyfile="LINGModel.h" bodystart="277" bodyend="277"/>
+        <referencedby refid="class_l_i_n_g_model_1a027340bbc7ee3868a010942469b1f1ec" compoundref="_l_i_n_g_model_8cpp" startline="50" endline="68">LINGModel</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1afff28d2c8c5257adb25d3f40345e1fb8" compoundref="_l_i_n_g_model_8cpp" startline="70" endline="74">~LINGModel</referencedby>
       </memberdef>
-    </sectiondef>
-    <sectiondef kind="private-attrib">
-      <memberdef kind="variable" id="class_l_i_n_g_model_1a0f5c4a85d80ca163d85c7cc496fbab46" prot="private" static="no" mutable="no">
-        <type>jam::File::Watcher</type>
-        <definition>jam::File::Watcher LINGModel::watcher</definition>
+      <memberdef kind="variable" id="class_l_i_n_g_model_1a6d57b2fd0f06f0e9de14fa929bc8b104" prot="private" static="no" mutable="no">
+        <type><ref refid="classjam_1_1FileWatcher" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::FileWatcher</ref></type>
+        <definition>jam::FileWatcher LINGModel::watcher</definition>
         <argsstring></argsstring>
         <name>watcher</name>
         <qualifiedname>LINGModel::watcher</qualifiedname>
@@ -69,7 +98,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="227" column="24" bodyfile="Source/LINGModel.h" bodystart="227" bodyend="-1"/>
+        <location file="LINGModel.h" line="279" column="22" bodyfile="LINGModel.h" bodystart="279" bodyend="-1"/>
+        <referencedby refid="class_l_i_n_g_model_1a027340bbc7ee3868a010942469b1f1ec" compoundref="_l_i_n_g_model_8cpp" startline="50" endline="68">LINGModel</referencedby>
+        <referencedby refid="struct_l_i_n_g_model_1_1_properties_listener_1a43f5d12c6c25e911e42338704858d4d6" compoundref="_l_i_n_g_model_8cpp" startline="8" endline="14">LINGModel::PropertiesListener::propertyChanged</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1afff28d2c8c5257adb25d3f40345e1fb8" compoundref="_l_i_n_g_model_8cpp" startline="70" endline="74">~LINGModel</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
@@ -80,50 +112,79 @@
         <name>LINGModel</name>
         <qualifiedname>LINGModel::LINGModel</qualifiedname>
         <briefdescription>
-<para>Initializes state children, overlay parameters, default timeout, and file watcher listener. </para>
+<para>Creates the empty trees, the overlay parameters and the default times, and starts the file watcher. </para>
         </briefdescription>
         <detaileddescription>
-<para>Creates files, roots, connections, buffers, and overlay (with Id::message, Id::jobCount, and Id::pendingJobCount), stores defaultTimeoutMs in Id::timeout, and configures watcher coalescing with coalesceMs. </para>
+<para>Every tree exists from the start, so a listener can look up a child without a test. The default times apply until a manifest states other values. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="26" column="5"/>
+        <location file="LINGModel.h" line="49" column="5" bodyfile="LINGModel.cpp" bodystart="50" bodyend="68"/>
+        <references refid="classjam_1_1Model_1a2e9f2a86ddcec028c3d268fed524fd51">jam::Model::addInt</references>
+        <references refid="classjam_1_1FileWatcher_1a8767ef013237fbfa0e42baeaf7b8a92b">jam::FileWatcher::addListener</references>
+        <references refid="classjam_1_1Properties_1a5930ffb4c7d812d10200ea25ffb240f0">jam::Properties::addListener</references>
+        <references refid="classjam_1_1Model_1ab624e84cb341990bb79eae9a63f2bfad">jam::Model::addText</references>
+        <references refid="namespace_id_1a9f67826f7fd83106d986c416e6ff4466" compoundref="_generated_8cpp" startline="32" endline="32">Id::buffers</references>
+        <references refid="namespace_id_1a57b99ddc518202612767cddd6275b4c8" compoundref="_generated_8cpp" startline="38" endline="38">Id::coalesce</references>
+        <references refid="classjam_1_1FileWatcher_1a8076219b883f5720c9a4c57b3065a019">jam::FileWatcher::coalesceEvents</references>
+        <references refid="namespace_id_1a607a309b5b20d59fb6c163201e104346" compoundref="_generated_8cpp" startline="45" endline="45">Id::connections</references>
+        <references refid="class_l_i_n_g_model_1a674f52534ba5188acf86da725adb3077" compoundref="_l_i_n_g_model_8h" startline="80" endline="80">defaultCoalesceMs</references>
+        <references refid="class_l_i_n_g_model_1a98c415ab589e5c16c6e98d1a8f0859a5" compoundref="_l_i_n_g_model_8h" startline="65" endline="65">defaultTimeoutMs</references>
+        <references refid="namespace_id_1a6c5bc8be826c33c9f1d4db3eac4a32d4" compoundref="_generated_8cpp" startline="57" endline="57">Id::files</references>
+        <references refid="classjam_1_1Properties_1a3bac1cb810ba7f37228a48aa1d6f7008">jam::Properties::getOrCreateChildWithName</references>
+        <references refid="classjam_1_1Model_1aaf1ab0654a96fa163bb2acac1aeb1019">jam::Model::getProperties</references>
+        <references refid="namespace_id_1a04377abd81d949e6e5ada783e654b227" compoundref="_generated_8cpp" startline="79" endline="79">Id::jobCount</references>
+        <references refid="classjam_1_1Model_1a05ef2ed5254c00b9cda09ca3ed4f0be4">jam::Model::Model</references>
+        <references refid="namespace_id_1a88c49309f77e3bf92bec317545ae3105" compoundref="_generated_8cpp" startline="93" endline="93">Id::pendingJobCount</references>
+        <references refid="class_l_i_n_g_model_1a86ac59c047419523034fe6c38f2050f6" compoundref="_l_i_n_g_model_8h" startline="277" endline="277">propertiesListener</references>
+        <references refid="namespace_id_1a582770bcc6deb4efc16cde4047fd1615" compoundref="_generated_8cpp" startline="108" endline="108">Id::roots</references>
+        <references refid="classjam_1_1Properties_1a69225d9851659b959ce10e69ab912412">jam::Properties::setProperty</references>
+        <references refid="namespace_id_1a6bee14fbea0b10e3353b59897cc5ee0b" compoundref="_generated_8cpp" startline="131" endline="131">Id::timeout</references>
+        <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
+        <references refid="class_l_i_n_g_model_1a6d57b2fd0f06f0e9de14fa929bc8b104" compoundref="_l_i_n_g_model_8h" startline="279">watcher</references>
+        <referencedby refid="struct_l_i_n_g_model_1_1_properties_listener_1a2a7ef2dbfd358dd56f3543ca424429df" compoundref="_l_i_n_g_model_8cpp" startline="3" endline="6">LINGModel::PropertiesListener::PropertiesListener</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_l_i_n_g_model_1aed5183a1e913ceaaf115ac1d666e89a0" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_l_i_n_g_model_1afff28d2c8c5257adb25d3f40345e1fb8" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type></type>
         <definition>LINGModel::~LINGModel</definition>
-        <argsstring>() override=default</argsstring>
+        <argsstring>() override</argsstring>
         <name>~LINGModel</name>
         <qualifiedname>LINGModel::~LINGModel</qualifiedname>
         <briefdescription>
-<para>Releases the model. Members release their own resources. </para>
+<para>Stops the file watcher and the tree listener. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="29" column="5"/>
+        <location file="LINGModel.h" line="52" column="5" bodyfile="LINGModel.cpp" bodystart="70" bodyend="74"/>
+        <references refid="classjam_1_1Model_1aaf1ab0654a96fa163bb2acac1aeb1019">jam::Model::getProperties</references>
+        <references refid="class_l_i_n_g_model_1a86ac59c047419523034fe6c38f2050f6" compoundref="_l_i_n_g_model_8h" startline="277" endline="277">propertiesListener</references>
+        <references refid="classjam_1_1FileWatcher_1aa72202e6240d02e433c41721607212ba">jam::FileWatcher::removeListener</references>
+        <references refid="classjam_1_1Properties_1ab76607abe367805544d8ca9613641da0">jam::Properties::removeListener</references>
+        <references refid="class_l_i_n_g_model_1a6d57b2fd0f06f0e9de14fa929bc8b104" compoundref="_l_i_n_g_model_8h" startline="279">watcher</references>
       </memberdef>
-      <memberdef kind="function" id="class_l_i_n_g_model_1afdef5b210be00b4c407239da424c8b3d" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_l_i_n_g_model_1a7cf7258f013fcbccc469d3d697f5afa0" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
         <definition>void LINGModel::setMessage</definition>
-        <argsstring>(const juce::String &amp;text)</argsstring>
+        <argsstring>(std::string_view text)</argsstring>
         <name>setMessage</name>
         <qualifiedname>LINGModel::setMessage</qualifiedname>
         <param>
-          <type>const juce::String &amp;</type>
+          <type>std::string_view</type>
           <declname>text</declname>
         </param>
         <briefdescription>
-<para>Writes <computeroutput>text</computeroutput> to the Id::message parameter of the overlay row. </para>
+<para>Reports one message to the user. </para>
         </briefdescription>
         <detaileddescription>
+<para>The owner of the model decides where it goes: the application prints it to stderr, and the daemon sends it to each client as <computeroutput>window/showMessage</computeroutput>. A new message replaces the old one.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>text</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Diagnostic or status message text. </para>
+<para>Text of the message, at most 4096 bytes. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -131,33 +192,49 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="36" column="10"/>
+        <location file="LINGModel.h" line="62" column="10" bodyfile="LINGModel.cpp" bodystart="76" bodyend="79"/>
+        <references refid="classjam_1_1Model_1a181f5e4125a5923eba4788abc2febb86">jam::Model::storeValue</references>
+        <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
+        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1523" endline="1541">Processor::addBindings</referencedby>
+        <referencedby refid="class_index_1ac53a94acd0bde4c30a5da4c4ee361361" compoundref="_index_8cpp" startline="306" endline="316">Index::addCachedDocument</referencedby>
+        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1448" endline="1485">Processor::addDocument</referencedby>
+        <referencedby refid="class_processor_1ab00c859ab19953604870768ae8b054bc" compoundref="_processor_8cpp" startline="835" endline="866">Processor::addLanguages</referencedby>
+        <referencedby refid="class_processor_1a36b356006add1d2eb12e237e1fb07d0d" compoundref="_processor_8cpp" startline="555" endline="604">Processor::runRequest</referencedby>
+        <referencedby refid="class_processor_1ad4f40997d321c41c79825619cd1ee8a9" compoundref="_processor_8cpp" startline="1654" endline="1661">Processor::setFiles</referencedby>
+        <referencedby refid="class_processor_1a525a04580889538c01d4f10f70876925" compoundref="_processor_8cpp" startline="657" endline="700">Processor::setLanguage</referencedby>
+        <referencedby refid="class_client_1ad054cdf5ac65b2e2c7e54e463940266f" compoundref="_client_8cpp" startline="146" endline="161">Client::setMessage</referencedby>
+        <referencedby refid="class_manifest_1a0dbd3637297ea32977f3cdb236c77c2d" compoundref="_manifest_8cpp" startline="208" endline="220">Manifest::setToolchain</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_l_i_n_g_model_1a5bcff53e4014ed726cd537a497919beb" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::File</type>
-        <definition>juce::File LINGModel::getSwapFile</definition>
-        <argsstring>(const juce::File &amp;file, juce::StringRef extension) const</argsstring>
+      <memberdef kind="function" id="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
+        <definition>jam::File LINGModel::getSwapFile</definition>
+        <argsstring>(const jam::File &amp;file, std::string_view extension) const</argsstring>
         <name>getSwapFile</name>
         <qualifiedname>LINGModel::getSwapFile</qualifiedname>
         <param>
-          <type>const juce::File &amp;</type>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
           <declname>file</declname>
         </param>
         <param>
-          <type>juce::StringRef</type>
+          <type>std::string_view</type>
           <declname>extension</declname>
         </param>
         <briefdescription>
-<para>Returns the swap file path for <computeroutput>file</computeroutput> with <computeroutput>extension</computeroutput> under the longest matching root or project cache. </para>
+<para>Returns the path of a swap file for a source file. </para>
         </briefdescription>
         <detaileddescription>
-<para>Under a matching root&apos;s swap directory, syntax swaps (files::lingSwap) share a common tree while other extensions (such as files::lingSymbols) nest under the per-project toolchain identifier.</para>
+<para>A swap file goes into the cache folder of the root that holds the source, so that two projects with the same framework share the work. When more than one root holds the file, the longest path wins. The path in the cache depends on the extension:<itemizedlist>
+<listitem><para><computeroutput><ref refid="namespacefiles_1a7a7f5a95b80591c17081ba11c6e6988d" kindref="member">files::lingSwap</ref></computeroutput>: the syntax tree. It depends only on the text, so all projects share it.</para>
+</listitem><listitem><para><computeroutput><ref refid="namespacefiles_1a918147f157b4dfadd25c2bdcf767c633" kindref="member">files::lingSymbols</ref></computeroutput>: the symbols. They depend on the compiler flags, so each project has its own folder.</para>
+</listitem></itemizedlist>
+</para>
+<para>A file outside all roots goes to the cache folder of the project, under a hash of its path.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>file</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Source file whose swap path is requested. </para>
+<para>Source file. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -165,43 +242,65 @@
 <parametername>extension</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Swap file extension (such as files::lingSwap or files::lingSymbols). </para>
+<para>Extension of the swap file. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Swap file path inside the matching root&apos;s swap tree or hashed under the project cache. </para>
+<simplesect kind="return"><para>Path of the swap file. The file and its folder can be absent. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="168" column="16"/>
+        <location file="LINGModel.h" line="213" column="15" bodyfile="LINGModel.cpp" bodystart="196" bodyend="231"/>
+        <references refid="structjam_1_1Codec_1_1Hex_1ae0a7d06eb03885156556c044faa1147e">jam::Codec::Hex::appendEncoded</references>
+        <references refid="classjam_1_1String_1a4e7c830ede2d319b15fa423f89a1ef99">jam::String::data</references>
+        <references refid="class_l_i_n_g_model_1ad0f5e7290f2a345c0c0772995732b65c" compoundref="_l_i_n_g_model_8cpp" startline="121" endline="128">getCacheDirectory</references>
+        <references refid="structjam_1_1File_1abdc75fcdb97bbfff663ab2e7a4ad7461">jam::File::getChildFile</references>
+        <references refid="structjam_1_1File_1ae8d0ce57d7bb5f4be282d72842b748ef">jam::File::getFullPathName</references>
+        <references refid="class_l_i_n_g_model_1a4de8bb802ca34682e04d68d418226185" compoundref="_l_i_n_g_model_8cpp" startline="89" endline="98">getProjectName</references>
+        <references refid="classjam_1_1Model_1aaf1ab0654a96fa163bb2acac1aeb1019">jam::Model::getProperties</references>
+        <references refid="classjam_1_1Properties_1ac64d3d821ee2f156309487b44e5020f7">jam::Properties::getProperty</references>
+        <references refid="structjam_1_1File_1a435ae68836ccaaa3bf7d8ea93147be75">jam::File::getRelativePathFrom</references>
+        <references refid="structjam_1_1Wyhash_1ae23ca315970a1ebef7583535095582a4">jam::Wyhash::hashBytes</references>
+        <references refid="structjam_1_1File_1a788e7ca563d757e6dcd26504493cc1eb">jam::File::isAChildOf</references>
+        <references refid="classjam_1_1Properties_1ae228abc39b02b03b3415ac705599d780">jam::Properties::isValid</references>
+        <references refid="classjam_1_1String_1aa8e4ed18e027f4d711b15f3cb1c68f79">jam::String::length</references>
+        <references refid="namespacefiles_1a7a7f5a95b80591c17081ba11c6e6988d" compoundref="_generated_8cpp" startline="170" endline="170">files::lingSwap</references>
+        <references refid="namespace_id_1a582770bcc6deb4efc16cde4047fd1615" compoundref="_generated_8cpp" startline="108" endline="108">Id::roots</references>
+        <references refid="classjam_1_1String_1a167109b0e2c0bffd8195ab65f889b5f9">jam::String::size</references>
+        <references refid="classjam_1_1String_1a83a50a21f6c2c5b63eb35040e6d5d956">jam::String::toFileName</references>
+        <references refid="namespace_id_1a3551a5cff3df87c66f119854225528f1" compoundref="_generated_8cpp" startline="133" endline="133">Id::toolchainArgument</references>
+        <references refid="namespacejam_1_1PropertyConvert_1a12114cddf02ac961ec61511249b5b155">jam::PropertyConvert::toString</references>
+        <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
+        <referencedby refid="class_index_1a1500107357de90b630efc76fe219de6b" compoundref="_index_8cpp" startline="208" endline="231">Index::getDocumentJob</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1a801e5e7e08c49d3344de2cd857fc0e19" compoundref="_l_i_n_g_model_8cpp" startline="233" endline="240">getOrCreateSwapFile</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_l_i_n_g_model_1a19a632d94fb70e9282594696ea3c0494" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::File</type>
-        <definition>juce::File LINGModel::getOrCreateSwapFile</definition>
-        <argsstring>(const juce::File &amp;file, juce::StringRef extension) const</argsstring>
+      <memberdef kind="function" id="class_l_i_n_g_model_1a801e5e7e08c49d3344de2cd857fc0e19" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
+        <definition>jam::File LINGModel::getOrCreateSwapFile</definition>
+        <argsstring>(const jam::File &amp;file, std::string_view extension) const</argsstring>
         <name>getOrCreateSwapFile</name>
         <qualifiedname>LINGModel::getOrCreateSwapFile</qualifiedname>
         <param>
-          <type>const juce::File &amp;</type>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
           <declname>file</declname>
         </param>
         <param>
-          <type>juce::StringRef</type>
+          <type>std::string_view</type>
           <declname>extension</declname>
         </param>
         <briefdescription>
-<para>Returns the swap file path for <computeroutput>file</computeroutput> with <computeroutput>extension</computeroutput> and creates its parent directory. </para>
+<para>Returns the path of a swap file and creates its folder. </para>
         </briefdescription>
         <detaileddescription>
-<para>Establishes the parent directory invariant at the path owner so write jobs never fail on a missing directory, while <ref refid="class_l_i_n_g_model_1a5bcff53e4014ed726cd537a497919beb" kindref="member">getSwapFile()</ref> stays read-only for lookup callers.</para>
+<para>Use it before a write. Use <computeroutput><ref refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" kindref="member">getSwapFile()</ref></computeroutput> for a read, so that a lookup does not change the disk.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>file</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Source file whose swap path is requested. </para>
+<para>Source file. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -209,46 +308,52 @@
 <parametername>extension</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Swap file extension (such as files::lingSwap or files::lingSymbols). </para>
+<para>Extension of the swap file. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Swap file path whose parent directory exists on disk. </para>
+<simplesect kind="return"><para>Path of the swap file. Its folder exists. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="180" column="16"/>
+        <location file="LINGModel.h" line="224" column="15" bodyfile="LINGModel.cpp" bodystart="233" bodyend="240"/>
+        <references refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" compoundref="_l_i_n_g_model_8cpp" startline="196" endline="231">getSwapFile</references>
+        <referencedby refid="class_processor_1a442126722300cd4d948ac617fdef29fa" compoundref="_processor_8cpp" startline="1231" endline="1262">Processor::addIndexJob</referencedby>
+        <referencedby refid="class_processor_1a82a08f8020766f33cb3795d4933e7c3d" compoundref="_processor_8cpp" startline="1217" endline="1229">Processor::addJob</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-static-func">
-      <memberdef kind="function" id="class_l_i_n_g_model_1a373e082ce14e4d57cec117b1277e40bf" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_l_i_n_g_model_1a4093bd2465a3c37aeb3e0dc419c31a5b" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>int</type>
-        <definition>static int LINGModel::getDefaultThreads</definition>
+        <definition>int LINGModel::getDefaultThreads</definition>
         <argsstring>()</argsstring>
         <name>getDefaultThreads</name>
         <qualifiedname>LINGModel::getDefaultThreads</qualifiedname>
         <briefdescription>
-<para>Returns the default worker thread count used at <ref refid="class_processor" kindref="compound">Processor</ref> startup and when the manifest sets none or fails validation. </para>
+<para>Returns the number of worker threads for this machine. </para>
         </briefdescription>
         <detaileddescription>
-<para><simplesect kind="return"><para>Default worker thread count. </para>
+<para>Two CPUs stay free, so that the editor and the build stay responsive while ling indexes. The result is at least 2, so that one long unit does not stop all other work.</para>
+<para><simplesect kind="return"><para>Number of threads. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="46" column="16"/>
+        <location file="LINGModel.h" line="75" column="16" bodyfile="LINGModel.cpp" bodystart="81" bodyend="87"/>
+        <references refid="structjam_1_1Utilities_1a8734feb260665683857e5154038860de">jam::Utilities::findMaximum</references>
+        <references refid="structjam_1_1SystemStats_1a57c1d3456cd527f4bf6ab82bd7b97096">jam::SystemStats::getNumCpus</references>
       </memberdef>
-      <memberdef kind="function" id="class_l_i_n_g_model_1a726b23f0b72da3da12d3f43a29f656c6" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>std::string</type>
-        <definition>static std::string LINGModel::getProjectName</definition>
-        <argsstring>(const juce::File &amp;manifest, std::string_view toolchainArgument)</argsstring>
+      <memberdef kind="function" id="class_l_i_n_g_model_1a4de8bb802ca34682e04d68d418226185" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
+        <definition>jam::String LINGModel::getProjectName</definition>
+        <argsstring>(const jam::File &amp;manifest, std::string_view toolchainArgument)</argsstring>
         <name>getProjectName</name>
         <qualifiedname>LINGModel::getProjectName</qualifiedname>
         <param>
-          <type>const juce::File &amp;</type>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
           <declname>manifest</declname>
         </param>
         <param>
@@ -256,16 +361,16 @@
           <declname>toolchainArgument</declname>
         </param>
         <briefdescription>
-<para>Returns the Wyhash hex identifier for <computeroutput>manifest</computeroutput> and <computeroutput>toolchainArgument</computeroutput>. </para>
+<para>Returns the name that separates one index from another. </para>
         </briefdescription>
         <detaileddescription>
-<para>Hashes the full path of <computeroutput>manifest</computeroutput>, a newline, and <computeroutput>toolchainArgument</computeroutput>.</para>
+<para>The same source file gives other symbols under another manifest or another toolchain argument, because the compiler flags differ. The name is a hash of both.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>manifest</parametername>
 </parameternamelist>
 <parameterdescription>
-<para><ref refid="class_manifest" kindref="compound">Manifest</ref> file identifying the project. </para>
+<para><ref refid="class_manifest" kindref="compound">Manifest</ref> of the project. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -273,150 +378,232 @@
 <parametername>toolchainArgument</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Toolchain argument, or empty when none is given. </para>
+<para>Toolchain argument. Empty when none is given. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Hexadecimal project identifier string. </para>
+<simplesect kind="return"><para>Hexadecimal text. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="62" column="24"/>
+        <location file="LINGModel.h" line="92" column="24" bodyfile="LINGModel.cpp" bodystart="89" bodyend="98"/>
+        <references refid="classjam_1_1String_1a5bd9ccd43c9161f2c72f3b91d5161c11">jam::String::append</references>
+        <references refid="structjam_1_1Codec_1_1Hex_1ae0a7d06eb03885156556c044faa1147e">jam::Codec::Hex::appendEncoded</references>
+        <references refid="structjam_1_1Codec_1_1Utf8_1afe3e6c129b8bd5270b985fbe4c953f5b">jam::Codec::Utf8::appendEncoded</references>
+        <references refid="classjam_1_1String_1a4e7c830ede2d319b15fa423f89a1ef99">jam::String::data</references>
+        <references refid="structjam_1_1File_1ae8d0ce57d7bb5f4be282d72842b748ef">jam::File::getFullPathName</references>
+        <references refid="structjam_1_1Wyhash_1ae23ca315970a1ebef7583535095582a4">jam::Wyhash::hashBytes</references>
+        <references refid="classjam_1_1String_1a167109b0e2c0bffd8195ab65f889b5f9">jam::String::size</references>
+        <referencedby refid="class_server_1a06f5dbdba5c49497d866ee3f8f2162da" compoundref="_server_8cpp" startline="157" endline="169">Server::attachConnection</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1a8350b9ca49e20832694688d9ca1b822e" compoundref="_l_i_n_g_model_8cpp" startline="172" endline="175">getCacheDirectory</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" compoundref="_l_i_n_g_model_8cpp" startline="196" endline="231">getSwapFile</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_l_i_n_g_model_1a31b1617ce28670a0cbbb8fb0b7cfd09b" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>std::string</type>
-        <definition>static std::string LINGModel::getDaemonName</definition>
+      <memberdef kind="function" id="class_l_i_n_g_model_1a34bae73d28d3750d923f907361a3dd42" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>uint64_t</type>
+        <definition>uint64_t LINGModel::getBuildHash</definition>
+        <argsstring>()</argsstring>
+        <name>getBuildHash</name>
+        <qualifiedname>LINGModel::getBuildHash</qualifiedname>
+        <briefdescription>
+<para>Returns the hash of the running executable. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>It changes with each build. It names the daemon, and it is the version of the built-in languages in each swap file. The first call reads the whole executable, and later calls return the same value.</para>
+<para><simplesect kind="return"><para>Hash of the bytes of the executable. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="LINGModel.h" line="102" column="21" bodyfile="LINGModel.cpp" bodystart="100" bodyend="111"/>
+        <references refid="classjam_1_1MemoryMappedFile_1a4a1657cd1d0738d2e82293bffe668b6a">jam::MemoryMappedFile::getData</references>
+        <references refid="classjam_1_1MemoryMappedFile_1aba756474516135e70070ca11f3a35e9c">jam::MemoryMappedFile::getSize</references>
+        <references refid="structjam_1_1File_1a2013349bc8a15ce97f03a75a7094c9f5">jam::File::getSpecialLocation</references>
+        <references refid="structjam_1_1Wyhash_1ae23ca315970a1ebef7583535095582a4">jam::Wyhash::hashBytes</references>
+        <referencedby refid="class_processor_1aa9d56261c04fbac55a81b1bbb72a0db4" compoundref="_processor_8cpp" startline="795" endline="833">Processor::addBuiltInLanguages</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1aa1a022f93ba9d6509d1b4ff1358d8e02" compoundref="_l_i_n_g_model_8cpp" startline="113" endline="119">getDaemonName</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_l_i_n_g_model_1aa1a022f93ba9d6509d1b4ff1358d8e02" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
+        <definition>jam::String LINGModel::getDaemonName</definition>
         <argsstring>()</argsstring>
         <name>getDaemonName</name>
         <qualifiedname>LINGModel::getDaemonName</qualifiedname>
         <briefdescription>
-<para>Returns the Wyhash hex digest of the current executable binary. </para>
+<para>Returns the name of the daemon of this build, for its lock and its port file. </para>
         </briefdescription>
         <detaileddescription>
-<para>Isolates the daemon port file per built executable so rebuilt binaries do not collide with older daemons.</para>
-<para><simplesect kind="return"><para>Hexadecimal daemon identifier string. </para>
+<para>A client must not talk to a daemon of another build, because the message format can differ. The hash in the name lets two builds run at the same time.</para>
+<para><simplesect kind="return"><para>Hexadecimal text of <computeroutput><ref refid="class_l_i_n_g_model_1a34bae73d28d3750d923f907361a3dd42" kindref="member">getBuildHash()</ref></computeroutput>. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="72" column="24"/>
+        <location file="LINGModel.h" line="111" column="24" bodyfile="LINGModel.cpp" bodystart="113" bodyend="119"/>
+        <references refid="structjam_1_1Codec_1_1Hex_1ae0a7d06eb03885156556c044faa1147e">jam::Codec::Hex::appendEncoded</references>
+        <references refid="class_l_i_n_g_model_1a34bae73d28d3750d923f907361a3dd42" compoundref="_l_i_n_g_model_8cpp" startline="100" endline="111">getBuildHash</references>
+        <referencedby refid="class_server_1a555f2673487f566f84f47c240ab7ac6d" compoundref="_server_8cpp" startline="134" endline="137">Server::getPortFile</referencedby>
+        <referencedby refid="class_application_1a1b0a672ad6d5fdfb790abbc5f7cd2205" compoundref="_main_8cpp" startline="429" endline="442">Application::runDaemon</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_l_i_n_g_model_1aceb74cba206597c5015b0c4668d6f0ca" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::File</type>
-        <definition>static juce::File LINGModel::getCacheDirectory</definition>
+      <memberdef kind="function" id="class_l_i_n_g_model_1ad0f5e7290f2a345c0c0772995732b65c" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
+        <definition>jam::File LINGModel::getCacheDirectory</definition>
         <argsstring>()</argsstring>
         <name>getCacheDirectory</name>
         <qualifiedname>LINGModel::getCacheDirectory</qualifiedname>
         <briefdescription>
-<para>Returns the base LING cache folder. </para>
+<para>Returns the folder for the files that ling can build again: indexes, languages and port files. </para>
         </briefdescription>
         <detaileddescription>
-<para>Uses local application data on Windows and the home folder elsewhere. Does not create the folder on disk.</para>
-<para><simplesect kind="return"><para>Base cache folder. </para>
+<para>Does not create the folder.</para>
+<para><simplesect kind="return"><para><computeroutput>~/.cache/ling</computeroutput>, or <computeroutput>ling</computeroutput> in the local application data folder on Windows. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="82" column="23"/>
+        <location file="LINGModel.h" line="120" column="22" bodyfile="LINGModel.cpp" bodystart="121" bodyend="128"/>
+        <references refid="structjam_1_1File_1abdc75fcdb97bbfff663ab2e7a4ad7461">jam::File::getChildFile</references>
+        <references refid="structjam_1_1File_1a2013349bc8a15ce97f03a75a7094c9f5">jam::File::getSpecialLocation</references>
+        <references refid="namespacefiles_1aaf17ae9a0ad9cdcaa47591f54dcf7386" compoundref="_generated_8cpp" startline="165" endline="165">files::lingCache</references>
+        <references refid="namespacefiles_1a8d319c6055fb99d4b79758c739af01c9" compoundref="_generated_8cpp" startline="168" endline="168">files::lingLocalCache</references>
+        <referencedby refid="class_processor_1ab7c59503dfd4f42e54776f17b365537b" compoundref="_processor_8cpp" startline="748" endline="787">Processor::addJobs</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1a8350b9ca49e20832694688d9ca1b822e" compoundref="_l_i_n_g_model_8cpp" startline="172" endline="175">getCacheDirectory</referencedby>
+        <referencedby refid="class_processor_1a201f09cd15a65a954e4357d2b6aee665" compoundref="_processor_8cpp" startline="606" endline="655">Processor::getOrCreateLanguages</referencedby>
+        <referencedby refid="class_server_1a555f2673487f566f84f47c240ab7ac6d" compoundref="_server_8cpp" startline="134" endline="137">Server::getPortFile</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" compoundref="_l_i_n_g_model_8cpp" startline="196" endline="231">getSwapFile</referencedby>
+        <referencedby refid="class_processor_1a7fa37be608746ab9ae9e65b2eff513b6" compoundref="_processor_8cpp" startline="1554" endline="1609">Processor::getUnitsJob</referencedby>
+        <referencedby refid="class_processor_1a525a04580889538c01d4f10f70876925" compoundref="_processor_8cpp" startline="657" endline="700">Processor::setLanguage</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_l_i_n_g_model_1a093932d38b645f06088cf591168c24dd" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::File</type>
-        <definition>static juce::File LINGModel::getConfigDirectory</definition>
+      <memberdef kind="function" id="class_l_i_n_g_model_1a08502041cbed9bfe93dbbea32e10d17c" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
+        <definition>jam::File LINGModel::getConfigDirectory</definition>
         <argsstring>()</argsstring>
         <name>getConfigDirectory</name>
         <qualifiedname>LINGModel::getConfigDirectory</qualifiedname>
         <briefdescription>
-<para>Returns the LING config folder inside the user home directory. </para>
+<para>Returns the folder for the files that the user can edit: the language folders. </para>
         </briefdescription>
         <detaileddescription>
-<para>Does not create the folder on disk. <ref refid="class_language" kindref="compound">Language</ref> subdirectories live under its language child folder.</para>
-<para><simplesect kind="return"><para>Base config folder. </para>
+<para>Does not create the folder.</para>
+<para><simplesect kind="return"><para>Configuration folder in the home folder. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="92" column="23"/>
+        <location file="LINGModel.h" line="129" column="22" bodyfile="LINGModel.cpp" bodystart="130" bodyend="133"/>
+        <references refid="structjam_1_1File_1abdc75fcdb97bbfff663ab2e7a4ad7461">jam::File::getChildFile</references>
+        <references refid="structjam_1_1File_1a2013349bc8a15ce97f03a75a7094c9f5">jam::File::getSpecialLocation</references>
+        <references refid="namespacefiles_1a62c89812f60ef42825468eda3775ca33" compoundref="_generated_8cpp" startline="166" endline="166">files::lingConfig</references>
+        <referencedby refid="class_processor_1ab00c859ab19953604870768ae8b054bc" compoundref="_processor_8cpp" startline="835" endline="866">Processor::addLanguages</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1a2b7273ba432d51bc957c13e7b9b2d4ed" compoundref="_l_i_n_g_model_8cpp" startline="135" endline="142">getLanguageDirectories</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1a712513cd362aaa423a691682035a5b70" compoundref="_l_i_n_g_model_8cpp" startline="144" endline="161">getOrCreateLanguageDirectories</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_l_i_n_g_model_1a9a3b200c6d5d451699be37ee0dd77c24" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::Array&lt; juce::File &gt;</type>
-        <definition>static juce::Array&lt; juce::File &gt; LINGModel::getLanguageDirectories</definition>
+      <memberdef kind="function" id="class_l_i_n_g_model_1a2b7273ba432d51bc957c13e7b9b2d4ed" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &gt;</type>
+        <definition>jam::Array&lt; jam::File &gt; LINGModel::getLanguageDirectories</definition>
         <argsstring>()</argsstring>
         <name>getLanguageDirectories</name>
         <qualifiedname>LINGModel::getLanguageDirectories</qualifiedname>
         <briefdescription>
-<para>Returns sorted language subdirectories in config that contain a construction file. </para>
+<para>Returns each language folder of the user. </para>
         </briefdescription>
         <detaileddescription>
-<para><simplesect kind="return"><para>Sorted array of valid language folders. </para>
+<para>A folder is a language when it holds a construction file. The order is sorted, because the position of a folder gives the family number of its language.</para>
+<para><simplesect kind="return"><para>Sorted folders. Empty when the user has none. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="99" column="24"/>
+        <location file="LINGModel.h" line="139" column="23" bodyfile="LINGModel.cpp" bodystart="135" bodyend="142"/>
+        <references refid="structjam_1_1File_1aa881460b8e4327deb3b5dc0621b7e799">jam::File::existsAsFile</references>
+        <references refid="structjam_1_1File_1abdc75fcdb97bbfff663ab2e7a4ad7461">jam::File::getChildFile</references>
+        <references refid="class_l_i_n_g_model_1a08502041cbed9bfe93dbbea32e10d17c" compoundref="_l_i_n_g_model_8cpp" startline="130" endline="133">getConfigDirectory</references>
+        <references refid="namespacefiles_1a060e7cbd6fb4e810ae47de23a2d4cd02" compoundref="_generated_8cpp" startline="156" endline="156">files::language</references>
+        <references refid="namespacefiles_1a4b65b4264b8fb5c9852ecbc331640d91" compoundref="_generated_8cpp" startline="157" endline="157">files::languageConstruction</references>
+        <referencedby refid="class_l_i_n_g_model_1a712513cd362aaa423a691682035a5b70" compoundref="_l_i_n_g_model_8cpp" startline="144" endline="161">getOrCreateLanguageDirectories</referencedby>
+        <referencedby refid="class_processor_1a201f09cd15a65a954e4357d2b6aee665" compoundref="_processor_8cpp" startline="606" endline="655">Processor::getOrCreateLanguages</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_l_i_n_g_model_1a819dc5c9cc95cd8c3a6c5eb2d09c8b32" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::Array&lt; juce::File &gt;</type>
-        <definition>static juce::Array&lt; juce::File &gt; LINGModel::getOrCreateLanguageDirectories</definition>
+      <memberdef kind="function" id="class_l_i_n_g_model_1a712513cd362aaa423a691682035a5b70" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &gt;</type>
+        <definition>jam::Array&lt; jam::File &gt; LINGModel::getOrCreateLanguageDirectories</definition>
         <argsstring>()</argsstring>
         <name>getOrCreateLanguageDirectories</name>
         <qualifiedname>LINGModel::getOrCreateLanguageDirectories</qualifiedname>
         <briefdescription>
-<para>Returns language directories, seeding the default language files from BinaryData if none exist. </para>
+<para>Returns each language folder, and writes the default language on the first run. </para>
         </briefdescription>
         <detaileddescription>
-<para><simplesect kind="return"><para>Sorted array of valid language folders. </para>
+<para>The default files come from the executable, so ling works with no setup. When a language folder exists, the function writes nothing.</para>
+<para><simplesect kind="return"><para>Sorted folders. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="106" column="24"/>
+        <location file="LINGModel.h" line="149" column="23" bodyfile="LINGModel.cpp" bodystart="144" bodyend="161"/>
+        <references refid="structBinaryData_1_1Raw_1a50f1331dd30f0df2d6614a9c67be4a66">BinaryData::Raw::data</references>
+        <references refid="namespacefiles_1a7cec6fda4ffe7b81480f8e2859c17b2e" compoundref="_generated_8cpp" startline="151" endline="151">files::defaultLanguage</references>
+        <references refid="structjam_1_1File_1abdc75fcdb97bbfff663ab2e7a4ad7461">jam::File::getChildFile</references>
+        <references refid="class_l_i_n_g_model_1a08502041cbed9bfe93dbbea32e10d17c" compoundref="_l_i_n_g_model_8cpp" startline="130" endline="133">getConfigDirectory</references>
+        <references refid="class_l_i_n_g_model_1a2b7273ba432d51bc957c13e7b9b2d4ed" compoundref="_l_i_n_g_model_8cpp" startline="135" endline="142">getLanguageDirectories</references>
+        <references refid="namespacefiles_1a060e7cbd6fb4e810ae47de23a2d4cd02" compoundref="_generated_8cpp" startline="156" endline="156">files::language</references>
+        <references refid="namespacefiles_1a4b65b4264b8fb5c9852ecbc331640d91" compoundref="_generated_8cpp" startline="157" endline="157">files::languageConstruction</references>
+        <references refid="namespacefiles_1abed739109db2f4c67227968d3e336a2d" compoundref="_generated_8cpp" startline="163" endline="163">files::languageSpell</references>
+        <references refid="namespacefiles_1a1608d62bb616dba232cb1cd284d5ef05" compoundref="_generated_8cpp" startline="164" endline="164">files::languageTemplate</references>
+        <references refid="structBinaryData_1_1Raw_1aa6b91267d82ca52f42b607aa0064a05d">BinaryData::Raw::size</references>
+        <referencedby refid="class_processor_1ab00c859ab19953604870768ae8b054bc" compoundref="_processor_8cpp" startline="835" endline="866">Processor::addLanguages</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_l_i_n_g_model_1a26f0181e1da07f6c694163ef153ed89d" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::File</type>
-        <definition>static juce::File LINGModel::getLanguageLibrary</definition>
-        <argsstring>(const juce::File &amp;languageFolder)</argsstring>
+      <memberdef kind="function" id="class_l_i_n_g_model_1a621cd6583a60d6da9dc0190e4fec2486" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
+        <definition>jam::File LINGModel::getLanguageLibrary</definition>
+        <argsstring>(const jam::File &amp;languageFolder)</argsstring>
         <name>getLanguageLibrary</name>
         <qualifiedname>LINGModel::getLanguageLibrary</qualifiedname>
         <param>
-          <type>const juce::File &amp;</type>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
           <declname>languageFolder</declname>
         </param>
         <briefdescription>
-<para>Returns the host platform dynamic library file path inside <computeroutput>languageFolder</computeroutput>. </para>
+<para>Returns the path of the language library in a language folder. </para>
         </briefdescription>
         <detaileddescription>
+<para>The file does not have to exist. A user builds it with <computeroutput>ling --build</computeroutput>. Without it, ling loads the library that the executable carries.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>languageFolder</parametername>
 </parameternamelist>
 <parameterdescription>
-<para><ref refid="class_language" kindref="compound">Language</ref> directory containing the built grammar library. </para>
+<para>Folder of the language. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Expected dynamic library file for the host OS. </para>
+<simplesect kind="return"><para>Path of the library for this platform. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="114" column="23"/>
+        <location file="LINGModel.h" line="160" column="22" bodyfile="LINGModel.cpp" bodystart="163" bodyend="170"/>
+        <references refid="structjam_1_1File_1abdc75fcdb97bbfff663ab2e7a4ad7461">jam::File::getChildFile</references>
+        <references refid="namespacefiles_1a6c462a1dd135bb1a7a4ca92a107bfea6" compoundref="_generated_8cpp" startline="161" endline="161">files::languageLibrary</references>
+        <references refid="namespacefiles_1ae5d50474b6a1e4b63c8e30364ce932f2" compoundref="_generated_8cpp" startline="162" endline="162">files::languageLibraryWindows</references>
+        <referencedby refid="class_l_i_n_g_model_1a79282b48fb912957cd70c2ad32eb3640" compoundref="_l_i_n_g_model_8cpp" startline="250" endline="280">fileChanged</referencedby>
+        <referencedby refid="class_processor_1a525a04580889538c01d4f10f70876925" compoundref="_processor_8cpp" startline="657" endline="700">Processor::setLanguage</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_l_i_n_g_model_1ae9e5d157af4b294ba91354a1c7653346" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::File</type>
-        <definition>static juce::File LINGModel::getCacheDirectory</definition>
-        <argsstring>(const juce::File &amp;manifest, std::string_view toolchainArgument)</argsstring>
+      <memberdef kind="function" id="class_l_i_n_g_model_1a8350b9ca49e20832694688d9ca1b822e" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
+        <definition>jam::File LINGModel::getCacheDirectory</definition>
+        <argsstring>(const jam::File &amp;manifest, std::string_view toolchainArgument)</argsstring>
         <name>getCacheDirectory</name>
         <qualifiedname>LINGModel::getCacheDirectory</qualifiedname>
         <param>
-          <type>const juce::File &amp;</type>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
           <declname>manifest</declname>
         </param>
         <param>
@@ -424,7 +611,7 @@
           <declname>toolchainArgument</declname>
         </param>
         <briefdescription>
-<para>Returns the per-project cache directory for <computeroutput>manifest</computeroutput> and <computeroutput>toolchainArgument</computeroutput>. </para>
+<para>Returns the cache folder of one project, for the files outside its roots. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -432,7 +619,7 @@
 <parametername>manifest</parametername>
 </parameternamelist>
 <parameterdescription>
-<para><ref refid="class_manifest" kindref="compound">Manifest</ref> file identifying the project. </para>
+<para><ref refid="class_manifest" kindref="compound">Manifest</ref> of the project. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -440,30 +627,33 @@
 <parametername>toolchainArgument</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Toolchain argument, or empty when none is given. </para>
+<para>Toolchain argument. Empty when none is given. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Project cache directory under <ref refid="class_l_i_n_g_model_1aceb74cba206597c5015b0c4668d6f0ca" kindref="member">getCacheDirectory()</ref>. </para>
+<simplesect kind="return"><para>Folder in <computeroutput><ref refid="class_l_i_n_g_model_1ad0f5e7290f2a345c0c0772995732b65c" kindref="member">getCacheDirectory()</ref></computeroutput>, with the name from <computeroutput><ref refid="class_l_i_n_g_model_1a4de8bb802ca34682e04d68d418226185" kindref="member">getProjectName()</ref></computeroutput>. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="123" column="23"/>
+        <location file="LINGModel.h" line="169" column="22" bodyfile="LINGModel.cpp" bodystart="172" bodyend="175"/>
+        <references refid="class_l_i_n_g_model_1ad0f5e7290f2a345c0c0772995732b65c" compoundref="_l_i_n_g_model_8cpp" startline="121" endline="128">getCacheDirectory</references>
+        <references refid="structjam_1_1File_1abdc75fcdb97bbfff663ab2e7a4ad7461">jam::File::getChildFile</references>
+        <references refid="class_l_i_n_g_model_1a4de8bb802ca34682e04d68d418226185" compoundref="_l_i_n_g_model_8cpp" startline="89" endline="98">getProjectName</references>
       </memberdef>
-      <memberdef kind="function" id="class_l_i_n_g_model_1ac6b62e629e4a835d953093003c6bc842" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::File</type>
-        <definition>static juce::File LINGModel::getProjectDirectory</definition>
-        <argsstring>(const juce::File &amp;manifest)</argsstring>
+      <memberdef kind="function" id="class_l_i_n_g_model_1a17b9cb0005f4c3bbdafe4f898c13fc13" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
+        <definition>jam::File LINGModel::getProjectDirectory</definition>
+        <argsstring>(const jam::File &amp;manifest)</argsstring>
         <name>getProjectDirectory</name>
         <qualifiedname>LINGModel::getProjectDirectory</qualifiedname>
         <param>
-          <type>const juce::File &amp;</type>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
           <declname>manifest</declname>
         </param>
         <briefdescription>
-<para>Returns the project root folder for <computeroutput>manifest</computeroutput>. </para>
+<para>Returns the folder that the relative paths of a manifest start from. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -471,43 +661,56 @@
 <parametername>manifest</parametername>
 </parameternamelist>
 <parameterdescription>
-<para><ref refid="class_manifest" kindref="compound">Manifest</ref> file or project directory. </para>
+<para><ref refid="class_manifest" kindref="compound">Manifest</ref> file, or a folder when the project has no manifest. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para><computeroutput>manifest</computeroutput> if it is a directory, otherwise its parent directory. </para>
+<simplesect kind="return"><para>The folder itself, or the parent folder of the file. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="131" column="23"/>
+        <location file="LINGModel.h" line="177" column="22" bodyfile="LINGModel.cpp" bodystart="177" bodyend="180"/>
+        <references refid="structjam_1_1File_1a4a75d2bc5ad52d5b96a2734a94846cb3">jam::File::getParentDirectory</references>
+        <references refid="structjam_1_1File_1a47bb12ca0a8c507c50a80fe16b7ee700">jam::File::isDirectory</references>
+        <referencedby refid="class_manifest_1a3c142062157d572ca7f0f026f90f8aa7" compoundref="_manifest_8cpp" startline="283" endline="298">Manifest::addPatternRows</referencedby>
+        <referencedby refid="_manifest_8cpp_1a8e6b5681ec05c0f350b8687723cfec47" compoundref="_manifest_8cpp" startline="32" endline="40">getProjectRoots</referencedby>
+        <referencedby refid="class_manifest_1adae0911616a9b0355d670176849237f5" compoundref="_manifest_8cpp" startline="231" endline="248">Manifest::getRoots</referencedby>
+        <referencedby refid="class_processor_1a7fa37be608746ab9ae9e65b2eff513b6" compoundref="_processor_8cpp" startline="1554" endline="1609">Processor::getUnitsJob</referencedby>
+        <referencedby refid="struct_l_i_n_g_model_1_1_properties_listener_1a43f5d12c6c25e911e42338704858d4d6" compoundref="_l_i_n_g_model_8cpp" startline="8" endline="14">LINGModel::PropertiesListener::propertyChanged</referencedby>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="147" endline="173">Manifest::ManifestJob::runJob</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_l_i_n_g_model_1acc3cb69e722d55dcb8a1bbb11057cbd1" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::File</type>
-        <definition>static juce::File LINGModel::getManifestFile</definition>
-        <argsstring>(const juce::File &amp;folder, const juce::String &amp;fileName)</argsstring>
+      <memberdef kind="function" id="class_l_i_n_g_model_1a018cb145de467065df8179f1f6af1bbc" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
+        <definition>jam::File LINGModel::getManifestFile</definition>
+        <argsstring>(const jam::File &amp;folder, std::string_view fileName)</argsstring>
         <name>getManifestFile</name>
         <qualifiedname>LINGModel::getManifestFile</qualifiedname>
         <param>
-          <type>const juce::File &amp;</type>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
           <declname>folder</declname>
         </param>
         <param>
-          <type>const juce::String &amp;</type>
+          <type>std::string_view</type>
           <declname>fileName</declname>
         </param>
         <briefdescription>
-<para>Returns the file named fileName, searched from folder upward through the parent folders. </para>
+<para>Finds the manifest that a folder belongs to. </para>
         </briefdescription>
         <detaileddescription>
-<para>The search stops at the first folder that holds the file, or at the root folder. A link is resolved to its linked target.</para>
+<para>Searches the folder, then each parent folder, as git does for its repository. The nearest manifest wins. A link returns its target, so that two paths to one manifest give one index.</para>
+<para><programlisting filename=".cpp"><codeline><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>manifest<sp/>{<sp/><ref refid="class_l_i_n_g_model_1a018cb145de467065df8179f1f6af1bbc" kindref="member">LINGModel::getManifestFile</ref><sp/>(sourceFile.getParentDirectory(),<sp/></highlight><highlight class="stringliteral">&quot;project-info.md&quot;</highlight><highlight class="normal">)<sp/>};</highlight></codeline>
+<codeline><highlight class="normal"></highlight></codeline>
+<codeline><highlight class="normal"></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(manifest<sp/>!=<sp/>jam::File<sp/>{})</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>addProject<sp/>(manifest);</highlight></codeline>
+</programlisting></para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>folder</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The folder where the search starts. </para>
+<para>Folder where the search starts. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -515,87 +718,45 @@
 <parametername>fileName</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The file name to find. </para>
+<para>File name of a manifest. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>The file found, or an empty juce::File when no folder up to the root holds it. </para>
+<simplesect kind="return"><para>The manifest, or an empty file when no folder holds one. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="143" column="23"/>
+        <location file="LINGModel.h" line="196" column="22" bodyfile="LINGModel.cpp" bodystart="182" bodyend="194"/>
+        <references refid="structjam_1_1File_1aa881460b8e4327deb3b5dc0621b7e799">jam::File::existsAsFile</references>
+        <referencedby refid="_main_8cpp_1abd8e3e0c9ee489448a684ef75400212a" compoundref="_main_8cpp" startline="158" endline="174">getManifestFile</referencedby>
+        <referencedby refid="class_tool_relay_1a8803de93e4e93e8b997fc60a5fd7396e" compoundref="_tool_relay_8cpp" startline="72" endline="83">ToolRelay::getManifestFile</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_l_i_n_g_model_1ad77f7312523ecfc41d0df6bec29b63ae" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::File</type>
-        <definition>static juce::File LINGModel::getPatchedDirectory</definition>
-        <argsstring>(std::string_view version, const jam::Strings &amp;patchFiles)</argsstring>
-        <name>getPatchedDirectory</name>
-        <qualifiedname>LINGModel::getPatchedDirectory</qualifiedname>
-        <param>
-          <type>std::string_view</type>
-          <declname>version</declname>
-        </param>
-        <param>
-          <type>const jam::Strings &amp;</type>
-          <declname>patchFiles</declname>
-        </param>
-        <briefdescription>
-<para>Returns the patched JUCE cache directory keyed by SHA-256 of <computeroutput>version</computeroutput> and <computeroutput>patchFiles</computeroutput>. </para>
-        </briefdescription>
-        <detaileddescription>
-<para>Strips CR before LF from each patch file so line endings produce stable hashes across platforms.</para>
-<para><parameterlist kind="param"><parameteritem>
-<parameternamelist>
-<parametername>version</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>JUCE version identifier string. </para>
-</parameterdescription>
-</parameteritem>
-<parameteritem>
-<parameternamelist>
-<parametername>patchFiles</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>Ordered list of patch file paths applied to JUCE. </para>
-</parameterdescription>
-</parameteritem>
-</parameterlist>
-<simplesect kind="return"><para>Cache folder for the hashed patch set. </para>
-</simplesect>
-</para>
-        </detaileddescription>
-        <inbodydescription>
-        </inbodydescription>
-        <location file="Source/LINGModel.h" line="155" column="23"/>
-      </memberdef>
-      <memberdef kind="function" id="class_l_i_n_g_model_1acf3a407f848523e375e1bb62fff76302" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_l_i_n_g_model_1a04bfe6d89c8f7552485fc3bec8b01403" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>bool</type>
-        <definition>static bool LINGModel::isWithinRoots</definition>
-        <argsstring>(const jam::Array&lt; juce::File &gt; &amp;roots, const juce::File &amp;file)</argsstring>
+        <definition>bool LINGModel::isWithinRoots</definition>
+        <argsstring>(const jam::Array&lt; jam::File &gt; &amp;roots, const jam::File &amp;file)</argsstring>
         <name>isWithinRoots</name>
         <qualifiedname>LINGModel::isWithinRoots</qualifiedname>
         <param>
-          <type>const jam::Array&lt; juce::File &gt; &amp;</type>
+          <type>const <ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &gt; &amp;</type>
           <declname>roots</declname>
         </param>
         <param>
-          <type>const juce::File &amp;</type>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
           <declname>file</declname>
         </param>
         <briefdescription>
-<para>Tells whether <computeroutput>file</computeroutput> equals or lies beneath any directory in <computeroutput>roots</computeroutput>. </para>
+<para>Tells whether a file belongs to the project, so that ling does not index the headers of the system. </para>
         </briefdescription>
         <detaileddescription>
-<para>Returns <computeroutput>true</computeroutput> unconditionally when <computeroutput>roots</computeroutput> is empty.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>roots</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Root directories restricting indexed dependencies. </para>
+<para>Root folders of the project. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -603,128 +764,48 @@
 <parametername>file</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Candidate file to test. </para>
+<para>File to test. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para><computeroutput>true</computeroutput> when <computeroutput>roots</computeroutput> is empty or contains <computeroutput>file</computeroutput>. </para>
+<simplesect kind="return"><para><computeroutput>true</computeroutput> when a root is or holds the file, and also when <computeroutput>roots</computeroutput> is empty. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="191" column="17"/>
+        <location file="LINGModel.h" line="233" column="17" bodyfile="LINGModel.cpp" bodystart="242" bodyend="248"/>
+        <referencedby refid="struct_index_1_1_unit_owners_1a5d23fbca51f97dd6dc373dbe16d841f7" compoundref="_index_8cpp" startline="584" endline="596">Index::UnitOwners::isForeign</referencedby>
+        <referencedby refid="struct_processor_1_1_units_job_1a71e1e76b5ad0a4f938aee9c43c648fc6" compoundref="_processor_8cpp" startline="1785" endline="1788">Processor::UnitsJob::isWithinRoots</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-func">
-      <memberdef kind="function" id="class_l_i_n_g_model_1a3cd783d99a31ffc14afb62bdd6abe103" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>void</type>
-        <definition>void LINGModel::valueTreePropertyChanged</definition>
-        <argsstring>(juce::ValueTree &amp;tree, const juce::Identifier &amp;property) override</argsstring>
-        <name>valueTreePropertyChanged</name>
-        <qualifiedname>LINGModel::valueTreePropertyChanged</qualifiedname>
-        <param>
-          <type>juce::ValueTree &amp;</type>
-          <declname>tree</declname>
-        </param>
-        <param>
-          <type>const juce::Identifier &amp;</type>
-          <declname>property</declname>
-        </param>
-        <briefdescription>
-<para>Adds the manifest folder to <computeroutput>watcher</computeroutput> when Id::manifest changes on <computeroutput>state</computeroutput>. </para>
-        </briefdescription>
-        <detaileddescription>
-<para><parameterlist kind="param"><parameteritem>
-<parameternamelist>
-<parametername>tree</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>Tree whose property changed. </para>
-</parameterdescription>
-</parameteritem>
-<parameteritem>
-<parameternamelist>
-<parametername>property</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>Identifier of the changed property. </para>
-</parameterdescription>
-</parameteritem>
-</parameterlist>
-</para>
-        </detaileddescription>
-        <inbodydescription>
-        </inbodydescription>
-        <location file="Source/LINGModel.h" line="200" column="10"/>
-      </memberdef>
-      <memberdef kind="function" id="class_l_i_n_g_model_1a167994bf1e11534308dc0c92299af677" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>void</type>
-        <definition>void LINGModel::valueTreeChildAdded</definition>
-        <argsstring>(juce::ValueTree &amp;parentTree, juce::ValueTree &amp;childWhichHasBeenAdded) override</argsstring>
-        <name>valueTreeChildAdded</name>
-        <qualifiedname>LINGModel::valueTreeChildAdded</qualifiedname>
-        <param>
-          <type>juce::ValueTree &amp;</type>
-          <declname>parentTree</declname>
-        </param>
-        <param>
-          <type>juce::ValueTree &amp;</type>
-          <declname>childWhichHasBeenAdded</declname>
-        </param>
-        <briefdescription>
-<para>Adds watched folders when Id::files or Id::language children are added. </para>
-        </briefdescription>
-        <detaileddescription>
-<para>For Id::files, watches existing parent directories of file rows and walks each Id::buildFiles entry up to its nearest existing ancestor directory before watching. For Id::language with Id::path, watches the language directory.</para>
-<para><parameterlist kind="param"><parameteritem>
-<parameternamelist>
-<parametername>parentTree</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>Tree receiving the child. </para>
-</parameterdescription>
-</parameteritem>
-<parameteritem>
-<parameternamelist>
-<parametername>childWhichHasBeenAdded</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>Added child tree. </para>
-</parameterdescription>
-</parameteritem>
-</parameterlist>
-</para>
-        </detaileddescription>
-        <inbodydescription>
-        </inbodydescription>
-        <location file="Source/LINGModel.h" line="212" column="10"/>
-      </memberdef>
-      <memberdef kind="function" id="class_l_i_n_g_model_1a69cf1f824a69271ac205f6432f0b8955" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_l_i_n_g_model_1a79282b48fb912957cd70c2ad32eb3640" prot="private" static="no" const="no" explicit="no" inline="no" virt="virtual">
         <type>void</type>
         <definition>void LINGModel::fileChanged</definition>
-        <argsstring>(const juce::File &amp;file, jam::File::Watcher::Event event) override</argsstring>
+        <argsstring>(const jam::File &amp;file, jam::FileWatcher::Event event) override</argsstring>
         <name>fileChanged</name>
         <qualifiedname>LINGModel::fileChanged</qualifiedname>
+        <reimplements refid="classjam_1_1FileWatcher_1_1Listener_1a643e3a2aa91075c943e3292301161306">fileChanged</reimplements>
         <param>
-          <type>const juce::File &amp;</type>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
           <declname>file</declname>
         </param>
         <param>
-          <type>jam::File::Watcher::Event</type>
+          <type><ref refid="classjam_1_1FileWatcher_1a7bedce66e7baef3eac9285fb38477db0" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::FileWatcher::Event</ref></type>
           <declname>event</declname>
         </param>
         <briefdescription>
-<para>Routes file-system changes to Id::manifest, an Id::language row, or an Id::file row. </para>
+<para>Sends a property change message to the row that names a changed file. </para>
         </briefdescription>
         <detaileddescription>
-<para><ref refid="class_manifest" kindref="compound">Manifest</ref> and Id::buildFiles changes emit Id::manifest; files or compiled libraries inside a watched language folder emit Id::path on that language row; matching source paths emit Id::path on their file row.</para>
+<para>A change of the manifest or of a build file sends <computeroutput>Id::manifest</computeroutput>, because both can change the units. A language library sends <computeroutput>Id::path</computeroutput> of its language row, and a source file sends <computeroutput>Id::path</computeroutput> of its file row. Other files have no effect.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>file</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Changed file reported by <computeroutput>watcher</computeroutput>. </para>
+<para>File that changed. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -732,7 +813,7 @@
 <parametername>event</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Watcher event kind (unused). </para>
+<para>Type of the change. Not used, because each listener reads the file again. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -740,14 +821,44 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LINGModel.h" line="224" column="10"/>
+        <location file="LINGModel.h" line="274" column="10" bodyfile="LINGModel.cpp" bodystart="250" bodyend="280"/>
+        <references refid="namespace_id_1ab8e67f2b054d2218ded055a750205a20" compoundref="_generated_8cpp" startline="34" endline="34">Id::buildFiles</references>
+        <references refid="namespace_id_1a6c5bc8be826c33c9f1d4db3eac4a32d4" compoundref="_generated_8cpp" startline="57" endline="57">Id::files</references>
+        <references refid="classjam_1_1Properties_1adffb1d57a18fa2795bae002cb3a53aa1">jam::Properties::getChildWithName</references>
+        <references refid="classjam_1_1Properties_1ad657fae1121aa16da715b3054852a08e">jam::Properties::getChildWithProperty</references>
+        <references refid="structjam_1_1File_1ae8d0ce57d7bb5f4be282d72842b748ef">jam::File::getFullPathName</references>
+        <references refid="class_l_i_n_g_model_1a621cd6583a60d6da9dc0190e4fec2486" compoundref="_l_i_n_g_model_8cpp" startline="163" endline="170">getLanguageLibrary</references>
+        <references refid="structjam_1_1File_1a4a75d2bc5ad52d5b96a2734a94846cb3">jam::File::getParentDirectory</references>
+        <references refid="classjam_1_1Model_1aaf1ab0654a96fa163bb2acac1aeb1019">jam::Model::getProperties</references>
+        <references refid="namespace_id_1aa54eee5f354ac1f26a7663f8855a42af" compoundref="_generated_8cpp" startline="80" endline="80">Id::language</references>
+        <references refid="classjam_1_1Properties_1a333d6ce23bcea7da921b764c06a29789">jam::Properties::sendPropertyChangeMessage</references>
+        <references refid="namespacejam_1_1PropertyConvert_1a12114cddf02ac961ec61511249b5b155">jam::PropertyConvert::toString</references>
+        <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
       </memberdef>
     </sectiondef>
     <briefdescription>
-<para>Shared state of one LING run: files, roots, connections, buffers, languages, overlay parameters, and directory watcher. </para>
+<para>Holds the state that every part of ling reads, so that no part has to ask another one. </para>
     </briefdescription>
     <detaileddescription>
-<para>Holds the state trees of one run. Changing Id::manifest watches the manifest folder; adding Id::files watches row folders and Id::buildFiles folders; adding Id::language watches the language folder. File changes notify the manifest, language row, or file row via property change messages. </para>
+<para><computeroutput><ref refid="class_manifest" kindref="compound">Manifest</ref></computeroutput>, <computeroutput><ref refid="class_processor" kindref="compound">Processor</ref></computeroutput>, <computeroutput><ref refid="class_connection" kindref="compound">Connection</ref></computeroutput> and <computeroutput><ref refid="class_server" kindref="compound">Server</ref></computeroutput> never call each other for data. Each one writes its result to this model and listens for the state that it needs. One change of a property starts the whole chain:</para>
+<para><orderedlist>
+<listitem><para>A caller sets <computeroutput>Id::manifest</computeroutput>. <computeroutput><ref refid="class_manifest" kindref="compound">Manifest</ref></computeroutput> reads the file and appends the <computeroutput>toolchain</computeroutput> and <computeroutput>roots</computeroutput> trees.</para>
+</listitem><listitem><para><computeroutput><ref refid="class_processor" kindref="compound">Processor</ref></computeroutput> sees the <computeroutput>toolchain</computeroutput> tree, finds the translation units, and replaces the <computeroutput><ref refid="namespacefiles" kindref="compound">files</ref></computeroutput> tree.</para>
+</listitem><listitem><para><computeroutput><ref refid="class_processor" kindref="compound">Processor</ref></computeroutput> parses each row of <computeroutput><ref refid="namespacefiles" kindref="compound">files</ref></computeroutput>, and answers the request rows of <computeroutput>connections</computeroutput>.</para>
+</listitem></orderedlist>
+</para>
+<para>The model also watches the disk. It adds the folder of each path that enters the tree, and turns a change on the disk into a property change message on the row that names the file. A listener therefore handles an edited file and a new row with the same function.</para>
+<para>The tree holds the state of the project. The <computeroutput>overlay</computeroutput> parameters hold the message and the job counts for the user.</para>
+<para><programlisting filename=".cpp"><codeline><highlight class="normal"><ref refid="class_l_i_n_g_model_1a027340bbc7ee3868a010942469b1f1ec" kindref="member">LINGModel</ref><sp/>model;</highlight></codeline>
+<codeline><highlight class="normal">Processor<sp/>processor<sp/>{<sp/>model<sp/>};</highlight></codeline>
+<codeline><highlight class="normal">Manifest<sp/>manifest<sp/>{<sp/>model<sp/>};</highlight></codeline>
+<codeline><highlight class="normal"></highlight></codeline>
+<codeline><highlight class="normal">model.<ref refid="classjam_1_1Model_1aaf1ab0654a96fa163bb2acac1aeb1019" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">getProperties</ref>().<ref refid="classjam_1_1Properties_1a69225d9851659b959ce10e69ab912412" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">setProperty</ref><sp/>(<ref refid="namespace_id_1a3551a5cff3df87c66f119854225528f1" kindref="member">Id::toolchainArgument</ref>,<sp/>jam::String<sp/>{<sp/></highlight><highlight class="stringliteral">&quot;debug&quot;</highlight><highlight class="normal"><sp/>});</highlight></codeline>
+<codeline><highlight class="normal">model.<ref refid="classjam_1_1Model_1aaf1ab0654a96fa163bb2acac1aeb1019" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">getProperties</ref>().<ref refid="classjam_1_1Properties_1a69225d9851659b959ce10e69ab912412" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">setProperty</ref><sp/>(Id::manifest,<sp/>manifestFile.getFullPathName());</highlight></codeline>
+</programlisting></para>
+<para><simplesect kind="note"><para>Create the listeners before you set <computeroutput>Id::manifest</computeroutput>. A listener does not see an earlier change. </para>
+</simplesect>
+</para>
     </detaileddescription>
     <inheritancegraph>
       <node id="1">
@@ -755,14 +866,34 @@
         <link refid="class_l_i_n_g_model"/>
         <childnode refid="2" relation="public-inheritance">
         </childnode>
-        <childnode refid="3" relation="private-inheritance">
+        <childnode refid="6" relation="private-inheritance">
         </childnode>
       </node>
-      <node id="3">
-        <label>jam::File::Watcher::Listener</label>
+      <node id="4">
+        <label>jam::AsyncUpdater</label>
+        <link refid="classjam_1_1AsyncUpdater" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="6">
+        <label>jam::FileWatcher::Listener</label>
+        <link refid="classjam_1_1FileWatcher_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
       <node id="2">
         <label>jam::Model</label>
+        <link refid="classjam_1_1Model" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="3" relation="private-inheritance">
+        </childnode>
+        <childnode refid="4" relation="private-inheritance">
+        </childnode>
+        <childnode refid="5" relation="private-inheritance">
+        </childnode>
+      </node>
+      <node id="3">
+        <label>jam::Properties::Listener</label>
+        <link refid="classjam_1_1Properties_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="5">
+        <label>jam::Timer</label>
+        <link refid="classjam_1_1Timer" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
     </inheritancegraph>
     <collaborationgraph>
@@ -771,43 +902,406 @@
         <link refid="class_l_i_n_g_model"/>
         <childnode refid="2" relation="public-inheritance">
         </childnode>
-        <childnode refid="3" relation="private-inheritance">
+        <childnode refid="33" relation="private-inheritance">
+        </childnode>
+        <childnode refid="34" relation="usage">
+          <edgelabel>propertiesListener</edgelabel>
+        </childnode>
+        <childnode refid="35" relation="usage">
+          <edgelabel>watcher</edgelabel>
         </childnode>
       </node>
-      <node id="3">
-        <label>jam::File::Watcher::Listener</label>
+      <node id="34">
+        <label>LINGModel::PropertiesListener</label>
+        <link refid="struct_l_i_n_g_model_1_1_properties_listener"/>
+        <childnode refid="3" relation="public-inheritance">
+        </childnode>
+        <childnode refid="1" relation="usage">
+          <edgelabel>owner</edgelabel>
+        </childnode>
+      </node>
+      <node id="30">
+        <label>jam::Array&lt; Bucket &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="31" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="40">
+        <label>jam::Array&lt; ListenerClass * &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="31" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="42">
+        <label>jam::Array&lt; std::unique_ptr&lt; ObjectClass &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="31" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="4">
+        <label>jam::AsyncUpdater</label>
+        <link refid="classjam_1_1AsyncUpdater" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pending</edgelabel>
+          <edgelabel>queued</edgelabel>
+        </childnode>
+        <childnode refid="4" relation="usage">
+          <edgelabel>firstQueuedUpdater</edgelabel>
+          <edgelabel>nextUpdater</edgelabel>
+        </childnode>
+        <childnode refid="6" relation="usage">
+          <edgelabel>lastTriggeredUpdater</edgelabel>
+        </childnode>
+      </node>
+      <node id="36">
+        <label>jam::CriticalSection</label>
+        <link refid="classjam_1_1CriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="37" relation="usage">
+          <edgelabel>mutex</edgelabel>
+        </childnode>
+      </node>
+      <node id="31">
+        <label>jam::DummyCriticalSection</label>
+        <link refid="classjam_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="35">
+        <label>jam::FileWatcher</label>
+        <link refid="classjam_1_1FileWatcher" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="4" relation="private-inheritance">
+        </childnode>
+        <childnode refid="7" relation="private-inheritance">
+        </childnode>
+        <childnode refid="36" relation="usage">
+          <edgelabel>pendingLock</edgelabel>
+        </childnode>
+        <childnode refid="38" relation="usage">
+          <edgelabel>pendingEvents</edgelabel>
+        </childnode>
+        <childnode refid="39" relation="usage">
+          <edgelabel>listeners</edgelabel>
+        </childnode>
+        <childnode refid="41" relation="usage">
+          <edgelabel>sources</edgelabel>
+        </childnode>
+      </node>
+      <node id="33">
+        <label>jam::FileWatcher::Listener</label>
+        <link refid="classjam_1_1FileWatcher_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="32">
+        <label>jam::FixedSizeFunction&lt; Function::pointerCapacity, void()&gt;</label>
+        <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="27">
+        <label>jam::FixedSizeFunction&lt; attachmentCallbackCapacity, void(const PropertyValue &amp;)&gt;</label>
+        <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="38">
+        <label>jam::HashMap&lt; jam::File, Event &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="30" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="29">
+        <label>jam::HashMap&lt; jam::Identifier, jam::HashMap&lt; jam::Identifier, int &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="30" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="16">
+        <label>jam::Identifier</label>
+        <link refid="classjam_1_1Identifier" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="16" relation="usage">
+          <edgelabel>null</edgelabel>
+        </childnode>
+        <childnode refid="17" relation="usage">
+          <edgelabel>entry</edgelabel>
+        </childnode>
+      </node>
+      <node id="39">
+        <label>jam::ListenerList&lt; jam::FileWatcher::Listener &gt;</label>
+        <link refid="classjam_1_1ListenerList" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="40" relation="usage">
+          <edgelabel>listeners</edgelabel>
+        </childnode>
       </node>
       <node id="2">
         <label>jam::Model</label>
+        <link refid="classjam_1_1Model" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="3" relation="private-inheritance">
+        </childnode>
+        <childnode refid="4" relation="private-inheritance">
+        </childnode>
+        <childnode refid="7" relation="private-inheritance">
+        </childnode>
+        <childnode refid="10" relation="usage">
+          <edgelabel>properties</edgelabel>
+        </childnode>
+        <childnode refid="12" relation="usage">
+          <edgelabel>parameters</edgelabel>
+        </childnode>
+      </node>
+      <node id="12">
+        <label>jam::Model::ModelParameters</label>
+        <link refid="classjam_1_1Model_1_1ModelParameters" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="13" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="41">
+        <label>jam::Owner&lt; Source &gt;</label>
+        <link refid="classjam_1_1Owner" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="42" relation="usage">
+          <edgelabel>entries</edgelabel>
+        </childnode>
+      </node>
+      <node id="13">
+        <label>jam::Parameters</label>
+        <link refid="classjam_1_1Parameters" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="14" relation="usage">
+          <edgelabel>slots</edgelabel>
+        </childnode>
+        <childnode refid="28" relation="usage">
+          <edgelabel>processorDirty</edgelabel>
+          <edgelabel>treeDirty</edgelabel>
+        </childnode>
+        <childnode refid="29" relation="usage">
+          <edgelabel>slotIndexMap</edgelabel>
+        </childnode>
+        <childnode refid="32" relation="usage">
+          <edgelabel>onDirty</edgelabel>
+        </childnode>
+      </node>
+      <node id="26">
+        <label>jam::Parameters::Attachment</label>
+        <link refid="classjam_1_1Parameters_1_1Attachment" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="4" relation="private-inheritance">
+        </childnode>
+        <childnode refid="13" relation="usage">
+          <edgelabel>parameters</edgelabel>
+        </childnode>
+        <childnode refid="27" relation="usage">
+          <edgelabel>onChange</edgelabel>
+        </childnode>
+      </node>
+      <node id="15">
+        <label>jam::Parameters::Slot</label>
+        <link refid="structjam_1_1Parameters_1_1Slot" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="16" relation="usage">
+          <edgelabel>group</edgelabel>
+          <edgelabel>id</edgelabel>
+        </childnode>
+        <childnode refid="20" relation="usage">
+          <edgelabel>rawValue</edgelabel>
+        </childnode>
+        <childnode refid="21" relation="usage">
+          <edgelabel>textRing</edgelabel>
+        </childnode>
+        <childnode refid="23" relation="usage">
+          <edgelabel>writeCursor</edgelabel>
+        </childnode>
+        <childnode refid="24" relation="usage">
+          <edgelabel>attachments</edgelabel>
+        </childnode>
+      </node>
+      <node id="10">
+        <label>jam::Properties</label>
+        <link refid="classjam_1_1Properties" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="11" relation="usage">
+          <edgelabel>object</edgelabel>
+        </childnode>
+      </node>
+      <node id="3">
+        <label>jam::Properties::Listener</label>
+        <link refid="classjam_1_1Properties_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="11">
+        <label>jam::SharedObject&lt; Data &gt;</label>
+        <link refid="classjam_1_1SharedObject" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="17">
+        <label>jam::String</label>
+        <link refid="classjam_1_1String" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="18" relation="usage">
+          <edgelabel>storage</edgelabel>
+        </childnode>
+      </node>
+      <node id="7">
+        <label>jam::Timer</label>
+        <link refid="classjam_1_1Timer" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="8" relation="usage">
+          <edgelabel>nextTimerKey</edgelabel>
+        </childnode>
+        <childnode refid="9" relation="usage">
+          <edgelabel>timerThreadInstancePointer</edgelabel>
+        </childnode>
+      </node>
+      <node id="14">
+        <label>std::array&lt; jam::Parameters::Slot, maxParameters &gt;</label>
+        <childnode refid="15" relation="usage">
+          <edgelabel>elements</edgelabel>
+        </childnode>
+      </node>
+      <node id="24">
+        <label>std::array&lt; std::atomic&lt; jam::Parameters::Attachment * &gt;, maxAttachmentsPerSlot &gt;</label>
+        <childnode refid="25" relation="usage">
+          <edgelabel>elements</edgelabel>
+        </childnode>
+      </node>
+      <node id="28">
+        <label>std::array&lt; std::atomic&lt; uint64_t &gt;, 2 &gt;</label>
+        <childnode refid="8" relation="usage">
+          <edgelabel>elements</edgelabel>
+        </childnode>
+      </node>
+      <node id="9">
+        <label>std::atomic&lt; TimerThread * &gt;</label>
+      </node>
+      <node id="5">
+        <label>std::atomic&lt; bool &gt;</label>
+      </node>
+      <node id="22">
+        <label>std::atomic&lt; char &gt;</label>
+      </node>
+      <node id="20">
+        <label>std::atomic&lt; int64_t &gt;</label>
+      </node>
+      <node id="6">
+        <label>std::atomic&lt; jam::AsyncUpdater * &gt;</label>
+        <childnode refid="4" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="25">
+        <label>std::atomic&lt; jam::Parameters::Attachment * &gt;</label>
+        <childnode refid="26" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="23">
+        <label>std::atomic&lt; uint32_t &gt;</label>
+      </node>
+      <node id="8">
+        <label>std::atomic&lt; uint64_t &gt;</label>
+      </node>
+      <node id="19">
+        <label>std::basic_string&lt; Char &gt;</label>
+      </node>
+      <node id="37">
+        <label>std::recursive_mutex</label>
+      </node>
+      <node id="18">
+        <label>std::string</label>
+        <childnode refid="19" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="21">
+        <label>std::unique_ptr&lt; std::atomic&lt; char &gt;[]&gt;</label>
+        <childnode refid="22" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
       </node>
     </collaborationgraph>
-    <location file="Source/LINGModel.h" line="14" column="1" bodyfile="Source/LINGModel.h" bodystart="17" bodyend="230"/>
+    <location file="LINGModel.h" line="38" column="1" bodyfile="LINGModel.h" bodystart="41" bodyend="282"/>
     <listofallmembers>
+      <member refid="classjam_1_1Model_1a54912f50023b68fee727dc7c660676ed" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>addBool</name></member>
+      <member refid="classjam_1_1Model_1a8685dc2a50fb2427698e63725ab9dc92" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>addFloat</name></member>
+      <member refid="classjam_1_1Model_1a2e9f2a86ddcec028c3d268fed524fd51" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>addInt</name></member>
+      <member refid="classjam_1_1Model_1a6d23ea44b3caf91a114e71f677c68965" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>addInt64</name></member>
+      <member refid="classjam_1_1Model_1ab624e84cb341990bb79eae9a63f2bfad" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>addText</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a0241d054f4c8f8f398960947940aa130" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>addToQueue</name></member>
+      <member refid="classjam_1_1Timer_1a69a69990e5ed3dc2fc64547e2c5c6413" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>allocateTimerKey</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1aaf5cc5205d6d58ad83e81898156d5468" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>AsyncUpdater</name></member>
+      <member refid="classjam_1_1Timer_1af43c9bee09996bed2cfa5f2eb9ac9115" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>callAfterDelay</name></member>
+      <member refid="classjam_1_1Timer_1a53632f8543fb0798f6353d5dbab2870b" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>Callback</name></member>
+      <member refid="classjam_1_1Timer_1acd6c656019ee7173cd05b810223787bd" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>callbackCapacity</name></member>
+      <member refid="classjam_1_1Timer_1ac9f36851e049af6a34c7ed1505bda4c2" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>callPendingTimersSynchronously</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1ad09b885298798bfac4a6d3ff9ece454d" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>cancelPendingUpdate</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1ac7e198792d03289d4c714dfb12495cd0" prot="private" virt="virtual"><scope>LINGModel</scope><name>childAdded</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1ac9f554b0fc03a0bfce47479e858c0edc" prot="private" virt="virtual"><scope>LINGModel</scope><name>childOrderChanged</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1afd96705b9e5a4f9dd9971cf16bfdef09" prot="private" virt="virtual"><scope>LINGModel</scope><name>childRemoved</name></member>
       <member refid="class_l_i_n_g_model_1a1c57527a53635e5f4efbcb6d27aa843e" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>coalesceMs</name></member>
+      <member refid="classjam_1_1Model_1a5233fbf58a6e7b5d8344fcce73d43284" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>copyState</name></member>
       <member refid="class_l_i_n_g_model_1a674f52534ba5188acf86da725adb3077" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>defaultCoalesceMs</name></member>
       <member refid="class_l_i_n_g_model_1a98c415ab589e5c16c6e98d1a8f0859a5" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>defaultTimeoutMs</name></member>
-      <member refid="class_l_i_n_g_model_1a69cf1f824a69271ac205f6432f0b8955" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>fileChanged</name></member>
-      <member refid="class_l_i_n_g_model_1aceb74cba206597c5015b0c4668d6f0ca" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getCacheDirectory</name></member>
-      <member refid="class_l_i_n_g_model_1ae9e5d157af4b294ba91354a1c7653346" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getCacheDirectory</name></member>
-      <member refid="class_l_i_n_g_model_1a093932d38b645f06088cf591168c24dd" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getConfigDirectory</name></member>
-      <member refid="class_l_i_n_g_model_1a31b1617ce28670a0cbbb8fb0b7cfd09b" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getDaemonName</name></member>
-      <member refid="class_l_i_n_g_model_1a373e082ce14e4d57cec117b1277e40bf" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getDefaultThreads</name></member>
-      <member refid="class_l_i_n_g_model_1a9a3b200c6d5d451699be37ee0dd77c24" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getLanguageDirectories</name></member>
-      <member refid="class_l_i_n_g_model_1a26f0181e1da07f6c694163ef153ed89d" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getLanguageLibrary</name></member>
-      <member refid="class_l_i_n_g_model_1acc3cb69e722d55dcb8a1bbb11057cbd1" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getManifestFile</name></member>
-      <member refid="class_l_i_n_g_model_1a819dc5c9cc95cd8c3a6c5eb2d09c8b32" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getOrCreateLanguageDirectories</name></member>
-      <member refid="class_l_i_n_g_model_1a19a632d94fb70e9282594696ea3c0494" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getOrCreateSwapFile</name></member>
-      <member refid="class_l_i_n_g_model_1ad77f7312523ecfc41d0df6bec29b63ae" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getPatchedDirectory</name></member>
-      <member refid="class_l_i_n_g_model_1ac6b62e629e4a835d953093003c6bc842" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getProjectDirectory</name></member>
-      <member refid="class_l_i_n_g_model_1a726b23f0b72da3da12d3f43a29f656c6" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getProjectName</name></member>
-      <member refid="class_l_i_n_g_model_1a5bcff53e4014ed726cd537a497919beb" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getSwapFile</name></member>
-      <member refid="class_l_i_n_g_model_1acf3a407f848523e375e1bb62fff76302" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>isWithinRoots</name></member>
+      <member refid="classjam_1_1Timer_1ae277787decf31ba4126c509ccb3f48ec" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>deleteInstance</name></member>
+      <member refid="class_l_i_n_g_model_1a79282b48fb912957cd70c2ad32eb3640" prot="private" virt="virtual"><scope>LINGModel</scope><name>fileChanged</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a53831f834f9bda8b4229c51efd8add27" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>firstQueuedUpdater</name></member>
+      <member refid="classjam_1_1Model_1a3a3d86644a73648cd79df3038a69aa7e" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>flush</name></member>
+      <member refid="class_l_i_n_g_model_1a34bae73d28d3750d923f907361a3dd42" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getBuildHash</name></member>
+      <member refid="class_l_i_n_g_model_1ad0f5e7290f2a345c0c0772995732b65c" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getCacheDirectory</name></member>
+      <member refid="class_l_i_n_g_model_1a8350b9ca49e20832694688d9ca1b822e" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getCacheDirectory</name></member>
+      <member refid="class_l_i_n_g_model_1a08502041cbed9bfe93dbbea32e10d17c" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getConfigDirectory</name></member>
+      <member refid="class_l_i_n_g_model_1aa1a022f93ba9d6509d1b4ff1358d8e02" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getDaemonName</name></member>
+      <member refid="class_l_i_n_g_model_1a4093bd2465a3c37aeb3e0dc419c31a5b" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getDefaultThreads</name></member>
+      <member refid="classjam_1_1Model_1a713f2517bc41fd9cbd6820b5183ce959" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getInt</name></member>
+      <member refid="classjam_1_1Model_1af4a53c9be1bd36d6244b01e4ed7b5fde" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getInt16</name></member>
+      <member refid="class_l_i_n_g_model_1a2b7273ba432d51bc957c13e7b9b2d4ed" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getLanguageDirectories</name></member>
+      <member refid="class_l_i_n_g_model_1a621cd6583a60d6da9dc0190e4fec2486" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getLanguageLibrary</name></member>
+      <member refid="class_l_i_n_g_model_1a018cb145de467065df8179f1f6af1bbc" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getManifestFile</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1af79fb92204414bdc83fd383209f19032" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>getNumQueuedUpdaters</name></member>
+      <member refid="class_l_i_n_g_model_1a712513cd362aaa423a691682035a5b70" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getOrCreateLanguageDirectories</name></member>
+      <member refid="class_l_i_n_g_model_1a801e5e7e08c49d3344de2cd857fc0e19" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getOrCreateSwapFile</name></member>
+      <member refid="classjam_1_1Timer_1a99cea315a9e1f080bf8f1e2fbaf3108d" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>getOrCreateTimerThread</name></member>
+      <member refid="classjam_1_1Model_1a7b1d7158dfc850360f2818288a8bf3b9" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getParameters</name></member>
+      <member refid="classjam_1_1Model_1af6649e420ab3f8267e6ad6be47cc199e" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getParameters</name></member>
+      <member refid="class_l_i_n_g_model_1a17b9cb0005f4c3bbdafe4f898c13fc13" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getProjectDirectory</name></member>
+      <member refid="class_l_i_n_g_model_1a4de8bb802ca34682e04d68d418226185" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getProjectName</name></member>
+      <member refid="classjam_1_1Model_1aaf1ab0654a96fa163bb2acac1aeb1019" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getProperties</name></member>
+      <member refid="classjam_1_1Model_1ab04fb1aef50d90efeac329ed4c03fe8b" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getProperties</name></member>
+      <member refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getSwapFile</name></member>
+      <member refid="classjam_1_1Timer_1a230d5c441104b0bc639276996651d060" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>getTimerInterval</name></member>
+      <member refid="classjam_1_1Timer_1ac02ea3962af413075f127888697875af" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>getTimerThreadInstance</name></member>
+      <member refid="classjam_1_1Timer_1a8e1f48414adbf3df8216baac89f6bd73" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>getTimerThreadWithoutCreating</name></member>
+      <member refid="classjam_1_1Model_1a229ab4beed6004e0288b2b1f9c1e76dc" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>getValue</name></member>
+      <member refid="classjam_1_1Model_1ae8eb9c3bb8cbacfae177d13d88e476e5" prot="private" virt="virtual"><scope>LINGModel</scope><name>handleAsyncUpdate</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a114562a31136cf62672fcbe1dc49d29c" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>handleNextUpdate</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a499099be7338729e4fc7773e45b95ad0" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>handleUpdateNowIfNeeded</name></member>
+      <member refid="classjam_1_1Timer_1a9ce593cad49f28f721dd1628f3ce8a10" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>isTimerRunning</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1abcfad9fdef1bbfcaa06d24a29845106c" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>isUpdatePending</name></member>
+      <member refid="class_l_i_n_g_model_1a04bfe6d89c8f7552485fc3bec8b01403" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>isWithinRoots</name></member>
+      <member refid="classjam_1_1Model_1a12731593d6f892cad9c08cf737672bff" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>lastFlushTimeMs</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a796f9788516b4d1549cfd8a5e8258534" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>lastTriggeredUpdater</name></member>
       <member refid="class_l_i_n_g_model_1a027340bbc7ee3868a010942469b1f1ec" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>LINGModel</name></member>
-      <member refid="class_l_i_n_g_model_1afdef5b210be00b4c407239da424c8b3d" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>setMessage</name></member>
-      <member refid="class_l_i_n_g_model_1a167994bf1e11534308dc0c92299af677" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>valueTreeChildAdded</name></member>
-      <member refid="class_l_i_n_g_model_1a3cd783d99a31ffc14afb62bdd6abe103" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>valueTreePropertyChanged</name></member>
-      <member refid="class_l_i_n_g_model_1a0f5c4a85d80ca163d85c7cc496fbab46" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>watcher</name></member>
-      <member refid="class_l_i_n_g_model_1aed5183a1e913ceaaf115ac1d666e89a0" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>~LINGModel</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1aeae65cb1de9e9b3805347bf5755aa40b" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>Listener</name></member>
+      <member refid="classjam_1_1Model_1a7768166f3bd87ef755983ed3f9f8997e" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>minFlushIntervalMs</name></member>
+      <member refid="classjam_1_1Model_1a05ef2ed5254c00b9cda09ca3ed4f0be4" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>Model</name></member>
+      <member refid="classjam_1_1Model_1adc7af4b0cc566b9f82509080c3480ab6" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>Model</name></member>
+      <member refid="classjam_1_1Timer_1a5571b8915aa07c39ecc6bc2d40265ce3" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>nextTimerKey</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1aba245d78ae9ca17da0d8871be1769efe" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>nextUpdater</name></member>
+      <member refid="classjam_1_1Model_1aeb66e0c6c293b76009c41aa290b9bc97" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>parameters</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1a6f2bf86177222c6fda681677b638ba9b" prot="private" virt="virtual"><scope>LINGModel</scope><name>parentChanged</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a036ae0ddc5e5e0cc43635e1abad3ee36" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>pending</name></member>
+      <member refid="classjam_1_1Model_1a39f62adc5c98b641b75d3e83aeb7acec" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>properties</name></member>
+      <member refid="class_l_i_n_g_model_1a86ac59c047419523034fe6c38f2050f6" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>propertiesListener</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1ad0a70758f39d08e7ff23d84899e95b28" prot="private" virt="virtual"><scope>LINGModel</scope><name>propertiesRedirected</name></member>
+      <member refid="classjam_1_1Model_1a54cf629626e76203b078e17631a8b2da" prot="private" virt="virtual"><scope>LINGModel</scope><name>propertyChanged</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a91903a03a981aa6187c34a054a2bb709" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>queued</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1afe5527aa33c0b80a3ae5f020b2b3c0b5" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>removeFromQueue</name></member>
+      <member refid="class_l_i_n_g_model_1a7cf7258f013fcbccc469d3d697f5afa0" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>setMessage</name></member>
+      <member refid="classjam_1_1Model_1a3a61ab7626b10a4d27043b486431434a" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>setProperties</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a253cbc5b04ea18a5666910d97a767366" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>setQueueOrder</name></member>
+      <member refid="classjam_1_1Model_1aadfce743a18abd5bbaeb17341235a8c0" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>setValue</name></member>
+      <member refid="classjam_1_1Model_1a7b151667f4b9883861582e45cbf45025" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>setValuesFrom</name></member>
+      <member refid="classjam_1_1Timer_1a93d75ca4a6014df331d34d7b752778e5" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>startTimer</name></member>
+      <member refid="classjam_1_1Timer_1a8511c427b64d0e49ed0bc75c8ec83e44" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>startTimerHz</name></member>
+      <member refid="classjam_1_1Timer_1a1ca7796ba4332bfaace4c5d9172ca324" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>stopTimer</name></member>
+      <member refid="classjam_1_1Model_1a181f5e4125a5923eba4788abc2febb86" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>storeValue</name></member>
+      <member refid="classjam_1_1Model_1a3948072db33a682c7849bde5cf1ca70a" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>storeValue</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a7ca4707785f5da23e53efa7194d80ce3" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>takeNextUpdater</name></member>
+      <member refid="classjam_1_1Timer_1a82cc29597224d24550474304d1023490" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>Timer</name></member>
+      <member refid="classjam_1_1Model_1a5de5c362c126a9f4d8d21c592b678bdb" prot="private" virt="virtual"><scope>LINGModel</scope><name>timerCallback</name></member>
+      <member refid="classjam_1_1Timer_1ae60d785e5093eabd83da3ea87a60b774" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>timerKey</name></member>
+      <member refid="classjam_1_1Timer_1ac12df152db266253ba15604894d4b28c" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>timerThreadInstancePointer</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a7a5a720be4cc17d34eb511d2c5da71e5" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>triggerAsyncUpdate</name></member>
+      <member refid="class_l_i_n_g_model_1a6d57b2fd0f06f0e9de14fa929bc8b104" prot="private" virt="non-virtual"><scope>LINGModel</scope><name>watcher</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1abc3c3e29803507f4510fddc459571184" prot="private" virt="virtual"><scope>LINGModel</scope><name>~AsyncUpdater</name></member>
+      <member refid="class_l_i_n_g_model_1afff28d2c8c5257adb25d3f40345e1fb8" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>~LINGModel</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1af6aaab20f87e4ff50dd1a68dbe06eedf" prot="private" virt="virtual" ambiguityscope="jam::"><scope>LINGModel</scope><name>~Listener</name></member>
+      <member refid="classjam_1_1FileWatcher_1_1Listener_1abcb90150719e2241775b5f88680a6550" prot="private" virt="virtual" ambiguityscope="jam::FileWatcher::Listener::"><scope>LINGModel</scope><name>~Listener</name></member>
+      <member refid="classjam_1_1Model_1a7b9b795e2d76fccc971e3112f2c05fbe" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>~Model</name></member>
+      <member refid="classjam_1_1Timer_1a94fa76dd6c32ed276ad55c996fd35d99" prot="private" virt="virtual"><scope>LINGModel</scope><name>~Timer</name></member>
     </listofallmembers>
   </compounddef>
 </doxygen>

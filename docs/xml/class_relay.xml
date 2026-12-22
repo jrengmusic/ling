@@ -3,124 +3,175 @@
   <compounddef id="class_relay" kind="class" language="C++" prot="public">
     <compoundname>Relay</compoundname>
     <basecompoundref refid="class_client" prot="public" virt="non-virtual">Client</basecompoundref>
-    <basecompoundref prot="private" virt="non-virtual">juce::ValueTree::Listener</basecompoundref>
     <includes refid="_relay_8h" local="no">Relay.h</includes>
     <sectiondef kind="private-attrib">
-      <memberdef kind="variable" id="class_relay_1a04cfc451ace289f134bf1c4de7103633" prot="private" static="no" mutable="no">
-        <type>juce::ValueTree</type>
-        <definition>juce::ValueTree Relay::messages</definition>
+      <memberdef kind="variable" id="class_relay_1a48bcb525fecdf01a4687b0cc7812e88d" prot="private" static="no" mutable="no">
+        <type><ref refid="classjam_1_1Properties" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref></type>
+        <definition>jam::Properties Relay::messages</definition>
         <argsstring></argsstring>
         <name>messages</name>
         <qualifiedname>Relay::messages</qualifiedname>
-        <initializer>{ model.state.getOrCreateChildWithName (jam::Format::toType (Id::messages), nullptr) }</initializer>
+        <initializer>{ model.getProperties().getOrCreateChildWithName (<ref refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Identifier::toType</ref> (Id::messages)) }</initializer>
         <briefdescription>
-<para>The messages tree of the model. It holds the standard input counters and the connection state. </para>
+<para>State of the LSP session, a child of the model. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="269" column="21" bodyfile="Source/Relay.h" bodystart="269" bodyend="269"/>
+        <location file="Relay.h" line="319" column="21" bodyfile="Relay.h" bodystart="319" bodyend="319"/>
+        <referencedby refid="class_relay_1a32660634c3c47b59b5a4ae5a60e20654" compoundref="_relay_8cpp" startline="226" endline="243">addRequest</referencedby>
+        <referencedby refid="class_relay_1a5cdde8ad2025b0988a65f498f532ffa2" compoundref="_relay_8cpp" startline="382" endline="386">exit</referencedby>
+        <referencedby refid="class_relay_1a9e2d2a1811a28f776f5e638431dc685b" compoundref="_relay_8cpp" startline="293" endline="299">getConnectionProperties</referencedby>
+        <referencedby refid="class_relay_1a4ba4add27e8bc4f925a5b70b3c28d4a0" compoundref="_relay_8cpp" startline="318" endline="339">getRequest</referencedby>
+        <referencedby refid="class_relay_1ac1f705eac1ffab6d0fdedca63c0975c0" compoundref="_relay_8cpp" startline="269" endline="286">initialize</referencedby>
+        <referencedby refid="class_relay_1a65af6d8315ed543d82eef8ad55e36956" compoundref="_relay_8cpp" startline="301" endline="304">isSessionActive</referencedby>
+        <referencedby refid="class_relay_1a9a70dcfd3b2456116dd23b37c70fa56b" compoundref="_relay_8cpp" startline="376" endline="380">shutdown</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_relay_1ac4f60bbabbc38f154aab94be7c70e996" prot="private" static="no" mutable="no">
-        <type>jam::SharedInstance&lt; map::Operations &gt;</type>
+        <type><ref refid="classjam_1_1SharedInstance" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::SharedInstance</ref>&lt; <ref refid="structmap_1_1_operations" kindref="compound">map::Operations</ref> &gt;</type>
         <definition>jam::SharedInstance&lt;map::Operations&gt; Relay::operations</definition>
         <argsstring></argsstring>
         <name>operations</name>
         <qualifiedname>Relay::operations</qualifiedname>
         <initializer>{ std::in_place }</initializer>
         <briefdescription>
-<para>The operations table. Each method name maps to the command name of its request row. </para>
+<para>Maps each LSP method to the word of its operation. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="272" column="25" bodyfile="Source/Relay.h" bodystart="272" bodyend="272"/>
+        <location file="Relay.h" line="322" column="25" bodyfile="Relay.h" bodystart="322" bodyend="322"/>
+        <referencedby refid="class_relay_1a328730a21c01b8b7b6d74e5775fa8713" compoundref="_relay_8cpp" startline="196" endline="224">setMessage</referencedby>
       </memberdef>
-      <memberdef kind="variable" id="class_relay_1aebca8557b78b99276a29b19eab34a844" prot="private" static="no" mutable="no">
-        <type>jam::Function::Map&lt; juce::Identifier, jam::Function::pointerCapacity, void(const jam::JsonDocument &amp;, const jam::Document::Element &amp;, const jam::Document::Token &amp;)&gt;</type>
-        <definition>jam::Function::Map&lt;juce::Identifier, jam::Function::pointerCapacity, void (const jam::JsonDocument&amp;, const jam::Document::Element&amp;, const jam::Document::Token&amp;)&gt; Relay::requestMethods</definition>
+      <memberdef kind="variable" id="class_relay_1a4ad5f0c562ab8c5725fb21cbf37f3b52" prot="private" static="no" mutable="no">
+        <type><ref refid="structjam_1_1Function_1_1Map" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Function::Map</ref>&lt; <ref refid="classjam_1_1Identifier" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Identifier</ref>, <ref refid="structjam_1_1Function_1ae0c82daeeeb7f4c4eaf062d55601f5cd" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Function::pointerCapacity</ref>, void(const <ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref> &amp;, const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;, const <ref refid="structjam_1_1Document_1_1Token" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Token</ref> &amp;)&gt;</type>
+        <definition>jam::Function::Map&lt;jam::Identifier, jam::Function::pointerCapacity, void (const jam::JsonDocument&amp;, const jam::Document::Element&amp;, const jam::Document::Token&amp;)&gt; Relay::requestMethods</definition>
         <argsstring></argsstring>
         <name>requestMethods</name>
         <qualifiedname>Relay::requestMethods</qualifiedname>
         <briefdescription>
-<para>The lifecycle handlers, keyed by method name. Each handler takes the document, the root, and the id token. </para>
+<para>Lifecycle requests that the relay answers itself, by method name. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="275" column="24" bodyfile="Source/Relay.h" bodystart="275" bodyend="-1"/>
+        <location file="Relay.h" line="325" column="24" bodyfile="Relay.h" bodystart="325" bodyend="-1"/>
+        <referencedby refid="class_relay_1a328730a21c01b8b7b6d74e5775fa8713" compoundref="_relay_8cpp" startline="196" endline="224">setMessage</referencedby>
       </memberdef>
-      <memberdef kind="variable" id="class_relay_1afc5d50ddbe2104a9336f9c62bbd1da2d" prot="private" static="no" mutable="no">
-        <type>jam::Function::Map&lt; juce::Identifier, jam::Function::pointerCapacity, void(const jam::JsonDocument &amp;, const jam::Document::Element &amp;)&gt;</type>
-        <definition>jam::Function::Map&lt;juce::Identifier, jam::Function::pointerCapacity, void (const jam::JsonDocument&amp;, const jam::Document::Element&amp;)&gt; Relay::notificationMethods</definition>
+      <memberdef kind="variable" id="class_relay_1a6be1434ca747ebca2b0d2b70c1f9ad8f" prot="private" static="no" mutable="no">
+        <type><ref refid="structjam_1_1Function_1_1Map" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Function::Map</ref>&lt; <ref refid="classjam_1_1Identifier" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Identifier</ref>, <ref refid="structjam_1_1Function_1ae0c82daeeeb7f4c4eaf062d55601f5cd" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Function::pointerCapacity</ref>, void(const <ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref> &amp;, const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;)&gt;</type>
+        <definition>jam::Function::Map&lt;jam::Identifier, jam::Function::pointerCapacity, void (const jam::JsonDocument&amp;, const jam::Document::Element&amp;)&gt; Relay::notificationMethods</definition>
         <argsstring></argsstring>
         <name>notificationMethods</name>
         <qualifiedname>Relay::notificationMethods</qualifiedname>
         <briefdescription>
-<para>The notification handlers, keyed by method name. Each handler takes the document and the root. </para>
+<para>Notifications that the relay acts on, by method name. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="278" column="24" bodyfile="Source/Relay.h" bodystart="278" bodyend="-1"/>
+        <location file="Relay.h" line="328" column="24" bodyfile="Relay.h" bodystart="328" bodyend="-1"/>
+        <referencedby refid="class_relay_1a328730a21c01b8b7b6d74e5775fa8713" compoundref="_relay_8cpp" startline="196" endline="224">setMessage</referencedby>
       </memberdef>
-      <memberdef kind="variable" id="class_relay_1a0aa1dbea8b02a0ae670d9d18abbb229a" prot="private" static="no" mutable="no">
-        <type>jam::Model::ParameterAttachment</type>
-        <definition>jam::Model::ParameterAttachment Relay::numMessagesAttachment</definition>
+      <memberdef kind="variable" id="class_relay_1a9b3deaa63ca981a6b20607397fe20751" prot="private" static="no" mutable="no">
+        <type>std::unique_ptr&lt; <ref refid="classjam_1_1Parameters_1_1Attachment" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Parameters::Attachment</ref> &gt;</type>
+        <definition>std::unique_ptr&lt;jam::Parameters::Attachment&gt; Relay::numMessages</definition>
         <argsstring></argsstring>
-        <name>numMessagesAttachment</name>
-        <qualifiedname>Relay::numMessagesAttachment</qualifiedname>
-        <initializer>{ model.createAndAddParameter&lt;jam::Parameter&lt;int&gt;&gt; (messages, Id::numMessages, 0), [this] (const juce::var&amp;) { model.flush(); } }</initializer>
+        <name>numMessages</name>
+        <qualifiedname>Relay::numMessages</qualifiedname>
         <briefdescription>
-<para>Attaches the numMessages property of the messages tree to a parameter with initial value zero. The callback calls model.flush(). </para>
+<para>Moves the work from the reader thread to the message thread. </para>
         </briefdescription>
         <detaileddescription>
+<para>Each read adds one to the parameter, and the callback parses the bytes. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="281" column="37" bodyfile="Source/Relay.h" bodystart="281" bodyend="281"/>
+        <location file="Relay.h" line="333" column="21" bodyfile="Relay.h" bodystart="333" bodyend="-1"/>
+        <referencedby refid="class_relay_1a02b6d89d7bc3497c897311f89247c310" compoundref="_relay_8cpp" startline="76" endline="129">Relay</referencedby>
       </memberdef>
-      <memberdef kind="variable" id="class_relay_1a24eac374e2511118858447e8b0d45b46" prot="private" static="no" mutable="no">
-        <type>jam::Model::ParameterAttachment</type>
-        <definition>jam::Model::ParameterAttachment Relay::isOpenAttachment</definition>
+      <memberdef kind="variable" id="class_relay_1a18087be2ed5951973c30160b5aa89c6f" prot="private" static="no" mutable="no">
+        <type>std::unique_ptr&lt; <ref refid="classjam_1_1Parameters_1_1Attachment" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Parameters::Attachment</ref> &gt;</type>
+        <definition>std::unique_ptr&lt;jam::Parameters::Attachment&gt; Relay::isOpen</definition>
         <argsstring></argsstring>
-        <name>isOpenAttachment</name>
-        <qualifiedname>Relay::isOpenAttachment</qualifiedname>
-        <initializer>{ model.createAndAddParameter&lt;jam::Parameter&lt;int&gt;&gt; (messages, Id::isOpen, 1), [this] (const juce::var&amp;) { model.flush(); } }</initializer>
+        <name>isOpen</name>
+        <qualifiedname>Relay::isOpen</qualifiedname>
         <briefdescription>
-<para>Attaches the isOpen property of the messages tree to a parameter with initial value one. The callback calls model.flush(). </para>
+<para>Quits on the message thread when the reader thread reports the end of stdin. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="284" column="37" bodyfile="Source/Relay.h" bodystart="284" bodyend="284"/>
+        <location file="Relay.h" line="335" column="21" bodyfile="Relay.h" bodystart="335" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="class_relay_1ab808c8c5f8d80962aefbefb32008f14d" prot="private" static="no" mutable="no">
+        <type><ref refid="namespacejam_1ac668c8f0483f7d4878364902a4fc2c06" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashSet</ref>&lt; <ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref> &gt;</type>
+        <definition>jam::HashSet&lt;jam::String&gt; Relay::pendingRequests</definition>
+        <argsstring></argsstring>
+        <name>pendingRequests</name>
+        <qualifiedname>Relay::pendingRequests</qualifiedname>
+        <briefdescription>
+<para>Ids of the requests that the daemon has not answered. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Relay.h" line="337" column="18" bodyfile="Relay.h" bodystart="337" bodyend="-1"/>
+        <referencedby refid="class_relay_1a65abfdf025900ef455143227fcf37850" compoundref="_relay_8cpp" startline="142" endline="153">connectionLost</referencedby>
+        <referencedby refid="class_relay_1adec3ce8c542dd6c0d0f3a8d1a3627d71" compoundref="_relay_8cpp" startline="163" endline="186">messageReceived</referencedby>
+        <referencedby refid="class_relay_1a889a593f63f08abdfb0cd9980727ab43" compoundref="_relay_8cpp" startline="155" endline="161">sendRequest</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_relay_1a21757145f215f6bdf8d1718ebc5efc03" prot="private" static="no" mutable="no">
-        <type>jam::StdioServer</type>
+        <type><ref refid="classjam_1_1StdioServer" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::StdioServer</ref></type>
         <definition>jam::StdioServer Relay::stdio</definition>
         <argsstring></argsstring>
         <name>stdio</name>
         <qualifiedname>Relay::stdio</qualifiedname>
         <briefdescription>
-<para>The standard input and the standard output of the process. </para>
+<para>Stdin and stdout of the process. </para>
         </briefdescription>
         <detaileddescription>
+<para>It is the last member, so its reader thread stops before the members that it uses. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="287" column="22" bodyfile="Source/Relay.h" bodystart="287" bodyend="-1"/>
+        <location file="Relay.h" line="340" column="22" bodyfile="Relay.h" bodystart="340" bodyend="-1"/>
+        <referencedby refid="class_relay_1adec3ce8c542dd6c0d0f3a8d1a3627d71" compoundref="_relay_8cpp" startline="163" endline="186">messageReceived</referencedby>
+        <referencedby refid="class_relay_1a3d4d845465bfe39f1da97ef34d8139bb" compoundref="_relay_8h" startline="149" endline="163">sendResponse</referencedby>
+        <referencedby refid="class_relay_1a286bd95d7a74b752fc757aa36e48ef56" compoundref="_relay_8cpp" startline="133" endline="140">start</referencedby>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-static-attrib">
+      <memberdef kind="variable" id="class_relay_1a704246e35e7cd159ddd0eb278b50d573" prot="private" static="yes" constexpr="yes" mutable="no">
+        <type>int</type>
+        <definition>int Relay::bufferSize</definition>
+        <argsstring></argsstring>
+        <name>bufferSize</name>
+        <qualifiedname>Relay::bufferSize</qualifiedname>
+        <initializer>{ 1 &lt;&lt; 20 }</initializer>
+        <briefdescription>
+<para>Size of the stdin buffer. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>A message that does not fit cannot be read, so the relay sends an error and quits. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Relay.h" line="331" column="26" bodyfile="Relay.h" bodystart="331" bodyend="331"/>
+        <referencedby refid="class_relay_1a286bd95d7a74b752fc757aa36e48ef56" compoundref="_relay_8cpp" startline="133" endline="140">start</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
-      <memberdef kind="function" id="class_relay_1a6778c5dc0c918c03071c42170c392384" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_relay_1a02b6d89d7bc3497c897311f89247c310" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type></type>
         <definition>Relay::Relay</definition>
-        <argsstring>(LINGModel &amp;newModel, const juce::File &amp;newManifestFile, const juce::String &amp;newToolchainArgument)</argsstring>
+        <argsstring>(LINGModel &amp;newModel, const jam::File &amp;newManifestFile, std::string_view newToolchainArgument)</argsstring>
         <name>Relay</name>
         <qualifiedname>Relay::Relay</qualifiedname>
         <param>
@@ -128,24 +179,24 @@
           <declname>newModel</declname>
         </param>
         <param>
-          <type>const juce::File &amp;</type>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
           <declname>newManifestFile</declname>
         </param>
         <param>
-          <type>const juce::String &amp;</type>
+          <type>std::string_view</type>
           <declname>newToolchainArgument</declname>
         </param>
         <briefdescription>
-<para>Creates the relay for a manifest, and sets the standard input callback. </para>
+<para>Creates the relay and connects each protocol method to its function. </para>
         </briefdescription>
         <detaileddescription>
-<para>The callback adds one to numMessages when the read result is zero or more. It sets isOpen to 0 when the read result is negative, which marks the end of input. The constructor also registers the request and notification lifecycle handlers, and listens to <computeroutput>newModel.state</computeroutput>.</para>
+<para>The session state (initialized, shut down, position encoding) is in the <computeroutput>Id::messages</computeroutput> child of the model.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>newModel</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The model passed to the <ref refid="class_client" kindref="compound">Client</ref> base and used for stdio parameters. </para>
+<para>Model of the run. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -153,7 +204,7 @@
 <parametername>newManifestFile</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The manifest that the <ref refid="class_client" kindref="compound">Client</ref> base receives. </para>
+<para><ref refid="class_manifest" kindref="compound">Manifest</ref> of the project. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -161,7 +212,7 @@
 <parametername>newToolchainArgument</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The toolchain argument that the <ref refid="class_client" kindref="compound">Client</ref> base receives. </para>
+<para>Toolchain argument. Empty when the command line gives none. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -169,7 +220,13 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="33" column="5"/>
+        <location file="Relay.h" line="45" column="5" bodyfile="Relay.cpp" bodystart="76" bodyend="129"/>
+        <references refid="classjam_1_1Model_1a2e9f2a86ddcec028c3d268fed524fd51">jam::Model::addInt</references>
+        <references refid="class_client_1a0278711a667a0a1e1f1aa3f043f3e052" compoundref="_client_8cpp" startline="20" endline="35">Client::Client</references>
+        <references refid="classjam_1_1Model_1a7b1d7158dfc850360f2818288a8bf3b9">jam::Model::getParameters</references>
+        <references refid="class_client_1a156ea116c333d0160312d53971a2a709" compoundref="_client_8h" startline="208">Client::model</references>
+        <references refid="class_relay_1a9b3deaa63ca981a6b20607397fe20751" compoundref="_relay_8h" startline="333">numMessages</references>
+        <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
       </memberdef>
       <memberdef kind="function" id="class_relay_1a6936f44036208c340eb9fd59d1d34b3d" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type></type>
@@ -178,13 +235,21 @@
         <name>~Relay</name>
         <qualifiedname>Relay::~Relay</qualifiedname>
         <briefdescription>
-<para>Removes the relay from the listeners of model.state, and disconnects. </para>
+<para>The members close the streams, and the base class removes the listeners. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="36" column="5"/>
+        <location file="Relay.h" line="48" column="5"/>
+        <references refid="class_relay_1a32660634c3c47b59b5a4ae5a60e20654" compoundref="_relay_8cpp" startline="226" endline="243">addRequest</references>
+        <references refid="class_relay_1a65abfdf025900ef455143227fcf37850" compoundref="_relay_8cpp" startline="142" endline="153">connectionLost</references>
+        <references refid="class_relay_1adec3ce8c542dd6c0d0f3a8d1a3627d71" compoundref="_relay_8cpp" startline="163" endline="186">messageReceived</references>
+        <references refid="class_relay_1a1fa004e9ea280e8de5f2a71c90ee46da" compoundref="_relay_8cpp" startline="188" endline="194">onNoPort</references>
+        <references refid="class_relay_1abed64aaa5f7c7c6aff6fb2ea932657f3" compoundref="_relay_8cpp" startline="245" endline="248">sendEmptyResult</references>
+        <references refid="class_relay_1a889a593f63f08abdfb0cd9980727ab43" compoundref="_relay_8cpp" startline="155" endline="161">sendRequest</references>
+        <references refid="class_relay_1a328730a21c01b8b7b6d74e5775fa8713" compoundref="_relay_8cpp" startline="196" endline="224">setMessage</references>
+        <references refid="class_relay_1a286bd95d7a74b752fc757aa36e48ef56" compoundref="_relay_8cpp" startline="133" endline="140">start</references>
       </memberdef>
       <memberdef kind="function" id="class_relay_1a286bd95d7a74b752fc757aa36e48ef56" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -193,52 +258,72 @@
         <name>start</name>
         <qualifiedname>Relay::start</qualifiedname>
         <briefdescription>
-<para>Starts the client, and opens the standard input stream. </para>
+<para>Starts the client, then reads stdin. </para>
         </briefdescription>
         <detaileddescription>
-<para>The open call must succeed (jassert). </para>
+<para>Call it one time, after the construction. A request that arrives before the daemon connects waits in <computeroutput><ref refid="class_client_1a933a79a702fbd729a957e5f3bb05c4bd" kindref="member">requests</ref></computeroutput>. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="43" column="10"/>
+        <location file="Relay.h" line="55" column="10" bodyfile="Relay.cpp" bodystart="133" bodyend="140"/>
+        <references refid="class_relay_1a704246e35e7cd159ddd0eb278b50d573" compoundref="_relay_8h" startline="331" endline="331">bufferSize</references>
+        <references refid="classjam_1_1StdioServer_1a2803fc3f572d27ba9f24ed88a9f3e222">jam::StdioServer::open</references>
+        <references refid="class_client_1a742373e08a80d993d2651b6fff76f5b9" compoundref="_client_8cpp" startline="44" endline="59">Client::start</references>
+        <references refid="class_relay_1a21757145f215f6bdf8d1718ebc5efc03" compoundref="_relay_8h" startline="340">stdio</references>
+        <referencedby refid="class_relay_1a6936f44036208c340eb9fd59d1d34b3d">~Relay</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-func">
-      <memberdef kind="function" id="class_relay_1a65abfdf025900ef455143227fcf37850" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_relay_1a65abfdf025900ef455143227fcf37850" prot="private" static="no" const="no" explicit="no" inline="no" virt="virtual">
         <type>void</type>
         <definition>void Relay::connectionLost</definition>
         <argsstring>() override</argsstring>
         <name>connectionLost</name>
         <qualifiedname>Relay::connectionLost</qualifiedname>
+        <reimplements refid="class_client_1af9ec2edf06d69e92a25c53ce4260fa27">connectionLost</reimplements>
         <briefdescription>
-<para>Prepends active position encoding if initialized and reconnects to the daemon without closing the LSP stdio pipe. </para>
+<para>Keeps the session of the editor when the daemon stops. </para>
         </briefdescription>
         <detaileddescription>
+<para>Each request without a reply gets a <computeroutput>RequestFailed</computeroutput> error, because the new daemon does not know it and the editor waits for it. When the session is active, a new <computeroutput><ref refid="namespace_id_1ae1e964cdb26640331913af589b9c1e97" kindref="member">Id::connection</ref></computeroutput> row goes to the front of <computeroutput><ref refid="class_client_1a933a79a702fbd729a957e5f3bb05c4bd" kindref="member">requests</ref></computeroutput>, so that the new daemon knows the position encoding before it reads a position. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="49" column="10"/>
+        <location file="Relay.h" line="65" column="10" bodyfile="Relay.cpp" bodystart="142" bodyend="153"/>
+        <references refid="classjam_1_1Properties_1aa318a9fc89570499f8128f09ffd1ae72">jam::Properties::addChild</references>
+        <references refid="structtext_1_1_diagnostics_1a88ef151e729b90b683e17b37f0ca0083" compoundref="_text_8h" startline="42" endline="42">text::Diagnostics::failDaemonLost</references>
+        <references refid="class_relay_1a9e2d2a1811a28f776f5e638431dc685b" compoundref="_relay_8cpp" startline="293" endline="299">getConnectionProperties</references>
+        <references refid="class_relay_1a65af6d8315ed543d82eef8ad55e36956" compoundref="_relay_8cpp" startline="301" endline="304">isSessionActive</references>
+        <references refid="class_relay_1ab808c8c5f8d80962aefbefb32008f14d" compoundref="_relay_8h" startline="337">pendingRequests</references>
+        <references refid="class_client_1aa3759179dee94d73b3ae2dd78e0adcdf" compoundref="_client_8cpp" startline="113" endline="117">Client::reconnect</references>
+        <references refid="structlsp_1_1_error_codes_1ad38d0ed190ec7a81e5da42aaadb9fe84" compoundref="_lsp_8h" startline="281" endline="281">lsp::ErrorCodes::RequestFailed</references>
+        <references refid="class_client_1a933a79a702fbd729a957e5f3bb05c4bd" compoundref="_client_8h" startline="222" endline="222">Client::requests</references>
+        <references refid="class_relay_1aec637b9afcd10b957e4237a6c095ce6d" compoundref="_relay_8cpp" startline="250" endline="253">sendError</references>
+        <referencedby refid="class_relay_1a6936f44036208c340eb9fd59d1d34b3d">~Relay</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_relay_1a2e55863264311af7604f52c7525a4e1c" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_relay_1adec3ce8c542dd6c0d0f3a8d1a3627d71" prot="private" static="no" const="no" explicit="no" inline="no" virt="virtual">
         <type>void</type>
         <definition>void Relay::messageReceived</definition>
-        <argsstring>(const juce::MemoryBlock &amp;reply) override</argsstring>
+        <argsstring>(const jam::MemoryBlock &amp;reply) override</argsstring>
         <name>messageReceived</name>
         <qualifiedname>Relay::messageReceived</qualifiedname>
+        <reimplements refid="classjam_1_1InterprocessConnection_1ae8bd98116d8970f4568dea6bc0a1d2b9">messageReceived</reimplements>
         <param>
-          <type>const juce::MemoryBlock &amp;</type>
+          <type>const <ref refid="classjam_1_1MemoryBlock" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::MemoryBlock</ref> &amp;</type>
           <declname>reply</declname>
         </param>
         <briefdescription>
-<para>Writes a daemon reply to the standard output as one frame. </para>
+<para>Writes a daemon message to stdout as one LSP frame. </para>
         </briefdescription>
         <detaileddescription>
+<para>The message goes out as the daemon wrote it, notifications such as <computeroutput>$/progress</computeroutput> included. A message with a result or an error goes out only while its request is open, because an editor must get exactly one reply.</para>
+<para><computeroutput><ref refid="structlsp_1_1_method_1a2f81fa7fe2e0fa281f4275b13f15b149" kindref="member">lsp::Method::noPort</ref></computeroutput> stays in the process, because it is not an LSP method. Each open request then gets a null result, because its reply cannot come any more.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>reply</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The reply bytes. They form the body of the frame. </para>
+<para>JSON-RPC message of the daemon. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -246,41 +331,44 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="56" column="10"/>
+        <location file="Relay.h" line="78" column="10" bodyfile="Relay.cpp" bodystart="163" bodyend="186"/>
+        <references refid="structlsp_1_1_member_1a86a3bddd064a1d2541fc6b07256eb505" compoundref="_lsp_8h" startline="95" endline="95">lsp::Member::error</references>
+        <references refid="classjam_1_1MemoryBlock_1a43187f225bbed1b0ee9577bf1cc7409e">jam::MemoryBlock::getData</references>
+        <references refid="classjam_1_1MemoryBlock_1a233c48bacfa78d3faf8c221ec7d0c828">jam::MemoryBlock::getSize</references>
+        <references refid="structlsp_1_1_member_1a7d93bc5b332cdf72fc94c5c7272b7cca" compoundref="_lsp_8h" startline="94" endline="94">lsp::Member::id</references>
+        <references refid="structlsp_1_1_member_1a8413533706e5a2170bfed01445d08bca" compoundref="_lsp_8h" startline="90" endline="90">lsp::Member::method</references>
+        <references refid="structlsp_1_1_method_1a2f81fa7fe2e0fa281f4275b13f15b149" compoundref="_lsp_8h" startline="59" endline="59">lsp::Method::noPort</references>
+        <references refid="class_relay_1ab808c8c5f8d80962aefbefb32008f14d" compoundref="_relay_8h" startline="337">pendingRequests</references>
+        <references refid="structjam_1_1JsonDocument_1a90799dd13771233d118011eb2f2fdf85">jam::JsonDocument::read</references>
+        <references refid="structlsp_1_1_member_1ae9bfa39d11b9fef5e326242f2fef977e" compoundref="_lsp_8h" startline="89" endline="89">lsp::Member::result</references>
+        <references refid="class_relay_1abed64aaa5f7c7c6aff6fb2ea932657f3" compoundref="_relay_8cpp" startline="245" endline="248">sendEmptyResult</references>
+        <references refid="class_client_1ad054cdf5ac65b2e2c7e54e463940266f" compoundref="_client_8cpp" startline="146" endline="161">Client::setMessage</references>
+        <references refid="class_relay_1a21757145f215f6bdf8d1718ebc5efc03" compoundref="_relay_8h" startline="340">stdio</references>
+        <references refid="structjam_1_1StdioProtocol_1abb273883b323943f80508bb10b7822af">jam::StdioProtocol::writeMessage</references>
+        <referencedby refid="class_relay_1a6936f44036208c340eb9fd59d1d34b3d">~Relay</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_relay_1aa7f75ddde371504ecf3b0dfd40f5ed5c" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_relay_1a1fa004e9ea280e8de5f2a71c90ee46da" prot="private" static="no" const="no" explicit="no" inline="no" virt="virtual">
         <type>void</type>
-        <definition>void Relay::valueTreeChildAdded</definition>
-        <argsstring>(juce::ValueTree &amp;parentTree, juce::ValueTree &amp;childWhichHasBeenAdded) override</argsstring>
-        <name>valueTreeChildAdded</name>
-        <qualifiedname>Relay::valueTreeChildAdded</qualifiedname>
+        <definition>void Relay::onNoPort</definition>
+        <argsstring>(const jam::Properties &amp;row) override</argsstring>
+        <name>onNoPort</name>
+        <qualifiedname>Relay::onNoPort</qualifiedname>
+        <reimplements refid="class_client_1a14b7f6710f311ad91049264da39d1c82">onNoPort</reimplements>
         <param>
-          <type>juce::ValueTree &amp;</type>
-          <declname>parentTree</declname>
-        </param>
-        <param>
-          <type>juce::ValueTree &amp;</type>
-          <declname>childWhichHasBeenAdded</declname>
+          <type>const <ref refid="classjam_1_1Properties" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;</type>
+          <declname>row</declname>
         </param>
         <briefdescription>
-<para>Sends a child added to requests when connected, or replies with a null result when the manifest has no daemon port. </para>
+<para>Answers a waiting row with a null result when no daemon serves the manifest, then removes the row. </para>
         </briefdescription>
         <detaileddescription>
-<para>A child added to any other tree does nothing.</para>
+<para>A project with no source files has no answer. An error would show a message in the editor for each request. A row without an id gets no reply, and is only removed.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
-<parametername>parentTree</parametername>
+<parametername>row</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The tree that gained the child. </para>
-</parameterdescription>
-</parameteritem>
-<parameteritem>
-<parameternamelist>
-<parametername>childWhichHasBeenAdded</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>The added child. </para>
+<para>Row that waits in <computeroutput><ref refid="class_client_1a933a79a702fbd729a957e5f3bb05c4bd" kindref="member">requests</ref></computeroutput>. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -288,41 +376,40 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="66" column="10"/>
+        <location file="Relay.h" line="88" column="10" bodyfile="Relay.cpp" bodystart="188" bodyend="194"/>
+        <references refid="classjam_1_1Properties_1ac64d3d821ee2f156309487b44e5020f7">jam::Properties::getProperty</references>
+        <references refid="classjam_1_1Properties_1a920518c5f58177700936f66941097e0f">jam::Properties::hasProperty</references>
+        <references refid="classjam_1_1Properties_1a550442a68dc8ce71e86f51e69e64df41">jam::Properties::hasType</references>
+        <references refid="classjam_1_1Properties_1a46faee2b2acfac83ba7ffdea9fcba414">jam::Properties::removeChild</references>
+        <references refid="namespace_id_1a073a8d017d6039f04ec4eb9fb639c1b1" compoundref="_generated_8cpp" startline="105" endline="105">Id::request</references>
+        <references refid="class_client_1a933a79a702fbd729a957e5f3bb05c4bd" compoundref="_client_8h" startline="222" endline="222">Client::requests</references>
+        <references refid="class_relay_1abed64aaa5f7c7c6aff6fb2ea932657f3" compoundref="_relay_8cpp" startline="245" endline="248">sendEmptyResult</references>
+        <references refid="namespacejam_1_1PropertyConvert_1a12114cddf02ac961ec61511249b5b155">jam::PropertyConvert::toString</references>
+        <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
+        <referencedby refid="class_relay_1a6936f44036208c340eb9fd59d1d34b3d">~Relay</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_relay_1aab902eb5ced9b7066ad912d391ff8b4c" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_relay_1a889a593f63f08abdfb0cd9980727ab43" prot="private" static="no" const="no" explicit="no" inline="no" virt="virtual">
         <type>void</type>
-        <definition>void Relay::valueTreePropertyChanged</definition>
-        <argsstring>(juce::ValueTree &amp;tree, const juce::Identifier &amp;property) override</argsstring>
-        <name>valueTreePropertyChanged</name>
-        <qualifiedname>Relay::valueTreePropertyChanged</qualifiedname>
+        <definition>void Relay::sendRequest</definition>
+        <argsstring>(const jam::Properties &amp;row) override</argsstring>
+        <name>sendRequest</name>
+        <qualifiedname>Relay::sendRequest</qualifiedname>
+        <reimplements refid="class_client_1aa69fe3e5f6336ed0ecbd87419114f323">sendRequest</reimplements>
         <param>
-          <type>juce::ValueTree &amp;</type>
-          <declname>tree</declname>
-        </param>
-        <param>
-          <type>const juce::Identifier &amp;</type>
-          <declname>property</declname>
+          <type>const <ref refid="classjam_1_1Properties" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;</type>
+          <declname>row</declname>
         </param>
         <briefdescription>
-<para>Applies complete standard-input frames on numMessages, exits on close, and drains requests when no daemon port exists. </para>
+<para>Records the id of a request, then sends the row. </para>
         </briefdescription>
         <detaileddescription>
-<para>Each frame body is parsed with jam::JsonDocument::read. The parse must succeed (jassert). When Id::port of state equals <ref refid="class_server_1ac65d04b24db4f4357641cc5e16bb2c3b" kindref="member">Server::noPort</ref>, all queued requests receive a null result via sendEmptyResult(). The listener is on model.state, and it also receives the changes of state, a descendant of model.state.</para>
+<para><computeroutput><ref refid="class_relay_1a65abfdf025900ef455143227fcf37850" kindref="member">connectionLost()</ref></computeroutput> answers the recorded ids. A row without an id needs no answer.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
-<parametername>tree</parametername>
+<parametername>row</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The tree that changed (messages or state). </para>
-</parameterdescription>
-</parameteritem>
-<parameteritem>
-<parameternamelist>
-<parametername>property</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>The property that changed (Id::numMessages, Id::isOpen, or Id::port). </para>
+<para>Row to send. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -330,7 +417,16 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="78" column="10"/>
+        <location file="Relay.h" line="97" column="10" bodyfile="Relay.cpp" bodystart="155" bodyend="161"/>
+        <references refid="classjam_1_1Properties_1ac64d3d821ee2f156309487b44e5020f7">jam::Properties::getProperty</references>
+        <references refid="classjam_1_1Properties_1a920518c5f58177700936f66941097e0f">jam::Properties::hasProperty</references>
+        <references refid="classjam_1_1Properties_1a550442a68dc8ce71e86f51e69e64df41">jam::Properties::hasType</references>
+        <references refid="class_relay_1ab808c8c5f8d80962aefbefb32008f14d" compoundref="_relay_8h" startline="337">pendingRequests</references>
+        <references refid="namespace_id_1a073a8d017d6039f04ec4eb9fb639c1b1" compoundref="_generated_8cpp" startline="105" endline="105">Id::request</references>
+        <references refid="class_client_1aa69fe3e5f6336ed0ecbd87419114f323" compoundref="_client_8cpp" startline="135" endline="139">Client::sendRequest</references>
+        <references refid="namespacejam_1_1PropertyConvert_1a12114cddf02ac961ec61511249b5b155">jam::PropertyConvert::toString</references>
+        <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
+        <referencedby refid="class_relay_1a6936f44036208c340eb9fd59d1d34b3d">~Relay</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_relay_1a328730a21c01b8b7b6d74e5775fa8713" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -339,19 +435,20 @@
         <name>setMessage</name>
         <qualifiedname>Relay::setMessage</qualifiedname>
         <param>
-          <type>const jam::JsonDocument &amp;</type>
+          <type>const <ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref> &amp;</type>
           <declname>document</declname>
         </param>
         <briefdescription>
-<para>Dispatches one parsed message to a lifecycle method, an operation, or an error reply. </para>
+<para>Sends one editor message to its function. </para>
         </briefdescription>
         <detaileddescription>
+<para>A message with an id is a request and always gets a reply. It goes to a lifecycle method, then to the table of operations, and to a <computeroutput>MethodNotFound</computeroutput> error when neither has the method. A message without an id is a notification, and one with an unknown method has no effect.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The parsed message. Its root holds the method name and the id. </para>
+<para>Parsed JSON-RPC message. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -359,41 +456,58 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="85" column="10"/>
+        <location file="Relay.h" line="108" column="10" bodyfile="Relay.cpp" bodystart="196" bodyend="224"/>
+        <references refid="class_relay_1a32660634c3c47b59b5a4ae5a60e20654" compoundref="_relay_8cpp" startline="226" endline="243">addRequest</references>
+        <references refid="classjam_1_1HashMap_1a6c08063e0f8c4e80854ec2342e804a3e">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::contains</references>
+        <references refid="structjam_1_1JsonDocument_1ae74fbd4b7b71ef17ce0ffb9cf8306a61">jam::JsonDocument::contains</references>
+        <references refid="structjam_1_1Function_1_1Map_1af9fdde9da6fe4521cb50e87d02c974be">jam::Function::Map&lt; typename KeyType, size_t capacity, typename... Signatures &gt;::get</references>
+        <references refid="structjam_1_1JsonDocument_1a0dd2a6e56f40f9f1a2e8378ae1aa9f53">jam::JsonDocument::get</references>
+        <references refid="structjam_1_1JsonDocument_1a85465831699f14d38b99629de0b1a713">jam::JsonDocument::getChildByToken</references>
+        <references refid="structjam_1_1Document_1afa15c06a56937a7195814a2aa2c7521d">jam::Document::getRoot</references>
+        <references refid="structjam_1_1JsonDocument_1a5eb8a33f1c8c115198cc926e1c03c90f">jam::JsonDocument::getString</references>
+        <references refid="structjam_1_1JsonDocument_1ad84256d417d92277a97b7ea6d36199b1">jam::JsonDocument::getValue</references>
+        <references refid="structlsp_1_1_member_1a7d93bc5b332cdf72fc94c5c7272b7cca" compoundref="_lsp_8h" startline="94" endline="94">lsp::Member::id</references>
+        <references refid="structlsp_1_1_member_1a8413533706e5a2170bfed01445d08bca" compoundref="_lsp_8h" startline="90" endline="90">lsp::Member::method</references>
+        <references refid="structlsp_1_1_error_codes_1abfbff6cd877ac0e1a60c06e41f04da21" compoundref="_lsp_8h" startline="276" endline="276">lsp::ErrorCodes::MethodNotFound</references>
+        <references refid="class_relay_1a6be1434ca747ebca2b0d2b70c1f9ad8f" compoundref="_relay_8h" startline="328">notificationMethods</references>
+        <references refid="class_relay_1ac4f60bbabbc38f154aab94be7c70e996" compoundref="_relay_8h" startline="322" endline="322">operations</references>
+        <references refid="class_relay_1a4ad5f0c562ab8c5725fb21cbf37f3b52" compoundref="_relay_8h" startline="325">requestMethods</references>
+        <references refid="class_relay_1aec637b9afcd10b957e4237a6c095ce6d" compoundref="_relay_8cpp" startline="250" endline="253">sendError</references>
+        <referencedby refid="class_relay_1a6936f44036208c340eb9fd59d1d34b3d">~Relay</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_relay_1add3f254b433fb8ba8224dc52308b1c38" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_relay_1a32660634c3c47b59b5a4ae5a60e20654" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
         <definition>void Relay::addRequest</definition>
-        <argsstring>(const jam::JsonDocument &amp;document, const jam::Document::Element &amp;root, const jam::Document::Token &amp;idToken, const juce::Identifier &amp;operation)</argsstring>
+        <argsstring>(const jam::JsonDocument &amp;document, const jam::Document::Element &amp;root, const jam::Document::Token &amp;idToken, const jam::Identifier &amp;operation)</argsstring>
         <name>addRequest</name>
         <qualifiedname>Relay::addRequest</qualifiedname>
         <param>
-          <type>const jam::JsonDocument &amp;</type>
+          <type>const <ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref> &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const jam::Document::Element &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>root</declname>
         </param>
         <param>
-          <type>const jam::Document::Token &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Token" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Token</ref> &amp;</type>
           <declname>idToken</declname>
         </param>
         <param>
-          <type>const juce::Identifier &amp;</type>
+          <type>const <ref refid="classjam_1_1Identifier" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Identifier</ref> &amp;</type>
           <declname>operation</declname>
         </param>
         <briefdescription>
-<para>Appends a request row to the requests, when the server is initialized and not shut down. </para>
+<para>Queues a request row for the daemon when the session permits a request. </para>
         </briefdescription>
         <detaileddescription>
-<para>A message after shutdown gets an InvalidRequest error reply. A message before initialization gets a ServerNotInitialized error reply.</para>
+<para>LSP states the errors for the other cases: <computeroutput>InvalidRequest</computeroutput> after shutdown, and <computeroutput>ServerNotInitialized</computeroutput> before the initialize request.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The parsed message. </para>
+<para>Parsed JSON-RPC message. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -401,7 +515,7 @@
 <parametername>root</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The root element of the message. </para>
+<para>Root element of the message. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -409,7 +523,7 @@
 <parametername>idToken</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The id of the message. The row and the error reply both carry it. </para>
+<para><ref refid="namespace_id" kindref="compound">Id</ref> of the message. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -417,7 +531,7 @@
 <parametername>operation</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The command name that the row carries. </para>
+<para>Word of the operation, such as <computeroutput>goToDefinition</computeroutput>. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -425,28 +539,42 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="98" column="10"/>
+        <location file="Relay.h" line="121" column="10" bodyfile="Relay.cpp" bodystart="226" bodyend="243"/>
+        <references refid="classjam_1_1Properties_1a482730f72fb2aaba4fdbaecff69f458a">jam::Properties::appendChild</references>
+        <references refid="classjam_1_1Properties_1ac64d3d821ee2f156309487b44e5020f7">jam::Properties::getProperty</references>
+        <references refid="class_relay_1a4ba4add27e8bc4f925a5b70b3c28d4a0" compoundref="_relay_8cpp" startline="318" endline="339">getRequest</references>
+        <references refid="structjam_1_1Document_1a87bb9275594c8b0da70139d14782597d">jam::Document::getView</references>
+        <references refid="structlsp_1_1_error_codes_1adcd7639e3115a72673de2b5c6ecf281e" compoundref="_lsp_8h" startline="275" endline="275">lsp::ErrorCodes::InvalidRequest</references>
+        <references refid="namespace_id_1a8efc8d23a901294a30702e2f5ac990e2" compoundref="_generated_8cpp" startline="75" endline="75">Id::isInitialized</references>
+        <references refid="namespace_id_1a15053e3fd5c5b12f18a52ac3ceb8fe7d" compoundref="_generated_8cpp" startline="78" endline="78">Id::isShutDown</references>
+        <references refid="class_relay_1a48bcb525fecdf01a4687b0cc7812e88d" compoundref="_relay_8h" startline="319" endline="319">messages</references>
+        <references refid="class_client_1a933a79a702fbd729a957e5f3bb05c4bd" compoundref="_client_8h" startline="222" endline="222">Client::requests</references>
+        <references refid="class_relay_1aec637b9afcd10b957e4237a6c095ce6d" compoundref="_relay_8cpp" startline="250" endline="253">sendError</references>
+        <references refid="structlsp_1_1_error_codes_1a21d62784ce3a5bdd6fa037dd83931fd1" compoundref="_lsp_8h" startline="279" endline="279">lsp::ErrorCodes::ServerNotInitialized</references>
+        <references refid="namespacejam_1_1PropertyConvert_1a33383c3b4a94200003295256f9f369d8">jam::PropertyConvert::toBool</references>
+        <referencedby refid="class_relay_1a328730a21c01b8b7b6d74e5775fa8713" compoundref="_relay_8cpp" startline="196" endline="224">setMessage</referencedby>
+        <referencedby refid="class_relay_1a6936f44036208c340eb9fd59d1d34b3d">~Relay</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_relay_1a3397767f37e3b9fbd4aa06f8e1f9b98f" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_relay_1abed64aaa5f7c7c6aff6fb2ea932657f3" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
         <definition>void Relay::sendEmptyResult</definition>
-        <argsstring>(const juce::ValueTree &amp;row)</argsstring>
+        <argsstring>(std::string_view id)</argsstring>
         <name>sendEmptyResult</name>
         <qualifiedname>Relay::sendEmptyResult</qualifiedname>
         <param>
-          <type>const juce::ValueTree &amp;</type>
-          <declname>row</declname>
+          <type>std::string_view</type>
+          <declname>id</declname>
         </param>
         <briefdescription>
-<para>Sends a null JSON-RPC result for an unanswered request row, then removes the row from requests. </para>
+<para>Sends a null result for one request. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
-<parametername>row</parametername>
+<parametername>id</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The queued row to drain when no daemon serves the manifest. </para>
+<para><ref refid="namespace_id" kindref="compound">Id</ref> of the request, as JSON text. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -454,7 +582,13 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="105" column="10"/>
+        <location file="Relay.h" line="128" column="10" bodyfile="Relay.cpp" bodystart="245" bodyend="248"/>
+        <references refid="structjam_1_1JsonWriter_1a99b2a4cccc6a5dcc6e7699577ef256fc">jam::JsonWriter::appendNull</references>
+        <references refid="structlsp_1_1_member_1ae9bfa39d11b9fef5e326242f2fef977e" compoundref="_lsp_8h" startline="89" endline="89">lsp::Member::result</references>
+        <references refid="class_relay_1a3d4d845465bfe39f1da97ef34d8139bb" compoundref="_relay_8h" startline="149" endline="163">sendResponse</references>
+        <referencedby refid="class_relay_1adec3ce8c542dd6c0d0f3a8d1a3627d71" compoundref="_relay_8cpp" startline="163" endline="186">messageReceived</referencedby>
+        <referencedby refid="class_relay_1a1fa004e9ea280e8de5f2a71c90ee46da" compoundref="_relay_8cpp" startline="188" endline="194">onNoPort</referencedby>
+        <referencedby refid="class_relay_1a6936f44036208c340eb9fd59d1d34b3d">~Relay</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_relay_1a3d4d845465bfe39f1da97ef34d8139bb" prot="private" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
         <templateparamlist>
@@ -480,16 +614,21 @@
           <declname>appendValue</declname>
         </param>
         <briefdescription>
-<para>Writes a response to the standard output as one frame. </para>
+<para>Writes one JSON-RPC response to stdout as one LSP frame. </para>
         </briefdescription>
         <detaileddescription>
-<para>The response holds the members from <ref refid="class_query_1a2c571f5680b49031d21f195688b73598" kindref="member">Query::appendJsonRpc</ref>, the id of the message, and one member. The member name is a name such as result or error.</para>
+<para>Use it for the replies that the relay makes itself. The id goes out with the same bytes that came in, because an id can be a number or a string and the editor compares it.</para>
+<para><programlisting filename=".cpp"><codeline><highlight class="normal"><ref refid="class_relay_1a3d4d845465bfe39f1da97ef34d8139bb" kindref="member">sendResponse</ref><sp/>(document.getView<sp/>(idToken),<sp/><ref refid="structlsp_1_1_member_1ae9bfa39d11b9fef5e326242f2fef977e" kindref="member">lsp::Member::result</ref>,<sp/>[]<sp/>(jam::String&amp;<sp/>json)</highlight></codeline>
+<codeline><highlight class="normal">{</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>jam::JsonWriter::appendNull<sp/>(json);</highlight></codeline>
+<codeline><highlight class="normal">});</highlight></codeline>
+</programlisting></para>
 <para><parameterlist kind="templateparam"><parameteritem>
 <parameternamelist>
 <parametername>Function</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Callable with the signature <computeroutput>void (std::string&amp; members)</computeroutput>. </para>
+<para>Callable with the signature <computeroutput>void (<ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref>&amp;)</computeroutput>. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -498,7 +637,7 @@
 <parametername>id</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The serialized JSON-RPC id bytes copied into the response. </para>
+<para><ref refid="namespace_id" kindref="compound">Id</ref> of the request, as JSON text. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -506,7 +645,7 @@
 <parametername>member</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The name of the member that appendValue fills. </para>
+<para>Name of the member: <computeroutput>result</computeroutput> or <computeroutput>error</computeroutput>. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -514,7 +653,7 @@
 <parametername>appendValue</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Appends the value of the member to the members text. </para>
+<para>Appends the value of the member. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -522,20 +661,35 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="119" column="10" bodyfile="Source/Relay.h" bodystart="119" bodyend="133"/>
+        <location file="Relay.h" line="149" column="10" bodyfile="Relay.h" bodystart="149" bodyend="163"/>
+        <references refid="classjam_1_1String_1a71d549ec6b0cdd83f94f9cc71ea06840">jam::String::appendBytes</references>
+        <references refid="class_query_1a2c571f5680b49031d21f195688b73598" compoundref="_query_8h" startline="304" endline="308">Query::appendJsonRpc</references>
+        <references refid="structjam_1_1JsonWriter_1ac7861349480f661f90bf327872686ef5">jam::JsonWriter::appendKey</references>
+        <references refid="structjam_1_1JsonWriter_1af7e36be58d2d47daf877904d7c6d77e1">jam::JsonWriter::appendObject</references>
+        <references refid="structlsp_1_1_member_1a7d93bc5b332cdf72fc94c5c7272b7cca" compoundref="_lsp_8h" startline="94" endline="94">lsp::Member::id</references>
+        <references refid="class_relay_1a21757145f215f6bdf8d1718ebc5efc03" compoundref="_relay_8h" startline="340">stdio</references>
+        <references refid="structjam_1_1StdioProtocol_1abb273883b323943f80508bb10b7822af">jam::StdioProtocol::writeMessage</references>
+        <referencedby refid="class_relay_1ac1f705eac1ffab6d0fdedca63c0975c0" compoundref="_relay_8cpp" startline="269" endline="286">initialize</referencedby>
+        <referencedby refid="class_relay_1abed64aaa5f7c7c6aff6fb2ea932657f3" compoundref="_relay_8cpp" startline="245" endline="248">sendEmptyResult</referencedby>
+        <referencedby refid="class_relay_1a186f30fc230c63f9c2f2df8ab3ea3d97" compoundref="_relay_8cpp" startline="255" endline="267">sendError</referencedby>
+        <referencedby refid="class_relay_1a9a70dcfd3b2456116dd23b37c70fa56b" compoundref="_relay_8cpp" startline="376" endline="380">shutdown</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_relay_1adfc8d65e761104323bba423f23d4ffb6" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_relay_1aec637b9afcd10b957e4237a6c095ce6d" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
         <definition>void Relay::sendError</definition>
-        <argsstring>(const jam::JsonDocument &amp;document, const jam::Document::Token &amp;idToken, int code)</argsstring>
+        <argsstring>(const jam::JsonDocument &amp;document, const jam::Document::Element &amp;root, const jam::Document::Token &amp;idToken, int code)</argsstring>
         <name>sendError</name>
         <qualifiedname>Relay::sendError</qualifiedname>
         <param>
-          <type>const jam::JsonDocument &amp;</type>
+          <type>const <ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref> &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const jam::Document::Token &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <declname>root</declname>
+        </param>
+        <param>
+          <type>const <ref refid="structjam_1_1Document_1_1Token" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Token</ref> &amp;</type>
           <declname>idToken</declname>
         </param>
         <param>
@@ -543,7 +697,7 @@
           <declname>code</declname>
         </param>
         <briefdescription>
-<para>Sends an error reply for a message, with the method name as the error message. </para>
+<para>Sends an error reply whose text is the method name of the request. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -551,7 +705,15 @@
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The parsed message. </para>
+<para>Parsed JSON-RPC message. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>root</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Root element of the message. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -559,7 +721,7 @@
 <parametername>idToken</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The id of the message. </para>
+<para><ref refid="namespace_id" kindref="compound">Id</ref> of the message. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -567,7 +729,7 @@
 <parametername>code</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The error code of the reply. </para>
+<para>Error code from <computeroutput><ref refid="structlsp_1_1_error_codes" kindref="compound">lsp::ErrorCodes</ref></computeroutput>. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -575,7 +737,78 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="142" column="10"/>
+        <location file="Relay.h" line="173" column="10" bodyfile="Relay.cpp" bodystart="250" bodyend="253"/>
+        <references refid="structjam_1_1JsonDocument_1a0dd2a6e56f40f9f1a2e8378ae1aa9f53">jam::JsonDocument::get</references>
+        <references refid="structjam_1_1JsonDocument_1a5eb8a33f1c8c115198cc926e1c03c90f">jam::JsonDocument::getString</references>
+        <references refid="structjam_1_1Document_1a87bb9275594c8b0da70139d14782597d">jam::Document::getView</references>
+        <references refid="structlsp_1_1_member_1a8413533706e5a2170bfed01445d08bca" compoundref="_lsp_8h" startline="90" endline="90">lsp::Member::method</references>
+        <references refid="class_relay_1aec637b9afcd10b957e4237a6c095ce6d" compoundref="_relay_8cpp" startline="250" endline="253">sendError</references>
+        <referencedby refid="class_relay_1a32660634c3c47b59b5a4ae5a60e20654" compoundref="_relay_8cpp" startline="226" endline="243">addRequest</referencedby>
+        <referencedby refid="class_relay_1a65abfdf025900ef455143227fcf37850" compoundref="_relay_8cpp" startline="142" endline="153">connectionLost</referencedby>
+        <referencedby refid="class_relay_1aec637b9afcd10b957e4237a6c095ce6d" compoundref="_relay_8cpp" startline="250" endline="253">sendError</referencedby>
+        <referencedby refid="class_relay_1a328730a21c01b8b7b6d74e5775fa8713" compoundref="_relay_8cpp" startline="196" endline="224">setMessage</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_relay_1a186f30fc230c63f9c2f2df8ab3ea3d97" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void Relay::sendError</definition>
+        <argsstring>(std::string_view id, int code, std::string_view message)</argsstring>
+        <name>sendError</name>
+        <qualifiedname>Relay::sendError</qualifiedname>
+        <param>
+          <type>std::string_view</type>
+          <declname>id</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>code</declname>
+        </param>
+        <param>
+          <type>std::string_view</type>
+          <declname>message</declname>
+        </param>
+        <briefdescription>
+<para>Sends an error reply with a given text. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Use it when no parsed message exists: after a parse error, or after the daemon stopped.</para>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>id</parametername>
+</parameternamelist>
+<parameterdescription>
+<para><ref refid="namespace_id" kindref="compound">Id</ref> of the request as JSON text, or <computeroutput>null</computeroutput> when the id is not known. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>code</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Error code from <computeroutput><ref refid="structlsp_1_1_error_codes" kindref="compound">lsp::ErrorCodes</ref></computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>message</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Text of the error. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Relay.h" line="183" column="10" bodyfile="Relay.cpp" bodystart="255" bodyend="267"/>
+        <references refid="classjam_1_1String_1adcb7cc5a4ff4a7d1c5329c54d4be611f">jam::String::appendDecimal</references>
+        <references refid="structjam_1_1JsonWriter_1ac7861349480f661f90bf327872686ef5">jam::JsonWriter::appendKey</references>
+        <references refid="structjam_1_1JsonWriter_1af7e36be58d2d47daf877904d7c6d77e1">jam::JsonWriter::appendObject</references>
+        <references refid="structjam_1_1JsonWriter_1add8f4ae6cf6c25abb2f263d8fc2bde49">jam::JsonWriter::appendString</references>
+        <references refid="structlsp_1_1_member_1a80bb4b05aba8dc12e50057dd5cd7891e" compoundref="_lsp_8h" startline="96" endline="96">lsp::Member::code</references>
+        <references refid="structlsp_1_1_member_1a86a3bddd064a1d2541fc6b07256eb505" compoundref="_lsp_8h" startline="95" endline="95">lsp::Member::error</references>
+        <references refid="structlsp_1_1_member_1aa9dc40ea8adab90b093e8f650a57954e" compoundref="_lsp_8h" startline="81" endline="81">lsp::Member::message</references>
+        <references refid="class_relay_1a3d4d845465bfe39f1da97ef34d8139bb" compoundref="_relay_8h" startline="149" endline="163">sendResponse</references>
       </memberdef>
       <memberdef kind="function" id="class_relay_1ac1f705eac1ffab6d0fdedca63c0975c0" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -584,28 +817,28 @@
         <name>initialize</name>
         <qualifiedname>Relay::initialize</qualifiedname>
         <param>
-          <type>const jam::JsonDocument &amp;</type>
+          <type>const <ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref> &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const jam::Document::Element &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>root</declname>
         </param>
         <param>
-          <type>const jam::Document::Token &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Token" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Token</ref> &amp;</type>
           <declname>idToken</declname>
         </param>
         <briefdescription>
-<para>Answers the initialize request, and marks the messages tree as initialized. </para>
+<para>Answers the initialize request with the capabilities, and opens the session for requests. </para>
         </briefdescription>
         <detaileddescription>
-<para>The reply holds the capabilities and the server info. The stored position encoding comes from the params.</para>
+<para>The position encoding is fixed here for the whole session, because the reply states it.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The parsed message. </para>
+<para>Parsed JSON-RPC message. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -613,7 +846,7 @@
 <parametername>root</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The root element of the message. </para>
+<para>Root element of the message. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -621,7 +854,7 @@
 <parametername>idToken</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The id token of the request. </para>
+<para><ref refid="namespace_id" kindref="compound">Id</ref> of the request. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -629,7 +862,15 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="153" column="10"/>
+        <location file="Relay.h" line="194" column="10" bodyfile="Relay.cpp" bodystart="269" bodyend="286"/>
+        <references refid="class_relay_1a03dcf69baa5a5a38ac638dbc92456a5d" compoundref="_relay_8cpp" startline="388" endline="407">getPositionEncoding</references>
+        <references refid="structjam_1_1Document_1a87bb9275594c8b0da70139d14782597d">jam::Document::getView</references>
+        <references refid="namespace_id_1a8efc8d23a901294a30702e2f5ac990e2" compoundref="_generated_8cpp" startline="75" endline="75">Id::isInitialized</references>
+        <references refid="class_relay_1a48bcb525fecdf01a4687b0cc7812e88d" compoundref="_relay_8h" startline="319" endline="319">messages</references>
+        <references refid="namespace_id_1a8e307fa6da850b44162b85d711b2410a" compoundref="_generated_8cpp" startline="95" endline="95">Id::positionEncoding</references>
+        <references refid="structlsp_1_1_member_1ae9bfa39d11b9fef5e326242f2fef977e" compoundref="_lsp_8h" startline="89" endline="89">lsp::Member::result</references>
+        <references refid="class_relay_1a3d4d845465bfe39f1da97ef34d8139bb" compoundref="_relay_8h" startline="149" endline="163">sendResponse</references>
+        <references refid="classjam_1_1Properties_1a69225d9851659b959ce10e69ab912412">jam::Properties::setProperty</references>
       </memberdef>
       <memberdef kind="function" id="class_relay_1aef9e159914626bcc5cc412ee50a54b14" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -638,13 +879,16 @@
         <name>initialized</name>
         <qualifiedname>Relay::initialized</qualifiedname>
         <briefdescription>
-<para>Queues a connection row for the daemon, with the stored position encoding. </para>
+<para>Queues the session properties for the daemon after the initialized notification. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="156" column="10"/>
+        <location file="Relay.h" line="197" column="10" bodyfile="Relay.cpp" bodystart="288" bodyend="291"/>
+        <references refid="classjam_1_1Properties_1a482730f72fb2aaba4fdbaecff69f458a">jam::Properties::appendChild</references>
+        <references refid="class_relay_1a9e2d2a1811a28f776f5e638431dc685b" compoundref="_relay_8cpp" startline="293" endline="299">getConnectionProperties</references>
+        <references refid="class_client_1a933a79a702fbd729a957e5f3bb05c4bd" compoundref="_client_8h" startline="222" endline="222">Client::requests</references>
       </memberdef>
       <memberdef kind="function" id="class_relay_1a65af6d8315ed543d82eef8ad55e36956" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type>bool</type>
@@ -653,16 +897,51 @@
         <name>isSessionActive</name>
         <qualifiedname>Relay::isSessionActive</qualifiedname>
         <briefdescription>
-<para>Tells whether the LSP session is initialized and has not received shutdown. </para>
+<para>Tells whether the editor can send work: after initialize and before shutdown. </para>
         </briefdescription>
         <detaileddescription>
-<para><simplesect kind="return"><para><computeroutput>true</computeroutput> when initialized and not shut down. </para>
+<para><simplesect kind="return"><para><computeroutput>true</computeroutput> while the session is open. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="163" column="10"/>
+        <location file="Relay.h" line="204" column="10" bodyfile="Relay.cpp" bodystart="301" bodyend="304"/>
+        <references refid="classjam_1_1Properties_1ac64d3d821ee2f156309487b44e5020f7">jam::Properties::getProperty</references>
+        <references refid="namespace_id_1a8efc8d23a901294a30702e2f5ac990e2" compoundref="_generated_8cpp" startline="75" endline="75">Id::isInitialized</references>
+        <references refid="namespace_id_1a15053e3fd5c5b12f18a52ac3ceb8fe7d" compoundref="_generated_8cpp" startline="78" endline="78">Id::isShutDown</references>
+        <references refid="class_relay_1a48bcb525fecdf01a4687b0cc7812e88d" compoundref="_relay_8h" startline="319" endline="319">messages</references>
+        <references refid="namespacejam_1_1PropertyConvert_1a33383c3b4a94200003295256f9f369d8">jam::PropertyConvert::toBool</references>
+        <referencedby refid="class_relay_1aaf892c60bc1099a6f42f795a595a64d6" compoundref="_relay_8cpp" startline="306" endline="316">cancelRequest</referencedby>
+        <referencedby refid="class_relay_1a65abfdf025900ef455143227fcf37850" compoundref="_relay_8cpp" startline="142" endline="153">connectionLost</referencedby>
+        <referencedby refid="class_relay_1a0f10210359ac3fe60cfb0e9f35fd1a2d" compoundref="_relay_8cpp" startline="366" endline="374">removeBuffer</referencedby>
+        <referencedby refid="class_relay_1ab18182483d77feec7a10d23e7e0feaf0" compoundref="_relay_8cpp" startline="341" endline="364">setBuffer</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_relay_1a9e2d2a1811a28f776f5e638431dc685b" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="classjam_1_1Properties" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref></type>
+        <definition>jam::Properties Relay::getConnectionProperties</definition>
+        <argsstring>() const</argsstring>
+        <name>getConnectionProperties</name>
+        <qualifiedname>Relay::getConnectionProperties</qualifiedname>
+        <briefdescription>
+<para>Returns the session properties as a row for the daemon. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><computeroutput><ref refid="class_relay_1aef9e159914626bcc5cc412ee50a54b14" kindref="member">initialized()</ref></computeroutput> sends it to the first daemon and <computeroutput><ref refid="class_relay_1a65abfdf025900ef455143227fcf37850" kindref="member">connectionLost()</ref></computeroutput> to each later one.</para>
+<para><simplesect kind="return"><para><computeroutput><ref refid="namespace_id_1ae1e964cdb26640331913af589b9c1e97" kindref="member">Id::connection</ref></computeroutput> tree with the position encoding. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Relay.h" line="213" column="21" bodyfile="Relay.cpp" bodystart="293" bodyend="299"/>
+        <references refid="namespace_id_1ae1e964cdb26640331913af589b9c1e97" compoundref="_generated_8cpp" startline="44" endline="44">Id::connection</references>
+        <references refid="classjam_1_1Properties_1ac64d3d821ee2f156309487b44e5020f7">jam::Properties::getProperty</references>
+        <references refid="class_relay_1a48bcb525fecdf01a4687b0cc7812e88d" compoundref="_relay_8h" startline="319" endline="319">messages</references>
+        <references refid="namespace_id_1a8e307fa6da850b44162b85d711b2410a" compoundref="_generated_8cpp" startline="95" endline="95">Id::positionEncoding</references>
+        <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
+        <referencedby refid="class_relay_1a65abfdf025900ef455143227fcf37850" compoundref="_relay_8cpp" startline="142" endline="153">connectionLost</referencedby>
+        <referencedby refid="class_relay_1aef9e159914626bcc5cc412ee50a54b14" compoundref="_relay_8cpp" startline="288" endline="291">initialized</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_relay_1aaf892c60bc1099a6f42f795a595a64d6" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -671,15 +950,15 @@
         <name>cancelRequest</name>
         <qualifiedname>Relay::cancelRequest</qualifiedname>
         <param>
-          <type>const jam::JsonDocument &amp;</type>
+          <type>const <ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref> &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const jam::Document::Element &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>root</declname>
         </param>
         <briefdescription>
-<para>Queues an Id::cancel row for the daemon when the session is active. </para>
+<para>Queues a cancel row, so that the daemon answers the request with <computeroutput>RequestCancelled</computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -687,7 +966,7 @@
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The parsed notification message. </para>
+<para>Parsed JSON-RPC message. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -695,7 +974,7 @@
 <parametername>root</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The root element holding params.id. </para>
+<para>Root element of the message. <computeroutput>params.id</computeroutput> names the request. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -703,7 +982,17 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="171" column="10"/>
+        <location file="Relay.h" line="221" column="10" bodyfile="Relay.cpp" bodystart="306" bodyend="316"/>
+        <references refid="classjam_1_1Properties_1a482730f72fb2aaba4fdbaecff69f458a">jam::Properties::appendChild</references>
+        <references refid="namespace_id_1aa8445ab6817b84923cf596e146806f38" compoundref="_generated_8cpp" startline="35" endline="35">Id::cancel</references>
+        <references refid="structjam_1_1JsonDocument_1a0dd2a6e56f40f9f1a2e8378ae1aa9f53">jam::JsonDocument::get</references>
+        <references refid="structjam_1_1JsonDocument_1a85465831699f14d38b99629de0b1a713">jam::JsonDocument::getChildByToken</references>
+        <references refid="structjam_1_1Document_1a87bb9275594c8b0da70139d14782597d">jam::Document::getView</references>
+        <references refid="structlsp_1_1_member_1a7d93bc5b332cdf72fc94c5c7272b7cca" compoundref="_lsp_8h" startline="94" endline="94">lsp::Member::id</references>
+        <references refid="class_relay_1a65af6d8315ed543d82eef8ad55e36956" compoundref="_relay_8cpp" startline="301" endline="304">isSessionActive</references>
+        <references refid="structlsp_1_1_member_1ac346c32145b8977fe701d383e98219e5" compoundref="_lsp_8h" startline="91" endline="91">lsp::Member::params</references>
+        <references refid="class_client_1a933a79a702fbd729a957e5f3bb05c4bd" compoundref="_client_8h" startline="222" endline="222">Client::requests</references>
+        <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
       </memberdef>
       <memberdef kind="function" id="class_relay_1ab18182483d77feec7a10d23e7e0feaf0" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -712,24 +1001,24 @@
         <name>setBuffer</name>
         <qualifiedname>Relay::setBuffer</qualifiedname>
         <param>
-          <type>const jam::JsonDocument &amp;</type>
+          <type>const <ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref> &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const jam::Document::Element &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>root</declname>
         </param>
         <briefdescription>
-<para>Queues an Id::setBuffer request row for the daemon when the session is active. </para>
+<para>Sends the text of an open editor buffer to the daemon, so that answers match the unsaved text. </para>
         </briefdescription>
         <detaileddescription>
-<para>Sets Id::text from params.contentChanges[0].text when present, or from params.textDocument.text otherwise.</para>
+<para>Serves <computeroutput>didOpen</computeroutput> and <computeroutput>didChange</computeroutput>. The relay states full text synchronization in its capabilities, so each change holds the complete text. When a <computeroutput>didChange</computeroutput> holds more than one change, only the last one is current.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The parsed notification message. </para>
+<para>Parsed JSON-RPC message. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -737,7 +1026,7 @@
 <parametername>root</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The root element holding params. </para>
+<para>Root element of the message. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -745,7 +1034,19 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="181" column="10"/>
+        <location file="Relay.h" line="232" column="10" bodyfile="Relay.cpp" bodystart="341" bodyend="364"/>
+        <references refid="classjam_1_1Properties_1a482730f72fb2aaba4fdbaecff69f458a">jam::Properties::appendChild</references>
+        <references refid="structlsp_1_1_member_1a20a5c8018a87a4b1255d7d83e4008527" compoundref="_lsp_8h" startline="99" endline="99">lsp::Member::contentChanges</references>
+        <references refid="structjam_1_1JsonDocument_1a0dd2a6e56f40f9f1a2e8378ae1aa9f53">jam::JsonDocument::get</references>
+        <references refid="structjam_1_1JsonDocument_1a85465831699f14d38b99629de0b1a713">jam::JsonDocument::getChildByToken</references>
+        <references refid="class_relay_1a4ba4add27e8bc4f925a5b70b3c28d4a0" compoundref="_relay_8cpp" startline="318" endline="339">getRequest</references>
+        <references refid="structjam_1_1JsonDocument_1a5eb8a33f1c8c115198cc926e1c03c90f">jam::JsonDocument::getString</references>
+        <references refid="class_relay_1a65af6d8315ed543d82eef8ad55e36956" compoundref="_relay_8cpp" startline="301" endline="304">isSessionActive</references>
+        <references refid="structlsp_1_1_member_1ac346c32145b8977fe701d383e98219e5" compoundref="_lsp_8h" startline="91" endline="91">lsp::Member::params</references>
+        <references refid="class_client_1a933a79a702fbd729a957e5f3bb05c4bd" compoundref="_client_8h" startline="222" endline="222">Client::requests</references>
+        <references refid="namespace_id_1a034b77a0085fa159a93ad87fd591f671" compoundref="_generated_8cpp" startline="117" endline="117">Id::setBuffer</references>
+        <references refid="structlsp_1_1_member_1adcb04ab5b069194f2a73ecbd2cd655e8" compoundref="_lsp_8h" startline="98" endline="98">lsp::Member::text</references>
+        <references refid="structlsp_1_1_member_1a0651cd39cd60a2069caff05e71ba88cc" compoundref="_lsp_8h" startline="97" endline="97">lsp::Member::textDocument</references>
       </memberdef>
       <memberdef kind="function" id="class_relay_1a0f10210359ac3fe60cfb0e9f35fd1a2d" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -754,15 +1055,15 @@
         <name>removeBuffer</name>
         <qualifiedname>Relay::removeBuffer</qualifiedname>
         <param>
-          <type>const jam::JsonDocument &amp;</type>
+          <type>const <ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref> &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const jam::Document::Element &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>root</declname>
         </param>
         <briefdescription>
-<para>Queues an Id::removeBuffer request row for the daemon when the session is active. </para>
+<para>Tells the daemon that the editor closed the file, so that answers match the file on the disk. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -770,7 +1071,7 @@
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The parsed notification message. </para>
+<para>Parsed JSON-RPC message. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -778,7 +1079,7 @@
 <parametername>root</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The root element holding params. </para>
+<para>Root element of the message. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -786,37 +1087,42 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="189" column="10"/>
+        <location file="Relay.h" line="240" column="10" bodyfile="Relay.cpp" bodystart="366" bodyend="374"/>
+        <references refid="classjam_1_1Properties_1a482730f72fb2aaba4fdbaecff69f458a">jam::Properties::appendChild</references>
+        <references refid="class_relay_1a4ba4add27e8bc4f925a5b70b3c28d4a0" compoundref="_relay_8cpp" startline="318" endline="339">getRequest</references>
+        <references refid="class_relay_1a65af6d8315ed543d82eef8ad55e36956" compoundref="_relay_8cpp" startline="301" endline="304">isSessionActive</references>
+        <references refid="namespace_id_1a9e2d3fea69f85fb0fe97b062aa8b26b0" compoundref="_generated_8cpp" startline="103" endline="103">Id::removeBuffer</references>
+        <references refid="class_client_1a933a79a702fbd729a957e5f3bb05c4bd" compoundref="_client_8h" startline="222" endline="222">Client::requests</references>
       </memberdef>
-      <memberdef kind="function" id="class_relay_1ab1ca96f9eed2a2ac1c3161037219f923" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::ValueTree</type>
-        <definition>juce::ValueTree Relay::getRequest</definition>
-        <argsstring>(const jam::JsonDocument &amp;document, const jam::Document::Element &amp;root, const juce::Identifier &amp;operation) const</argsstring>
+      <memberdef kind="function" id="class_relay_1a4ba4add27e8bc4f925a5b70b3c28d4a0" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="classjam_1_1Properties" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref></type>
+        <definition>jam::Properties Relay::getRequest</definition>
+        <argsstring>(const jam::JsonDocument &amp;document, const jam::Document::Element &amp;root, const jam::Identifier &amp;operation) const</argsstring>
         <name>getRequest</name>
         <qualifiedname>Relay::getRequest</qualifiedname>
         <param>
-          <type>const jam::JsonDocument &amp;</type>
+          <type>const <ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref> &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const jam::Document::Element &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>root</declname>
         </param>
         <param>
-          <type>const juce::Identifier &amp;</type>
+          <type>const <ref refid="classjam_1_1Identifier" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Identifier</ref> &amp;</type>
           <declname>operation</declname>
         </param>
         <briefdescription>
-<para>Builds an Id::request row from an LSP message&apos;s params and operation identifier. </para>
+<para>Converts an LSP message to the request row that the command line also sends. </para>
         </briefdescription>
         <detaileddescription>
-<para>Populates Id::command, Id::positionEncoding, working Id::directory, Id::arguments, and optional Id::type, Id::scope, and Id::newName properties when present.</para>
+<para>One row format for LSP, MCP and the command line gives one <computeroutput><ref refid="class_query" kindref="compound">Query</ref></computeroutput> path and the same answer in each. The row holds the working folder, because the daemon has a different one.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The parsed message. </para>
+<para>Parsed JSON-RPC message. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -824,7 +1130,7 @@
 <parametername>root</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The root element of the message. </para>
+<para>Root element of the message. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -832,17 +1138,36 @@
 <parametername>operation</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The ling command identifier for the request. </para>
+<para>Word of the operation. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>The populated Id::request row. </para>
+<simplesect kind="return"><para>The row, without an id. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="202" column="21"/>
+        <location file="Relay.h" line="253" column="21" bodyfile="Relay.cpp" bodystart="318" bodyend="339"/>
+        <references refid="namespace_id_1a79c28cb5510f5c83ee6fef5c8e99e8be" compoundref="_generated_8cpp" startline="29" endline="29">Id::arguments</references>
+        <references refid="structjam_1_1JsonDocument_1ae74fbd4b7b71ef17ce0ffb9cf8306a61">jam::JsonDocument::contains</references>
+        <references refid="structjam_1_1JsonDocument_1a0dd2a6e56f40f9f1a2e8378ae1aa9f53">jam::JsonDocument::get</references>
+        <references refid="structjam_1_1JsonDocument_1a85465831699f14d38b99629de0b1a713">jam::JsonDocument::getChildByToken</references>
+        <references refid="structjam_1_1File_1ae8015ac2c4f0875de1595c7218fa4155">jam::File::getCurrentWorkingDirectory</references>
+        <references refid="classjam_1_1Properties_1ac64d3d821ee2f156309487b44e5020f7">jam::Properties::getProperty</references>
+        <references refid="class_relay_1a58327eac1779e87a28dbb78194dbec01" compoundref="_relay_8cpp" startline="440" endline="468">getRequestArguments</references>
+        <references refid="structjam_1_1JsonDocument_1a5eb8a33f1c8c115198cc926e1c03c90f">jam::JsonDocument::getString</references>
+        <references refid="class_relay_1a48bcb525fecdf01a4687b0cc7812e88d" compoundref="_relay_8h" startline="319" endline="319">messages</references>
+        <references refid="namespace_id_1a975707797533108d9b10d380cb7e08a9" compoundref="_generated_8cpp" startline="87" endline="87">Id::newName</references>
+        <references refid="structlsp_1_1_member_1ac346c32145b8977fe701d383e98219e5" compoundref="_lsp_8h" startline="91" endline="91">lsp::Member::params</references>
+        <references refid="namespace_id_1a8e307fa6da850b44162b85d711b2410a" compoundref="_generated_8cpp" startline="95" endline="95">Id::positionEncoding</references>
+        <references refid="namespace_id_1a073a8d017d6039f04ec4eb9fb639c1b1" compoundref="_generated_8cpp" startline="105" endline="105">Id::request</references>
+        <references refid="namespace_id_1afc5bb60e9d572d1f38ba136c2d073140" compoundref="_generated_8cpp" startline="112" endline="112">Id::scope</references>
+        <references refid="classjam_1_1Identifier_1a83d6d3b8cdc69a478b925226fa7f7c7b">jam::Identifier::toString</references>
+        <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
+        <referencedby refid="class_relay_1a32660634c3c47b59b5a4ae5a60e20654" compoundref="_relay_8cpp" startline="226" endline="243">addRequest</referencedby>
+        <referencedby refid="class_relay_1a0f10210359ac3fe60cfb0e9f35fd1a2d" compoundref="_relay_8cpp" startline="366" endline="374">removeBuffer</referencedby>
+        <referencedby refid="class_relay_1ab18182483d77feec7a10d23e7e0feaf0" compoundref="_relay_8cpp" startline="341" endline="364">setBuffer</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_relay_1a9a70dcfd3b2456116dd23b37c70fa56b" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -851,23 +1176,24 @@
         <name>shutdown</name>
         <qualifiedname>Relay::shutdown</qualifiedname>
         <param>
-          <type>const jam::JsonDocument &amp;</type>
+          <type>const <ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref> &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const jam::Document::Token &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Token" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Token</ref> &amp;</type>
           <declname>idToken</declname>
         </param>
         <briefdescription>
-<para>Marks the messages tree as shut down, and replies with a null result. </para>
+<para>Closes the session for requests and answers with a null result. </para>
         </briefdescription>
         <detaileddescription>
+<para>The process runs until <computeroutput><ref refid="class_relay_1a5cdde8ad2025b0988a65f498f532ffa2" kindref="member">exit()</ref></computeroutput>.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The parsed message. </para>
+<para>Parsed JSON-RPC message. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -875,7 +1201,7 @@
 <parametername>idToken</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The id token of the request. </para>
+<para><ref refid="namespace_id" kindref="compound">Id</ref> of the request. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -883,7 +1209,13 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="210" column="10"/>
+        <location file="Relay.h" line="261" column="10" bodyfile="Relay.cpp" bodystart="376" bodyend="380"/>
+        <references refid="structjam_1_1Document_1a87bb9275594c8b0da70139d14782597d">jam::Document::getView</references>
+        <references refid="namespace_id_1a15053e3fd5c5b12f18a52ac3ceb8fe7d" compoundref="_generated_8cpp" startline="78" endline="78">Id::isShutDown</references>
+        <references refid="class_relay_1a48bcb525fecdf01a4687b0cc7812e88d" compoundref="_relay_8h" startline="319" endline="319">messages</references>
+        <references refid="structlsp_1_1_member_1ae9bfa39d11b9fef5e326242f2fef977e" compoundref="_lsp_8h" startline="89" endline="89">lsp::Member::result</references>
+        <references refid="class_relay_1a3d4d845465bfe39f1da97ef34d8139bb" compoundref="_relay_8h" startline="149" endline="163">sendResponse</references>
+        <references refid="classjam_1_1Properties_1a69225d9851659b959ce10e69ab912412">jam::Properties::setProperty</references>
       </memberdef>
       <memberdef kind="function" id="class_relay_1a5cdde8ad2025b0988a65f498f532ffa2" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -892,42 +1224,48 @@
         <name>exit</name>
         <qualifiedname>Relay::exit</qualifiedname>
         <briefdescription>
-<para>Sets the application exit code, and quits the application. </para>
+<para>Quits the process. </para>
         </briefdescription>
         <detaileddescription>
-<para>The exit code is success when shutdown was received. Otherwise it is failure. </para>
+<para>LSP states the exit code: success after a shutdown request, failure without one. The end of stdin also comes here, so a relay does not outlive its editor. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="217" column="10"/>
+        <location file="Relay.h" line="269" column="10" bodyfile="Relay.cpp" bodystart="382" bodyend="386"/>
+        <references refid="structjam_1_1Instance_1ad5d2bbb58e37d8d260b428b334823140">jam::Instance&lt; ApplicationBase &gt;::getInstance</references>
+        <references refid="classjam_1_1Properties_1ac64d3d821ee2f156309487b44e5020f7">jam::Properties::getProperty</references>
+        <references refid="namespace_id_1a15053e3fd5c5b12f18a52ac3ceb8fe7d" compoundref="_generated_8cpp" startline="78" endline="78">Id::isShutDown</references>
+        <references refid="class_relay_1a48bcb525fecdf01a4687b0cc7812e88d" compoundref="_relay_8h" startline="319" endline="319">messages</references>
+        <references refid="classjam_1_1ApplicationBase_1ab5159fb9a9266b49a81140feb4f21678">jam::ApplicationBase::quit</references>
+        <references refid="namespacejam_1_1PropertyConvert_1a33383c3b4a94200003295256f9f369d8">jam::PropertyConvert::toBool</references>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-static-func">
-      <memberdef kind="function" id="class_relay_1a2e13a78a93882f090ad51bb34b6bccd1" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_relay_1a03dcf69baa5a5a38ac638dbc92456a5d" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>std::string_view</type>
-        <definition>static std::string_view Relay::getPositionEncoding</definition>
+        <definition>std::string_view Relay::getPositionEncoding</definition>
         <argsstring>(const jam::JsonDocument &amp;document, const jam::Document::Element &amp;root)</argsstring>
         <name>getPositionEncoding</name>
         <qualifiedname>Relay::getPositionEncoding</qualifiedname>
         <param>
-          <type>const jam::JsonDocument &amp;</type>
+          <type>const <ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref> &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const jam::Document::Element &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>root</declname>
         </param>
         <briefdescription>
-<para>Returns the position encoding that the client accepts. </para>
+<para>Selects the position encoding of the session from the capabilities of the editor. </para>
         </briefdescription>
         <detaileddescription>
-<para>The result is the UTF8 value when the client lists it in its general position encodings. Otherwise the result is the UTF16 value.</para>
+<para>UTF-8 is the encoding of the source text, so it wins when the editor lists it. UTF-16 is the default of LSP.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The parsed message. </para>
+<para>Parsed JSON-RPC message. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -935,43 +1273,51 @@
 <parametername>root</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The root element of the message. </para>
+<para>Root element of the initialize request. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>The encoding name from lsp::PositionEncodingType. </para>
+<simplesect kind="return"><para>Name from <computeroutput><ref refid="structlsp_1_1_position_encoding_type" kindref="compound">lsp::PositionEncodingType</ref></computeroutput>. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="229" column="29"/>
+        <location file="Relay.h" line="280" column="29" bodyfile="Relay.cpp" bodystart="388" bodyend="407"/>
+        <references refid="structlsp_1_1_member_1a1d35ad24c7a2c6ec2a5fd383ed25b818" compoundref="_lsp_8h" startline="102" endline="102">lsp::Member::capabilities</references>
+        <references refid="structlsp_1_1_member_1ab585c878ec473d35f57fa6e0636eb12c" compoundref="_lsp_8h" startline="103" endline="103">lsp::Member::general</references>
+        <references refid="structjam_1_1JsonDocument_1a85465831699f14d38b99629de0b1a713">jam::JsonDocument::getChildByToken</references>
+        <references refid="structlsp_1_1_member_1ac346c32145b8977fe701d383e98219e5" compoundref="_lsp_8h" startline="91" endline="91">lsp::Member::params</references>
+        <references refid="structlsp_1_1_member_1a8ed983f3b57296dd2f017a02affb4425" compoundref="_lsp_8h" startline="104" endline="104">lsp::Member::positionEncodings</references>
+        <references refid="structlsp_1_1_position_encoding_type_1ac06c7e442ba986f346c40b67bdd41f21" compoundref="_lsp_8h" startline="268" endline="268">lsp::PositionEncodingType::UTF16</references>
+        <references refid="structlsp_1_1_position_encoding_type_1ae875d06f8f086868426159531f68752d" compoundref="_lsp_8h" startline="267" endline="267">lsp::PositionEncodingType::UTF8</references>
+        <referencedby refid="class_relay_1ac1f705eac1ffab6d0fdedca63c0975c0" compoundref="_relay_8cpp" startline="269" endline="286">initialize</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_relay_1a86d09d0997e7524c5d3d352cacc4b948" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::File</type>
-        <definition>static juce::File Relay::getFile</definition>
+      <memberdef kind="function" id="class_relay_1aeadc03b05507a6dd4958a42cf7283600" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
+        <definition>jam::File Relay::getFile</definition>
         <argsstring>(const jam::JsonDocument &amp;document, const jam::Document::Element &amp;params)</argsstring>
         <name>getFile</name>
         <qualifiedname>Relay::getFile</qualifiedname>
         <param>
-          <type>const jam::JsonDocument &amp;</type>
+          <type>const <ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref> &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const jam::Document::Element &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>params</declname>
         </param>
         <briefdescription>
-<para>Returns the local file that the uri of the request names. </para>
+<para>Returns the file that a request names. </para>
         </briefdescription>
         <detaileddescription>
-<para>The uri comes from textDocument or item when present, or directly from params.</para>
+<para>LSP puts the uri in <computeroutput>textDocument</computeroutput>, in <computeroutput>item</computeroutput> for the call hierarchy, or directly in the params.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The parsed message. </para>
+<para>Parsed JSON-RPC message. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -979,43 +1325,51 @@
 <parametername>params</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The params element of the request. </para>
+<para>Params element of the message. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>The local file of the uri. </para>
+<simplesect kind="return"><para>The local file. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="240" column="23"/>
+        <location file="Relay.h" line="291" column="22" bodyfile="Relay.cpp" bodystart="409" bodyend="416"/>
+        <references refid="structjam_1_1JsonDocument_1a0dd2a6e56f40f9f1a2e8378ae1aa9f53">jam::JsonDocument::get</references>
+        <references refid="structjam_1_1JsonDocument_1a85465831699f14d38b99629de0b1a713">jam::JsonDocument::getChildByToken</references>
+        <references refid="classjam_1_1URL_1aa593cc6bb7a2e6820777d71e8acc1336">jam::URL::getLocalFile</references>
+        <references refid="structjam_1_1JsonDocument_1a5eb8a33f1c8c115198cc926e1c03c90f">jam::JsonDocument::getString</references>
+        <references refid="structlsp_1_1_member_1a684664cae093b98faa21797561053c5a" compoundref="_lsp_8h" startline="101" endline="101">lsp::Member::item</references>
+        <references refid="structlsp_1_1_member_1a0651cd39cd60a2069caff05e71ba88cc" compoundref="_lsp_8h" startline="97" endline="97">lsp::Member::textDocument</references>
+        <references refid="structlsp_1_1_member_1a53526954c48fa0b9555a4e958dd316dd" compoundref="_lsp_8h" startline="64" endline="64">lsp::Member::uri</references>
+        <referencedby refid="class_relay_1a58327eac1779e87a28dbb78194dbec01" compoundref="_relay_8cpp" startline="440" endline="468">getRequestArguments</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_relay_1a2e2a3d3ce37db759adf4e3a52c06406e" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>const jam::Document::Element &amp;</type>
-        <definition>static const jam::Document::Element &amp; Relay::getPosition</definition>
+      <memberdef kind="function" id="class_relay_1a2af0abc76226eaad4c339252b514cabc" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> *</type>
+        <definition>const jam::Document::Element * Relay::getPosition</definition>
         <argsstring>(const jam::JsonDocument &amp;document, const jam::Document::Element &amp;params)</argsstring>
         <name>getPosition</name>
         <qualifiedname>Relay::getPosition</qualifiedname>
         <param>
-          <type>const jam::JsonDocument &amp;</type>
+          <type>const <ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref> &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const jam::Document::Element &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>params</declname>
         </param>
         <briefdescription>
-<para>Returns the position element of the request. </para>
+<para>Returns the position that a request names. </para>
         </briefdescription>
         <detaileddescription>
-<para>Reads params.position when present, else the first entry of params.positions, else params.item.selectionRange.start.</para>
+<para>LSP puts it in <computeroutput>position</computeroutput>, in the list <computeroutput>positions</computeroutput> for a selection range, or in the selection range of an <computeroutput>item</computeroutput> for the call hierarchy.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The parsed message. </para>
+<para>Parsed JSON-RPC message. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -1023,47 +1377,54 @@
 <parametername>params</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The params element of the request. </para>
+<para>Params element of the message. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>The position element. </para>
+<simplesect kind="return"><para>The position, or <computeroutput>nullptr</computeroutput> for a request about a complete file. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="252" column="41"/>
+        <location file="Relay.h" line="303" column="41" bodyfile="Relay.cpp" bodystart="418" bodyend="438"/>
+        <references refid="structjam_1_1JsonDocument_1a85465831699f14d38b99629de0b1a713">jam::JsonDocument::getChildByToken</references>
+        <references refid="structlsp_1_1_member_1a684664cae093b98faa21797561053c5a" compoundref="_lsp_8h" startline="101" endline="101">lsp::Member::item</references>
+        <references refid="structlsp_1_1_member_1a47c1a3c09d2f0c36870ba249db868fe4" compoundref="_lsp_8h" startline="77" endline="77">lsp::Member::position</references>
+        <references refid="structlsp_1_1_member_1ad215eaba1208b542f6b66c6f2eab237c" compoundref="_lsp_8h" startline="126" endline="126">lsp::Member::positions</references>
+        <references refid="structlsp_1_1_member_1aa1e9c42a38ce78690556c0cec92096d3" compoundref="_lsp_8h" startline="70" endline="70">lsp::Member::selectionRange</references>
+        <references refid="structlsp_1_1_member_1a95ebfa0e94b63d5a24cee309e89675ca" compoundref="_lsp_8h" startline="66" endline="66">lsp::Member::start</references>
+        <referencedby refid="class_relay_1a58327eac1779e87a28dbb78194dbec01" compoundref="_relay_8cpp" startline="440" endline="468">getRequestArguments</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_relay_1aa99b7301c2d8b405282470acc34f73a2" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::Array&lt; juce::var &gt;</type>
-        <definition>static juce::Array&lt; juce::var &gt; Relay::getRequestArguments</definition>
-        <argsstring>(const jam::JsonDocument &amp;document, const jam::Document::Element &amp;params, const juce::Identifier &amp;operation)</argsstring>
+      <memberdef kind="function" id="class_relay_1a58327eac1779e87a28dbb78194dbec01" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="classjam_1_1Strings" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Strings</ref></type>
+        <definition>jam::Strings Relay::getRequestArguments</definition>
+        <argsstring>(const jam::JsonDocument &amp;document, const jam::Document::Element &amp;params, const jam::Identifier &amp;operation)</argsstring>
         <name>getRequestArguments</name>
         <qualifiedname>Relay::getRequestArguments</qualifiedname>
         <param>
-          <type>const jam::JsonDocument &amp;</type>
+          <type>const <ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref> &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const jam::Document::Element &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>params</declname>
         </param>
         <param>
-          <type>const juce::Identifier &amp;</type>
+          <type>const <ref refid="classjam_1_1Identifier" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Identifier</ref> &amp;</type>
           <declname>operation</declname>
         </param>
         <briefdescription>
-<para>Returns the arguments of a request row, from the params of the message. </para>
+<para>Converts the params to the argument list of the command line. </para>
         </briefdescription>
         <detaileddescription>
-<para>A query gives one string argument. Otherwise the arguments hold the full path of the file, followed by 1-based start and end line/character coordinates for range operations or one 1-based line and character pair when position, positions, or item is present.</para>
+<para>The list is <computeroutput>query</computeroutput>, or <computeroutput>file</computeroutput>, <computeroutput>file line column</computeroutput>, or <computeroutput>file line column line column</computeroutput> for a range. LSP counts lines and characters from 0 and the command line counts from 1, so each number gets one more.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The parsed message. </para>
+<para>Parsed JSON-RPC message. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -1071,7 +1432,7 @@
 <parametername>params</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The params element of the request. </para>
+<para>Params element of the message. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -1079,7 +1440,7 @@
 <parametername>operation</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The ling command identifier used to determine the argument shape. </para>
+<para>Word of the operation. It selects the shape of the list. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -1089,14 +1450,36 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Relay.h" line="266" column="24"/>
+        <location file="Relay.h" line="316" column="25" bodyfile="Relay.cpp" bodystart="440" bodyend="468"/>
+        <references refid="classjam_1_1Strings_1a8e3e40b8d0f62af3dae581459534e0f0">jam::Strings::add</references>
+        <references refid="_relay_8cpp_1a6229af2aa4f7f2ef58d4d802f0940fa1" compoundref="_relay_8cpp" startline="16" endline="20">addPositionArguments</references>
+        <references refid="structjam_1_1JsonDocument_1ae74fbd4b7b71ef17ce0ffb9cf8306a61">jam::JsonDocument::contains</references>
+        <references refid="structlsp_1_1_member_1a35caed4083234bc1790ef6c86fa542e7" compoundref="_lsp_8h" startline="67" endline="67">lsp::Member::end</references>
+        <references refid="structjam_1_1JsonDocument_1a0dd2a6e56f40f9f1a2e8378ae1aa9f53">jam::JsonDocument::get</references>
+        <references refid="class_query_1acc6e19e77e1737b8643a72f33c264f4f" compoundref="_query_8cpp" startline="46" endline="58">Query::getArgumentShape</references>
+        <references refid="structjam_1_1JsonDocument_1a85465831699f14d38b99629de0b1a713">jam::JsonDocument::getChildByToken</references>
+        <references refid="class_relay_1aeadc03b05507a6dd4958a42cf7283600" compoundref="_relay_8cpp" startline="409" endline="416">getFile</references>
+        <references refid="class_relay_1a2af0abc76226eaad4c339252b514cabc" compoundref="_relay_8cpp" startline="418" endline="438">getPosition</references>
+        <references refid="structjam_1_1JsonDocument_1a5eb8a33f1c8c115198cc926e1c03c90f">jam::JsonDocument::getString</references>
+        <references refid="structlsp_1_1_member_1aef646b4f51af4d8b9a533e9553fbaa9d" compoundref="_lsp_8h" startline="100" endline="100">lsp::Member::query</references>
+        <references refid="structlsp_1_1_member_1a3b30289019679b678e16f9c62952af0d" compoundref="_lsp_8h" startline="65" endline="65">lsp::Member::range</references>
+        <references refid="structlsp_1_1_member_1a95ebfa0e94b63d5a24cee309e89675ca" compoundref="_lsp_8h" startline="66" endline="66">lsp::Member::start</references>
+        <referencedby refid="class_relay_1a4ba4add27e8bc4f925a5b70b3c28d4a0" compoundref="_relay_8cpp" startline="318" endline="339">getRequest</referencedby>
       </memberdef>
     </sectiondef>
     <briefdescription>
-<para>Serves the messages of the standard input for one manifest. </para>
+<para>Lets an editor use the daemon through LSP over stdin and stdout. </para>
     </briefdescription>
     <detaileddescription>
-<para>The relay answers the lifecycle methods itself. A method in the operations table becomes a request row, which the daemon connection sends. Any other method that carries an id gets an error reply. Each daemon reply goes to the standard output as one frame. </para>
+<para>An editor starts one language server process for each session, and it expects a fast first answer. The relay is that process. It holds no index: it answers the lifecycle methods itself, and turns every other method into a request row for the daemon. The daemon writes the complete JSON-RPC reply, so the relay adds only the LSP frame.</para>
+<para>The relay also hides the life of the daemon from the editor. When a daemon stops, the relay answers each open request with an error, starts a new daemon, and sends the session properties again. The pipe to the editor stays open.</para>
+<para>The bytes of stdin arrive on a reader thread. That thread only changes a parameter of the model. The parse and all state changes run on the message thread.</para>
+<para><programlisting filename=".cpp"><codeline><highlight class="normal">relay<sp/>=<sp/>std::make_unique&lt;Relay&gt;<sp/>(<ref refid="class_client_1a156ea116c333d0160312d53971a2a709" kindref="member">model</ref>,<sp/><ref refid="class_client_1ad35aa5fc7740bd2abeac86e1bebb5998" kindref="member">manifestFile</ref>,<sp/><ref refid="class_client_1ae2d94e28c737962654911371320505ad" kindref="member">toolchainArgument</ref>);</highlight></codeline>
+<codeline><highlight class="normal">relay-&gt;start();</highlight></codeline>
+</programlisting></para>
+<para><simplesect kind="see"><para><ref refid="class_tool_relay" kindref="compound">ToolRelay</ref> for the same service over MCP. </para>
+</simplesect>
+</para>
     </detaileddescription>
     <inheritancegraph>
       <node id="2">
@@ -1104,7 +1487,9 @@
         <link refid="class_client"/>
         <childnode refid="3" relation="public-inheritance">
         </childnode>
-        <childnode refid="4" relation="private-inheritance">
+        <childnode refid="5" relation="private-inheritance">
+        </childnode>
+        <childnode refid="6" relation="protected-inheritance">
         </childnode>
       </node>
       <node id="1">
@@ -1112,17 +1497,24 @@
         <link refid="class_relay"/>
         <childnode refid="2" relation="public-inheritance">
         </childnode>
-        <childnode refid="5" relation="private-inheritance">
-        </childnode>
       </node>
       <node id="4">
-        <label>jam::File::Watcher::Listener</label>
-      </node>
-      <node id="3">
-        <label>juce::InterprocessConnection</label>
+        <label>jam::AsyncUpdater</label>
+        <link refid="classjam_1_1AsyncUpdater" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
       <node id="5">
-        <label>juce::ValueTree::Listener</label>
+        <label>jam::FileWatcher::Listener</label>
+        <link refid="classjam_1_1FileWatcher_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="3">
+        <label>jam::InterprocessConnection</label>
+        <link refid="classjam_1_1InterprocessConnection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="4" relation="private-inheritance">
+        </childnode>
+      </node>
+      <node id="6">
+        <label>jam::Properties::Listener</label>
+        <link refid="classjam_1_1Properties_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
     </inheritancegraph>
     <collaborationgraph>
@@ -1131,18 +1523,48 @@
         <link refid="class_client"/>
         <childnode refid="3" relation="public-inheritance">
         </childnode>
-        <childnode refid="4" relation="private-inheritance">
+        <childnode refid="22" relation="private-inheritance">
         </childnode>
-        <childnode refid="5" relation="usage">
+        <childnode refid="23" relation="protected-inheritance">
+        </childnode>
+        <childnode refid="24" relation="usage">
+          <edgelabel>manifestFile</edgelabel>
+        </childnode>
+        <childnode refid="25" relation="usage">
           <edgelabel>model</edgelabel>
         </childnode>
+        <childnode refid="30" relation="usage">
+          <edgelabel>requests</edgelabel>
+          <edgelabel>state</edgelabel>
+        </childnode>
+        <childnode refid="14" relation="usage">
+          <edgelabel>toolchainArgument</edgelabel>
+        </childnode>
+        <childnode refid="50" relation="usage">
+          <edgelabel>watcher</edgelabel>
+        </childnode>
       </node>
-      <node id="5">
+      <node id="25">
         <label>LINGModel</label>
         <link refid="class_l_i_n_g_model"/>
-        <childnode refid="6" relation="public-inheritance">
+        <childnode refid="26" relation="public-inheritance">
         </childnode>
-        <childnode refid="4" relation="private-inheritance">
+        <childnode refid="22" relation="private-inheritance">
+        </childnode>
+        <childnode refid="49" relation="usage">
+          <edgelabel>propertiesListener</edgelabel>
+        </childnode>
+        <childnode refid="50" relation="usage">
+          <edgelabel>watcher</edgelabel>
+        </childnode>
+      </node>
+      <node id="49">
+        <label>LINGModel::PropertiesListener</label>
+        <link refid="struct_l_i_n_g_model_1_1_properties_listener"/>
+        <childnode refid="23" relation="public-inheritance">
+        </childnode>
+        <childnode refid="25" relation="usage">
+          <edgelabel>owner</edgelabel>
         </childnode>
       </node>
       <node id="1">
@@ -1150,66 +1572,614 @@
         <link refid="class_relay"/>
         <childnode refid="2" relation="public-inheritance">
         </childnode>
-        <childnode refid="7" relation="private-inheritance">
+        <childnode refid="30" relation="usage">
+          <edgelabel>messages</edgelabel>
+        </childnode>
+        <childnode refid="56" relation="usage">
+          <edgelabel>operations</edgelabel>
+        </childnode>
+        <childnode refid="58" relation="usage">
+          <edgelabel>requestMethods</edgelabel>
+        </childnode>
+        <childnode refid="60" relation="usage">
+          <edgelabel>notificationMethods</edgelabel>
+        </childnode>
+        <childnode refid="61" relation="usage">
+          <edgelabel>isOpen</edgelabel>
+          <edgelabel>numMessages</edgelabel>
+        </childnode>
+        <childnode refid="62" relation="usage">
+          <edgelabel>pendingRequests</edgelabel>
+        </childnode>
+        <childnode refid="63" relation="usage">
+          <edgelabel>stdio</edgelabel>
+        </childnode>
+      </node>
+      <node id="47">
+        <label>jam::Array&lt; Bucket &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="21" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="53">
+        <label>jam::Array&lt; ListenerClass * &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="21" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="20">
+        <label>jam::Array&lt; jam::InterprocessConnection::IncomingEvent &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="21" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="55">
+        <label>jam::Array&lt; std::unique_ptr&lt; ObjectClass &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="21" relation="public-inheritance">
         </childnode>
       </node>
       <node id="4">
-        <label>jam::File::Watcher::Listener</label>
+        <label>jam::AsyncUpdater</label>
+        <link refid="classjam_1_1AsyncUpdater" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="5" relation="usage">
+          <edgelabel>pending</edgelabel>
+          <edgelabel>queued</edgelabel>
+        </childnode>
+        <childnode refid="4" relation="usage">
+          <edgelabel>firstQueuedUpdater</edgelabel>
+          <edgelabel>nextUpdater</edgelabel>
+        </childnode>
+        <childnode refid="6" relation="usage">
+          <edgelabel>lastTriggeredUpdater</edgelabel>
+        </childnode>
       </node>
-      <node id="6">
-        <label>jam::Model</label>
+      <node id="66">
+        <label>jam::ByteFIFO</label>
+        <link refid="classjam_1_1ByteFIFO" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="64" relation="public-inheritance">
+        </childnode>
+        <childnode refid="67" relation="usage">
+          <edgelabel>fifo</edgelabel>
+        </childnode>
+        <childnode refid="69" relation="usage">
+          <edgelabel>native</edgelabel>
+        </childnode>
+      </node>
+      <node id="70">
+        <label>jam::ByteFIFO::Native</label>
+        <link refid="structjam_1_1ByteFIFO_1_1Native" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="18">
+        <label>jam::CriticalSection</label>
+        <link refid="classjam_1_1CriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="19" relation="usage">
+          <edgelabel>mutex</edgelabel>
+        </childnode>
+      </node>
+      <node id="21">
+        <label>jam::DummyCriticalSection</label>
+        <link refid="classjam_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="67">
+        <label>jam::FIFO</label>
+        <link refid="classjam_1_1FIFO" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="68" relation="usage">
+          <edgelabel>readIndex</edgelabel>
+          <edgelabel>writeIndex</edgelabel>
+        </childnode>
+      </node>
+      <node id="24">
+        <label>jam::File</label>
+        <link refid="structjam_1_1File" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="14" relation="usage">
+          <edgelabel>fullPath</edgelabel>
+        </childnode>
+      </node>
+      <node id="50">
+        <label>jam::FileWatcher</label>
+        <link refid="classjam_1_1FileWatcher" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="4" relation="private-inheritance">
+        </childnode>
+        <childnode refid="27" relation="private-inheritance">
+        </childnode>
+        <childnode refid="18" relation="usage">
+          <edgelabel>pendingLock</edgelabel>
+        </childnode>
+        <childnode refid="51" relation="usage">
+          <edgelabel>pendingEvents</edgelabel>
+        </childnode>
+        <childnode refid="52" relation="usage">
+          <edgelabel>listeners</edgelabel>
+        </childnode>
+        <childnode refid="54" relation="usage">
+          <edgelabel>sources</edgelabel>
+        </childnode>
+      </node>
+      <node id="22">
+        <label>jam::FileWatcher::Listener</label>
+        <link refid="classjam_1_1FileWatcher_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="48">
+        <label>jam::FixedSizeFunction&lt; Function::pointerCapacity, void()&gt;</label>
+        <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="65">
+        <label>jam::FixedSizeFunction&lt; Function::pointerCapacity, void(int)&gt;</label>
+        <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="44">
+        <label>jam::FixedSizeFunction&lt; attachmentCallbackCapacity, void(const PropertyValue &amp;)&gt;</label>
+        <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="60">
+        <label>jam::Function::Map&lt; jam::Identifier, jam::Function::pointerCapacity, void(const jam::JsonDocument &amp;, const jam::Document::Element &amp;)&gt;</label>
+        <link refid="structjam_1_1Function_1_1Map" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="59" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="58">
+        <label>jam::Function::Map&lt; jam::Identifier, jam::Function::pointerCapacity, void(const jam::JsonDocument &amp;, const jam::Document::Element &amp;, const jam::Document::Token &amp;)&gt;</label>
+        <link refid="structjam_1_1Function_1_1Map" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="59" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="62">
+        <label>jam::HashMap&lt; Key, void, HashFn, KeyEqual, Bucket, false &gt;&lt; jam::String &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="59">
+        <label>jam::HashMap&lt; KeyType, std::variant&lt; Overload&lt; KeyType, capacity, Signatures &gt;::Slot... &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="47" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="51">
+        <label>jam::HashMap&lt; jam::File, Event &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="47" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="46">
+        <label>jam::HashMap&lt; jam::Identifier, jam::HashMap&lt; jam::Identifier, int &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="47" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="36">
+        <label>jam::Identifier</label>
+        <link refid="classjam_1_1Identifier" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="36" relation="usage">
+          <edgelabel>null</edgelabel>
+        </childnode>
+        <childnode refid="14" relation="usage">
+          <edgelabel>entry</edgelabel>
+        </childnode>
       </node>
       <node id="3">
-        <label>juce::InterprocessConnection</label>
+        <label>jam::InterprocessConnection</label>
+        <link refid="classjam_1_1InterprocessConnection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="4" relation="private-inheritance">
+        </childnode>
+        <childnode refid="7" relation="usage">
+          <edgelabel>transport</edgelabel>
+        </childnode>
+        <childnode refid="17" relation="usage">
+          <edgelabel>reader</edgelabel>
+        </childnode>
+        <childnode refid="18" relation="usage">
+          <edgelabel>eventLock</edgelabel>
+          <edgelabel>writeLock</edgelabel>
+        </childnode>
+        <childnode refid="20" relation="usage">
+          <edgelabel>incomingEvents</edgelabel>
+        </childnode>
+      </node>
+      <node id="8">
+        <label>jam::InterprocessTransport</label>
+        <link refid="classjam_1_1InterprocessTransport" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="9" relation="usage">
+          <edgelabel>socket</edgelabel>
+        </childnode>
+        <childnode refid="12" relation="usage">
+          <edgelabel>pipe</edgelabel>
+        </childnode>
+        <childnode refid="14" relation="usage">
+          <edgelabel>connectedHostName</edgelabel>
+        </childnode>
+      </node>
+      <node id="52">
+        <label>jam::ListenerList&lt; jam::FileWatcher::Listener &gt;</label>
+        <link refid="classjam_1_1ListenerList" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="53" relation="usage">
+          <edgelabel>listeners</edgelabel>
+        </childnode>
+      </node>
+      <node id="26">
+        <label>jam::Model</label>
+        <link refid="classjam_1_1Model" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="23" relation="private-inheritance">
+        </childnode>
+        <childnode refid="4" relation="private-inheritance">
+        </childnode>
+        <childnode refid="27" relation="private-inheritance">
+        </childnode>
+        <childnode refid="30" relation="usage">
+          <edgelabel>properties</edgelabel>
+        </childnode>
+        <childnode refid="32" relation="usage">
+          <edgelabel>parameters</edgelabel>
+        </childnode>
+      </node>
+      <node id="32">
+        <label>jam::Model::ModelParameters</label>
+        <link refid="classjam_1_1Model_1_1ModelParameters" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="13">
+        <label>jam::NamedPipe</label>
+        <link refid="classjam_1_1NamedPipe" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="11" relation="usage">
+          <edgelabel>native</edgelabel>
+        </childnode>
+      </node>
+      <node id="64">
+        <label>jam::OutputStream</label>
+        <link refid="classjam_1_1OutputStream" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="14" relation="usage">
+          <edgelabel>newLineString</edgelabel>
+        </childnode>
+      </node>
+      <node id="54">
+        <label>jam::Owner&lt; Source &gt;</label>
+        <link refid="classjam_1_1Owner" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="55" relation="usage">
+          <edgelabel>entries</edgelabel>
+        </childnode>
+      </node>
+      <node id="33">
+        <label>jam::Parameters</label>
+        <link refid="classjam_1_1Parameters" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="usage">
+          <edgelabel>slots</edgelabel>
+        </childnode>
+        <childnode refid="45" relation="usage">
+          <edgelabel>processorDirty</edgelabel>
+          <edgelabel>treeDirty</edgelabel>
+        </childnode>
+        <childnode refid="46" relation="usage">
+          <edgelabel>slotIndexMap</edgelabel>
+        </childnode>
+        <childnode refid="48" relation="usage">
+          <edgelabel>onDirty</edgelabel>
+        </childnode>
+      </node>
+      <node id="43">
+        <label>jam::Parameters::Attachment</label>
+        <link refid="classjam_1_1Parameters_1_1Attachment" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="4" relation="private-inheritance">
+        </childnode>
+        <childnode refid="33" relation="usage">
+          <edgelabel>parameters</edgelabel>
+        </childnode>
+        <childnode refid="44" relation="usage">
+          <edgelabel>onChange</edgelabel>
+        </childnode>
+      </node>
+      <node id="35">
+        <label>jam::Parameters::Slot</label>
+        <link refid="structjam_1_1Parameters_1_1Slot" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="36" relation="usage">
+          <edgelabel>group</edgelabel>
+          <edgelabel>id</edgelabel>
+        </childnode>
+        <childnode refid="37" relation="usage">
+          <edgelabel>rawValue</edgelabel>
+        </childnode>
+        <childnode refid="38" relation="usage">
+          <edgelabel>textRing</edgelabel>
+        </childnode>
+        <childnode refid="40" relation="usage">
+          <edgelabel>writeCursor</edgelabel>
+        </childnode>
+        <childnode refid="41" relation="usage">
+          <edgelabel>attachments</edgelabel>
+        </childnode>
+      </node>
+      <node id="30">
+        <label>jam::Properties</label>
+        <link refid="classjam_1_1Properties" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="31" relation="usage">
+          <edgelabel>object</edgelabel>
+        </childnode>
+      </node>
+      <node id="23">
+        <label>jam::Properties::Listener</label>
+        <link refid="classjam_1_1Properties_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="56">
+        <label>jam::SharedInstance&lt; map::Operations &gt;</label>
+        <link refid="classjam_1_1SharedInstance" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="57" relation="usage">
+          <edgelabel>object</edgelabel>
+        </childnode>
+      </node>
+      <node id="31">
+        <label>jam::SharedObject&lt; Data &gt;</label>
+        <link refid="classjam_1_1SharedObject" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="63">
+        <label>jam::StdioServer</label>
+        <link refid="classjam_1_1StdioServer" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="64" relation="public-inheritance">
+        </childnode>
+        <childnode refid="65" relation="usage">
+          <edgelabel>onBytesReady</edgelabel>
+        </childnode>
+        <childnode refid="66" relation="usage">
+          <edgelabel>input</edgelabel>
+          <edgelabel>output</edgelabel>
+        </childnode>
+        <childnode refid="71" relation="usage">
+          <edgelabel>reader</edgelabel>
+        </childnode>
+      </node>
+      <node id="72">
+        <label>jam::StdioServer::Native</label>
+        <link refid="structjam_1_1StdioServer_1_1Native" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="10">
+        <label>jam::StreamingSocket</label>
+        <link refid="classjam_1_1StreamingSocket" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="11" relation="usage">
+          <edgelabel>native</edgelabel>
+        </childnode>
+      </node>
+      <node id="14">
+        <label>jam::String</label>
+        <link refid="classjam_1_1String" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="15" relation="usage">
+          <edgelabel>storage</edgelabel>
+        </childnode>
+      </node>
+      <node id="27">
+        <label>jam::Timer</label>
+        <link refid="classjam_1_1Timer" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="28" relation="usage">
+          <edgelabel>nextTimerKey</edgelabel>
+        </childnode>
+        <childnode refid="29" relation="usage">
+          <edgelabel>timerThreadInstancePointer</edgelabel>
+        </childnode>
+      </node>
+      <node id="34">
+        <label>std::array&lt; jam::Parameters::Slot, maxParameters &gt;</label>
+        <childnode refid="35" relation="usage">
+          <edgelabel>elements</edgelabel>
+        </childnode>
+      </node>
+      <node id="41">
+        <label>std::array&lt; std::atomic&lt; jam::Parameters::Attachment * &gt;, maxAttachmentsPerSlot &gt;</label>
+        <childnode refid="42" relation="usage">
+          <edgelabel>elements</edgelabel>
+        </childnode>
+      </node>
+      <node id="45">
+        <label>std::array&lt; std::atomic&lt; uint64_t &gt;, 2 &gt;</label>
+        <childnode refid="28" relation="usage">
+          <edgelabel>elements</edgelabel>
+        </childnode>
+      </node>
+      <node id="29">
+        <label>std::atomic&lt; TimerThread * &gt;</label>
+      </node>
+      <node id="5">
+        <label>std::atomic&lt; bool &gt;</label>
+      </node>
+      <node id="39">
+        <label>std::atomic&lt; char &gt;</label>
+      </node>
+      <node id="68">
+        <label>std::atomic&lt; int &gt;</label>
+      </node>
+      <node id="37">
+        <label>std::atomic&lt; int64_t &gt;</label>
+      </node>
+      <node id="6">
+        <label>std::atomic&lt; jam::AsyncUpdater * &gt;</label>
+        <childnode refid="4" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="42">
+        <label>std::atomic&lt; jam::Parameters::Attachment * &gt;</label>
+        <childnode refid="43" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="40">
+        <label>std::atomic&lt; uint32_t &gt;</label>
+      </node>
+      <node id="28">
+        <label>std::atomic&lt; uint64_t &gt;</label>
+      </node>
+      <node id="16">
+        <label>std::basic_string&lt; Char &gt;</label>
+      </node>
+      <node id="19">
+        <label>std::recursive_mutex</label>
+      </node>
+      <node id="57">
+        <label>std::shared_ptr&lt; ObjectType &gt;</label>
+      </node>
+      <node id="15">
+        <label>std::string</label>
+        <childnode refid="16" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="11">
+        <label>std::unique_ptr&lt; Native &gt;</label>
+      </node>
+      <node id="17">
+        <label>std::unique_ptr&lt; ReaderThread &gt;</label>
+      </node>
+      <node id="69">
+        <label>std::unique_ptr&lt; jam::ByteFIFO::Native &gt;</label>
+        <childnode refid="70" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
       </node>
       <node id="7">
-        <label>juce::ValueTree::Listener</label>
+        <label>std::unique_ptr&lt; jam::InterprocessTransport &gt;</label>
+        <childnode refid="8" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="12">
+        <label>std::unique_ptr&lt; jam::NamedPipe &gt;</label>
+        <childnode refid="13" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="61">
+        <label>std::unique_ptr&lt; jam::Parameters::Attachment &gt;</label>
+        <childnode refid="43" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="71">
+        <label>std::unique_ptr&lt; jam::StdioServer::Native &gt;</label>
+        <childnode refid="72" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="9">
+        <label>std::unique_ptr&lt; jam::StreamingSocket &gt;</label>
+        <childnode refid="10" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="38">
+        <label>std::unique_ptr&lt; std::atomic&lt; char &gt;[]&gt;</label>
+        <childnode refid="39" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
       </node>
     </collaborationgraph>
-    <location file="Source/Relay.h" line="18" column="1" bodyfile="Source/Relay.h" bodystart="20" bodyend="290"/>
+    <location file="Relay.h" line="33" column="1" bodyfile="Relay.h" bodystart="34" bodyend="343"/>
     <listofallmembers>
-      <member refid="class_relay_1add3f254b433fb8ba8224dc52308b1c38" prot="private" virt="non-virtual"><scope>Relay</scope><name>addRequest</name></member>
+      <member refid="class_relay_1a32660634c3c47b59b5a4ae5a60e20654" prot="private" virt="non-virtual"><scope>Relay</scope><name>addRequest</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a0241d054f4c8f8f398960947940aa130" prot="private" virt="non-virtual"><scope>Relay</scope><name>addToQueue</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1aaf5cc5205d6d58ad83e81898156d5468" prot="private" virt="non-virtual"><scope>Relay</scope><name>AsyncUpdater</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a7963833cb3a01f09a59e687735566d0c" prot="public" virt="non-virtual"><scope>Relay</scope><name>attachTransport</name></member>
+      <member refid="class_relay_1a704246e35e7cd159ddd0eb278b50d573" prot="private" virt="non-virtual"><scope>Relay</scope><name>bufferSize</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1ad09b885298798bfac4a6d3ff9ece454d" prot="private" virt="non-virtual"><scope>Relay</scope><name>cancelPendingUpdate</name></member>
       <member refid="class_relay_1aaf892c60bc1099a6f42f795a595a64d6" prot="private" virt="non-virtual"><scope>Relay</scope><name>cancelRequest</name></member>
-      <member refid="class_client_1a2038899e18b3f05a253dca70151acef7" prot="public" virt="non-virtual"><scope>Relay</scope><name>Client</name></member>
-      <member refid="class_relay_1a65abfdf025900ef455143227fcf37850" prot="private" virt="non-virtual"><scope>Relay</scope><name>connectionLost</name></member>
-      <member refid="class_client_1aa5def1c21072f5ed6f70a8859489d2da" prot="protected" virt="non-virtual"><scope>Relay</scope><name>connectionMade</name></member>
+      <member refid="class_client_1a3e23ed064a2cc4c535520dcf4897d298" prot="private" virt="virtual"><scope>Relay</scope><name>childAdded</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1ac9f554b0fc03a0bfce47479e858c0edc" prot="protected" virt="virtual"><scope>Relay</scope><name>childOrderChanged</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1afd96705b9e5a4f9dd9971cf16bfdef09" prot="protected" virt="virtual"><scope>Relay</scope><name>childRemoved</name></member>
+      <member refid="class_client_1a0278711a667a0a1e1f1aa3f043f3e052" prot="public" virt="non-virtual"><scope>Relay</scope><name>Client</name></member>
+      <member refid="class_relay_1a65abfdf025900ef455143227fcf37850" prot="private" virt="virtual"><scope>Relay</scope><name>connectionLost</name></member>
+      <member refid="class_client_1aa5def1c21072f5ed6f70a8859489d2da" prot="protected" virt="virtual"><scope>Relay</scope><name>connectionMade</name></member>
+      <member refid="class_client_1a03fbf335433a66624210457ba50f83fb" prot="private" virt="non-virtual"><scope>Relay</scope><name>connectToDaemon</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a60261265b5a8a083e973de133e0dc3c8" prot="public" virt="non-virtual"><scope>Relay</scope><name>connectToPipe</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a67d14f588897679bfabb09ea82b4b33c" prot="public" virt="non-virtual"><scope>Relay</scope><name>connectToSocket</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a766d8cd69b6ea2d8a3bd628a5f249d60" prot="public" virt="non-virtual"><scope>Relay</scope><name>createPipe</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1ac466aba13076431b6d9d2e7fd6d64a52" prot="public" virt="non-virtual"><scope>Relay</scope><name>defaultDisconnectTimeoutMs</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1ab426de5c725d440a869bf40a66d8a94e" prot="private" virt="non-virtual"><scope>Relay</scope><name>deliverEvent</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1aa370035ad9ad12c1a6789d9a6228bb5b" prot="public" virt="non-virtual"><scope>Relay</scope><name>disconnect</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a7ea26262b86fd5eaf70be53b093cc993" prot="private" virt="non-virtual"><scope>Relay</scope><name>drainIncomingEvents</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a494ff13c8d59a3dc2304e18ec23c0c80" prot="private" virt="non-virtual"><scope>Relay</scope><name>eventLock</name></member>
       <member refid="class_relay_1a5cdde8ad2025b0988a65f498f532ffa2" prot="private" virt="non-virtual"><scope>Relay</scope><name>exit</name></member>
-      <member refid="class_relay_1a86d09d0997e7524c5d3d352cacc4b948" prot="private" virt="non-virtual"><scope>Relay</scope><name>getFile</name></member>
-      <member refid="class_relay_1a2e2a3d3ce37db759adf4e3a52c06406e" prot="private" virt="non-virtual"><scope>Relay</scope><name>getPosition</name></member>
-      <member refid="class_relay_1a2e13a78a93882f090ad51bb34b6bccd1" prot="private" virt="non-virtual"><scope>Relay</scope><name>getPositionEncoding</name></member>
-      <member refid="class_relay_1ab1ca96f9eed2a2ac1c3161037219f923" prot="private" virt="non-virtual"><scope>Relay</scope><name>getRequest</name></member>
-      <member refid="class_relay_1aa99b7301c2d8b405282470acc34f73a2" prot="private" virt="non-virtual"><scope>Relay</scope><name>getRequestArguments</name></member>
+      <member refid="class_client_1a2e5400c22bd73e25d832e8342e34d9f0" prot="private" virt="virtual"><scope>Relay</scope><name>fileChanged</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a53831f834f9bda8b4229c51efd8add27" prot="private" virt="non-virtual"><scope>Relay</scope><name>firstQueuedUpdater</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1abec4580ebb752e44d48f3dc41df7dc3c" prot="public" virt="non-virtual"><scope>Relay</scope><name>getConnectedHostName</name></member>
+      <member refid="class_relay_1a9e2d2a1811a28f776f5e638431dc685b" prot="private" virt="non-virtual"><scope>Relay</scope><name>getConnectionProperties</name></member>
+      <member refid="class_relay_1aeadc03b05507a6dd4958a42cf7283600" prot="private" virt="non-virtual"><scope>Relay</scope><name>getFile</name></member>
+      <member refid="class_client_1a9f0a68d169e5e4468239385caf2bb0cb" prot="public" virt="non-virtual"><scope>Relay</scope><name>getMessageData</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1af79fb92204414bdc83fd383209f19032" prot="private" virt="non-virtual"><scope>Relay</scope><name>getNumQueuedUpdaters</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a5094e2b1e58df09f6bd59aaefe78d385" prot="public" virt="non-virtual"><scope>Relay</scope><name>getPipe</name></member>
+      <member refid="class_relay_1a2af0abc76226eaad4c339252b514cabc" prot="private" virt="non-virtual"><scope>Relay</scope><name>getPosition</name></member>
+      <member refid="class_relay_1a03dcf69baa5a5a38ac638dbc92456a5d" prot="private" virt="non-virtual"><scope>Relay</scope><name>getPositionEncoding</name></member>
+      <member refid="class_relay_1a4ba4add27e8bc4f925a5b70b3c28d4a0" prot="private" virt="non-virtual"><scope>Relay</scope><name>getRequest</name></member>
+      <member refid="class_relay_1a58327eac1779e87a28dbb78194dbec01" prot="private" virt="non-virtual"><scope>Relay</scope><name>getRequestArguments</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1ac5843699cb19fd4738b19e2e175634dc" prot="public" virt="non-virtual"><scope>Relay</scope><name>getSocket</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a90adf5d43fd40a6d42c629631d25722d" prot="private" virt="virtual"><scope>Relay</scope><name>handleAsyncUpdate</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a114562a31136cf62672fcbe1dc49d29c" prot="private" virt="non-virtual"><scope>Relay</scope><name>handleNextUpdate</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a499099be7338729e4fc7773e45b95ad0" prot="private" virt="non-virtual"><scope>Relay</scope><name>handleUpdateNowIfNeeded</name></member>
+      <member refid="class_client_1a02c9b37369068c3ea4ff21e30c07d9d5" prot="protected" virt="non-virtual"><scope>Relay</scope><name>hasNoPort</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1aa9d060fe09dd536995f31fe5dc53de40" prot="private" virt="non-virtual"><scope>Relay</scope><name>incomingEvents</name></member>
       <member refid="class_relay_1ac1f705eac1ffab6d0fdedca63c0975c0" prot="private" virt="non-virtual"><scope>Relay</scope><name>initialize</name></member>
       <member refid="class_relay_1aef9e159914626bcc5cc412ee50a54b14" prot="private" virt="non-virtual"><scope>Relay</scope><name>initialized</name></member>
-      <member refid="class_relay_1a24eac374e2511118858447e8b0d45b46" prot="private" virt="non-virtual"><scope>Relay</scope><name>isOpenAttachment</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a5459b9d080b1bb5cbefec1c027ff5b16" prot="public" virt="non-virtual"><scope>Relay</scope><name>InterprocessConnection</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a4fb9337641a0c753e0d9fa1c12901e24" prot="public" virt="non-virtual"><scope>Relay</scope><name>isConnected</name></member>
+      <member refid="class_relay_1a18087be2ed5951973c30160b5aa89c6f" prot="private" virt="non-virtual"><scope>Relay</scope><name>isOpen</name></member>
       <member refid="class_relay_1a65af6d8315ed543d82eef8ad55e36956" prot="private" virt="non-virtual"><scope>Relay</scope><name>isSessionActive</name></member>
-      <member refid="class_client_1ada497223de332fd90f251dcd387b5181" prot="protected" virt="non-virtual"><scope>Relay</scope><name>manifestFile</name></member>
-      <member refid="class_relay_1a2e55863264311af7604f52c7525a4e1c" prot="private" virt="non-virtual"><scope>Relay</scope><name>messageReceived</name></member>
-      <member refid="class_relay_1a04cfc451ace289f134bf1c4de7103633" prot="private" virt="non-virtual"><scope>Relay</scope><name>messages</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1abcfad9fdef1bbfcaa06d24a29845106c" prot="private" virt="non-virtual"><scope>Relay</scope><name>isUpdatePending</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a796f9788516b4d1549cfd8a5e8258534" prot="private" virt="non-virtual"><scope>Relay</scope><name>lastTriggeredUpdater</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1aeae65cb1de9e9b3805347bf5755aa40b" prot="protected" virt="non-virtual"><scope>Relay</scope><name>Listener</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a7ee3be324547a6c10a2225f48a864b48" prot="private" virt="non-virtual"><scope>Relay</scope><name>magicHeader</name></member>
+      <member refid="class_client_1ad35aa5fc7740bd2abeac86e1bebb5998" prot="protected" virt="non-virtual"><scope>Relay</scope><name>manifestFile</name></member>
+      <member refid="class_relay_1adec3ce8c542dd6c0d0f3a8d1a3627d71" prot="private" virt="virtual"><scope>Relay</scope><name>messageReceived</name></member>
+      <member refid="class_relay_1a48bcb525fecdf01a4687b0cc7812e88d" prot="private" virt="non-virtual"><scope>Relay</scope><name>messages</name></member>
       <member refid="class_client_1a156ea116c333d0160312d53971a2a709" prot="protected" virt="non-virtual"><scope>Relay</scope><name>model</name></member>
-      <member refid="class_relay_1afc5d50ddbe2104a9336f9c62bbd1da2d" prot="private" virt="non-virtual"><scope>Relay</scope><name>notificationMethods</name></member>
-      <member refid="class_relay_1a0aa1dbea8b02a0ae670d9d18abbb229a" prot="private" virt="non-virtual"><scope>Relay</scope><name>numMessagesAttachment</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1aba245d78ae9ca17da0d8871be1769efe" prot="private" virt="non-virtual"><scope>Relay</scope><name>nextUpdater</name></member>
+      <member refid="class_relay_1a6be1434ca747ebca2b0d2b70c1f9ad8f" prot="private" virt="non-virtual"><scope>Relay</scope><name>notificationMethods</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a96c0ac5a9e7adf839db279717b8b7e03" prot="public" virt="non-virtual"><scope>Relay</scope><name>Notify</name></member>
+      <member refid="class_relay_1a9b3deaa63ca981a6b20607397fe20751" prot="private" virt="non-virtual"><scope>Relay</scope><name>numMessages</name></member>
+      <member refid="class_relay_1a1fa004e9ea280e8de5f2a71c90ee46da" prot="private" virt="virtual"><scope>Relay</scope><name>onNoPort</name></member>
       <member refid="class_relay_1ac4f60bbabbc38f154aab94be7c70e996" prot="private" virt="non-virtual"><scope>Relay</scope><name>operations</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1a6f2bf86177222c6fda681677b638ba9b" prot="protected" virt="virtual"><scope>Relay</scope><name>parentChanged</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a036ae0ddc5e5e0cc43635e1abad3ee36" prot="private" virt="non-virtual"><scope>Relay</scope><name>pending</name></member>
+      <member refid="class_relay_1ab808c8c5f8d80962aefbefb32008f14d" prot="private" virt="non-virtual"><scope>Relay</scope><name>pendingRequests</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a2a17d158f69ca6725d69b1d98f049487" prot="private" virt="non-virtual"><scope>Relay</scope><name>postEvent</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1ad0a70758f39d08e7ff23d84899e95b28" prot="protected" virt="virtual"><scope>Relay</scope><name>propertiesRedirected</name></member>
+      <member refid="class_client_1afa6715bb27ba35b02bc7b93d42067aa9" prot="protected" virt="virtual"><scope>Relay</scope><name>propertyChanged</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a91903a03a981aa6187c34a054a2bb709" prot="private" virt="non-virtual"><scope>Relay</scope><name>queued</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a943d0d66ff5dd8a55617aab2cb4fe46b" prot="private" virt="non-virtual"><scope>Relay</scope><name>reader</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1ae5d0ac44e0dab65e27cd1f4d6de59805" prot="private" virt="non-virtual"><scope>Relay</scope><name>readExactly</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a4dd6094e254a28d8c78cef02f322800f" prot="private" virt="non-virtual"><scope>Relay</scope><name>readMessages</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a28b0573b207eb19ca5e84af8d3d7ebce" prot="private" virt="non-virtual"><scope>Relay</scope><name>readOneFrame</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a5fbd0833eb4205c3de6efe141b05b93b" prot="private" virt="non-virtual"><scope>Relay</scope><name>readPayload</name></member>
       <member refid="class_client_1aa3759179dee94d73b3ae2dd78e0adcdf" prot="protected" virt="non-virtual"><scope>Relay</scope><name>reconnect</name></member>
-      <member refid="class_relay_1a6778c5dc0c918c03071c42170c392384" prot="public" virt="non-virtual"><scope>Relay</scope><name>Relay</name></member>
+      <member refid="class_relay_1a02b6d89d7bc3497c897311f89247c310" prot="public" virt="non-virtual"><scope>Relay</scope><name>Relay</name></member>
       <member refid="class_relay_1a0f10210359ac3fe60cfb0e9f35fd1a2d" prot="private" virt="non-virtual"><scope>Relay</scope><name>removeBuffer</name></member>
-      <member refid="class_relay_1aebca8557b78b99276a29b19eab34a844" prot="private" virt="non-virtual"><scope>Relay</scope><name>requestMethods</name></member>
-      <member refid="class_client_1af465964d63480849c88e254646624674" prot="protected" virt="non-virtual"><scope>Relay</scope><name>requests</name></member>
-      <member refid="class_relay_1a3397767f37e3b9fbd4aa06f8e1f9b98f" prot="private" virt="non-virtual"><scope>Relay</scope><name>sendEmptyResult</name></member>
-      <member refid="class_relay_1adfc8d65e761104323bba423f23d4ffb6" prot="private" virt="non-virtual"><scope>Relay</scope><name>sendError</name></member>
-      <member refid="class_client_1a6a725e4b705a1f57fdfd12cfd01b2e4b" prot="protected" virt="virtual"><scope>Relay</scope><name>sendRequest</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1afe5527aa33c0b80a3ae5f020b2b3c0b5" prot="private" virt="non-virtual"><scope>Relay</scope><name>removeFromQueue</name></member>
+      <member refid="class_relay_1a4ad5f0c562ab8c5725fb21cbf37f3b52" prot="private" virt="non-virtual"><scope>Relay</scope><name>requestMethods</name></member>
+      <member refid="class_client_1a933a79a702fbd729a957e5f3bb05c4bd" prot="protected" virt="non-virtual"><scope>Relay</scope><name>requests</name></member>
+      <member refid="class_relay_1abed64aaa5f7c7c6aff6fb2ea932657f3" prot="private" virt="non-virtual"><scope>Relay</scope><name>sendEmptyResult</name></member>
+      <member refid="class_relay_1aec637b9afcd10b957e4237a6c095ce6d" prot="private" virt="non-virtual"><scope>Relay</scope><name>sendError</name></member>
+      <member refid="class_relay_1a186f30fc230c63f9c2f2df8ab3ea3d97" prot="private" virt="non-virtual"><scope>Relay</scope><name>sendError</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a0e9ca41321139b5aa5d623d39a91e54e" prot="public" virt="non-virtual"><scope>Relay</scope><name>sendMessage</name></member>
+      <member refid="class_relay_1a889a593f63f08abdfb0cd9980727ab43" prot="private" virt="virtual"><scope>Relay</scope><name>sendRequest</name></member>
       <member refid="class_relay_1a3d4d845465bfe39f1da97ef34d8139bb" prot="private" virt="non-virtual"><scope>Relay</scope><name>sendResponse</name></member>
       <member refid="class_relay_1ab18182483d77feec7a10d23e7e0feaf0" prot="private" virt="non-virtual"><scope>Relay</scope><name>setBuffer</name></member>
       <member refid="class_relay_1a328730a21c01b8b7b6d74e5775fa8713" prot="private" virt="non-virtual"><scope>Relay</scope><name>setMessage</name></member>
       <member refid="class_client_1ad054cdf5ac65b2e2c7e54e463940266f" prot="protected" virt="non-virtual" ambiguityscope="Client::"><scope>Relay</scope><name>setMessage</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a253cbc5b04ea18a5666910d97a767366" prot="private" virt="non-virtual"><scope>Relay</scope><name>setQueueOrder</name></member>
       <member refid="class_relay_1a9a70dcfd3b2456116dd23b37c70fa56b" prot="private" virt="non-virtual"><scope>Relay</scope><name>shutdown</name></member>
       <member refid="class_relay_1a286bd95d7a74b752fc757aa36e48ef56" prot="public" virt="non-virtual"><scope>Relay</scope><name>start</name></member>
-      <member refid="class_client_1a8e013972561dc7b64cab53ac885e2059" prot="protected" virt="non-virtual"><scope>Relay</scope><name>state</name></member>
+      <member refid="class_client_1a48cb7e6b5329dc19ae376150514d91db" prot="protected" virt="non-virtual"><scope>Relay</scope><name>state</name></member>
       <member refid="class_relay_1a21757145f215f6bdf8d1718ebc5efc03" prot="private" virt="non-virtual"><scope>Relay</scope><name>stdio</name></member>
-      <member refid="class_relay_1aa7f75ddde371504ecf3b0dfd40f5ed5c" prot="private" virt="non-virtual"><scope>Relay</scope><name>valueTreeChildAdded</name></member>
-      <member refid="class_relay_1aab902eb5ced9b7066ad912d391ff8b4c" prot="private" virt="non-virtual"><scope>Relay</scope><name>valueTreePropertyChanged</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a7ca4707785f5da23e53efa7194d80ce3" prot="private" virt="non-virtual"><scope>Relay</scope><name>takeNextUpdater</name></member>
+      <member refid="class_client_1ae2d94e28c737962654911371320505ad" prot="private" virt="non-virtual"><scope>Relay</scope><name>toolchainArgument</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a03fb6e9433c9bcdd70afc22849c6e39e" prot="private" virt="non-virtual"><scope>Relay</scope><name>transferExactly</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a2aa1c9a3fed6968f697a908cd04ede46" prot="private" virt="non-virtual"><scope>Relay</scope><name>transport</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a7a5a720be4cc17d34eb511d2c5da71e5" prot="private" virt="non-virtual"><scope>Relay</scope><name>triggerAsyncUpdate</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1ab9098c1c05ffda26939c9848182ffaea" prot="private" virt="non-virtual"><scope>Relay</scope><name>useMessageThread</name></member>
       <member refid="class_client_1a01701aa13e5173aaf80f731c908f9f37" prot="protected" virt="non-virtual"><scope>Relay</scope><name>waitForDisconnect</name></member>
+      <member refid="class_client_1aa07fbace62a96e479753bae9f897efc0" prot="private" virt="non-virtual"><scope>Relay</scope><name>watcher</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a03f9de42e4e23865c03ac281230a4d55" prot="private" virt="non-virtual"><scope>Relay</scope><name>writeExactly</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a4f5a0a5a113eafb00db0cac815ca9ea1" prot="private" virt="non-virtual"><scope>Relay</scope><name>writeLock</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1abc3c3e29803507f4510fddc459571184" prot="private" virt="virtual"><scope>Relay</scope><name>~AsyncUpdater</name></member>
       <member refid="class_client_1af96d672ca01fa070cc9489614dab4194" prot="public" virt="non-virtual"><scope>Relay</scope><name>~Client</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1aabc688bcf8281c9b528c7dfda1744193" prot="public" virt="virtual"><scope>Relay</scope><name>~InterprocessConnection</name></member>
+      <member refid="classjam_1_1FileWatcher_1_1Listener_1abcb90150719e2241775b5f88680a6550" prot="private" virt="virtual" ambiguityscope="Client::jam::"><scope>Relay</scope><name>~Listener</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1af6aaab20f87e4ff50dd1a68dbe06eedf" prot="protected" virt="virtual" ambiguityscope="jam::Properties::Listener::"><scope>Relay</scope><name>~Listener</name></member>
       <member refid="class_relay_1a6936f44036208c340eb9fd59d1d34b3d" prot="public" virt="non-virtual"><scope>Relay</scope><name>~Relay</name></member>
     </listofallmembers>
   </compounddef>

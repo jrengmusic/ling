@@ -1,11 +1,11 @@
 #include "Index.h"
 
 Index::Index (LINGModel& modelToUse)
-    : model (modelToUse)
+    : model { modelToUse }
 {
 }
 
-bool Index::isUnitRetained (int unitPathIndex, const juce::ValueTree& files) const
+bool Index::isUnitRetained (int unitPathIndex, const jam::Properties& files) const
 {
     const auto unitPath { paths.at (unitPathIndex) };
 
@@ -16,7 +16,7 @@ bool Index::isUnitRetained (int unitPathIndex, const juce::ValueTree& files) con
     {
         const auto& [entryPath, unitRow] { *rowEntry };
 
-        if (files.getChild (unitRow).hasProperty (Id::arguments.toJuceIdentifier()))
+        if (files.getChild (unitRow).hasProperty (Id::arguments))
         {
             return std::none_of (symbolFiles.begin(), symbolFiles.end(), [this, unitPathIndex, newUnitRow = unitRow] (const auto& entry)
             {
@@ -32,7 +32,7 @@ bool Index::isUnitRetained (int unitPathIndex, const juce::ValueTree& files) con
     return false;
 }
 
-void Index::removeDocuments (const juce::ValueTree& files)
+void Index::removeDocuments (const jam::Properties& files)
 {
     for (auto entry { sourceHashes.begin() }; entry != sourceHashes.end();)
     {
@@ -66,21 +66,23 @@ void Index::removeDocuments (const juce::ValueTree& files)
     }
 }
 
-jam::String Index::getDecodedText (std::string_view bytes)
+jam::String Index::getDecodedText (jam::String text)
 {
-    return bytes.find (static_cast<char> (Chars::escapeCharacter)) == std::string_view::npos ? jam::String {} : jam::AnsiDocument::getText (bytes);
+    const std::string_view bytes { text };
+
+    return bytes.find (static_cast<char> (Chars::escapeCharacter)) == std::string_view::npos ? std::move (text) : jam::AnsiDocument::getText (bytes);
 }
 
-std::unique_ptr<jam::Document> Index::readSwapFile (const juce::File& swapFile, std::string_view sourceText, const std::shared_ptr<const Language>& language, juce::int64 hash, juce::int64 languageHash, int family)
+std::unique_ptr<jam::Document> Index::readSwapFile (const jam::File& swapFile, std::string_view sourceText, const std::shared_ptr<const Language>& language, int64_t hash, int64_t languageHash, int family)
 {
-    const juce::MemoryMappedFile mapped { swapFile, juce::MemoryMappedFile::readOnly };
+    const jam::MemoryMappedFile mapped { swapFile, jam::MemoryMappedFile::AccessMode::readOnly };
     std::unique_ptr<jam::Document> document;
 
     if (mapped.getData() != nullptr)
     {
         if (auto read { language->read (sourceText, std::string_view { static_cast<const char*> (mapped.getData()), mapped.getSize() }) }; read != nullptr)
         {
-            if (auto stored { jam::Document::getValid (std::move (read), SwapValidator {}) }; stored != nullptr and jam::Document::isStamped (*stored, hash, ProjectInfo::versionString) and *stored->getRoot()->get<juce::int64> (Id::language) == languageHash and *stored->getRoot()->get<int> (Id::family) == family)
+            if (auto stored { jam::Document::getValid (std::move (read), SwapValidator {}) }; stored != nullptr and jam::Document::isStamped (*stored, hash, ProjectInfo::versionString) and *stored->getRoot()->get<int64_t> (Id::language) == languageHash and *stored->getRoot()->get<int> (Id::family) == family)
                 document = std::move (stored);
         }
     }
@@ -88,26 +90,26 @@ std::unique_ptr<jam::Document> Index::readSwapFile (const juce::File& swapFile, 
     return document;
 }
 
-std::unique_ptr<SymbolDocument> Index::readSwapFile (const juce::File& swapFile, juce::int64 hash, juce::int64 languageHash, int family)
+std::unique_ptr<SymbolDocument> Index::readSwapFile (const jam::File& swapFile, int64_t hash, int64_t languageHash, int family)
 {
     return SymbolDocument::open (swapFile, hash, languageHash, family);
 }
 
-void Index::addStamp (jam::Document& document, juce::int64 hash, juce::int64 languageHash, int family)
+void Index::addStamp (jam::Document& document, int64_t hash, int64_t languageHash, int family)
 {
     jam::Document::addStamp (document, hash, ProjectInfo::versionString);
-    document.getRoot()->add<juce::int64> (Id::language, languageHash);
+    document.getRoot()->add<int64_t> (Id::language, languageHash);
     document.getRoot()->add<int> (Id::family, family);
 }
 
-juce::Result Index::writeSwapFile (const juce::File& swapFile, jam::Document& document, juce::int64 hash, juce::int64 languageHash, int family)
+jam::Result Index::writeSwapFile (const jam::File& swapFile, jam::Document& document, int64_t hash, int64_t languageHash, int family)
 {
     addStamp (document, hash, languageHash, family);
 
     const auto result { jam::Document::writeSwapFile (swapFile, document) };
 
     if (not result.wasOk())
-        return juce::Result::fail ((jam::String { text::Diagnostics::failSwapWrite } + Id::diagnosticSeparator + result.getErrorMessage().toRawUTF8()).toJuceString());
+        return jam::Result::fail (jam::String { text::Diagnostics::failSwapWrite } + Id::diagnosticSeparator + result.getErrorMessage());
 
     return result;
 }
@@ -119,14 +121,14 @@ void Index::removeCachedDocument (int pathIndex) const
 }
 
 Index::DocumentScope::DocumentScope (const Index& indexToUse)
-    : index (indexToUse)
+    : index { indexToUse }
 {
     ++index.evictionLockDepth;
 }
 
 Index::DocumentScope::~DocumentScope()
 {
-    jassert (index.evictionLockDepth > 0);
+    EXPECT (index.evictionLockDepth > 0);
     --index.evictionLockDepth;
     index.evictCachedDocuments();
 }
@@ -143,33 +145,85 @@ void Index::evictCachedDocuments() const
     }
 }
 
-std::unique_ptr<jam::Document> Index::getSwapDocument (int pathIndex, juce::int64 storedHash) const
+Index::DocumentJob::DocumentJob (int pathIndexToUse,
+                                 const jam::File& fileToUse,
+                                 const jam::File& swapFileToUse,
+                                 std::shared_ptr<const Language> languageToUse,
+                                 int64_t hashToUse,
+                                 int64_t languageHashToUse,
+                                 int familyToUse)
+    : jam::ThreadPoolJob { jam::String { fileToUse.getFullPathName() } }
+    , pathIndex { pathIndexToUse }
+    , file { fileToUse }
+    , swapFile { swapFileToUse }
+    , language { std::move (languageToUse) }
+    , hash { hashToUse }
+    , languageHash { languageHashToUse }
+    , family { familyToUse }
+{
+}
+
+jam::ThreadPoolJob::JobStatus Index::DocumentJob::runJob()
+{
+    if (not isFinished)
+    {
+        try
+        {
+            document = getDocument();
+        }
+        catch (const std::exception& error)
+        {
+            result = jam::Result::fail (error.what());
+        }
+
+        isFinished = true;
+    }
+
+    return jam::ThreadPoolJob::JobStatus::jobHasFinished;
+}
+
+std::unique_ptr<jam::Document> Index::DocumentJob::getDocument()
+{
+    if (file.existsAsFile())
+    {
+        jam::String sourceText { file.loadFileAsString() };
+        const std::string_view bytes { sourceText };
+        const auto diskHash { static_cast<int64_t> (jam::Wyhash::hashBytes (bytes.data(), bytes.size())) };
+
+        if (diskHash == hash)
+        {
+            sourceText = getDecodedText (std::move (sourceText));
+            auto loaded { readSwapFile (swapFile, sourceText, language, hash, languageHash, family) };
+
+            if (loaded == nullptr)
+                result = jam::Result::fail (text::Diagnostics::failSwapRecord);
+
+            return loaded;
+        }
+    }
+
+    return nullptr;
+}
+
+std::unique_ptr<Index::DocumentJob> Index::getDocumentJob (int pathIndex, int64_t storedHash) const
 {
     const auto path { paths.at (pathIndex) };
 
     if (const auto rowEntry { pathRows.find (path) }; rowEntry != pathRows.end())
     {
         const auto& [rowPath, rowIndex] { *rowEntry };
-        const auto files { model.state.getChildWithName (jam::Identifier::toType (Id::files).toJuceIdentifier()) };
+        const auto files { model.getProperties().getChildWithName (jam::Identifier::toType (Id::files)) };
         const auto row { files.getChild (rowIndex) };
-        const auto family { static_cast<int> (row[Id::family.toJuceIdentifier()]) };
+        const auto family { jam::PropertyConvert::toInt (row.getProperty (Id::family)) };
 
         if (languages.contains (family))
         {
-            const auto languageRow { model.state.getChildWithProperty (Id::family.toJuceIdentifier(), family) };
-            const auto languageHash { static_cast<juce::int64> (languageRow[Id::hash.toJuceIdentifier()]) };
-            const juce::File file { path.toJuceString() };
+            const auto languageRow { model.getProperties().getChildWithProperty (Id::family, family) };
+            const auto languageHash { jam::PropertyConvert::toInt64 (languageRow.getProperty (Id::hash)) };
+            const jam::File file { path };
             const auto swapFile { model.getSwapFile (file, files::lingSwap) };
 
-            if (file.existsAsFile())
-            {
-                const jam::String diskText { file.loadFileAsString() };
-                const std::string_view bytes { diskText };
-                const jam::String decoded { getDecodedText (bytes) };
-                const std::string_view view { decoded.isEmpty() ? bytes : std::string_view { decoded } };
-
-                return readSwapFile (swapFile, view, languages.at (family), storedHash, languageHash, family);
-            }
+            return std::make_unique<DocumentJob> (pathIndex, file, swapFile, languages.at (family), storedHash, languageHash, family);
         }
     }
 
@@ -195,22 +249,77 @@ const jam::Document* Index::getOrCreateDocument (int pathIndex) const
     {
         const auto& [hashedPathIndex, storedHash] { *hashEntry };
 
-        if (auto loaded { getSwapDocument (pathIndex, storedHash) }; loaded != nullptr)
+        if (auto job { getDocumentJob (pathIndex, storedHash) }; job != nullptr)
         {
-            documents.set (pathIndex, std::move (loaded));
-            cachedDocuments.add (pathIndex);
+            job->runJob();
+            addCachedDocument (*job);
             evictCachedDocuments();
-            return documents.at (pathIndex).get();
+
+            if (const auto loaded { documents.find (pathIndex) }; loaded != documents.end())
+            {
+                const auto& [loadedPathIndex, loadedDocument] { *loaded };
+                return loadedDocument.get();
+            }
         }
     }
 
     return nullptr;
 }
 
-void Index::addDocument (std::string_view path, std::unique_ptr<jam::Document> document, juce::int64 sourceHash)
+void Index::addCachedDocuments (jam::ThreadPool& pool) const
+{
+    EXPECT (evictionLockDepth > 0);
+
+    jam::HashSet<int> pathIndices;
+    jam::Array<std::unique_ptr<DocumentJob>> jobs;
+
+    for (const auto& [symbol, symbolDeclarations] : declarations)
+    {
+        for (const auto& [declarationPathIndex, declarationRecord] : symbolDeclarations)
+        {
+            if (const auto [pathEntry, isInserted] { pathIndices.insert (declarationPathIndex) }; isInserted)
+            {
+                if (const auto hashEntry { sourceHashes.find (declarationPathIndex) }; hashEntry != sourceHashes.end() and not documents.contains (declarationPathIndex))
+                {
+                    const auto& [hashedPathIndex, storedHash] { *hashEntry };
+
+                    if (auto job { getDocumentJob (hashedPathIndex, storedHash) }; job != nullptr)
+                        jobs.add (std::move (job));
+                }
+            }
+        }
+    }
+
+    for (const auto& job : jobs)
+        pool.addJob (job.get(), false);
+
+    for (int jobIndex { jobs.size() - 1 }; jobIndex >= 0; --jobIndex)
+    {
+        const auto& job { jobs.at (jobIndex) };
+        pool.removeJob (job.get(), false, jam::ThreadPoolJobs<DocumentJob>::waitForJob);
+
+        job->runJob();
+        addCachedDocument (*job);
+    }
+}
+
+void Index::addCachedDocument (DocumentJob& job) const
+{
+    if (job.document != nullptr)
+    {
+        documents.set (job.pathIndex, std::move (job.document));
+        cachedDocuments.add (job.pathIndex);
+    }
+
+    if (not job.result.wasOk())
+        model.setMessage (job.file.getFullPathName() + Id::diagnosticSeparator + job.result.getErrorMessage());
+}
+
+void Index::addDocument (std::string_view path, std::unique_ptr<jam::Document> document, int64_t sourceHash)
 {
     const auto pathIndex { getOrCreatePathIndex (path) };
 
+    removeSymbolFile (pathIndex, sourceHash);
     removeCachedDocument (pathIndex);
 
     if (document != nullptr)
@@ -225,10 +334,11 @@ void Index::addDocument (std::string_view path, std::unique_ptr<jam::Document> d
     }
 }
 
-void Index::addSourceHash (std::string_view path, juce::int64 sourceHash)
+void Index::addSourceHash (std::string_view path, int64_t sourceHash)
 {
     const auto pathIndex { getOrCreatePathIndex (path) };
 
+    removeSymbolFile (pathIndex, sourceHash);
     sourceHashes.set (pathIndex, sourceHash);
     documents.erase (pathIndex);
     removeCachedDocument (pathIndex);
@@ -236,7 +346,7 @@ void Index::addSourceHash (std::string_view path, juce::int64 sourceHash)
 
 int Index::getOrCreatePathIndex (std::string_view path)
 {
-    if (const auto pathIndex { paths.indexOf (path, false, 0) }; pathIndex >= 0)
+    if (const auto pathIndex { paths.indexOf (path) }; pathIndex >= 0)
         return pathIndex;
 
     paths.add (path);
@@ -257,8 +367,8 @@ void Index::addBindings (int rowIndex, std::unique_ptr<SymbolDocument> symbolDoc
     const jam::Profiler::Zone zone { Id::addSymbols };
 #endif
 
-    const auto row { model.state.getChildWithName (jam::Identifier::toType (Id::files).toJuceIdentifier()).getChild (rowIndex) };
-    const auto unitPathIndex { getOrCreatePathIndex (jam::String { row[Id::path.toJuceIdentifier()].toString() }) };
+    const auto row { model.getProperties().getChildWithName (jam::Identifier::toType (Id::files)).getChild (rowIndex) };
+    const auto unitPathIndex { getOrCreatePathIndex (jam::PropertyConvert::toString (row.getProperty (Id::path))) };
 
     if (symbolDocument->getTier() == SymbolDocument::Tier::syntactic)
         addSyntacticBindings (unitPathIndex, std::move (symbolDocument));
@@ -268,20 +378,25 @@ void Index::addBindings (int rowIndex, std::unique_ptr<SymbolDocument> symbolDoc
 
 void Index::addSyntacticBindings (int unitPathIndex, std::unique_ptr<SymbolDocument> symbolDocument)
 {
-    if (getTier (unitPathIndex) != SymbolDocument::Tier::semantic)
-    {
-        if (const auto stored { symbolDocuments.find (unitPathIndex) }; stored != symbolDocuments.end())
-        {
-            const auto& [storedPathIndex, storedDocument] { *stored };
+    const auto stored { symbolDocuments.find (unitPathIndex) };
+    bool hasSemanticUnit { false };
 
-            if (storedDocument->getTier() == SymbolDocument::Tier::syntactic)
-                removeBindings (unitPathIndex);
-        }
+    if (stored != symbolDocuments.end())
+    {
+        const auto& [storedPathIndex, storedDocument] { *stored };
+
+        hasSemanticUnit = storedDocument->getTier() == SymbolDocument::Tier::semantic;
+    }
+
+    if (not hasSemanticUnit and getTier (unitPathIndex) != SymbolDocument::Tier::semantic)
+    {
+        if (stored != symbolDocuments.end())
+            removeBindings (unitPathIndex);
 
         for (const auto& file : symbolDocument->getFiles())
         {
-            const auto path { juce::File { jam::String { symbolDocument->getString (file.pathOffset, file.pathLength) }.toJuceString() }.getFullPathName() };
-            const auto pathIndex { getOrCreatePathIndex (jam::Strings::getView (path)) };
+            const auto path { jam::File { jam::String { symbolDocument->getString (file.pathOffset, file.pathLength) } }.getFullPathName() };
+            const auto pathIndex { getOrCreatePathIndex (path) };
 
             if (getTier (pathIndex) != SymbolDocument::Tier::semantic)
             {
@@ -299,15 +414,15 @@ void Index::addSyntacticBindings (int unitPathIndex, std::unique_ptr<SymbolDocum
 
 void Index::addSemanticBindings (int rowIndex, int unitPathIndex, std::unique_ptr<SymbolDocument> symbolDocument)
 {
-    const auto row { model.state.getChildWithName (jam::Identifier::toType (Id::files).toJuceIdentifier()).getChild (rowIndex) };
+    const auto row { model.getProperties().getChildWithName (jam::Identifier::toType (Id::files)).getChild (rowIndex) };
 
     removeBindings (unitPathIndex);
 
-    const juce::File directory { row[Id::directory.toJuceIdentifier()].toString() };
+    const jam::File directory { jam::PropertyConvert::toString (row.getProperty (Id::directory)) };
 
     for (const auto& file : symbolDocument->getFiles())
     {
-        const jam::String path { directory.getChildFile (jam::String { symbolDocument->getString (file.pathOffset, file.pathLength) }.toJuceString()).getFullPathName() };
+        const jam::String path { directory.getChildFile (jam::String { symbolDocument->getString (file.pathOffset, file.pathLength) }).getFullPathName() };
         const auto pathIndex { getOrCreatePathIndex (path) };
         const auto ownerRow { unitOwners->getRow (path) };
         const bool isOwner { ownerRow != UnitOwners::noRow ? ownerRow == rowIndex : (not symbolFiles.contains (pathIndex) or getTier (pathIndex) == SymbolDocument::Tier::syntactic) };
@@ -341,10 +456,10 @@ void Index::addSemanticBindings (int rowIndex, int unitPathIndex, std::unique_pt
     symbolDocuments.set (unitPathIndex, std::move (symbolDocument));
 }
 
-juce::Result Index::addBindings (int rowIndex, const juce::TemporaryFile& temporary, juce::int64 hash, juce::int64 languageHash, int family)
+jam::Result Index::addBindings (int rowIndex, const jam::TemporaryFile& temporary, int64_t hash, int64_t languageHash, int family)
 {
-    const auto row { model.state.getChildWithName (jam::Identifier::toType (Id::files).toJuceIdentifier()).getChild (rowIndex) };
-    const auto unitPathIndex { getOrCreatePathIndex (jam::String { row[Id::path.toJuceIdentifier()].toString() }) };
+    const auto row { model.getProperties().getChildWithName (jam::Identifier::toType (Id::files)).getChild (rowIndex) };
+    const auto unitPathIndex { getOrCreatePathIndex (jam::PropertyConvert::toString (row.getProperty (Id::path))) };
 
     removeBindings (unitPathIndex);
     symbolDocuments.erase (unitPathIndex);
@@ -354,22 +469,22 @@ juce::Result Index::addBindings (int rowIndex, const juce::TemporaryFile& tempor
         if (auto symbolDocument { readSwapFile (temporary.getTargetFile(), hash, languageHash, family) }; symbolDocument != nullptr)
         {
             addBindings (rowIndex, std::move (symbolDocument));
-            return juce::Result::ok();
+            return jam::Result::ok();
         }
     }
 
-    return juce::Result::fail ((jam::String { text::Diagnostics::failSwapWrite } + Id::diagnosticSeparator + temporary.getTargetFile().getFullPathName().toRawUTF8()).toJuceString());
+    return jam::Result::fail (jam::String { text::Diagnostics::failSwapWrite } + Id::diagnosticSeparator + temporary.getTargetFile().getFullPathName());
 }
 
-void Index::addPathRows (const juce::ValueTree& files)
+void Index::addPathRows (const jam::Properties& files)
 {
     pathRows.clear();
     stemRows.clear();
 
     for (int rowIndex { 0 }; rowIndex < files.getNumChildren(); ++rowIndex)
     {
-        const auto rowPath { files.getChild (rowIndex)[Id::path.toJuceIdentifier()].toString() };
-        const auto [stemEntry, isStemAdded] { stemRows.try_emplace (jam::String { juce::File { rowPath }.getFileNameWithoutExtension() }) };
+        const auto rowPath { jam::PropertyConvert::toString (files.getChild (rowIndex).getProperty (Id::path)) };
+        const auto [stemEntry, isStemAdded] { stemRows.try_emplace (jam::String { jam::File { rowPath }.getFileNameWithoutExtension() }) };
         auto& [stem, stemRowIndices] { *stemEntry };
 
         pathRows.try_emplace (jam::String { rowPath }, rowIndex);
@@ -377,68 +492,74 @@ void Index::addPathRows (const juce::ValueTree& files)
     }
 }
 
-void Index::addUnitRows (const juce::ValueTree& files)
+jam::Span<const int> Index::getIntSpan (const jam::PropertyValue& value) noexcept
+{
+    if (const auto* block { std::get_if<std::shared_ptr<const jam::MemoryBlock>> (&value) }; block != nullptr and *block != nullptr)
+        return { static_cast<const int*> ((*block)->getData()), (*block)->getSize() / sizeof (int32_t) };
+
+    return {};
+}
+
+void Index::addUnitRows (const jam::Properties& files)
 {
     auto owners { std::make_shared<UnitOwners>() };
 
-    for (const auto& root : model.state.getChildWithName (jam::Identifier::toType (Id::roots).toJuceIdentifier()))
-        owners->roots.add (juce::File { root[Id::path.toJuceIdentifier()].toString() });
+    for (const auto& root : model.getProperties().getChildWithName (jam::Identifier::toType (Id::roots)))
+        owners->roots.add (jam::File { jam::PropertyConvert::toString (root.getProperty (Id::path)) });
 
     for (int unitIndex { 0 }; unitIndex < files.getNumChildren(); ++unitIndex)
-        if (const auto unit { files.getChild (unitIndex) }; unit.hasProperty (Id::arguments.toJuceIdentifier()))
-            owners->addIfAbsent (jam::String { unit[Id::path.toJuceIdentifier()].toString() }, unitIndex);
+        if (const auto unit { files.getChild (unitIndex) }; unit.hasProperty (Id::arguments))
+            owners->addIfAbsent (jam::PropertyConvert::toString (unit.getProperty (Id::path)), unitIndex);
 
     jam::Array<int> prerequisiteRows;
 
     for (int unitIndex { 0 }; unitIndex < files.getNumChildren(); ++unitIndex)
     {
-        const auto* prerequisites { files.getChild (unitIndex)[Id::prerequisites.toJuceIdentifier()].getArray() };
+        const auto value { files.getChild (unitIndex).getProperty (Id::prerequisites) };
 
-        if (prerequisites != nullptr)
-            for (const auto& prerequisite : *prerequisites)
-                prerequisiteRows.addIfNotAlreadyThere (static_cast<int> (prerequisite));
+        for (const auto prerequisite : getIntSpan (value))
+            prerequisiteRows.addIfNotAlreadyThere (prerequisite);
     }
 
     const auto addLocalDependencyRows { [&owners, &files] (int unitIndex)
     {
         const auto unit { files.getChild (unitIndex) };
-        const auto unitDirectory { juce::File { unit[Id::path.toJuceIdentifier()].toString() }.getParentDirectory() };
+        const auto unitDirectory { jam::File { jam::PropertyConvert::toString (unit.getProperty (Id::path)) }.getParentDirectory() };
+        const auto value { unit.getProperty (Id::dependencies) };
 
-        if (const auto* dependencies { unit[Id::dependencies.toJuceIdentifier()].getArray() }; dependencies != nullptr)
-            for (const auto& dependency : *dependencies)
-                if (const auto dependencyPath { files.getChild (static_cast<int> (dependency))[Id::path.toJuceIdentifier()].toString() }; juce::File { dependencyPath }.isAChildOf (unitDirectory))
-                    owners->addIfAbsent (jam::Strings::getView (dependencyPath), unitIndex);
+        for (const auto dependency : getIntSpan (value))
+            if (const auto dependencyPath { jam::PropertyConvert::toString (files.getChild (dependency).getProperty (Id::path)) }; jam::File { dependencyPath }.isAChildOf (unitDirectory))
+                owners->addIfAbsent (dependencyPath, unitIndex);
     } };
 
     const auto addDependencyRows { [&owners, &files] (int unitIndex)
     {
-        const auto* dependencies { files.getChild (unitIndex)[Id::dependencies.toJuceIdentifier()].getArray() };
+        const auto value { files.getChild (unitIndex).getProperty (Id::dependencies) };
 
-        if (dependencies != nullptr)
-            for (const auto& dependency : *dependencies)
-                owners->addIfAbsent (jam::Strings::getView (files.getChild (static_cast<int> (dependency))[Id::path.toJuceIdentifier()].toString()), unitIndex);
+        for (const auto dependency : getIntSpan (value))
+            owners->addIfAbsent (jam::PropertyConvert::toString (files.getChild (dependency).getProperty (Id::path)), unitIndex);
     } };
 
     const auto hasPrerequisites { [&files] (int unitIndex)
     {
-        const auto* prerequisites { files.getChild (unitIndex)[Id::prerequisites.toJuceIdentifier()].getArray() };
+        const auto value { files.getChild (unitIndex).getProperty (Id::prerequisites) };
 
-        return prerequisites != nullptr and not prerequisites->isEmpty();
+        return not getIntSpan (value).empty();
     } };
 
     for (int unitIndex { 0 }; unitIndex < files.getNumChildren(); ++unitIndex)
-        if (files.getChild (unitIndex).hasProperty (Id::arguments.toJuceIdentifier()))
+        if (files.getChild (unitIndex).hasProperty (Id::arguments))
             addLocalDependencyRows (unitIndex);
 
     for (int unitIndex { 0 }; unitIndex < files.getNumChildren(); ++unitIndex)
-        if (files.getChild (unitIndex).hasProperty (Id::arguments.toJuceIdentifier()) and not prerequisiteRows.contains (unitIndex) and not hasPrerequisites (unitIndex))
+        if (files.getChild (unitIndex).hasProperty (Id::arguments) and not prerequisiteRows.contains (unitIndex) and not hasPrerequisites (unitIndex))
             addDependencyRows (unitIndex);
 
     for (const auto prerequisite : prerequisiteRows)
         addDependencyRows (prerequisite);
 
     for (int unitIndex { 0 }; unitIndex < files.getNumChildren(); ++unitIndex)
-        if (files.getChild (unitIndex).hasProperty (Id::arguments.toJuceIdentifier()) and hasPrerequisites (unitIndex))
+        if (files.getChild (unitIndex).hasProperty (Id::arguments) and hasPrerequisites (unitIndex))
             addDependencyRows (unitIndex);
 
     unitOwners = std::move (owners);
@@ -446,31 +567,31 @@ void Index::addUnitRows (const juce::ValueTree& files)
 
 void Index::UnitOwners::addIfAbsent (std::string_view path, int unitRow)
 {
-    if (paths.indexOf (path, false, 0) < 0)
-    {
-        paths.add (path);
-        rows.add (unitRow);
-    }
+    rows.try_emplace (jam::String { path }, unitRow);
 }
 
 int Index::UnitOwners::getRow (std::string_view path) const
 {
-    const auto index { paths.indexOf (path, false, 0) };
+    if (const auto rowEntry { rows.find (jam::String { path }) }; rowEntry != rows.end())
+    {
+        const auto& [rowPath, rowIndex] { *rowEntry };
+        return rowIndex;
+    }
 
-    return index >= 0 ? rows.at (index) : noRow;
+    return noRow;
 }
 
 bool Index::UnitOwners::isForeign (const char* recordPath, int unitRow) const
 {
-#if JUCE_WINDOWS
-    const juce::File recordFile { juce::String::fromUTF8 (recordPath) };
-    const auto ownerRow { getRow (jam::String { recordFile.getFullPathName() }) };
+#if JAM_WINDOWS
+    const jam::File recordFile { std::string_view { recordPath } };
+    const auto ownerRow { getRow (recordFile.getFullPathName()) };
 
     return ownerRow != noRow ? ownerRow != unitRow : not LINGModel::isWithinRoots (roots, recordFile);
 #else
     const auto ownerRow { getRow (std::string_view { recordPath }) };
 
-    return ownerRow != noRow ? ownerRow != unitRow : not LINGModel::isWithinRoots (roots, juce::File { juce::String::fromUTF8 (recordPath) });
+    return ownerRow != noRow ? ownerRow != unitRow : not LINGModel::isWithinRoots (roots, jam::File { std::string_view { recordPath } });
 #endif
 }
 
@@ -497,16 +618,10 @@ int Index::getCharacter (const jam::Document& document, size_t offset, std::stri
 {
     const auto lineStart { document.getByteOffset (document.getLineNumber (offset), 1) };
 
-    if (encoding.compare (lsp::PositionEncodingType::UTF8) == 0) return static_cast<int> (offset - lineStart);
+    if (encoding.compare (lsp::PositionEncodingType::UTF8) == 0)
+        return static_cast<int> (offset - lineStart);
 
-    juce::CharPointer_UTF8 cursor { document.getSource().data() + lineStart };
-    const juce::CharPointer_UTF8 end { document.getSource().data() + offset };
-    size_t unitCount { 0 };
-
-    while (cursor < end)
-        unitCount += juce::CharPointer_UTF16::getBytesRequiredFor (cursor.getAndAdvance()) / sizeof (juce::CharPointer_UTF16::CharType);
-
-    return static_cast<int> (unitCount);
+    return static_cast<int> (jam::Codec::Utf16::getEncodedSize (document.getSource().substr (lineStart, offset - lineStart)));
 }
 
 int Index::getByteColumn (const jam::Document& document, int line, int column, std::string_view encoding)
@@ -516,16 +631,20 @@ int Index::getByteColumn (const jam::Document& document, int line, int column, s
 
     if (encoding.compare (lsp::PositionEncodingType::UTF8) != 0 and line <= lineCount)
     {
-        const auto* lineStart { document.getSource().data() + document.getByteOffset (static_cast<uint32_t> (line), 1) };
-        juce::CharPointer_UTF8 cursor { lineStart };
-        const juce::CharPointer_UTF8 end { document.getSource().data() + document.getSource().size() };
+        const auto lineStart { document.getByteOffset (static_cast<uint32_t> (line), 1) };
+        const auto remaining { document.getSource().substr (lineStart) };
         const auto targetUnitCount { static_cast<size_t> (column - 1) };
+        size_t byteOffset { 0 };
         size_t unitCount { 0 };
 
-        while (unitCount < targetUnitCount and cursor < end)
-            unitCount += juce::CharPointer_UTF16::getBytesRequiredFor (cursor.getAndAdvance()) / sizeof (juce::CharPointer_UTF16::CharType);
+        while (unitCount < targetUnitCount and byteOffset < remaining.size())
+        {
+            const auto [codepoint, consumed] { jam::Codec::Utf8::getDecoded (remaining.substr (byteOffset)) };
+            byteOffset += consumed;
+            unitCount += jam::Codec::Utf16::getEncodedSize (codepoint);
+        }
 
-        byteColumn = static_cast<int> (cursor.getAddress() - lineStart) + 1;
+        byteColumn = static_cast<int> (byteOffset) + 1;
     }
 
     return byteColumn;
@@ -536,6 +655,11 @@ bool Index::hasRole (const jam::Document& document, const jam::Document::Element
     const auto family { *document.getRoot()->get<int> (Id::family) };
 
     return languages.at (family)->hasRole (element, role);
+}
+
+bool Index::hasIndex (int family) const
+{
+    return languages.contains (family) and languages.at (family)->hasIndex();
 }
 
 int Index::getSymbolType (const jam::Document& document, const jam::Document::Element& element) const
@@ -570,7 +694,7 @@ void Index::removeSymbols (int pathIndex)
 
     removeCompletions (pathIndex, *symbolDocuments.at (unitPathIndex), *file);
 
-    jam::HashSet<juce::int64> removedSymbols;
+    jam::HashSet<int64_t> removedSymbols;
 
     for (const auto& record : symbolDocuments.at (unitPathIndex)->getSymbols (*file))
     {
@@ -584,8 +708,22 @@ void Index::removeSymbols (int pathIndex)
     }
 }
 
-void Index::removeOccurrences (jam::HashMap<juce::int64, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& symbols,
-                               juce::int64 symbol,
+void Index::removeSymbolFile (int pathIndex, int64_t sourceHash)
+{
+    if (const auto stored { sourceHashes.find (pathIndex) }; stored != sourceHashes.end())
+    {
+        const auto& [storedIndex, storedHash] { *stored };
+
+        if (storedHash != sourceHash and symbolFiles.contains (pathIndex))
+        {
+            removeSymbols (pathIndex);
+            symbolFiles.erase (pathIndex);
+        }
+    }
+}
+
+void Index::removeOccurrences (jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& symbols,
+                               int64_t symbol,
                                int pathIndex)
 {
     if (auto stored { symbols.find (symbol) }; stored != symbols.end())
@@ -602,7 +740,7 @@ void Index::removeOccurrences (jam::HashMap<juce::int64, jam::Array<std::pair<in
 
 void Index::removeCompletions (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file)
 {
-    jam::HashSet<juce::int64> removedScopes;
+    jam::HashSet<int64_t> removedScopes;
 
     for (const auto& completion : symbolDocument.getCompletions (file))
     {
@@ -626,7 +764,7 @@ void Index::removeCompletions (int pathIndex, const SymbolDocument& symbolDocume
 
 void Index::addCompletions (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file)
 {
-    jam::HashMap<juce::int64, jam::Array<std::pair<int, const SymbolDocument::CompletionRecord*>>> completionBlocks;
+    jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::CompletionRecord*>>> completionBlocks;
 
     for (const auto& completion : symbolDocument.getCompletions (file))
     {
@@ -645,9 +783,9 @@ void Index::addCompletions (int pathIndex, const SymbolDocument& symbolDocument,
     }
 }
 
-void Index::addOccurrences (jam::HashMap<juce::int64, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& symbols,
+void Index::addOccurrences (jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& symbols,
                             int pathIndex,
-                            const jam::HashMap<juce::int64, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& blocks)
+                            const jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& blocks)
 {
     for (const auto& [symbol, block] : blocks)
     {
@@ -694,8 +832,8 @@ void Index::addSymbols (int pathIndex, const SymbolDocument& symbolDocument, con
 {
     addCompletions (pathIndex, symbolDocument, file);
 
-    jam::HashMap<juce::int64, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>> declarationBlocks;
-    jam::HashMap<juce::int64, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>> referenceBlocks;
+    jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>> declarationBlocks;
+    jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>> referenceBlocks;
 
     for (const auto& record : symbolDocument.getSymbols (file))
     {
@@ -727,10 +865,11 @@ void Index::setDocuments()
     const jam::Profiler::Zone zone { Id::setDocuments };
 #endif
 
-    const juce::var count { static_cast<int> (sourceHashes.size()) };
+    const int count { static_cast<int> (sourceHashes.size()) };
+    const auto current { model.getProperties().getProperty (Id::documents) };
 
-    if (model.state[Id::documents.toJuceIdentifier()] == count)
-        model.state.sendPropertyChangeMessage (Id::documents.toJuceIdentifier());
+    if (not jam::PropertyConvert::isVoid (current) and jam::PropertyConvert::toInt (current) == count)
+        model.getProperties().sendPropertyChangeMessage (Id::documents);
     else
-        model.state.setProperty (Id::documents.toJuceIdentifier(), count, nullptr);
+        model.getProperties().setProperty (Id::documents, count);
 }

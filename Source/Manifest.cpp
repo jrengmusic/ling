@@ -2,131 +2,174 @@
 #include "Validator.h"
 
 Manifest::Manifest (LINGModel& newModel)
-    : model (newModel)
+    : model { newModel }
 {
-    model.addListener (this);
+    model.getProperties().addListener (this);
 }
 
 Manifest::~Manifest()
 {
-    model.removeListener (this);
+    model.getProperties().removeListener (this);
     manifestJobs.removeAllJobs (pool);
 }
 
-void Manifest::valueTreePropertyChanged (juce::ValueTree& tree, const juce::Identifier& property)
+void Manifest::propertyChanged (jam::Properties& tree, const jam::Identifier& property)
 {
-    if (jam::Identifier { property } == Id::manifest and tree == model.state)
+    if (property == Id::manifest and tree == model.getProperties())
         addJob();
 }
 
-static juce::ValueTree getRoot (const juce::File& folder, const juce::File& swapFolder)
+static jam::Properties getRoot (const jam::File& folder, const jam::File& swapFolder)
 {
-    juce::ValueTree root { jam::Identifier::toType (Id::root).toJuceIdentifier() };
+    jam::Properties root { jam::Identifier::toType (Id::root) };
 
-    root.setProperty (Id::path.toJuceIdentifier(), folder.getFullPathName(), nullptr);
-    root.setProperty (Id::swap.toJuceIdentifier(), swapFolder.getFullPathName(), nullptr);
+    root.setProperty (Id::path, folder.getFullPathName());
+    root.setProperty (Id::swap, swapFolder.getFullPathName());
 
     return root;
 }
 
-static juce::ValueTree getProjectRoots (const juce::File& manifestFile)
+static jam::Properties getProjectRoots (const jam::File& manifestFile)
 {
     const auto project { LINGModel::getProjectDirectory (manifestFile) };
-    juce::ValueTree roots { jam::Identifier::toType (Id::roots).toJuceIdentifier() };
+    jam::Properties roots { jam::Identifier::toType (Id::roots) };
 
-    roots.appendChild (getRoot (project, project.getChildFile (files::lingCache.toString().toJuceString())), nullptr);
+    roots.appendChild (getRoot (project, project.getChildFile (files::lingCache)));
 
     return roots;
 }
 
-static juce::File getFolder (const jam::MarkdownDocument& manifest, std::string_view cell, const juce::File& project)
+static jam::File getFolder (const jam::MarkdownDocument& manifest, std::string_view cell, const jam::File& project)
 {
     const auto path { (not cell.empty() and cell.front() == static_cast<char> (Chars::at)) ? manifest.getTableValue (Id::index, Id::symbol, jam::Identifier { cell }) : jam::String { cell } };
 
-    return project.getChildFile (jam::String::replacePlaceholder (path, files::sourceDirectoryVariable, project.getFullPathName().toRawUTF8(), std::string_view {}).toJuceString());
+    return project.getChildFile (jam::String::replacePlaceholder (path, files::sourceDirectoryVariable, project.getFullPathName(), std::string_view {}));
 }
 
-static juce::File getUserModules (const jam::MarkdownDocument& manifest, const juce::File& project)
+static jam::Properties getPatternRow (const jam::Identifier& command, std::string_view wildcard)
 {
-    return getFolder (manifest, manifest.getTableValue (Id::index, Id::symbol, Id::userModule), project);
-}
+    jam::Properties row { jam::Identifier::toType (Id::row) };
 
-static juce::ValueTree getPatternRow (const jam::Identifier& command, std::string_view wildcard)
-{
-    juce::ValueTree row { jam::Identifier::toType (Id::row).toJuceIdentifier() };
-
-    row.setProperty (Id::command.toJuceIdentifier(), command.toString().toJuceString(), nullptr);
-    row.setProperty (Id::flag.toJuceIdentifier(), jam::String { wildcard }.toJuceString(), nullptr);
+    row.setProperty (Id::command, command.toString());
+    row.setProperty (Id::flag, jam::String { wildcard });
 
     return row;
 }
 
-static jam::Strings getPatchFiles (const juce::File& userModules)
+static jam::File getLaneBuildDirectory (const jam::MarkdownDocument& manifest, const jam::MarkdownDocument::Element& row, const jam::File& project)
 {
-    jam::Strings patchFiles;
-    const auto infoFile { userModules.getChildFile (files::userModulesInfo.toString().toJuceString()) };
-    const auto info { jam::MarkdownDocument::parse (jam::String { infoFile.loadFileAsString() }, jam::String { infoFile.getFullPathName() }) };
-
-    if (info != nullptr)
+    if (manifest.getTableValue (row, Id::command).compare (Id::cmake) == 0)
     {
-        for (const auto* row : info->getTableRows (Id::submodule))
-        {
-            const auto name { info->getTableValue (*row, Id::module) };
+        const auto directoryFlag { Validator::getFlagValue (manifest.getTableValue (row, Id::flag), files::flagBuildDirectory) };
 
-            if (name.compare (jam::Strings::getView (Id::patch.toString())) == 0)
-                patchFiles.add (userModules.getChildFile (name.toJuceString()).getChildFile (info->getTableValue (*row, Id::path).toJuceString()).getFullPathName().toRawUTF8());
+        if (directoryFlag.isNotEmpty())
+            return project.getChildFile (directoryFlag);
+    }
+
+    return {};
+}
+
+static jam::Strings getLaneBuildFiles (const jam::MarkdownDocument& manifest, const jam::File& project)
+{
+    jam::Strings buildFiles;
+
+    for (const auto* table : manifest.getTables (Id::toolchain))
+    {
+        for (const auto* row : manifest.getTableRows (*table))
+        {
+            if (const auto buildDirectory { getLaneBuildDirectory (manifest, *row, project) }; buildDirectory != jam::File {})
+            {
+                buildFiles.addIfNotAlreadyThere (buildDirectory.getChildFile (files::compilerManifest).getFullPathName());
+                buildFiles.addIfNotAlreadyThere (buildDirectory.getChildFile (files::dependencyRecord).getFullPathName());
+                buildFiles.addIfNotAlreadyThere (buildDirectory.getChildFile (files::buildLog).getFullPathName());
+            }
         }
     }
 
-    return patchFiles;
+    return buildFiles;
+}
+
+static std::optional<jam::Time> getBuildTime (const jam::File& buildDirectory)
+{
+    if (buildDirectory != jam::File {})
+    {
+        const auto compilerManifest { buildDirectory.getChildFile (files::compilerManifest) };
+        const auto buildLog { buildDirectory.getChildFile (files::buildLog) };
+
+        if (compilerManifest.existsAsFile() and buildLog.existsAsFile())
+            return buildLog.getLastModificationTime();
+    }
+
+    return std::nullopt;
+}
+
+static jam::String getToolchainArgument (const jam::MarkdownDocument& manifest, const jam::File& project)
+{
+    jam::Strings lanes;
+    jam::String newestLane;
+    std::optional<jam::Time> newestTime;
+
+    for (const auto* table : manifest.getTables (Id::toolchain))
+    {
+        for (const auto* row : manifest.getTableRows (*table))
+        {
+            const auto lane { manifest.getTableValue (*row, Id::argument) };
+
+            lanes.addIfNotAlreadyThere (lane);
+
+            if (const auto logTime { getBuildTime (getLaneBuildDirectory (manifest, *row, project)) }; logTime.has_value() and (not newestTime.has_value() or *logTime > *newestTime))
+            {
+                newestTime = logTime;
+                newestLane = lane;
+            }
+        }
+    }
+
+    if (newestTime.has_value())
+        return newestLane;
+
+    return lanes.indexOf (files::debugLane) >= 0 ? files::debugLane.toString() : jam::String {};
 }
 
 void Manifest::addJob()
 {
-    manifestJobs.setJob (pool, manifestRow, std::make_unique<ManifestJob> (*this, jam::String { model.state[Id::manifest.toJuceIdentifier()].toString() }, jam::String { model.state[Id::toolchainArgument.toJuceIdentifier()].toString() }));
+    manifestJobs.setJob (pool, manifestRow, std::make_unique<ManifestJob> (*this, jam::PropertyConvert::toString (model.getProperties().getProperty (Id::manifest)), jam::PropertyConvert::toString (model.getProperties().getProperty (Id::toolchainArgument))));
 }
 
 Manifest::ManifestJob::ManifestJob (Manifest& ownerToUse, std::string_view manifestPathToUse, std::string_view toolchainArgumentToUse)
-    : juce::ThreadPoolJob (jam::String { manifestPathToUse }.toJuceString()),
-      owner (ownerToUse),
-      manifestPath (manifestPathToUse),
-      toolchainArgument (toolchainArgumentToUse)
+    : jam::ThreadPoolJob { jam::String { manifestPathToUse } }
+    , owner { ownerToUse }
+    , manifestPath { manifestPathToUse }
+    , toolchainArgument { toolchainArgumentToUse }
 {
 }
 
-juce::ThreadPoolJob::JobStatus Manifest::ManifestJob::runJob()
+jam::ThreadPoolJob::JobStatus Manifest::ManifestJob::runJob()
 {
-    const juce::File manifestFile { manifestPath.toJuceString() };
+    const jam::File manifestFile { manifestPath };
 
     if (manifestFile.isDirectory())
     {
-        timeout = LINGModel::defaultTimeoutMs;
-        threads = LINGModel::getDefaultThreads();
-        coalesce = LINGModel::defaultCoalesceMs;
-        toolchain = juce::ValueTree { jam::Identifier::toType (Id::toolchain).toJuceIdentifier() };
-        roots = getProjectRoots (manifestFile);
+        isDirectoryManifest = true;
     }
     else
     {
         const jam::String text { manifestFile.loadFileAsString() };
-        const auto manifest { jam::MarkdownDocument::parse (text, jam::String { manifestFile.getFullPathName() }) };
-        const auto result { manifest != nullptr ? Validator {}.isValid (*manifest) : jam::MarkdownDocument::isValid (text, jam::String { manifestFile.getFullPathName() }) };
+        manifest = jam::MarkdownDocument::parse (text, manifestFile.getFullPathName());
+        validationResult = manifest != nullptr ? Validator {}.isValid (*manifest) : jam::MarkdownDocument::isValid (text, manifestFile.getFullPathName());
 
-        timeout = result.wasOk() ? getDaemonValue (*manifest, Id::timeout, LINGModel::defaultTimeoutMs) : LINGModel::defaultTimeoutMs;
-        threads = result.wasOk() ? getDaemonValue (*manifest, Id::threads, LINGModel::getDefaultThreads()) : LINGModel::getDefaultThreads();
-        coalesce = result.wasOk() ? getDaemonValue (*manifest, Id::coalesce, LINGModel::defaultCoalesceMs) : LINGModel::defaultCoalesceMs;
-        toolchain = result.wasOk() ? getToolchain (*manifest, toolchainArgument, manifestFile)
-                                   : juce::ValueTree { jam::Identifier::toType (Id::toolchain).toJuceIdentifier() };
-        roots = result.wasOk() ? getRoots (*manifest, manifestFile) : getProjectRoots (manifestFile);
-
-        if (not result.wasOk())
-            toolchain.setProperty (Id::message.toJuceIdentifier(), result.getErrorMessage(), nullptr);
+        if (validationResult.wasOk())
+        {
+            timeout = getDaemonValue (*manifest, Id::timeout, LINGModel::defaultTimeoutMs);
+            coalesce = getDaemonValue (*manifest, Id::coalesce, LINGModel::defaultCoalesceMs);
+            const auto project { LINGModel::getProjectDirectory (manifestFile) };
+            selectedArgument = toolchainArgument.isEmpty() ? getToolchainArgument (*manifest, project) : toolchainArgument;
+            buildFiles = getLaneBuildFiles (*manifest, project);
+            buildResult = Validator::isValidBuild (*manifest, project, toolchainArgument, selectedArgument);
+        }
     }
 
-    isFinished.store (true, std::memory_order_release);
-    owner.triggerAsyncUpdate();
-
-    return jobHasFinished;
+    return jam::ThreadPoolJobs<ManifestJob>::setFinished (*this, owner);
 }
 
 void Manifest::handleAsyncUpdate()
@@ -136,26 +179,44 @@ void Manifest::handleAsyncUpdate()
         if (not manifestJobs.hasNextJob (row))
         {
             const auto& job { manifestJobs.getJob (row) };
-            setToolchain (job.toolchain, job.roots, job.timeout, job.threads, job.coalesce);
+            const jam::File manifestFile { job.manifestPath };
+
+            if (job.isDirectoryManifest)
+            {
+                const jam::Properties toolchain { jam::Identifier::toType (Id::toolchain) };
+                setToolchain (toolchain, getProjectRoots (manifestFile), job.timeout, job.coalesce);
+            }
+            else if (job.validationResult.wasOk())
+            {
+                setToolchain (getToolchain (*job.manifest, job.selectedArgument, job.buildFiles, job.buildResult, manifestFile),
+                              getRoots (*job.manifest, manifestFile),
+                              job.timeout,
+                              job.coalesce);
+            }
+            else
+            {
+                jam::Properties toolchain { jam::Identifier::toType (Id::toolchain) };
+                toolchain.setProperty (Id::message, job.validationResult.getErrorMessage());
+                setToolchain (toolchain, getProjectRoots (manifestFile), job.timeout, job.coalesce);
+            }
         }
 
         manifestJobs.removeJob (pool, row);
     }
 }
 
-void Manifest::setToolchain (const juce::ValueTree& toolchain, const juce::ValueTree& roots, int timeout, int threads, int coalesce)
+void Manifest::setToolchain (const jam::Properties& toolchain, const jam::Properties& roots, int timeout, int coalesce)
 {
-    if (toolchain.hasProperty (Id::message.toJuceIdentifier()))
-        model.setMessage (jam::String { toolchain[Id::message.toJuceIdentifier()].toString() });
+    if (toolchain.hasProperty (Id::message))
+        model.setMessage (jam::PropertyConvert::toString (toolchain.getProperty (Id::message)));
 
-    model.state.setProperty (Id::timeout.toJuceIdentifier(), timeout, nullptr);
-    model.state.setProperty (Id::threads.toJuceIdentifier(), threads, nullptr);
-    model.state.setProperty (Id::coalesce.toJuceIdentifier(), coalesce, nullptr);
+    model.getProperties().setProperty (Id::timeout, timeout);
+    model.getProperties().setProperty (Id::coalesce, coalesce);
 
-    model.removeChild (model.state.getChildWithName (jam::Identifier::toType (Id::roots).toJuceIdentifier()));
-    model.appendChild (roots);
-    model.removeChild (model.state.getChildWithName (jam::Identifier::toType (Id::toolchain).toJuceIdentifier()));
-    model.appendChild (toolchain);
+    model.getProperties().removeChild (model.getProperties().getChildWithName (jam::Identifier::toType (Id::roots)));
+    model.getProperties().appendChild (roots);
+    model.getProperties().removeChild (model.getProperties().getChildWithName (jam::Identifier::toType (Id::toolchain)));
+    model.getProperties().appendChild (toolchain);
 }
 
 int Manifest::getDaemonValue (const jam::MarkdownDocument& manifest, const jam::Identifier& rowId, int defaultValue)
@@ -167,123 +228,30 @@ int Manifest::getDaemonValue (const jam::MarkdownDocument& manifest, const jam::
     return defaultValue;
 }
 
-juce::ValueTree Manifest::getRoots (const jam::MarkdownDocument& manifest, const juce::File& manifestFile)
+jam::Properties Manifest::getRoots (const jam::MarkdownDocument& manifest, const jam::File& manifestFile)
 {
     const auto project { LINGModel::getProjectDirectory (manifestFile) };
-    const auto userModuleCell { manifest.getTableValue (Id::index, Id::symbol, Id::userModule) };
     auto roots { getProjectRoots (manifestFile) };
 
-    if (userModuleCell.isNotEmpty())
+    for (const auto* table : manifest.getTables (Id::root))
     {
-        const auto userModules { getUserModules (manifest, project) };
-        const auto version { manifest.getTableValue (Id::cmake, Id::value, Id::juceVersion) };
-        const auto patchFiles { getPatchFiles (userModules) };
-
-        roots.appendChild (getRoot (userModules, userModules.getChildFile (files::lingCache.toString().toJuceString())), nullptr);
-
-        if (version.isNotEmpty() and patchFiles.size() > 0)
+        for (const auto* row : manifest.getTableRows (*table))
         {
-            const auto patched { LINGModel::getPatchedDirectory (version, patchFiles) };
-            const auto juceFolder { getFolder (manifest, manifest.getTableValue (Id::cmake, Id::value, Id::jucePath), project) };
+            const auto rootFolder { getFolder (manifest, manifest.getTableValue (*row, Id::value), project) };
 
-            if (patched.isDirectory())
-                roots.appendChild (getRoot (patched, juceFolder.getChildFile (files::lingCache.toString().toJuceString()).getChildFile (patched.getFileName())), nullptr);
+            if (not roots.getChildWithProperty (Id::path, rootFolder.getFullPathName()).isValid())
+                roots.appendChild (getRoot (rootFolder, rootFolder.getChildFile (files::lingCache)));
         }
     }
 
     return roots;
 }
 
-static juce::File getLaneBuildDirectory (const jam::MarkdownDocument& manifest, const jam::MarkdownDocument::Element& row, const juce::File& project)
+jam::Properties Manifest::getToolchain (const jam::MarkdownDocument& manifest, std::string_view selectedArgument, const jam::Strings& buildFiles, const jam::Result& buildResult, const jam::File& manifestFile)
 {
-    if (manifest.getTableValue (row, Id::command).compare (jam::Strings::getView (Id::cmake.toString())) == 0)
-    {
-        const auto directoryFlag { Validator::getFlagValue (manifest.getTableValue (row, Id::flag), files::flagBuildDirectory) };
+    jam::Properties toolchain { jam::Identifier::toType (Id::toolchain) };
 
-        if (directoryFlag.isNotEmpty())
-            return project.getChildFile (directoryFlag.toJuceString());
-    }
-
-    return {};
-}
-
-static juce::Array<juce::var> getLaneBuildFiles (const jam::MarkdownDocument& manifest, const juce::File& project)
-{
-    juce::Array<juce::var> buildFiles;
-
-    for (const auto* table : manifest.getTables (Id::toolchain))
-    {
-        for (const auto* row : manifest.getTableRows (*table))
-        {
-            if (const auto buildDirectory { getLaneBuildDirectory (manifest, *row, project) }; buildDirectory != juce::File {})
-            {
-                buildFiles.addIfNotAlreadyThere (buildDirectory.getChildFile (files::compilerManifest.toString().toJuceString()).getFullPathName());
-                buildFiles.addIfNotAlreadyThere (buildDirectory.getChildFile (files::dependencyRecord.toString().toJuceString()).getFullPathName());
-                buildFiles.addIfNotAlreadyThere (buildDirectory.getChildFile (files::buildLog.toString().toJuceString()).getFullPathName());
-            }
-        }
-    }
-
-    return buildFiles;
-}
-
-static bool hasNewerBuild (const juce::File& buildDirectory, bool hasBuiltLane, juce::Time& newestTime)
-{
-    if (buildDirectory == juce::File {})
-        return false;
-
-    const auto compilerManifest { buildDirectory.getChildFile (files::compilerManifest.toString().toJuceString()) };
-    const auto buildLog { buildDirectory.getChildFile (files::buildLog.toString().toJuceString()) };
-
-    if (compilerManifest.existsAsFile() and buildLog.existsAsFile())
-    {
-        if (const auto logTime { buildLog.getLastModificationTime() }; not hasBuiltLane or logTime > newestTime)
-        {
-            newestTime = logTime;
-            return true;
-        }
-    }
-
-    return false;
-}
-
-static jam::String getToolchainArgument (const jam::MarkdownDocument& manifest, const juce::File& project)
-{
-    jam::Strings lanes;
-    jam::String newestLane;
-    juce::Time newestTime;
-    bool hasBuiltLane { false };
-
-    for (const auto* table : manifest.getTables (Id::toolchain))
-    {
-        for (const auto* row : manifest.getTableRows (*table))
-        {
-            const auto lane { manifest.getTableValue (*row, Id::argument) };
-
-            lanes.addIfNotAlreadyThere (lane, false);
-
-            if (hasNewerBuild (getLaneBuildDirectory (manifest, *row, project), hasBuiltLane, newestTime))
-            {
-                hasBuiltLane = true;
-                newestLane = lane;
-            }
-        }
-    }
-
-    if (hasBuiltLane)
-        return newestLane;
-
-    return lanes.indexOf (files::debugLane, false, 0) >= 0 ? files::debugLane.toString() : jam::String {};
-}
-
-juce::ValueTree Manifest::getToolchain (const jam::MarkdownDocument& manifest, std::string_view toolchainArgument, const juce::File& manifestFile)
-{
-    juce::ValueTree toolchain { jam::Identifier::toType (Id::toolchain).toJuceIdentifier() };
-    const auto project { LINGModel::getProjectDirectory (manifestFile) };
-    const jam::String selectedArgument { toolchainArgument.empty() ? getToolchainArgument (manifest, project) : jam::String { toolchainArgument } };
-    const auto buildResult { Validator::isValidBuild (manifest, project, toolchainArgument, selectedArgument) };
-
-    toolchain.setProperty (Id::buildFiles.toJuceIdentifier(), getLaneBuildFiles (manifest, project), nullptr);
+    toolchain.setProperty (Id::buildFiles, buildFiles);
 
     if (buildResult.wasOk())
     {
@@ -293,18 +261,18 @@ juce::ValueTree Manifest::getToolchain (const jam::MarkdownDocument& manifest, s
             {
                 if (manifest.getTableValue (*row, Id::argument).compare (selectedArgument) == 0)
                 {
-                    juce::ValueTree toolchainRow { jam::Identifier::toType (Id::row).toJuceIdentifier() };
+                    jam::Properties toolchainRow { jam::Identifier::toType (Id::row) };
 
-                    toolchainRow.setProperty (Id::command.toJuceIdentifier(), manifest.getTableValue (*row, Id::command).toJuceString(), nullptr);
-                    toolchainRow.setProperty (Id::flag.toJuceIdentifier(), manifest.getTableValue (*row, Id::flag).toJuceString(), nullptr);
-                    toolchain.appendChild (toolchainRow, nullptr);
+                    toolchainRow.setProperty (Id::command, manifest.getTableValue (*row, Id::command));
+                    toolchainRow.setProperty (Id::flag, manifest.getTableValue (*row, Id::flag));
+                    toolchain.appendChild (toolchainRow);
                 }
             }
         }
     }
     else
     {
-        toolchain.setProperty (Id::message.toJuceIdentifier(), buildResult.getErrorMessage(), nullptr);
+        toolchain.setProperty (Id::message, buildResult.getErrorMessage());
     }
 
     addPatternRows (toolchain, manifest, manifestFile);
@@ -312,20 +280,19 @@ juce::ValueTree Manifest::getToolchain (const jam::MarkdownDocument& manifest, s
     return toolchain;
 }
 
-void Manifest::addPatternRows (juce::ValueTree& toolchain, const jam::MarkdownDocument& manifest, const juce::File& manifestFile)
+void Manifest::addPatternRows (jam::Properties& toolchain, const jam::MarkdownDocument& manifest, const jam::File& manifestFile)
 {
     const auto project { LINGModel::getProjectDirectory (manifestFile) };
-    const auto userModules { getUserModules (manifest, project) };
 
     for (const auto* table : manifest.getTables (Id::sourceGlob))
         for (const auto* row : manifest.getTableRows (*table))
-            toolchain.appendChild (getPatternRow (Id::sourceGlob, jam::String { getFolder (manifest, manifest.getTableValue (*row, Id::path), project).getChildFile (jam::String::toFileExtension (manifest.getTableValue (*row, Id::extension)).toJuceString()).getFullPathName() }), nullptr);
+            toolchain.appendChild (getPatternRow (Id::sourceGlob, getFolder (manifest, manifest.getTableValue (*row, Id::path), project).getChildFile (jam::String::toFileExtension (manifest.getTableValue (*row, Id::extension))).getFullPathName()));
 
     for (const auto* table : manifest.getTables (Id::layoutGlob))
         for (const auto* row : manifest.getTableRows (*table))
-            toolchain.appendChild (getPatternRow (Id::layoutGlob, jam::String { getFolder (manifest, manifest.getTableValue (*row, Id::value).replace (files::userModulePathVariable, userModules.getFullPathName().toRawUTF8()), project).getFullPathName() }), nullptr);
+            toolchain.appendChild (getPatternRow (Id::layoutGlob, getFolder (manifest, manifest.getTableValue (*row, Id::value), project).getFullPathName()));
 
     for (const auto* table : manifest.getTables (Id::binary))
         for (const auto* row : manifest.getTableRows (*table))
-            toolchain.appendChild (getPatternRow (Id::binary, jam::Strings::getView (getFolder (manifest, manifest.getTableValue (*row, Id::value), project).getFullPathName())), nullptr);
+            toolchain.appendChild (getPatternRow (Id::binary, getFolder (manifest, manifest.getTableValue (*row, Id::value), project).getFullPathName()));
 }

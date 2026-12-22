@@ -5,7 +5,7 @@ void SwapValidator::addRules (Rules& rules)
     static const std::array<jam::Identifier, 3> rootFields { Id::hash, Id::language, Id::family };
 
     rules.add (Id::version,
-        [] (const jam::String&, const jam::Document& document) -> juce::Result
+        [] (const jam::String&, const jam::Document& document) -> jam::Result
         {
             jam::Strings failures;
 
@@ -17,7 +17,7 @@ void SwapValidator::addRules (Rules& rules)
 
     for (const auto& field : rootFields)
         rules.add (field,
-            [&field] (const jam::String&, const jam::Document& document) -> juce::Result
+            [&field] (const jam::String&, const jam::Document& document) -> jam::Result
             {
                 jam::Strings failures;
 

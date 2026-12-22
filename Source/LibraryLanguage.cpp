@@ -2,11 +2,11 @@
 #include "Legend.h"
 
 LibraryLanguage::LibraryLanguage (std::shared_ptr<const jam::LanguageLibrary> libraryToUse)
-    : library (std::move (libraryToUse))
+    : library { std::move (libraryToUse) }
 {
 }
 
-std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> LibraryLanguage::parse (std::string_view text, const jam::String& path) const
+std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> LibraryLanguage::parse (std::string_view text, std::string_view path) const
 {
     auto document { jam::LanguageDocument::parse (text, library) };
     std::unique_ptr<SymbolDocument> symbols;
@@ -17,7 +17,7 @@ std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> Libra
     return { std::move (document), std::move (symbols) };
 }
 
-juce::Result LibraryLanguage::isValid (std::string_view text) const
+jam::Result LibraryLanguage::isValid (std::string_view text) const
 {
     return jam::LanguageDocument::isValid (text, library);
 }
@@ -74,7 +74,7 @@ int LibraryLanguage::getCompletionType (int tokenType) const
     return library->getCompletionType (tokenType);
 }
 
-jam::Strings LibraryLanguage::getCounterparts (const jam::String& extension) const
+jam::Strings LibraryLanguage::getCounterparts (std::string_view extension) const
 {
     if (const auto pairing { library->counterparts.find (extension) }; pairing != library->counterparts.end())
     {
@@ -85,9 +85,9 @@ jam::Strings LibraryLanguage::getCounterparts (const jam::String& extension) con
     return {};
 }
 
-juce::int64 LibraryLanguage::getSyntacticSymbol (SyntacticGroup group, std::string_view name) noexcept
+int64_t LibraryLanguage::getSyntacticSymbol (SyntacticGroup group, std::string_view name) noexcept
 {
-    return static_cast<juce::int64> (jam::Wyhash::fold (static_cast<std::uint64_t> (group), jam::Wyhash::hashBytes (name.data(), name.size())));
+    return static_cast<int64_t> (jam::Wyhash::fold (static_cast<std::uint64_t> (group), jam::Wyhash::hashBytes (name.data(), name.size())));
 }
 
 void LibraryLanguage::addRecords (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, const jam::Document::Element& element) const
@@ -139,17 +139,6 @@ void LibraryLanguage::addRecords (SymbolDocument::Builder& builder, int fileInde
     }
 }
 
-void LibraryLanguage::addOutlines (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, const jam::Array<const jam::Document::Element*>& declarations) const
-{
-    jam::HashMap<const jam::Document::Element*, int> declarationIndices;
-
-    for (int declarationIndex { 0 }; declarationIndex < declarations.size(); ++declarationIndex)
-        declarationIndices.try_emplace (declarations.at (declarationIndex), declarationIndex);
-
-    for (const auto* declaration : declarations)
-        addOutline (builder, fileIndex, document, *declaration, declarationIndices);
-}
-
 void LibraryLanguage::addOutline (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, const jam::Document::Element& element, const jam::HashMap<const jam::Document::Element*, int>& declarationIndices) const
 {
     const auto* names { element.get<jam::Document::Tokens> (Id::nameTokens) };
@@ -175,22 +164,7 @@ void LibraryLanguage::addOutline (SymbolDocument::Builder& builder, int fileInde
     }
 }
 
-int LibraryLanguage::getParentIndex (const jam::Document::Element& element, const jam::HashMap<const jam::Document::Element*, int>& declarationIndices)
-{
-    for (const auto* ancestor { element.parent }; ancestor != nullptr and ancestor->parent != nullptr; ancestor = ancestor->parent)
-    {
-        if (const auto entry { declarationIndices.find (ancestor) }; entry != declarationIndices.end())
-        {
-            const auto& [declaration, declarationIndex] { *entry };
-
-            return declarationIndex;
-        }
-    }
-
-    return SymbolDocument::noParent;
-}
-
-std::unique_ptr<SymbolDocument> LibraryLanguage::getSymbols (const jam::Document& document, const jam::String& path) const
+std::unique_ptr<SymbolDocument> LibraryLanguage::getSymbols (const jam::Document& document, std::string_view path) const
 {
     SymbolDocument::Builder builder;
     const auto fileIndex { builder.getOrCreateFile (path) };

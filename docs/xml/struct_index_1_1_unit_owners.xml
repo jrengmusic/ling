@@ -12,71 +12,72 @@
         <qualifiedname>Index::UnitOwners::noRow</qualifiedname>
         <initializer>{ -1 }</initializer>
         <briefdescription>
-<para>Sentinel row index returned when a path has no owning unit. </para>
+<para>Row index for a path that no unit owns. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Index.h" line="30" column="30" bodyfile="Source/Index.h" bodystart="30" bodyend="30"/>
+        <location file="Index.h" line="64" column="30" bodyfile="Index.h" bodystart="64" bodyend="64"/>
+        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1448" endline="1485">Processor::addDocument</referencedby>
+        <referencedby refid="class_index_1ac0ab304c427c4a8a6009cb9bcd21ba59" compoundref="_index_8cpp" startline="415" endline="457">Index::addSemanticBindings</referencedby>
+        <referencedby refid="struct_index_1_1_unit_owners_1ad45be0b23ba27500260712fcae6292ec" compoundref="_index_8cpp" startline="573" endline="582">getRow</referencedby>
+        <referencedby refid="class_processor_1adc0f981aee8d22e57aa7967686ecba28" compoundref="_processor_8cpp" startline="133" endline="139">Processor::getUnit</referencedby>
+        <referencedby refid="class_processor_1a463af8e69bf9db6f174f9573fa58619e" compoundref="_processor_8cpp" startline="274" endline="304">Processor::getUnitRows</referencedby>
+        <referencedby refid="struct_index_1_1_unit_owners_1a5d23fbca51f97dd6dc373dbe16d841f7" compoundref="_index_8cpp" startline="584" endline="596">isForeign</referencedby>
+        <referencedby refid="class_processor_1a1b12ff372f5b1b4ca5f949d9fb81d076" compoundref="_processor_8cpp" startline="363" endline="388">Processor::isRequestReady</referencedby>
+        <referencedby refid="class_index_1a0b3855ade4cc0b3e0b7891e838c468e1" compoundref="_index_8cpp" startline="8" endline="33">Index::isUnitRetained</referencedby>
+        <referencedby refid="class_processor_1a74a9f88a5c95e8af0a20c565166422e1" compoundref="_processor_8cpp" startline="390" endline="435">Processor::moveRequestJobsToFront</referencedby>
+        <referencedby refid="class_processor_1a36b356006add1d2eb12e237e1fb07d0d" compoundref="_processor_8cpp" startline="555" endline="604">Processor::runRequest</referencedby>
+        <referencedby refid="class_processor_1a5e43b7d54be9ef787556218304fcf682" compoundref="_processor_8cpp" startline="477" endline="498">Processor::setIndexed</referencedby>
+        <referencedby refid="class_processor_1a4000fb8cc986bb9a272808e21068750d" compoundref="_processor_8cpp" startline="500" endline="520">Processor::setUnitIndexed</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-attrib">
-      <memberdef kind="variable" id="struct_index_1_1_unit_owners_1a9bfdb2abcefcef1540d35ccda056ec99" prot="public" static="no" mutable="no">
-        <type>jam::Strings</type>
-        <definition>jam::Strings Index::UnitOwners::paths</definition>
-        <argsstring></argsstring>
-        <name>paths</name>
-        <qualifiedname>Index::UnitOwners::paths</qualifiedname>
-        <briefdescription>
-<para>Registered source and dependency file paths parallel to <computeroutput>rows</computeroutput>. </para>
-        </briefdescription>
-        <detaileddescription>
-        </detaileddescription>
-        <inbodydescription>
-        </inbodydescription>
-        <location file="Source/Index.h" line="56" column="22" bodyfile="Source/Index.h" bodystart="56" bodyend="-1"/>
-      </memberdef>
-      <memberdef kind="variable" id="struct_index_1_1_unit_owners_1a36272d0cd440355f687513890ef1247a" prot="public" static="no" mutable="no">
-        <type>jam::Array&lt; int &gt;</type>
-        <definition>jam::Array&lt;int&gt; Index::UnitOwners::rows</definition>
+      <memberdef kind="variable" id="struct_index_1_1_unit_owners_1ab0a2755672d0179f2edfccfa5d35c8b7" prot="public" static="no" mutable="no">
+        <type><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; <ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref>, int &gt;</type>
+        <definition>jam::HashMap&lt;jam::String, int&gt; Index::UnitOwners::rows</definition>
         <argsstring></argsstring>
         <name>rows</name>
         <qualifiedname>Index::UnitOwners::rows</qualifiedname>
         <briefdescription>
-<para>Owning unit row indices parallel to <computeroutput>paths</computeroutput>. </para>
+<para>Maps the full path of a file to the row of its unit. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Index.h" line="58" column="20" bodyfile="Source/Index.h" bodystart="58" bodyend="-1"/>
+        <location file="Index.h" line="93" column="22" bodyfile="Index.h" bodystart="93" bodyend="-1"/>
+        <referencedby refid="struct_index_1_1_unit_owners_1a0f402fec515a80b1b6c7790a96c2b294" compoundref="_index_8cpp" startline="568" endline="571">addIfAbsent</referencedby>
+        <referencedby refid="struct_index_1_1_unit_owners_1ad45be0b23ba27500260712fcae6292ec" compoundref="_index_8cpp" startline="573" endline="582">getRow</referencedby>
       </memberdef>
-      <memberdef kind="variable" id="struct_index_1_1_unit_owners_1aea8e9f2a28cee7e117182bef1d04ea2b" prot="public" static="no" mutable="no">
-        <type>jam::Array&lt; juce::File &gt;</type>
-        <definition>jam::Array&lt;juce::File&gt; Index::UnitOwners::roots</definition>
+      <memberdef kind="variable" id="struct_index_1_1_unit_owners_1a8421c85ab608410b783f69d96f5ae2ea" prot="public" static="no" mutable="no">
+        <type><ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &gt;</type>
+        <definition>jam::Array&lt;jam::File&gt; Index::UnitOwners::roots</definition>
         <argsstring></argsstring>
         <name>roots</name>
         <qualifiedname>Index::UnitOwners::roots</qualifiedname>
         <briefdescription>
-<para>Project root directories limiting unowned symbol records in <ref refid="struct_index_1_1_unit_owners_1a5d23fbca51f97dd6dc373dbe16d841f7" kindref="member">isForeign()</ref>. </para>
+<para>Root folders of the project. </para>
         </briefdescription>
         <detaileddescription>
+<para>A file outside them, with no owner, is a system header. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Index.h" line="60" column="20" bodyfile="Source/Index.h" bodystart="60" bodyend="-1"/>
+        <location file="Index.h" line="95" column="20" bodyfile="Index.h" bodystart="95" bodyend="-1"/>
+        <referencedby refid="struct_index_1_1_unit_owners_1a5d23fbca51f97dd6dc373dbe16d841f7" compoundref="_index_8cpp" startline="584" endline="596">isForeign</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
-      <memberdef kind="function" id="struct_index_1_1_unit_owners_1aedb3e3030e072c018b6ff65316d78cba" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="struct_index_1_1_unit_owners_1a0f402fec515a80b1b6c7790a96c2b294" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
         <definition>void Index::UnitOwners::addIfAbsent</definition>
-        <argsstring>(const juce::String &amp;path, int unitRow)</argsstring>
+        <argsstring>(std::string_view path, int unitRow)</argsstring>
         <name>addIfAbsent</name>
         <qualifiedname>Index::UnitOwners::addIfAbsent</qualifiedname>
         <param>
-          <type>const juce::String &amp;</type>
+          <type>std::string_view</type>
           <declname>path</declname>
         </param>
         <param>
@@ -84,15 +85,16 @@
           <declname>unitRow</declname>
         </param>
         <briefdescription>
-<para>Records <computeroutput>unitRow</computeroutput> as the owner of <computeroutput>path</computeroutput> when <computeroutput>path</computeroutput> is absent. </para>
+<para>Gives a path to a unit when no unit has it. </para>
         </briefdescription>
         <detaileddescription>
+<para>The first owner stays.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>path</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>File path to register. </para>
+<para>Full path of the file. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -100,7 +102,7 @@
 <parametername>unitRow</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Owning unit row index. </para>
+<para>Row of the unit in the <computeroutput><ref refid="namespacefiles" kindref="compound">files</ref></computeroutput> tree. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -108,20 +110,21 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Index.h" line="38" column="14"/>
+        <location file="Index.h" line="72" column="14" bodyfile="Index.cpp" bodystart="568" bodyend="571"/>
+        <references refid="struct_index_1_1_unit_owners_1ab0a2755672d0179f2edfccfa5d35c8b7" compoundref="_index_8h" startline="93">rows</references>
       </memberdef>
-      <memberdef kind="function" id="struct_index_1_1_unit_owners_1adf58a766ff54b8add2b707c2d2f9afed" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="struct_index_1_1_unit_owners_1ad45be0b23ba27500260712fcae6292ec" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type>int</type>
         <definition>int Index::UnitOwners::getRow</definition>
-        <argsstring>(juce::StringRef path) const</argsstring>
+        <argsstring>(std::string_view path) const</argsstring>
         <name>getRow</name>
         <qualifiedname>Index::UnitOwners::getRow</qualifiedname>
         <param>
-          <type>juce::StringRef</type>
+          <type>std::string_view</type>
           <declname>path</declname>
         </param>
         <briefdescription>
-<para>Returns the owning unit row index for <computeroutput>path</computeroutput>, or <computeroutput>noRow</computeroutput> when absent. </para>
+<para>Returns the unit that owns a file. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -129,17 +132,20 @@
 <parametername>path</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>File path to look up. </para>
+<para>Full path of the file. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Owning unit row index, or <computeroutput>noRow</computeroutput>. </para>
+<simplesect kind="return"><para>Row of the unit in the <computeroutput><ref refid="namespacefiles" kindref="compound">files</ref></computeroutput> tree, or <computeroutput><ref refid="struct_index_1_1_unit_owners_1a4d97e88b2fe0dc72c9501810c805e2d0" kindref="member">noRow</ref></computeroutput>. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Index.h" line="45" column="13"/>
+        <location file="Index.h" line="79" column="13" bodyfile="Index.cpp" bodystart="573" bodyend="582"/>
+        <references refid="struct_index_1_1_unit_owners_1a4d97e88b2fe0dc72c9501810c805e2d0" compoundref="_index_8h" startline="64" endline="64">noRow</references>
+        <references refid="struct_index_1_1_unit_owners_1ab0a2755672d0179f2edfccfa5d35c8b7" compoundref="_index_8h" startline="93">rows</references>
+        <referencedby refid="struct_index_1_1_unit_owners_1a5d23fbca51f97dd6dc373dbe16d841f7" compoundref="_index_8cpp" startline="584" endline="596">isForeign</referencedby>
       </memberdef>
       <memberdef kind="function" id="struct_index_1_1_unit_owners_1a5d23fbca51f97dd6dc373dbe16d841f7" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type>bool</type>
@@ -156,15 +162,16 @@
           <declname>unitRow</declname>
         </param>
         <briefdescription>
-<para>Tells whether <computeroutput>recordPath</computeroutput> belongs to another unit or lies outside <computeroutput>roots</computeroutput>. </para>
+<para>Tells whether a unit must skip the symbols of a file. </para>
         </briefdescription>
         <detaileddescription>
+<para>A language library asks this for each file that it enters, so it does no work for a header that is not its own. On Windows the function first makes the path canonical, because a compiler can write it in more than one form.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>recordPath</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>File path of the symbol record. </para>
+<para>Path of the file, as the compiler gives it. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -172,33 +179,74 @@
 <parametername>unitRow</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Unit row index performing the check. </para>
+<para>Row of the unit that asks. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para><computeroutput>true</computeroutput> when another unit owns <computeroutput>recordPath</computeroutput> or when unowned outside <computeroutput>roots</computeroutput>. </para>
+<simplesect kind="return"><para><computeroutput>true</computeroutput> when another unit owns the file, or when no unit owns it and it is outside the roots. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Index.h" line="53" column="14"/>
+        <location file="Index.h" line="90" column="14" bodyfile="Index.cpp" bodystart="584" bodyend="596"/>
+        <references refid="structjam_1_1File_1ae8d0ce57d7bb5f4be282d72842b748ef">jam::File::getFullPathName</references>
+        <references refid="struct_index_1_1_unit_owners_1ad45be0b23ba27500260712fcae6292ec" compoundref="_index_8cpp" startline="573" endline="582">getRow</references>
+        <references refid="class_l_i_n_g_model_1a04bfe6d89c8f7552485fc3bec8b01403" compoundref="_l_i_n_g_model_8cpp" startline="242" endline="248">LINGModel::isWithinRoots</references>
+        <references refid="struct_index_1_1_unit_owners_1a4d97e88b2fe0dc72c9501810c805e2d0" compoundref="_index_8h" startline="64" endline="64">noRow</references>
+        <references refid="struct_index_1_1_unit_owners_1a8421c85ab608410b783f69d96f5ae2ea" compoundref="_index_8h" startline="95">roots</references>
       </memberdef>
     </sectiondef>
     <briefdescription>
-<para>Maps file paths to owning translation unit row indices and holds project roots. </para>
+<para>Decides which unit gives the symbols of a header. </para>
     </briefdescription>
     <detaileddescription>
+<para>Many units include the same header, and each one would give the same symbols again. One unit owns the header, and the others skip it. This makes the index smaller and its result independent of the order of the jobs.</para>
+<para>The table does not change after <computeroutput><ref refid="class_index_1a8ebb0a5627690b37ffa0b8f1a8627285" kindref="member">Index::addUnitRows()</ref></computeroutput> builds it. The index jobs share it with a pointer, so a worker can read it while the message thread builds the next one. </para>
     </detaileddescription>
-    <location file="Source/Index.h" line="27" column="5" bodyfile="Source/Index.h" bodystart="28" bodyend="61"/>
+    <collaborationgraph>
+      <node id="1">
+        <label>Index::UnitOwners</label>
+        <link refid="struct_index_1_1_unit_owners"/>
+        <childnode refid="2" relation="usage">
+          <edgelabel>rows</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>roots</edgelabel>
+        </childnode>
+      </node>
+      <node id="3">
+        <label>jam::Array&lt; Bucket &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="5">
+        <label>jam::Array&lt; jam::File &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="4">
+        <label>jam::DummyCriticalSection</label>
+        <link refid="classjam_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="2">
+        <label>jam::HashMap&lt; jam::String, int &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="Index.h" line="61" column="5" bodyfile="Index.h" bodystart="62" bodyend="96"/>
     <listofallmembers>
-      <member refid="struct_index_1_1_unit_owners_1aedb3e3030e072c018b6ff65316d78cba" prot="public" virt="non-virtual"><scope>Index::UnitOwners</scope><name>addIfAbsent</name></member>
-      <member refid="struct_index_1_1_unit_owners_1adf58a766ff54b8add2b707c2d2f9afed" prot="public" virt="non-virtual"><scope>Index::UnitOwners</scope><name>getRow</name></member>
+      <member refid="struct_index_1_1_unit_owners_1a0f402fec515a80b1b6c7790a96c2b294" prot="public" virt="non-virtual"><scope>Index::UnitOwners</scope><name>addIfAbsent</name></member>
+      <member refid="struct_index_1_1_unit_owners_1ad45be0b23ba27500260712fcae6292ec" prot="public" virt="non-virtual"><scope>Index::UnitOwners</scope><name>getRow</name></member>
       <member refid="struct_index_1_1_unit_owners_1a5d23fbca51f97dd6dc373dbe16d841f7" prot="public" virt="non-virtual"><scope>Index::UnitOwners</scope><name>isForeign</name></member>
       <member refid="struct_index_1_1_unit_owners_1a4d97e88b2fe0dc72c9501810c805e2d0" prot="public" virt="non-virtual"><scope>Index::UnitOwners</scope><name>noRow</name></member>
-      <member refid="struct_index_1_1_unit_owners_1a9bfdb2abcefcef1540d35ccda056ec99" prot="public" virt="non-virtual"><scope>Index::UnitOwners</scope><name>paths</name></member>
-      <member refid="struct_index_1_1_unit_owners_1aea8e9f2a28cee7e117182bef1d04ea2b" prot="public" virt="non-virtual"><scope>Index::UnitOwners</scope><name>roots</name></member>
-      <member refid="struct_index_1_1_unit_owners_1a36272d0cd440355f687513890ef1247a" prot="public" virt="non-virtual"><scope>Index::UnitOwners</scope><name>rows</name></member>
+      <member refid="struct_index_1_1_unit_owners_1a8421c85ab608410b783f69d96f5ae2ea" prot="public" virt="non-virtual"><scope>Index::UnitOwners</scope><name>roots</name></member>
+      <member refid="struct_index_1_1_unit_owners_1ab0a2755672d0179f2edfccfa5d35c8b7" prot="public" virt="non-virtual"><scope>Index::UnitOwners</scope><name>rows</name></member>
     </listofallmembers>
   </compounddef>
 </doxygen>

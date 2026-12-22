@@ -1,0 +1,600 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="struct_index_1_1_document_job" kind="struct" language="C++" prot="private" final="yes">
+    <compoundname>Index::DocumentJob</compoundname>
+    <basecompoundref refid="classjam_1_1ThreadPoolJob" prot="public" virt="non-virtual">jam::ThreadPoolJob</basecompoundref>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="struct_index_1_1_document_job_1ac0aef21d59b7fe8e5ceed5ba638d4003" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int Index::DocumentJob::pathIndex</definition>
+        <argsstring></argsstring>
+        <name>pathIndex</name>
+        <qualifiedname>Index::DocumentJob::pathIndex</qualifiedname>
+        <briefdescription>
+<para><ref refid="class_index" kindref="compound">Index</ref> of the path in <computeroutput><ref refid="class_index_1a787b5943f55b59f85d657a2a0513f0c0" kindref="member">paths</ref></computeroutput>. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Index.h" line="755" column="13" bodyfile="Index.h" bodystart="755" bodyend="-1"/>
+        <referencedby refid="class_index_1ac53a94acd0bde4c30a5da4c4ee361361" compoundref="_index_8cpp" startline="306" endline="316">Index::addCachedDocument</referencedby>
+        <referencedby refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" compoundref="_index_8cpp" startline="148" endline="164">DocumentJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_index_1_1_document_job_1ae39e9d301d92ccaee6b6e40bfac81734" prot="public" static="no" mutable="no">
+        <type><ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
+        <definition>jam::File Index::DocumentJob::file</definition>
+        <argsstring></argsstring>
+        <name>file</name>
+        <qualifiedname>Index::DocumentJob::file</qualifiedname>
+        <briefdescription>
+<para>Source file. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Index.h" line="756" column="19" bodyfile="Index.h" bodystart="756" bodyend="-1"/>
+        <referencedby refid="class_index_1ac53a94acd0bde4c30a5da4c4ee361361" compoundref="_index_8cpp" startline="306" endline="316">Index::addCachedDocument</referencedby>
+        <referencedby refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" compoundref="_index_8cpp" startline="148" endline="164">DocumentJob</referencedby>
+        <referencedby refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" compoundref="_index_8cpp" startline="185" endline="206">getDocument</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_index_1_1_document_job_1a2627d0c090801a0586cd9bde644e2502" prot="public" static="no" mutable="no">
+        <type><ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
+        <definition>jam::File Index::DocumentJob::swapFile</definition>
+        <argsstring></argsstring>
+        <name>swapFile</name>
+        <qualifiedname>Index::DocumentJob::swapFile</qualifiedname>
+        <briefdescription>
+<para>Swap file of the syntax tree. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Index.h" line="757" column="19" bodyfile="Index.h" bodystart="757" bodyend="-1"/>
+        <referencedby refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" compoundref="_index_8cpp" startline="148" endline="164">DocumentJob</referencedby>
+        <referencedby refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" compoundref="_index_8cpp" startline="185" endline="206">getDocument</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_index_1_1_document_job_1a519a4daaa146bb53747cc740ae19065d" prot="public" static="no" mutable="no">
+        <type>std::shared_ptr&lt; const <ref refid="class_language" kindref="compound">Language</ref> &gt;</type>
+        <definition>std::shared_ptr&lt;const Language&gt; Index::DocumentJob::language</definition>
+        <argsstring></argsstring>
+        <name>language</name>
+        <qualifiedname>Index::DocumentJob::language</qualifiedname>
+        <briefdescription>
+<para><ref refid="class_language" kindref="compound">Language</ref> that reads the tree. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Index.h" line="758" column="25" bodyfile="Index.h" bodystart="758" bodyend="-1"/>
+        <referencedby refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" compoundref="_index_8cpp" startline="148" endline="164">DocumentJob</referencedby>
+        <referencedby refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" compoundref="_index_8cpp" startline="185" endline="206">getDocument</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_index_1_1_document_job_1a8526d3babcaf4cc15c3bd515822a6a5f" prot="public" static="no" mutable="no">
+        <type>int64_t</type>
+        <definition>int64_t Index::DocumentJob::hash</definition>
+        <argsstring></argsstring>
+        <name>hash</name>
+        <qualifiedname>Index::DocumentJob::hash</qualifiedname>
+        <briefdescription>
+<para>Hash that the source file must have. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Index.h" line="759" column="17" bodyfile="Index.h" bodystart="759" bodyend="-1"/>
+        <referencedby refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" compoundref="_index_8cpp" startline="148" endline="164">DocumentJob</referencedby>
+        <referencedby refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" compoundref="_index_8cpp" startline="185" endline="206">getDocument</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_index_1_1_document_job_1a04317d1e5427b6190cedbffb0405315d" prot="public" static="no" mutable="no">
+        <type>int64_t</type>
+        <definition>int64_t Index::DocumentJob::languageHash</definition>
+        <argsstring></argsstring>
+        <name>languageHash</name>
+        <qualifiedname>Index::DocumentJob::languageHash</qualifiedname>
+        <briefdescription>
+<para>Hash of the language library. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Index.h" line="760" column="17" bodyfile="Index.h" bodystart="760" bodyend="-1"/>
+        <referencedby refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" compoundref="_index_8cpp" startline="148" endline="164">DocumentJob</referencedby>
+        <referencedby refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" compoundref="_index_8cpp" startline="185" endline="206">getDocument</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_index_1_1_document_job_1ae454a1b3c58f172b964ddbe1582a3403" prot="public" static="no" mutable="no">
+        <type>int</type>
+        <definition>int Index::DocumentJob::family</definition>
+        <argsstring></argsstring>
+        <name>family</name>
+        <qualifiedname>Index::DocumentJob::family</qualifiedname>
+        <briefdescription>
+<para>Family number of the language. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Index.h" line="761" column="13" bodyfile="Index.h" bodystart="761" bodyend="-1"/>
+        <referencedby refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" compoundref="_index_8cpp" startline="148" endline="164">DocumentJob</referencedby>
+        <referencedby refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" compoundref="_index_8cpp" startline="185" endline="206">getDocument</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_index_1_1_document_job_1a640fcc2d1ffb4c4866078280b0750422" prot="public" static="no" mutable="no">
+        <type>std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;</type>
+        <definition>std::unique_ptr&lt;jam::Document&gt; Index::DocumentJob::document</definition>
+        <argsstring></argsstring>
+        <name>document</name>
+        <qualifiedname>Index::DocumentJob::document</qualifiedname>
+        <briefdescription>
+<para>Result of the read. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Index.h" line="762" column="25" bodyfile="Index.h" bodystart="762" bodyend="-1"/>
+        <referencedby refid="class_index_1ac53a94acd0bde4c30a5da4c4ee361361" compoundref="_index_8cpp" startline="306" endline="316">Index::addCachedDocument</referencedby>
+        <referencedby refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" compoundref="_index_8cpp" startline="166" endline="183">runJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_index_1_1_document_job_1a160837b8279bf3f383acb402c017d7a7" prot="public" static="no" mutable="no">
+        <type><ref refid="classjam_1_1Result" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref></type>
+        <definition>jam::Result Index::DocumentJob::result</definition>
+        <argsstring></argsstring>
+        <name>result</name>
+        <qualifiedname>Index::DocumentJob::result</qualifiedname>
+        <initializer>{ <ref refid="classjam_1_1Result_1ab24d9a3daa51c4f5e81edc6f3bd39f99" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result::ok</ref>() }</initializer>
+        <briefdescription>
+<para>Failure of the read, for the message to the user. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Index.h" line="763" column="21" bodyfile="Index.h" bodystart="763" bodyend="763"/>
+        <referencedby refid="class_index_1ac53a94acd0bde4c30a5da4c4ee361361" compoundref="_index_8cpp" startline="306" endline="316">Index::addCachedDocument</referencedby>
+        <referencedby refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" compoundref="_index_8cpp" startline="185" endline="206">getDocument</referencedby>
+        <referencedby refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" compoundref="_index_8cpp" startline="166" endline="183">runJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_index_1_1_document_job_1a0a0c99752bc88aa620bd01a26c1a4104" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool Index::DocumentJob::isFinished</definition>
+        <argsstring></argsstring>
+        <name>isFinished</name>
+        <qualifiedname>Index::DocumentJob::isFinished</qualifiedname>
+        <initializer>{ false }</initializer>
+        <briefdescription>
+<para>Prevents a second read. The end of the wait in the pool orders the access. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Index.h" line="764" column="14" bodyfile="Index.h" bodystart="764" bodyend="764"/>
+        <referencedby refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" compoundref="_index_8cpp" startline="166" endline="183">runJob</referencedby>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>Index::DocumentJob::DocumentJob</definition>
+        <argsstring>(int pathIndexToUse, const jam::File &amp;fileToUse, const jam::File &amp;swapFileToUse, std::shared_ptr&lt; const Language &gt; languageToUse, int64_t hashToUse, int64_t languageHashToUse, int familyToUse)</argsstring>
+        <name>DocumentJob</name>
+        <qualifiedname>Index::DocumentJob::DocumentJob</qualifiedname>
+        <param>
+          <type>int</type>
+          <declname>pathIndexToUse</declname>
+        </param>
+        <param>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
+          <declname>fileToUse</declname>
+        </param>
+        <param>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
+          <declname>swapFileToUse</declname>
+        </param>
+        <param>
+          <type>std::shared_ptr&lt; const <ref refid="class_language" kindref="compound">Language</ref> &gt;</type>
+          <declname>languageToUse</declname>
+        </param>
+        <param>
+          <type>int64_t</type>
+          <declname>hashToUse</declname>
+        </param>
+        <param>
+          <type>int64_t</type>
+          <declname>languageHashToUse</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>familyToUse</declname>
+        </param>
+        <briefdescription>
+<para>Collects the inputs of one read. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>pathIndexToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para><ref refid="class_index" kindref="compound">Index</ref> of the path in <computeroutput><ref refid="class_index_1a787b5943f55b59f85d657a2a0513f0c0" kindref="member">paths</ref></computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>fileToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Source file. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>swapFileToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Swap file of the syntax tree. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>languageToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para><ref refid="class_language" kindref="compound">Language</ref> that reads the tree. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>hashToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Hash that the source file must have. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>languageHashToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Hash of the language library. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>familyToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Family number of the language. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Index.h" line="742" column="9" bodyfile="Index.cpp" bodystart="148" bodyend="164"/>
+        <references refid="struct_index_1_1_document_job_1ae454a1b3c58f172b964ddbe1582a3403" compoundref="_index_8h" startline="761">family</references>
+        <references refid="struct_index_1_1_document_job_1ae39e9d301d92ccaee6b6e40bfac81734" compoundref="_index_8h" startline="756">file</references>
+        <references refid="struct_index_1_1_document_job_1a8526d3babcaf4cc15c3bd515822a6a5f" compoundref="_index_8h" startline="759">hash</references>
+        <references refid="struct_index_1_1_document_job_1a519a4daaa146bb53747cc740ae19065d" compoundref="_index_8h" startline="758">language</references>
+        <references refid="struct_index_1_1_document_job_1a04317d1e5427b6190cedbffb0405315d" compoundref="_index_8h" startline="760">languageHash</references>
+        <references refid="struct_index_1_1_document_job_1ac0aef21d59b7fe8e5ceed5ba638d4003" compoundref="_index_8h" startline="755">pathIndex</references>
+        <references refid="struct_index_1_1_document_job_1a2627d0c090801a0586cd9bde644e2502" compoundref="_index_8h" startline="757">swapFile</references>
+        <references refid="classjam_1_1ThreadPoolJob_1ac50c3a9e3b65faaa925856f8cef7733c">jam::ThreadPoolJob::ThreadPoolJob</references>
+      </memberdef>
+      <memberdef kind="function" id="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type><ref refid="classjam_1_1ThreadPoolJob_1a40cb1126144dcdc4c73edc4cf0b7dc46" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">JobStatus</ref></type>
+        <definition>jam::ThreadPoolJob::JobStatus Index::DocumentJob::runJob</definition>
+        <argsstring>() override</argsstring>
+        <name>runJob</name>
+        <qualifiedname>Index::DocumentJob::runJob</qualifiedname>
+        <reimplements refid="classjam_1_1ThreadPoolJob_1ad560d7729a21da54f064927db92af93e">runJob</reimplements>
+        <briefdescription>
+<para>Reads the tree. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>A second call has no effect, so the caller can run a job that the pool did not start. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Index.h" line="751" column="19" bodyfile="Index.cpp" bodystart="166" bodyend="183"/>
+        <references refid="struct_index_1_1_document_job_1a640fcc2d1ffb4c4866078280b0750422" compoundref="_index_8h" startline="762">document</references>
+        <references refid="classjam_1_1Result_1ae432358f84824201bdff78fc8b205590">jam::Result::fail</references>
+        <references refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" compoundref="_index_8cpp" startline="185" endline="206">getDocument</references>
+        <references refid="struct_index_1_1_document_job_1a0a0c99752bc88aa620bd01a26c1a4104" compoundref="_index_8h" startline="764" endline="764">isFinished</references>
+        <references refid="struct_index_1_1_document_job_1a160837b8279bf3f383acb402c017d7a7" compoundref="_index_8h" startline="763" endline="763">result</references>
+      </memberdef>
+      <memberdef kind="function" id="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;</type>
+        <definition>std::unique_ptr&lt; jam::Document &gt; Index::DocumentJob::getDocument</definition>
+        <argsstring>()</argsstring>
+        <name>getDocument</name>
+        <qualifiedname>Index::DocumentJob::getDocument</qualifiedname>
+        <briefdescription>
+<para>Returns the tree, or <computeroutput>nullptr</computeroutput> when the source file changed or its swap file is not valid. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Index.h" line="753" column="25" bodyfile="Index.cpp" bodystart="185" bodyend="206"/>
+        <references refid="classjam_1_1Result_1ae432358f84824201bdff78fc8b205590">jam::Result::fail</references>
+        <references refid="structtext_1_1_diagnostics_1afba75a13e6c5d0f3df72f7c969ba90ef" compoundref="_text_8h" startline="46" endline="46">text::Diagnostics::failSwapRecord</references>
+        <references refid="struct_index_1_1_document_job_1ae454a1b3c58f172b964ddbe1582a3403" compoundref="_index_8h" startline="761">family</references>
+        <references refid="struct_index_1_1_document_job_1ae39e9d301d92ccaee6b6e40bfac81734" compoundref="_index_8h" startline="756">file</references>
+        <references refid="class_index_1abb96a5182c28fb57ea8ac349e9ce973d" compoundref="_index_8cpp" startline="69" endline="74">Index::getDecodedText</references>
+        <references refid="struct_index_1_1_document_job_1a8526d3babcaf4cc15c3bd515822a6a5f" compoundref="_index_8h" startline="759">hash</references>
+        <references refid="structjam_1_1Wyhash_1ae23ca315970a1ebef7583535095582a4">jam::Wyhash::hashBytes</references>
+        <references refid="struct_index_1_1_document_job_1a519a4daaa146bb53747cc740ae19065d" compoundref="_index_8h" startline="758">language</references>
+        <references refid="struct_index_1_1_document_job_1a04317d1e5427b6190cedbffb0405315d" compoundref="_index_8h" startline="760">languageHash</references>
+        <references refid="class_index_1a5f73ae84fc8272afc9cfde0b2f29e741" compoundref="_index_8cpp" startline="76" endline="91">Index::readSwapFile</references>
+        <references refid="struct_index_1_1_document_job_1a160837b8279bf3f383acb402c017d7a7" compoundref="_index_8h" startline="763" endline="763">result</references>
+        <references refid="struct_index_1_1_document_job_1a2627d0c090801a0586cd9bde644e2502" compoundref="_index_8h" startline="757">swapFile</references>
+        <referencedby refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" compoundref="_index_8cpp" startline="166" endline="183">runJob</referencedby>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Reads one syntax tree from its swap file, on a worker or on the message thread. </para>
+    </briefdescription>
+    <detaileddescription>
+<para>It holds a copy of each input, so a worker does not read the model or the index. <computeroutput><ref refid="class_index_1ac53a94acd0bde4c30a5da4c4ee361361" kindref="member">addCachedDocument()</ref></computeroutput> takes the result on the message thread. </para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>Index::DocumentJob</label>
+        <link refid="struct_index_1_1_document_job"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>jam::ThreadPoolJob</label>
+        <link refid="classjam_1_1ThreadPoolJob" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="1">
+        <label>Index::DocumentJob</label>
+        <link refid="struct_index_1_1_document_job"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+        <childnode refid="7" relation="usage">
+          <edgelabel>file</edgelabel>
+          <edgelabel>swapFile</edgelabel>
+        </childnode>
+        <childnode refid="8" relation="usage">
+          <edgelabel>language</edgelabel>
+        </childnode>
+        <childnode refid="10" relation="usage">
+          <edgelabel>document</edgelabel>
+        </childnode>
+        <childnode refid="26" relation="usage">
+          <edgelabel>result</edgelabel>
+        </childnode>
+      </node>
+      <node id="9">
+        <label>Language</label>
+        <link refid="class_language"/>
+      </node>
+      <node id="16">
+        <label>jam::Array&lt; Bucket &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="13" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="14">
+        <label>jam::Array&lt; jam::Document::Element * &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="13" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="20">
+        <label>jam::Array&lt; size_t &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="13" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="25">
+        <label>jam::Array&lt; std::tuple&lt; size_t, int, int &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="13" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="12">
+        <label>jam::Array&lt; std::unique_ptr&lt; jam::MemoryArena &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="13" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="11">
+        <label>jam::Document</label>
+        <link refid="structjam_1_1Document" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="12" relation="usage">
+          <edgelabel>elementArenas</edgelabel>
+        </childnode>
+        <childnode refid="14" relation="usage">
+          <edgelabel>elements</edgelabel>
+        </childnode>
+        <childnode refid="15" relation="usage">
+          <edgelabel>elementIndex</edgelabel>
+        </childnode>
+        <childnode refid="17" relation="usage">
+          <edgelabel>arena</edgelabel>
+        </childnode>
+        <childnode refid="18" relation="usage">
+          <edgelabel>source</edgelabel>
+        </childnode>
+        <childnode refid="20" relation="usage">
+          <edgelabel>lineOffsets</edgelabel>
+        </childnode>
+        <childnode refid="21" relation="usage">
+          <edgelabel>root</edgelabel>
+        </childnode>
+        <childnode refid="25" relation="usage">
+          <edgelabel>nameTokens</edgelabel>
+        </childnode>
+      </node>
+      <node id="23">
+        <label>jam::Document::Attributes&lt; Value &gt;</label>
+        <link refid="classjam_1_1Document_1_1Attributes" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="24" relation="usage">
+          <edgelabel>values</edgelabel>
+        </childnode>
+      </node>
+      <node id="21">
+        <label>jam::Document::Element</label>
+        <link refid="structjam_1_1Document_1_1Element" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="22" relation="usage">
+          <edgelabel>id</edgelabel>
+        </childnode>
+        <childnode refid="21" relation="usage">
+          <edgelabel>firstChild</edgelabel>
+          <edgelabel>lastChild</edgelabel>
+          <edgelabel>nextSibling</edgelabel>
+          <edgelabel>parent</edgelabel>
+          <edgelabel>previousSibling</edgelabel>
+        </childnode>
+        <childnode refid="23" relation="usage">
+          <edgelabel>properties</edgelabel>
+        </childnode>
+      </node>
+      <node id="13">
+        <label>jam::DummyCriticalSection</label>
+        <link refid="classjam_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="7">
+        <label>jam::File</label>
+        <link refid="structjam_1_1File" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>fullPath</edgelabel>
+        </childnode>
+      </node>
+      <node id="15">
+        <label>jam::HashMap&lt; jam::Document::ElementKey, jam::Document::Element *, jam::Document::ElementKey::Hash &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="16" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="24">
+        <label>jam::HashMap&lt; jam::Identifier, ValueType &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="16" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="22">
+        <label>jam::Identifier</label>
+        <link refid="classjam_1_1Identifier" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="22" relation="usage">
+          <edgelabel>null</edgelabel>
+        </childnode>
+        <childnode refid="3" relation="usage">
+          <edgelabel>entry</edgelabel>
+        </childnode>
+      </node>
+      <node id="26">
+        <label>jam::Result</label>
+        <link refid="classjam_1_1Result" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>errorMessage</edgelabel>
+        </childnode>
+      </node>
+      <node id="3">
+        <label>jam::String</label>
+        <link refid="classjam_1_1String" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="4" relation="usage">
+          <edgelabel>storage</edgelabel>
+        </childnode>
+      </node>
+      <node id="2">
+        <label>jam::ThreadPoolJob</label>
+        <link refid="classjam_1_1ThreadPoolJob" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>name</edgelabel>
+        </childnode>
+        <childnode refid="6" relation="usage">
+          <edgelabel>exitRequested</edgelabel>
+          <edgelabel>running</edgelabel>
+        </childnode>
+      </node>
+      <node id="6">
+        <label>std::atomic&lt; bool &gt;</label>
+      </node>
+      <node id="5">
+        <label>std::basic_string&lt; Char &gt;</label>
+      </node>
+      <node id="19">
+        <label>std::basic_string_view&lt; Char &gt;</label>
+      </node>
+      <node id="8">
+        <label>std::shared_ptr&lt; const Language &gt;</label>
+        <childnode refid="9" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="4">
+        <label>std::string</label>
+        <childnode refid="5" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="18">
+        <label>std::string_view</label>
+        <childnode refid="19" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="10">
+        <label>std::unique_ptr&lt; jam::Document &gt;</label>
+        <childnode refid="11" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="17">
+        <label>std::unique_ptr&lt; jam::String &gt;</label>
+        <childnode refid="3" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="Index.h" line="729" column="5" bodyfile="Index.h" bodystart="730" bodyend="765"/>
+    <listofallmembers>
+      <member refid="struct_index_1_1_document_job_1a640fcc2d1ffb4c4866078280b0750422" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>document</name></member>
+      <member refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>DocumentJob</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a378bd03c344ad2ba405fddd456102449" prot="private" virt="non-virtual"><scope>Index::DocumentJob</scope><name>exitRequested</name></member>
+      <member refid="struct_index_1_1_document_job_1ae454a1b3c58f172b964ddbe1582a3403" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>family</name></member>
+      <member refid="struct_index_1_1_document_job_1ae39e9d301d92ccaee6b6e40bfac81734" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>file</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a531641b3473007e072937fb96883f919" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>getCurrentThreadPoolJob</name></member>
+      <member refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>getDocument</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a5ca0c7c590ddb8ee2848274b4176e0e9" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>getJobName</name></member>
+      <member refid="struct_index_1_1_document_job_1a8526d3babcaf4cc15c3bd515822a6a5f" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>hash</name></member>
+      <member refid="struct_index_1_1_document_job_1a0a0c99752bc88aa620bd01a26c1a4104" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>isFinished</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1aabb4a4e88a5b4e46c7093ee6705d4bc5" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>isRunning</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a40cb1126144dcdc4c73edc4cf0b7dc46" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>JobStatus</name></member>
+      <member refid="struct_index_1_1_document_job_1a519a4daaa146bb53747cc740ae19065d" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>language</name></member>
+      <member refid="struct_index_1_1_document_job_1a04317d1e5427b6190cedbffb0405315d" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>languageHash</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a9be7f200407a286c46d99e04e6222ba2" prot="private" virt="non-virtual"><scope>Index::DocumentJob</scope><name>name</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a5211e77a00b66a2b8d03e53f7dc865ac" prot="public" virt="virtual"><scope>Index::DocumentJob</scope><name>onExitSignaled</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a05236912c3442e864236b77a6b21cfe2" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>operator=</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ad978f905653af23ea4c9671ebac33008" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>operator=</name></member>
+      <member refid="struct_index_1_1_document_job_1ac0aef21d59b7fe8e5ceed5ba638d4003" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>pathIndex</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a31a81ffc36973bf21f0978b11dc1add2" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>resetJobShouldExit</name></member>
+      <member refid="struct_index_1_1_document_job_1a160837b8279bf3f383acb402c017d7a7" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>result</name></member>
+      <member refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" prot="public" virt="virtual"><scope>Index::DocumentJob</scope><name>runJob</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a87669334bbf45ab3477823f1451e3568" prot="private" virt="non-virtual"><scope>Index::DocumentJob</scope><name>running</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a1ac7c18a13a4939aca469fa2789a354f" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>setJobName</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ad718aa61133588e70d663a143c52916f" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>setRunning</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a594227a32bbb43a5c20200e1b9d1861c" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>shouldExit</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a7110a6bb21651982ddf32054d0c878c1" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>signalJobShouldExit</name></member>
+      <member refid="struct_index_1_1_document_job_1a2627d0c090801a0586cd9bde644e2502" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>swapFile</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ac50c3a9e3b65faaa925856f8cef7733c" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>ThreadPoolJob</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ad65336770eee2ac6a714fc704c0e27d5" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>ThreadPoolJob</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a1a10843e07795f187452b0c350613dcd" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>ThreadPoolJob</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ab67b34f923aadbbb2b72bd8141138206" prot="public" virt="virtual"><scope>Index::DocumentJob</scope><name>~ThreadPoolJob</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

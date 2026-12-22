@@ -2,101 +2,111 @@
 <doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
   <compounddef id="class_connection" kind="class" language="C++" prot="public">
     <compoundname>Connection</compoundname>
-    <basecompoundref prot="public" virt="non-virtual">juce::InterprocessConnection</basecompoundref>
-    <basecompoundref prot="private" virt="non-virtual">juce::ValueTree::Listener</basecompoundref>
+    <basecompoundref refid="classjam_1_1InterprocessConnection" prot="public" virt="non-virtual">jam::InterprocessConnection</basecompoundref>
+    <basecompoundref refid="classjam_1_1Properties_1_1Listener" prot="private" virt="non-virtual">jam::Properties::Listener</basecompoundref>
     <includes refid="_connection_8h" local="no">Connection.h</includes>
     <sectiondef kind="public-type">
-      <memberdef kind="typedef" id="class_connection_1ae4f60cddf512531c65e191e21c7ddd18" prot="public" static="no">
-        <type>std::function&lt; void(<ref refid="class_connection" kindref="compound">Connection</ref> &amp;, juce::ValueTree &amp;, const juce::File &amp;, const juce::String &amp;)&gt;</type>
-        <definition>using Connection::Attach = std::function&lt;void (Connection&amp;, juce::ValueTree&amp;, const juce::File&amp;, const juce::String&amp;)&gt;</definition>
+      <memberdef kind="typedef" id="class_connection_1ae951019f59ee05325c9afd71cb9dcb7b" prot="public" static="no">
+        <type><ref refid="classjam_1_1FixedSizeFunction" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::FixedSizeFunction</ref>&lt; <ref refid="structjam_1_1Function_1ae0c82daeeeb7f4c4eaf062d55601f5cd" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Function::pointerCapacity</ref> *2, void(<ref refid="class_connection" kindref="compound">Connection</ref> &amp;, <ref refid="classjam_1_1Properties" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;, const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;, std::string_view)&gt;</type>
+        <definition>using Connection::Attach = jam::FixedSizeFunction&lt;jam::Function::pointerCapacity * 2, void (Connection&amp;, jam::Properties&amp;, const jam::File&amp;, std::string_view)&gt;</definition>
         <argsstring></argsstring>
         <name>Attach</name>
         <qualifiedname>Connection::Attach</qualifiedname>
         <briefdescription>
-<para>Callback attaching this connection to a workspace when its manifest message arrives. </para>
+<para>Attaches a connection to the workspace of a manifest and a toolchain argument. </para>
         </briefdescription>
         <detaileddescription>
+<para>Called one time, from the first message. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Connection.h" line="20" column="5" bodyfile="Source/Connection.h" bodystart="20" bodyend="-1"/>
+        <location file="Connection.h" line="45" column="5" bodyfile="Connection.h" bodystart="45" bodyend="-1"/>
       </memberdef>
-      <memberdef kind="typedef" id="class_connection_1a6a85b3d4f64f154995becb2c33ee5d7a" prot="public" static="no">
-        <type>std::function&lt; void(<ref refid="class_connection" kindref="compound">Connection</ref> &amp;, juce::ValueTree &amp;)&gt;</type>
-        <definition>using Connection::Detach = std::function&lt;void (Connection&amp;, juce::ValueTree&amp;)&gt;</definition>
+      <memberdef kind="typedef" id="class_connection_1adb2f5b09b0db143a2111f0157b2871ed" prot="public" static="no">
+        <type><ref refid="classjam_1_1FixedSizeFunction" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::FixedSizeFunction</ref>&lt; <ref refid="structjam_1_1Function_1ae0c82daeeeb7f4c4eaf062d55601f5cd" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Function::pointerCapacity</ref> *2, void(<ref refid="classjam_1_1Properties" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;)&gt;</type>
+        <definition>using Connection::Detach = jam::FixedSizeFunction&lt;jam::Function::pointerCapacity * 2, void (jam::Properties&amp;)&gt;</definition>
         <argsstring></argsstring>
         <name>Detach</name>
         <qualifiedname>Connection::Detach</qualifiedname>
         <briefdescription>
-<para>Callback detaching this connection from its workspace when the socket disconnects. </para>
+<para>Detaches the state of a connection from its workspace. </para>
         </briefdescription>
         <detaileddescription>
+<para>Called when the socket closes, also when no workspace has the connection. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Connection.h" line="22" column="5" bodyfile="Source/Connection.h" bodystart="22" bodyend="-1"/>
+        <location file="Connection.h" line="47" column="5" bodyfile="Connection.h" bodystart="47" bodyend="-1"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-attrib">
       <memberdef kind="variable" id="class_connection_1a26432575991b48175a23f5f234182617" prot="private" static="no" mutable="no">
-        <type>jam::Owner&lt; <ref refid="class_connection" kindref="compound">Connection</ref> &gt; &amp;</type>
+        <type><ref refid="classjam_1_1Owner" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Owner</ref>&lt; <ref refid="class_connection" kindref="compound">Connection</ref> &gt; &amp;</type>
         <definition>jam::Owner&lt;Connection&gt;&amp; Connection::connections</definition>
         <argsstring></argsstring>
         <name>connections</name>
         <qualifiedname>Connection::connections</qualifiedname>
         <briefdescription>
-<para>The owner of the connections of the server. This connection removes itself from it when the client is lost. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Connection.h" line="83" column="16" bodyfile="Source/Connection.h" bodystart="83" bodyend="-1"/>
+        <location file="Connection.h" line="97" column="16" bodyfile="Connection.h" bodystart="97" bodyend="-1"/>
+        <referencedby refid="class_connection_1aae29a5b05c1733e4849f0eca9c6ab297" compoundref="_connection_8cpp" startline="3" endline="10">Connection</referencedby>
+        <referencedby refid="class_connection_1a23c012c1e2740f1e11efe2253220fa1d" compoundref="_connection_8cpp" startline="28" endline="34">connectionLost</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_connection_1a1ecede0572be60b1610299dc4d438db4" prot="private" static="no" mutable="no">
-        <type><ref refid="class_connection_1ae4f60cddf512531c65e191e21c7ddd18" kindref="member">Attach</ref></type>
+        <type><ref refid="class_connection_1ae951019f59ee05325c9afd71cb9dcb7b" kindref="member">Attach</ref></type>
         <definition>Attach Connection::onAttach</definition>
         <argsstring></argsstring>
         <name>onAttach</name>
         <qualifiedname>Connection::onAttach</qualifiedname>
         <briefdescription>
-<para>Callback invoked once on attachment to register this connection with a workspace. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Connection.h" line="86" column="12" bodyfile="Source/Connection.h" bodystart="86" bodyend="-1"/>
+        <location file="Connection.h" line="98" column="12" bodyfile="Connection.h" bodystart="98" bodyend="-1"/>
+        <referencedby refid="class_connection_1aae29a5b05c1733e4849f0eca9c6ab297" compoundref="_connection_8cpp" startline="3" endline="10">Connection</referencedby>
+        <referencedby refid="class_connection_1a2494aa05b0b5d1e499b561abc2c2d781" compoundref="_connection_8cpp" startline="36" endline="56">messageReceived</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_connection_1a911a7c52316abb48dad0c2268545957c" prot="private" static="no" mutable="no">
-        <type><ref refid="class_connection_1a6a85b3d4f64f154995becb2c33ee5d7a" kindref="member">Detach</ref></type>
+        <type><ref refid="class_connection_1adb2f5b09b0db143a2111f0157b2871ed" kindref="member">Detach</ref></type>
         <definition>Detach Connection::onDetach</definition>
         <argsstring></argsstring>
         <name>onDetach</name>
         <qualifiedname>Connection::onDetach</qualifiedname>
         <briefdescription>
-<para>Callback invoked in connectionLost() to remove this connection from its workspace. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Connection.h" line="88" column="12" bodyfile="Source/Connection.h" bodystart="88" bodyend="-1"/>
+        <location file="Connection.h" line="99" column="12" bodyfile="Connection.h" bodystart="99" bodyend="-1"/>
+        <referencedby refid="class_connection_1aae29a5b05c1733e4849f0eca9c6ab297" compoundref="_connection_8cpp" startline="3" endline="10">Connection</referencedby>
+        <referencedby refid="class_connection_1a23c012c1e2740f1e11efe2253220fa1d" compoundref="_connection_8cpp" startline="28" endline="34">connectionLost</referencedby>
       </memberdef>
-      <memberdef kind="variable" id="class_connection_1a5fc585653ad920f89ad3c6247cb91c55" prot="private" static="no" mutable="no">
-        <type>juce::ValueTree</type>
-        <definition>juce::ValueTree Connection::state</definition>
+      <memberdef kind="variable" id="class_connection_1a720ff06b317216fb03db0d79653ee69e" prot="private" static="no" mutable="no">
+        <type><ref refid="classjam_1_1Properties" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref></type>
+        <definition>jam::Properties Connection::state</definition>
         <argsstring></argsstring>
         <name>state</name>
         <qualifiedname>Connection::state</qualifiedname>
         <briefdescription>
-<para><ref refid="class_connection" kindref="compound">Connection</ref> ValueTree holding client metadata and queued Id::request children. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Connection.h" line="90" column="21" bodyfile="Source/Connection.h" bodystart="90" bodyend="-1"/>
+        <location file="Connection.h" line="100" column="21" bodyfile="Connection.h" bodystart="100" bodyend="-1"/>
+        <referencedby refid="class_connection_1a23c012c1e2740f1e11efe2253220fa1d" compoundref="_connection_8cpp" startline="28" endline="34">connectionLost</referencedby>
+        <referencedby refid="class_connection_1a081d3a1c76e234c5da3dd7f011dfe9c2" compoundref="_connection_8cpp" startline="22" endline="26">connectionMade</referencedby>
+        <referencedby refid="class_connection_1a4385ed0034231084ea9770d0ed307696" compoundref="_connection_8cpp" startline="17" endline="20">isIn</referencedby>
+        <referencedby refid="class_connection_1a2494aa05b0b5d1e499b561abc2c2d781" compoundref="_connection_8cpp" startline="36" endline="56">messageReceived</referencedby>
+        <referencedby refid="class_connection_1ad35955a89026b98dd8cf104cadb83548" compoundref="_connection_8cpp" startline="58" endline="66">propertyChanged</referencedby>
+        <referencedby refid="class_connection_1a7f2da292b13f5cd23f26bd18b050b2e9" compoundref="_connection_8cpp" startline="12" endline="15">~Connection</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
@@ -107,19 +117,19 @@
         <name>Connection</name>
         <qualifiedname>Connection::Connection</qualifiedname>
         <param>
-          <type>jam::Owner&lt; <ref refid="class_connection" kindref="compound">Connection</ref> &gt; &amp;</type>
+          <type><ref refid="classjam_1_1Owner" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Owner</ref>&lt; <ref refid="class_connection" kindref="compound">Connection</ref> &gt; &amp;</type>
           <declname>newConnections</declname>
         </param>
         <param>
-          <type><ref refid="class_connection_1ae4f60cddf512531c65e191e21c7ddd18" kindref="member">Attach</ref></type>
+          <type><ref refid="class_connection_1ae951019f59ee05325c9afd71cb9dcb7b" kindref="member">Attach</ref></type>
           <declname>newOnAttach</declname>
         </param>
         <param>
-          <type><ref refid="class_connection_1a6a85b3d4f64f154995becb2c33ee5d7a" kindref="member">Detach</ref></type>
+          <type><ref refid="class_connection_1adb2f5b09b0db143a2111f0157b2871ed" kindref="member">Detach</ref></type>
           <declname>newOnDetach</declname>
         </param>
         <briefdescription>
-<para>Creates a connection that makes its callbacks on the message thread, and stores its owner and attach/detach callbacks. </para>
+<para>Creates a connection that is not attached to a workspace. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -127,7 +137,7 @@
 <parametername>newConnections</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The owner of the connections. A lost connection removes itself from it. </para>
+<para>List of the server that owns this connection. The connection removes itself from it. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -135,7 +145,7 @@
 <parametername>newOnAttach</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Callback invoked when the client sends its manifest and toolchain argument. </para>
+<para>Finds or creates the workspace. Must not be empty. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -143,7 +153,7 @@
 <parametername>newOnDetach</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Callback invoked when the connection is lost. </para>
+<para>Releases the workspace. Must not be empty. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -151,7 +161,11 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Connection.h" line="31" column="5"/>
+        <location file="Connection.h" line="56" column="5" bodyfile="Connection.cpp" bodystart="3" bodyend="10"/>
+        <references refid="class_connection_1a26432575991b48175a23f5f234182617" compoundref="_connection_8h" startline="97">connections</references>
+        <references refid="classjam_1_1InterprocessConnection_1a5459b9d080b1bb5cbefec1c027ff5b16">jam::InterprocessConnection::InterprocessConnection</references>
+        <references refid="class_connection_1a1ecede0572be60b1610299dc4d438db4" compoundref="_connection_8h" startline="98">onAttach</references>
+        <references refid="class_connection_1a911a7c52316abb48dad0c2268545957c" compoundref="_connection_8h" startline="99">onDetach</references>
       </memberdef>
       <memberdef kind="function" id="class_connection_1a7f2da292b13f5cd23f26bd18b050b2e9" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type></type>
@@ -160,100 +174,116 @@
         <name>~Connection</name>
         <qualifiedname>Connection::~Connection</qualifiedname>
         <briefdescription>
-<para>Removes the listener, and disconnects before the members are destroyed. </para>
+<para>Stops listening to <computeroutput><ref refid="class_connection_1a720ff06b317216fb03db0d79653ee69e" kindref="member">state</ref></computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
-<para>The JUCE base class requires a derived connection to disconnect in its destructor. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Connection.h" line="38" column="5"/>
+        <location file="Connection.h" line="59" column="5" bodyfile="Connection.cpp" bodystart="12" bodyend="15"/>
+        <references refid="classjam_1_1Properties_1ab76607abe367805544d8ca9613641da0">jam::Properties::removeListener</references>
+        <references refid="class_connection_1a720ff06b317216fb03db0d79653ee69e" compoundref="_connection_8h" startline="100">state</references>
       </memberdef>
-      <memberdef kind="function" id="class_connection_1a9d6aef965db0e1674935229938ddf6da" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_connection_1a4385ed0034231084ea9770d0ed307696" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type>bool</type>
         <definition>bool Connection::isIn</definition>
-        <argsstring>(const juce::ValueTree &amp;connectionsTree) const</argsstring>
+        <argsstring>(const jam::Properties &amp;connectionsTree) const</argsstring>
         <name>isIn</name>
         <qualifiedname>Connection::isIn</qualifiedname>
         <param>
-          <type>const juce::ValueTree &amp;</type>
+          <type>const <ref refid="classjam_1_1Properties" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;</type>
           <declname>connectionsTree</declname>
         </param>
         <briefdescription>
-<para>Tells whether this connection&apos;s state tree is currently parented under <computeroutput>connectionsTree</computeroutput>. </para>
+<para>Tells whether this connection belongs to a workspace. </para>
         </briefdescription>
         <detaileddescription>
+<para>The parent of <computeroutput><ref refid="class_connection_1a720ff06b317216fb03db0d79653ee69e" kindref="member">state</ref></computeroutput> is the only record of the workspace, so the server needs no second table to send a notification to the clients of one project.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>connectionsTree</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Workspace connections ValueTree to test membership against. </para>
+<para><computeroutput><ref refid="namespace_id_1a607a309b5b20d59fb6c163201e104346" kindref="member">Id::connections</ref></computeroutput> tree of the workspace. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para><computeroutput>true</computeroutput> when <computeroutput>state</computeroutput> is a direct child of <computeroutput>connectionsTree</computeroutput>. </para>
+<simplesect kind="return"><para><computeroutput>true</computeroutput> when <computeroutput><ref refid="class_connection_1a720ff06b317216fb03db0d79653ee69e" kindref="member">state</ref></computeroutput> is a child of <computeroutput>connectionsTree</computeroutput>. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Connection.h" line="46" column="10"/>
+        <location file="Connection.h" line="70" column="10" bodyfile="Connection.cpp" bodystart="17" bodyend="20"/>
+        <references refid="classjam_1_1Properties_1a7e0c9624926cbff3a9456e6b6c89821c">jam::Properties::getParent</references>
+        <references refid="class_connection_1a720ff06b317216fb03db0d79653ee69e" compoundref="_connection_8h" startline="100">state</references>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-func">
-      <memberdef kind="function" id="class_connection_1a081d3a1c76e234c5da3dd7f011dfe9c2" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_connection_1a081d3a1c76e234c5da3dd7f011dfe9c2" prot="private" static="no" const="no" explicit="no" inline="no" virt="virtual">
         <type>void</type>
         <definition>void Connection::connectionMade</definition>
         <argsstring>() override</argsstring>
         <name>connectionMade</name>
         <qualifiedname>Connection::connectionMade</qualifiedname>
+        <reimplements refid="classjam_1_1InterprocessConnection_1af32494c9110f8de397636dae1a5b9cb7">connectionMade</reimplements>
         <briefdescription>
-<para>Creates the connection <computeroutput>state</computeroutput> tree and listens to it. </para>
+<para>Creates an empty <computeroutput><ref refid="class_connection_1a720ff06b317216fb03db0d79653ee69e" kindref="member">state</ref></computeroutput> for the client and listens to it. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Connection.h" line="52" column="10"/>
+        <location file="Connection.h" line="74" column="10" bodyfile="Connection.cpp" bodystart="22" bodyend="26"/>
+        <references refid="classjam_1_1Properties_1a5930ffb4c7d812d10200ea25ffb240f0">jam::Properties::addListener</references>
+        <references refid="namespace_id_1ae1e964cdb26640331913af589b9c1e97" compoundref="_generated_8cpp" startline="44" endline="44">Id::connection</references>
+        <references refid="class_connection_1a720ff06b317216fb03db0d79653ee69e" compoundref="_connection_8h" startline="100">state</references>
+        <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
       </memberdef>
-      <memberdef kind="function" id="class_connection_1a23c012c1e2740f1e11efe2253220fa1d" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_connection_1a23c012c1e2740f1e11efe2253220fa1d" prot="private" static="no" const="no" explicit="no" inline="no" virt="virtual">
         <type>void</type>
         <definition>void Connection::connectionLost</definition>
         <argsstring>() override</argsstring>
         <name>connectionLost</name>
         <qualifiedname>Connection::connectionLost</qualifiedname>
+        <reimplements refid="classjam_1_1InterprocessConnection_1a2bd5e9d33c8719af0677adf03157070b">connectionLost</reimplements>
         <briefdescription>
-<para>Invokes <computeroutput>onDetach</computeroutput> to leave the workspace, then removes this object from <computeroutput>connections</computeroutput>. </para>
+<para>Detaches the workspace, and removes this connection from the list of the server. </para>
         </briefdescription>
         <detaileddescription>
-<para>The owner destroys the object during this call. </para>
+<para>This deletes the object. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Connection.h" line="59" column="10"/>
+        <location file="Connection.h" line="76" column="10" bodyfile="Connection.cpp" bodystart="28" bodyend="34"/>
+        <references refid="class_connection_1a26432575991b48175a23f5f234182617" compoundref="_connection_8h" startline="97">connections</references>
+        <references refid="classjam_1_1Owner_1a6362d52e8bd91ec5f665c5a051babc6c">jam::Owner&lt; typename ObjectClass &gt;::indexOf</references>
+        <references refid="class_connection_1a911a7c52316abb48dad0c2268545957c" compoundref="_connection_8h" startline="99">onDetach</references>
+        <references refid="classjam_1_1Owner_1ac4bd1b1a22b0485b4679027cd7e56ed3">jam::Owner&lt; typename ObjectClass &gt;::remove</references>
+        <references refid="class_connection_1a720ff06b317216fb03db0d79653ee69e" compoundref="_connection_8h" startline="100">state</references>
       </memberdef>
-      <memberdef kind="function" id="class_connection_1a3c2abaa7098986a8b534a5433bdb9fcd" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_connection_1a2494aa05b0b5d1e499b561abc2c2d781" prot="private" static="no" const="no" explicit="no" inline="no" virt="virtual">
         <type>void</type>
         <definition>void Connection::messageReceived</definition>
-        <argsstring>(const juce::MemoryBlock &amp;message) override</argsstring>
+        <argsstring>(const jam::MemoryBlock &amp;message) override</argsstring>
         <name>messageReceived</name>
         <qualifiedname>Connection::messageReceived</qualifiedname>
+        <reimplements refid="classjam_1_1InterprocessConnection_1ae8bd98116d8970f4568dea6bc0a1d2b9">messageReceived</reimplements>
         <param>
-          <type>const juce::MemoryBlock &amp;</type>
+          <type>const <ref refid="classjam_1_1MemoryBlock" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::MemoryBlock</ref> &amp;</type>
           <declname>message</declname>
         </param>
         <briefdescription>
-<para>Deserializes a client message ValueTree and updates connection metadata, cancels a request, or queues a request row. </para>
+<para>Reads a tree from the socket and acts on its type. </para>
         </briefdescription>
         <detaileddescription>
-<para>An Id::connection tree copies its properties onto <computeroutput>state</computeroutput>. An Id::cancel tree finds the matching pending request child by Id::id and marks it RequestCancelled. Any other tree (an Id::request) is appended as a child of <computeroutput>state</computeroutput>.</para>
+<para>Only the first <computeroutput><ref refid="namespace_id_1ae1e964cdb26640331913af589b9c1e97" kindref="member">Id::connection</ref></computeroutput> tree with a manifest attaches a workspace. The properties of each <computeroutput><ref refid="namespace_id_1ae1e964cdb26640331913af589b9c1e97" kindref="member">Id::connection</ref></computeroutput> tree go to <computeroutput><ref refid="class_connection_1a720ff06b317216fb03db0d79653ee69e" kindref="member">state</ref></computeroutput>, where <computeroutput><ref refid="class_processor" kindref="compound">Processor</ref></computeroutput> reads the position encoding.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>message</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The serialized juce::ValueTree bytes of one client message. </para>
+<para>Bytes from <computeroutput><ref refid="class_client_1a9f0a68d169e5e4468239385caf2bb0cb" kindref="member">Client::getMessageData()</ref></computeroutput>. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -261,33 +291,52 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Connection.h" line="70" column="10"/>
+        <location file="Connection.h" line="85" column="10" bodyfile="Connection.cpp" bodystart="36" bodyend="56"/>
+        <references refid="classjam_1_1Properties_1a482730f72fb2aaba4fdbaecff69f458a">jam::Properties::appendChild</references>
+        <references refid="namespace_id_1aa8445ab6817b84923cf596e146806f38" compoundref="_generated_8cpp" startline="35" endline="35">Id::cancel</references>
+        <references refid="namespace_id_1ae1e964cdb26640331913af589b9c1e97" compoundref="_generated_8cpp" startline="44" endline="44">Id::connection</references>
+        <references refid="classjam_1_1Properties_1a1588f53e50341fe3de089be90c88b36b">jam::Properties::copyPropertiesFrom</references>
+        <references refid="classjam_1_1Properties_1ad657fae1121aa16da715b3054852a08e">jam::Properties::getChildWithProperty</references>
+        <references refid="classjam_1_1MemoryBlock_1a43187f225bbed1b0ee9577bf1cc7409e">jam::MemoryBlock::getData</references>
+        <references refid="classjam_1_1Properties_1a7e0c9624926cbff3a9456e6b6c89821c">jam::Properties::getParent</references>
+        <references refid="classjam_1_1MemoryBlock_1a233c48bacfa78d3faf8c221ec7d0c828">jam::MemoryBlock::getSize</references>
+        <references refid="classjam_1_1Identifier_1a9760d54245a3e8e229853306b49f6f08">jam::Identifier::isValid</references>
+        <references refid="classjam_1_1Properties_1ae228abc39b02b03b3415ac705599d780">jam::Properties::isValid</references>
+        <references refid="class_connection_1a1ecede0572be60b1610299dc4d438db4" compoundref="_connection_8h" startline="98">onAttach</references>
+        <references refid="classjam_1_1Properties_1a3df542bc8cba1ec873e704fc101204ae">jam::Properties::readFromData</references>
+        <references refid="structlsp_1_1_error_codes_1a4bfc5f156c37968ff58a2402d47ffb31" compoundref="_lsp_8h" startline="284" endline="284">lsp::ErrorCodes::RequestCancelled</references>
+        <references refid="class_query_1a91bed95e5c9347313380d9a0497537e1" compoundref="_query_8cpp" startline="32" endline="37">Query::setError</references>
+        <references refid="class_connection_1a720ff06b317216fb03db0d79653ee69e" compoundref="_connection_8h" startline="100">state</references>
+        <references refid="namespace_id_1a3551a5cff3df87c66f119854225528f1" compoundref="_generated_8cpp" startline="133" endline="133">Id::toolchainArgument</references>
+        <references refid="namespacejam_1_1PropertyConvert_1a12114cddf02ac961ec61511249b5b155">jam::PropertyConvert::toString</references>
+        <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
       </memberdef>
-      <memberdef kind="function" id="class_connection_1a0d634509374cada8ffd175a382829a1e" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_connection_1ad35955a89026b98dd8cf104cadb83548" prot="private" static="no" const="no" explicit="no" inline="no" virt="virtual">
         <type>void</type>
-        <definition>void Connection::valueTreePropertyChanged</definition>
-        <argsstring>(juce::ValueTree &amp;tree, const juce::Identifier &amp;property) override</argsstring>
-        <name>valueTreePropertyChanged</name>
-        <qualifiedname>Connection::valueTreePropertyChanged</qualifiedname>
+        <definition>void Connection::propertyChanged</definition>
+        <argsstring>(jam::Properties &amp;tree, const jam::Identifier &amp;property) override</argsstring>
+        <name>propertyChanged</name>
+        <qualifiedname>Connection::propertyChanged</qualifiedname>
+        <reimplements refid="classjam_1_1Properties_1_1Listener_1addbd65d21c5d78b033ee3cfac30109ba">propertyChanged</reimplements>
         <param>
-          <type>juce::ValueTree &amp;</type>
+          <type><ref refid="classjam_1_1Properties" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;</type>
           <declname>tree</declname>
         </param>
         <param>
-          <type>const juce::Identifier &amp;</type>
+          <type>const <ref refid="classjam_1_1Identifier" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Identifier</ref> &amp;</type>
           <declname>property</declname>
         </param>
         <briefdescription>
-<para>Sends the binary JSON-RPC result of an Id::request row to the client, then removes the row. </para>
+<para>Sends the reply of a request when its result is ready, then removes the row. </para>
         </briefdescription>
         <detaileddescription>
-<para>Only a change of Id::result on an Id::request row acts.</para>
+<para>The result is a shared pointer to the complete bytes of the reply, so the socket reads the memory that the worker wrote and no copy is made.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>tree</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The tree whose property changed. Only an Id::request row acts. </para>
+<para>Row that holds the property. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -295,7 +344,7 @@
 <parametername>property</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The changed property. Only Id::result acts. </para>
+<para>Property that changed. Only <computeroutput><ref refid="namespace_id_1a857123a4ebc1323926e5881b03834837" kindref="member">Id::result</ref></computeroutput> of an <computeroutput><ref refid="namespace_id_1a073a8d017d6039f04ec4eb9fb639c1b1" kindref="member">Id::request</ref></computeroutput> row has an effect. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -303,14 +352,40 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Connection.h" line="80" column="10"/>
+        <location file="Connection.h" line="95" column="10" bodyfile="Connection.cpp" bodystart="58" bodyend="66"/>
+        <references refid="classjam_1_1Properties_1ac64d3d821ee2f156309487b44e5020f7">jam::Properties::getProperty</references>
+        <references refid="classjam_1_1Properties_1a550442a68dc8ce71e86f51e69e64df41">jam::Properties::hasType</references>
+        <references refid="classjam_1_1Properties_1a46faee2b2acfac83ba7ffdea9fcba414">jam::Properties::removeChild</references>
+        <references refid="namespace_id_1a073a8d017d6039f04ec4eb9fb639c1b1" compoundref="_generated_8cpp" startline="105" endline="105">Id::request</references>
+        <references refid="namespace_id_1a857123a4ebc1323926e5881b03834837" compoundref="_generated_8cpp" startline="106" endline="106">Id::result</references>
+        <references refid="classjam_1_1InterprocessConnection_1a0e9ca41321139b5aa5d623d39a91e54e">jam::InterprocessConnection::sendMessage</references>
+        <references refid="class_connection_1a720ff06b317216fb03db0d79653ee69e" compoundref="_connection_8h" startline="100">state</references>
+        <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
       </memberdef>
     </sectiondef>
     <briefdescription>
-<para>One client connection of the daemon: reads serialized ValueTree messages from the client and sends each result back. </para>
+<para>Turns the messages of one client into rows of a workspace, and the results of those rows into replies. </para>
     </briefdescription>
     <detaileddescription>
-<para>Deserializes incoming binary ValueTree blocks for connection metadata, request cancellation, and queued request rows under its Id::connection row in the model. When a request row receives Id::result, sends the binary JSON-RPC payload to the client and removes the row. </para>
+<para>The socket thread and the index know nothing of each other. A connection writes each request as a child of its <computeroutput><ref refid="class_connection_1a720ff06b317216fb03db0d79653ee69e" kindref="member">state</ref></computeroutput>. <computeroutput><ref refid="class_processor" kindref="compound">Processor</ref></computeroutput> listens to the tree, computes the answer, and writes <computeroutput><ref refid="namespace_id_1a857123a4ebc1323926e5881b03834837" kindref="member">Id::result</ref></computeroutput> on the row. The connection then sends the bytes and removes the row. The row is the only link, so a request needs no table of open calls.</para>
+<para>A client sends three types of tree:<itemizedlist>
+<listitem><para><computeroutput><ref refid="namespace_id_1ae1e964cdb26640331913af589b9c1e97" kindref="member">Id::connection</ref></computeroutput>: the first one names the manifest, and <computeroutput><ref refid="class_server" kindref="compound">Server</ref></computeroutput> attaches the connection to the workspace of that manifest. A later one updates the properties of the session, such as the position encoding.</para>
+</listitem><listitem><para><computeroutput><ref refid="namespace_id_1a073a8d017d6039f04ec4eb9fb639c1b1" kindref="member">Id::request</ref></computeroutput>: a new row of <computeroutput><ref refid="class_connection_1a720ff06b317216fb03db0d79653ee69e" kindref="member">state</ref></computeroutput>.</para>
+</listitem><listitem><para><computeroutput><ref refid="namespace_id_1aa8445ab6817b84923cf596e146806f38" kindref="member">Id::cancel</ref></computeroutput>: the row with the same id gets the error <computeroutput>RequestCancelled</computeroutput>.</para>
+</listitem></itemizedlist>
+</para>
+<para>A connection owns no work and no index. <computeroutput><ref refid="class_server" kindref="compound">Server</ref></computeroutput> creates it through <computeroutput>createConnectionObject()</computeroutput>, and it removes itself from the list of the server when the socket closes.</para>
+<para><programlisting filename=".cpp"><codeline><highlight class="keyword">auto</highlight><highlight class="normal"><sp/><ref refid="namespace_id_1ae1e964cdb26640331913af589b9c1e97" kindref="member">connection</ref><sp/>{<sp/>std::make_unique&lt;Connection&gt;<sp/>(</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="class_connection_1a26432575991b48175a23f5f234182617" kindref="member">connections</ref>,</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>[</highlight><highlight class="keyword">this</highlight><highlight class="normal">]<sp/>(<ref refid="class_connection_1aae29a5b05c1733e4849f0eca9c6ab297" kindref="member">Connection</ref>&amp;<sp/>client,<sp/>jam::Properties&amp;<sp/><ref refid="class_connection_1a720ff06b317216fb03db0d79653ee69e" kindref="member">state</ref>,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>jam::File&amp;<sp/>manifest,<sp/>std::string_view<sp/>argument)</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>attachConnection<sp/>(client,<sp/><ref refid="class_connection_1a720ff06b317216fb03db0d79653ee69e" kindref="member">state</ref>,<sp/>manifest,<sp/>argument);</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>},</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>[</highlight><highlight class="keyword">this</highlight><highlight class="normal">]<sp/>(jam::Properties&amp;<sp/><ref refid="class_connection_1a720ff06b317216fb03db0d79653ee69e" kindref="member">state</ref>)<sp/>{<sp/>detachConnection<sp/>(<ref refid="class_connection_1a720ff06b317216fb03db0d79653ee69e" kindref="member">state</ref>);<sp/>})<sp/>};</highlight></codeline>
+</programlisting></para>
+<para><simplesect kind="see"><para><ref refid="class_client" kindref="compound">Client</ref>, <ref refid="class_server" kindref="compound">Server</ref>, <ref refid="class_processor" kindref="compound">Processor</ref> </para>
+</simplesect>
+</para>
     </detaileddescription>
     <inheritancegraph>
       <node id="1">
@@ -318,14 +393,22 @@
         <link refid="class_connection"/>
         <childnode refid="2" relation="public-inheritance">
         </childnode>
+        <childnode refid="4" relation="private-inheritance">
+        </childnode>
+      </node>
+      <node id="3">
+        <label>jam::AsyncUpdater</label>
+        <link refid="classjam_1_1AsyncUpdater" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="2">
+        <label>jam::InterprocessConnection</label>
+        <link refid="classjam_1_1InterprocessConnection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="3" relation="private-inheritance">
         </childnode>
       </node>
-      <node id="2">
-        <label>juce::InterprocessConnection</label>
-      </node>
-      <node id="3">
-        <label>juce::ValueTree::Listener</label>
+      <node id="4">
+        <label>jam::Properties::Listener</label>
+        <link refid="classjam_1_1Properties_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
     </inheritancegraph>
     <collaborationgraph>
@@ -334,31 +417,257 @@
         <link refid="class_connection"/>
         <childnode refid="2" relation="public-inheritance">
         </childnode>
-        <childnode refid="3" relation="private-inheritance">
+        <childnode refid="21" relation="private-inheritance">
+        </childnode>
+        <childnode refid="22" relation="usage">
+          <edgelabel>connections</edgelabel>
+        </childnode>
+        <childnode refid="24" relation="usage">
+          <edgelabel>onAttach</edgelabel>
+        </childnode>
+        <childnode refid="25" relation="usage">
+          <edgelabel>onDetach</edgelabel>
+        </childnode>
+        <childnode refid="26" relation="usage">
+          <edgelabel>state</edgelabel>
         </childnode>
       </node>
-      <node id="2">
-        <label>juce::InterprocessConnection</label>
+      <node id="19">
+        <label>jam::Array&lt; jam::InterprocessConnection::IncomingEvent &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="20" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="23">
+        <label>jam::Array&lt; std::unique_ptr&lt; ObjectClass &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="20" relation="public-inheritance">
+        </childnode>
       </node>
       <node id="3">
-        <label>juce::ValueTree::Listener</label>
+        <label>jam::AsyncUpdater</label>
+        <link refid="classjam_1_1AsyncUpdater" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="4" relation="usage">
+          <edgelabel>pending</edgelabel>
+          <edgelabel>queued</edgelabel>
+        </childnode>
+        <childnode refid="3" relation="usage">
+          <edgelabel>firstQueuedUpdater</edgelabel>
+          <edgelabel>nextUpdater</edgelabel>
+        </childnode>
+        <childnode refid="5" relation="usage">
+          <edgelabel>lastTriggeredUpdater</edgelabel>
+        </childnode>
+      </node>
+      <node id="17">
+        <label>jam::CriticalSection</label>
+        <link refid="classjam_1_1CriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="18" relation="usage">
+          <edgelabel>mutex</edgelabel>
+        </childnode>
+      </node>
+      <node id="20">
+        <label>jam::DummyCriticalSection</label>
+        <link refid="classjam_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="24">
+        <label>jam::FixedSizeFunction&lt; jam::Function::pointerCapacity *2, void(Connection &amp;, jam::Properties &amp;, const jam::File &amp;, std::string_view)&gt;</label>
+        <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="25">
+        <label>jam::FixedSizeFunction&lt; jam::Function::pointerCapacity *2, void(jam::Properties &amp;)&gt;</label>
+        <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="2">
+        <label>jam::InterprocessConnection</label>
+        <link refid="classjam_1_1InterprocessConnection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="3" relation="private-inheritance">
+        </childnode>
+        <childnode refid="6" relation="usage">
+          <edgelabel>transport</edgelabel>
+        </childnode>
+        <childnode refid="16" relation="usage">
+          <edgelabel>reader</edgelabel>
+        </childnode>
+        <childnode refid="17" relation="usage">
+          <edgelabel>eventLock</edgelabel>
+          <edgelabel>writeLock</edgelabel>
+        </childnode>
+        <childnode refid="19" relation="usage">
+          <edgelabel>incomingEvents</edgelabel>
+        </childnode>
+      </node>
+      <node id="7">
+        <label>jam::InterprocessTransport</label>
+        <link refid="classjam_1_1InterprocessTransport" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="8" relation="usage">
+          <edgelabel>socket</edgelabel>
+        </childnode>
+        <childnode refid="11" relation="usage">
+          <edgelabel>pipe</edgelabel>
+        </childnode>
+        <childnode refid="13" relation="usage">
+          <edgelabel>connectedHostName</edgelabel>
+        </childnode>
+      </node>
+      <node id="12">
+        <label>jam::NamedPipe</label>
+        <link refid="classjam_1_1NamedPipe" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="10" relation="usage">
+          <edgelabel>native</edgelabel>
+        </childnode>
+      </node>
+      <node id="22">
+        <label>jam::Owner&lt; Connection &gt;</label>
+        <link refid="classjam_1_1Owner" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="23" relation="usage">
+          <edgelabel>entries</edgelabel>
+        </childnode>
+      </node>
+      <node id="26">
+        <label>jam::Properties</label>
+        <link refid="classjam_1_1Properties" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="27" relation="usage">
+          <edgelabel>object</edgelabel>
+        </childnode>
+      </node>
+      <node id="21">
+        <label>jam::Properties::Listener</label>
+        <link refid="classjam_1_1Properties_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="27">
+        <label>jam::SharedObject&lt; Data &gt;</label>
+        <link refid="classjam_1_1SharedObject" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="9">
+        <label>jam::StreamingSocket</label>
+        <link refid="classjam_1_1StreamingSocket" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="10" relation="usage">
+          <edgelabel>native</edgelabel>
+        </childnode>
+      </node>
+      <node id="13">
+        <label>jam::String</label>
+        <link refid="classjam_1_1String" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="14" relation="usage">
+          <edgelabel>storage</edgelabel>
+        </childnode>
+      </node>
+      <node id="4">
+        <label>std::atomic&lt; bool &gt;</label>
+      </node>
+      <node id="5">
+        <label>std::atomic&lt; jam::AsyncUpdater * &gt;</label>
+        <childnode refid="3" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="15">
+        <label>std::basic_string&lt; Char &gt;</label>
+      </node>
+      <node id="18">
+        <label>std::recursive_mutex</label>
+      </node>
+      <node id="14">
+        <label>std::string</label>
+        <childnode refid="15" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="10">
+        <label>std::unique_ptr&lt; Native &gt;</label>
+      </node>
+      <node id="16">
+        <label>std::unique_ptr&lt; ReaderThread &gt;</label>
+      </node>
+      <node id="6">
+        <label>std::unique_ptr&lt; jam::InterprocessTransport &gt;</label>
+        <childnode refid="7" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="11">
+        <label>std::unique_ptr&lt; jam::NamedPipe &gt;</label>
+        <childnode refid="12" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="8">
+        <label>std::unique_ptr&lt; jam::StreamingSocket &gt;</label>
+        <childnode refid="9" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
       </node>
     </collaborationgraph>
-    <location file="Source/Connection.h" line="15" column="1" bodyfile="Source/Connection.h" bodystart="17" bodyend="93"/>
+    <location file="Connection.h" line="40" column="1" bodyfile="Connection.h" bodystart="42" bodyend="103"/>
     <listofallmembers>
-      <member refid="class_connection_1ae4f60cddf512531c65e191e21c7ddd18" prot="public" virt="non-virtual"><scope>Connection</scope><name>Attach</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a0241d054f4c8f8f398960947940aa130" prot="private" virt="non-virtual"><scope>Connection</scope><name>addToQueue</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1aaf5cc5205d6d58ad83e81898156d5468" prot="private" virt="non-virtual"><scope>Connection</scope><name>AsyncUpdater</name></member>
+      <member refid="class_connection_1ae951019f59ee05325c9afd71cb9dcb7b" prot="public" virt="non-virtual"><scope>Connection</scope><name>Attach</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a7963833cb3a01f09a59e687735566d0c" prot="public" virt="non-virtual"><scope>Connection</scope><name>attachTransport</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1ad09b885298798bfac4a6d3ff9ece454d" prot="private" virt="non-virtual"><scope>Connection</scope><name>cancelPendingUpdate</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1ac7e198792d03289d4c714dfb12495cd0" prot="private" virt="virtual"><scope>Connection</scope><name>childAdded</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1ac9f554b0fc03a0bfce47479e858c0edc" prot="private" virt="virtual"><scope>Connection</scope><name>childOrderChanged</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1afd96705b9e5a4f9dd9971cf16bfdef09" prot="private" virt="virtual"><scope>Connection</scope><name>childRemoved</name></member>
       <member refid="class_connection_1aae29a5b05c1733e4849f0eca9c6ab297" prot="public" virt="non-virtual"><scope>Connection</scope><name>Connection</name></member>
-      <member refid="class_connection_1a23c012c1e2740f1e11efe2253220fa1d" prot="private" virt="non-virtual"><scope>Connection</scope><name>connectionLost</name></member>
-      <member refid="class_connection_1a081d3a1c76e234c5da3dd7f011dfe9c2" prot="private" virt="non-virtual"><scope>Connection</scope><name>connectionMade</name></member>
+      <member refid="class_connection_1a23c012c1e2740f1e11efe2253220fa1d" prot="private" virt="virtual"><scope>Connection</scope><name>connectionLost</name></member>
+      <member refid="class_connection_1a081d3a1c76e234c5da3dd7f011dfe9c2" prot="private" virt="virtual"><scope>Connection</scope><name>connectionMade</name></member>
       <member refid="class_connection_1a26432575991b48175a23f5f234182617" prot="private" virt="non-virtual"><scope>Connection</scope><name>connections</name></member>
-      <member refid="class_connection_1a6a85b3d4f64f154995becb2c33ee5d7a" prot="public" virt="non-virtual"><scope>Connection</scope><name>Detach</name></member>
-      <member refid="class_connection_1a9d6aef965db0e1674935229938ddf6da" prot="public" virt="non-virtual"><scope>Connection</scope><name>isIn</name></member>
-      <member refid="class_connection_1a3c2abaa7098986a8b534a5433bdb9fcd" prot="private" virt="non-virtual"><scope>Connection</scope><name>messageReceived</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a60261265b5a8a083e973de133e0dc3c8" prot="public" virt="non-virtual"><scope>Connection</scope><name>connectToPipe</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a67d14f588897679bfabb09ea82b4b33c" prot="public" virt="non-virtual"><scope>Connection</scope><name>connectToSocket</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a766d8cd69b6ea2d8a3bd628a5f249d60" prot="public" virt="non-virtual"><scope>Connection</scope><name>createPipe</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1ac466aba13076431b6d9d2e7fd6d64a52" prot="public" virt="non-virtual"><scope>Connection</scope><name>defaultDisconnectTimeoutMs</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1ab426de5c725d440a869bf40a66d8a94e" prot="private" virt="non-virtual"><scope>Connection</scope><name>deliverEvent</name></member>
+      <member refid="class_connection_1adb2f5b09b0db143a2111f0157b2871ed" prot="public" virt="non-virtual"><scope>Connection</scope><name>Detach</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1aa370035ad9ad12c1a6789d9a6228bb5b" prot="public" virt="non-virtual"><scope>Connection</scope><name>disconnect</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a7ea26262b86fd5eaf70be53b093cc993" prot="private" virt="non-virtual"><scope>Connection</scope><name>drainIncomingEvents</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a494ff13c8d59a3dc2304e18ec23c0c80" prot="private" virt="non-virtual"><scope>Connection</scope><name>eventLock</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a53831f834f9bda8b4229c51efd8add27" prot="private" virt="non-virtual"><scope>Connection</scope><name>firstQueuedUpdater</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1abec4580ebb752e44d48f3dc41df7dc3c" prot="public" virt="non-virtual"><scope>Connection</scope><name>getConnectedHostName</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1af79fb92204414bdc83fd383209f19032" prot="private" virt="non-virtual"><scope>Connection</scope><name>getNumQueuedUpdaters</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a5094e2b1e58df09f6bd59aaefe78d385" prot="public" virt="non-virtual"><scope>Connection</scope><name>getPipe</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1ac5843699cb19fd4738b19e2e175634dc" prot="public" virt="non-virtual"><scope>Connection</scope><name>getSocket</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a90adf5d43fd40a6d42c629631d25722d" prot="private" virt="virtual"><scope>Connection</scope><name>handleAsyncUpdate</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a114562a31136cf62672fcbe1dc49d29c" prot="private" virt="non-virtual"><scope>Connection</scope><name>handleNextUpdate</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a499099be7338729e4fc7773e45b95ad0" prot="private" virt="non-virtual"><scope>Connection</scope><name>handleUpdateNowIfNeeded</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1aa9d060fe09dd536995f31fe5dc53de40" prot="private" virt="non-virtual"><scope>Connection</scope><name>incomingEvents</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a5459b9d080b1bb5cbefec1c027ff5b16" prot="public" virt="non-virtual"><scope>Connection</scope><name>InterprocessConnection</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a4fb9337641a0c753e0d9fa1c12901e24" prot="public" virt="non-virtual"><scope>Connection</scope><name>isConnected</name></member>
+      <member refid="class_connection_1a4385ed0034231084ea9770d0ed307696" prot="public" virt="non-virtual"><scope>Connection</scope><name>isIn</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1abcfad9fdef1bbfcaa06d24a29845106c" prot="private" virt="non-virtual"><scope>Connection</scope><name>isUpdatePending</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a796f9788516b4d1549cfd8a5e8258534" prot="private" virt="non-virtual"><scope>Connection</scope><name>lastTriggeredUpdater</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1aeae65cb1de9e9b3805347bf5755aa40b" prot="private" virt="non-virtual"><scope>Connection</scope><name>Listener</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a7ee3be324547a6c10a2225f48a864b48" prot="private" virt="non-virtual"><scope>Connection</scope><name>magicHeader</name></member>
+      <member refid="class_connection_1a2494aa05b0b5d1e499b561abc2c2d781" prot="private" virt="virtual"><scope>Connection</scope><name>messageReceived</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1aba245d78ae9ca17da0d8871be1769efe" prot="private" virt="non-virtual"><scope>Connection</scope><name>nextUpdater</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a96c0ac5a9e7adf839db279717b8b7e03" prot="public" virt="non-virtual"><scope>Connection</scope><name>Notify</name></member>
       <member refid="class_connection_1a1ecede0572be60b1610299dc4d438db4" prot="private" virt="non-virtual"><scope>Connection</scope><name>onAttach</name></member>
       <member refid="class_connection_1a911a7c52316abb48dad0c2268545957c" prot="private" virt="non-virtual"><scope>Connection</scope><name>onDetach</name></member>
-      <member refid="class_connection_1a5fc585653ad920f89ad3c6247cb91c55" prot="private" virt="non-virtual"><scope>Connection</scope><name>state</name></member>
-      <member refid="class_connection_1a0d634509374cada8ffd175a382829a1e" prot="private" virt="non-virtual"><scope>Connection</scope><name>valueTreePropertyChanged</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1a6f2bf86177222c6fda681677b638ba9b" prot="private" virt="virtual"><scope>Connection</scope><name>parentChanged</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a036ae0ddc5e5e0cc43635e1abad3ee36" prot="private" virt="non-virtual"><scope>Connection</scope><name>pending</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a2a17d158f69ca6725d69b1d98f049487" prot="private" virt="non-virtual"><scope>Connection</scope><name>postEvent</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1ad0a70758f39d08e7ff23d84899e95b28" prot="private" virt="virtual"><scope>Connection</scope><name>propertiesRedirected</name></member>
+      <member refid="class_connection_1ad35955a89026b98dd8cf104cadb83548" prot="private" virt="virtual"><scope>Connection</scope><name>propertyChanged</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a91903a03a981aa6187c34a054a2bb709" prot="private" virt="non-virtual"><scope>Connection</scope><name>queued</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a943d0d66ff5dd8a55617aab2cb4fe46b" prot="private" virt="non-virtual"><scope>Connection</scope><name>reader</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1ae5d0ac44e0dab65e27cd1f4d6de59805" prot="private" virt="non-virtual"><scope>Connection</scope><name>readExactly</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a4dd6094e254a28d8c78cef02f322800f" prot="private" virt="non-virtual"><scope>Connection</scope><name>readMessages</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a28b0573b207eb19ca5e84af8d3d7ebce" prot="private" virt="non-virtual"><scope>Connection</scope><name>readOneFrame</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a5fbd0833eb4205c3de6efe141b05b93b" prot="private" virt="non-virtual"><scope>Connection</scope><name>readPayload</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1afe5527aa33c0b80a3ae5f020b2b3c0b5" prot="private" virt="non-virtual"><scope>Connection</scope><name>removeFromQueue</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a0e9ca41321139b5aa5d623d39a91e54e" prot="public" virt="non-virtual"><scope>Connection</scope><name>sendMessage</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a253cbc5b04ea18a5666910d97a767366" prot="private" virt="non-virtual"><scope>Connection</scope><name>setQueueOrder</name></member>
+      <member refid="class_connection_1a720ff06b317216fb03db0d79653ee69e" prot="private" virt="non-virtual"><scope>Connection</scope><name>state</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a7ca4707785f5da23e53efa7194d80ce3" prot="private" virt="non-virtual"><scope>Connection</scope><name>takeNextUpdater</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a03fb6e9433c9bcdd70afc22849c6e39e" prot="private" virt="non-virtual"><scope>Connection</scope><name>transferExactly</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a2aa1c9a3fed6968f697a908cd04ede46" prot="private" virt="non-virtual"><scope>Connection</scope><name>transport</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1a7a5a720be4cc17d34eb511d2c5da71e5" prot="private" virt="non-virtual"><scope>Connection</scope><name>triggerAsyncUpdate</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1ab9098c1c05ffda26939c9848182ffaea" prot="private" virt="non-virtual"><scope>Connection</scope><name>useMessageThread</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a03f9de42e4e23865c03ac281230a4d55" prot="private" virt="non-virtual"><scope>Connection</scope><name>writeExactly</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1a4f5a0a5a113eafb00db0cac815ca9ea1" prot="private" virt="non-virtual"><scope>Connection</scope><name>writeLock</name></member>
+      <member refid="classjam_1_1AsyncUpdater_1abc3c3e29803507f4510fddc459571184" prot="private" virt="virtual"><scope>Connection</scope><name>~AsyncUpdater</name></member>
       <member refid="class_connection_1a7f2da292b13f5cd23f26bd18b050b2e9" prot="public" virt="non-virtual"><scope>Connection</scope><name>~Connection</name></member>
+      <member refid="classjam_1_1InterprocessConnection_1aabc688bcf8281c9b528c7dfda1744193" prot="public" virt="virtual"><scope>Connection</scope><name>~InterprocessConnection</name></member>
+      <member refid="classjam_1_1Properties_1_1Listener_1af6aaab20f87e4ff50dd1a68dbe06eedf" prot="private" virt="virtual"><scope>Connection</scope><name>~Listener</name></member>
     </listofallmembers>
   </compounddef>
 </doxygen>

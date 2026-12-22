@@ -1,5 +1,9 @@
+/**
+ * @file Server.h
+ * @brief The daemon that holds the index of each open project.
+ */
 #pragma once
-#include <JuceHeader.h>
+#include <jam.h>
 #include "generated/Generated.h"
 #include "LINGModel.h"
 #include "Connection.h"
@@ -9,204 +13,167 @@
 
 /**
  * @class Server
- * @brief Multi-workspace daemon socket server sharing one thread pool across active projects.
+ * @brief Keeps the indexes in one process, so that every editor, agent and command shares them.
  *
- * Listens on a loopback port and writes that port to getPortFile(). Routes
- * incoming connections to a Workspace keyed by project name and broadcasts
- * workspace notifications. Stops the socket, deletes the port file, and quits
- * when idle or when the executable changes on disk.
+ * Without a daemon, each run of ling would build its own index, and three open editors would hold three copies. The daemon
+ * holds one index for each project, and a client is only a connection to it.
+ *
+ * It is one process for each build of ling. The port file has the hash of the executable in its name, so a client finds
+ * only a daemon of its own build. `Client` starts the daemon when it finds none.
+ *
+ * The daemon ends itself in two cases, so a user never has to stop it:
+ * - No client is connected for the timeout. Each project has its own timer, and the last one ends the daemon.
+ * - The executable changes on the disk. The old daemon stops, and the next client starts the new build.
+ *
+ * It listens only on the local address, because it gives the text of the source files to every client.
+ *
+ * @code{.cpp}
+ * lock = std::make_unique<jam::InterProcessLock> (LINGModel::getDaemonName());
+ *
+ * if (lock->enter (0)) // another process with this lock is already the daemon
+ * {
+ *     server = std::make_unique<Server>();
+ *     server->start();
+ * }
+ * @endcode
+ *
+ * @see Client, Connection, Processor
  */
-class Server : public juce::InterprocessConnectionServer,
-               private juce::Timer,
-               private jam::File::Watcher::Listener
+class Server : public jam::InterprocessConnectionServer,
+               private jam::Timer,
+               private jam::FileWatcher::Listener
 {
 public:
-    /** @brief Watches the executable folder for binary changes and registers this server as its listener. */
+    /** @brief Creates the worker pool, and watches the executable. It does not listen before `start()`. */
     Server();
-
-    /** @brief Removes the watcher listener and stops the socket. */
+    /** @brief Stops the watcher and the socket. */
     ~Server() override;
 
     /**
-     * @brief Starts listening on a loopback port, writes the port file, and starts the idle timer.
+     * @brief Opens the socket, then writes its port to the port file.
      *
-     * Asserts that the socket listens on @c anyPort, writes the bound port to
-     * getPortFile(), and starts the timer with @c LINGModel::defaultTimeoutMs.
+     * The system selects a free port, because a fixed one could be in use. The file comes last: a client connects when it
+     * sees the file, so the socket must already listen. The timer then starts, so a daemon with no client ends.
      */
     void start();
-
     /**
-     * @brief Returns the daemon port file path for the current executable.
+     * @brief Returns the file that tells a client where the daemon of this build listens.
      *
-     * Places the file inside the base cache directory using
-     * @c LINGModel::getDaemonName() and the port file extension.
-     *
-     * @return Daemon port file path.
+     * @return File in the cache folder. It exists only while a daemon runs, or after one stopped by an error.
      */
-    static juce::File getPortFile();
+    static jam::File getPortFile();
 
-    /** @brief Sentinel written to the port file when the manifest yields zero files. */
+    /** @brief Port value for a project that the daemon does not serve, because it has no source files. */
     static constexpr int noPort { -1 };
-    /** @brief JSON-RPC notification method sent when a workspace discovers zero build files. */
-    static constexpr std::string_view noPortMethod { "ling/noPort" };
 
 private:
     /**
      * @class Workspace
-     * @brief Owns one project workspace with its model, processor, manifest, and client connections.
+     * @brief One project: a manifest with a toolchain argument, its state and its index.
      *
-     * Starts an idle timer when its last connection leaves or when empty files
-     * arrive without connections. Notifies @c owner to erase this workspace when
-     * the timer expires.
+     * Two editors on the same project share one workspace. The same project with another toolchain argument is another
+     * workspace, because its compiler flags differ.
+     *
+     * The workspace also tells its clients what happens. It sends each message of the model as `window/showMessage`, and
+     * the number of open jobs as `$/progress`, so an editor can show both with no code for ling.
+     *
+     * The model comes before the members that listen to it, and `processor` and `manifest` come last. They are deleted
+     * first, so no job writes to a member that is gone.
      */
-    class Workspace : private juce::Timer,
-                      private juce::ValueTree::Listener
+    class Workspace : private jam::Timer,
+                      private jam::Properties::Listener
     {
     public:
         /**
-         * @brief Creates a workspace for @p manifestFile, attaches overlay parameters, and loads the manifest.
+         * @brief Creates the project and starts to index it.
          *
-         * @param newOwner           Parent server owning this workspace.
-         * @param newKey             Project key identifying this workspace.
-         * @param manifestFile       Manifest file of the workspace.
-         * @param toolchainArgument  Toolchain flag, or empty when none is given.
+         * @param newOwner           Server with the worker pool. It must outlive the workspace.
+         * @param newKey             Name from `LINGModel::getProjectName()`.
+         * @param manifestFile       Manifest of the project.
+         * @param toolchainArgument  Toolchain argument. Empty when the client gives none.
          */
-        Workspace (Server& newOwner, std::string_view newKey, const juce::File& manifestFile, std::string_view toolchainArgument);
-        /** @brief Removes this workspace from its model listeners. */
+        Workspace (Server& newOwner, std::string_view newKey, const jam::File& manifestFile, std::string_view toolchainArgument);
+        /** @brief Stops listening. The members wait for their jobs. */
         ~Workspace() override;
 
         /**
-         * @brief Tells whether @p connectionState belongs to this workspace.
+         * @brief Tells whether a client belongs to this project.
          *
-         * @param connectionState  Connection ValueTree to test.
-         * @return @c true when @p connectionState is a child of @c state.
+         * @param connectionState  State of the client.
+         * @return `true` when the state is in this workspace.
          */
-        bool hasConnection (const juce::ValueTree& connectionState) const;
+        bool hasConnection (const jam::Properties& connectionState) const;
         /**
-         * @brief Attaches @p connection to this workspace and sends current progress or no-port status.
+         * @brief Adds a client, and keeps the project in memory while it is connected.
          *
-         * Stops the idle timer and appends @p connectionState to @c state. Sends
-         * @c noPortMethod when files are empty, or sends active job progress.
+         * A client that comes during the index gets the current progress. A project with no source files answers with
+         * `lsp::Method::noPort`, so that the client does not wait for an answer.
          *
-         * @param connection       Client connection to attach.
-         * @param connectionState  ValueTree representing the connection.
+         * @param connection       The client.
+         * @param connectionState  State of the client. It becomes a child of the workspace.
          */
-        void addConnection (Connection& connection, juce::ValueTree& connectionState);
+        void addConnection (Connection& connection, jam::Properties& connectionState);
         /**
-         * @brief Detaches @p connectionState from this workspace and starts the idle timer when empty.
+         * @brief Removes a client. After the last one, the project stays in memory for the timeout of its manifest.
          *
-         * @param connectionState  Connection ValueTree to remove.
+         * @param connectionState  State of the client.
          */
-        void removeConnection (juce::ValueTree& connectionState);
+        void removeConnection (jam::Properties& connectionState);
 
     private:
-        /**
-         * @brief Tells whether the files tree exists with build files, zero file rows, and no Id::message.
-         *
-         * @return @c true when files exist with @c Id::buildFiles, zero children, and no @c Id::message.
-         */
+        /** @brief Returns `true` when the search for units ended without an error and found none. */
         bool hasEmptyFiles() const;
-        /**
-         * @brief Broadcasts no-port status when an empty files tree without Id::message arrives and starts the idle timer.
-         *
-         * @param parentTree              Parent tree receiving the child.
-         * @param childWhichHasBeenAdded  Added child tree.
-         */
-        void valueTreeChildAdded (juce::ValueTree& parentTree, juce::ValueTree& childWhichHasBeenAdded) override;
-        /** @brief Requests @c owner to remove this idle workspace. */
+        /** @brief Tells the clients when a new `files` tree has no units, and starts the timer when no client is connected. */
+        void childAdded (jam::Properties& parentTree, jam::Properties& childWhichHasBeenAdded) override;
+        /** @brief Removes this workspace from the server. This deletes the object. */
         void timerCallback() override;
 
-        /** @brief Parent server that owns this workspace and broadcasts notifications. */
         Server& owner;
-        /** @brief Project key identifying this workspace in @c owner. */
         const jam::String key;
-        /** @brief Shared state model for this workspace. */
         LINGModel model;
-        /** @brief Runs parse, index, and query jobs on @c owner.pool. */
+        jam::Properties state { model.getProperties().getChildWithName (jam::Identifier::toType (Id::connections)) };
+        jam::Parameters::Attachment message;
+        jam::Parameters::Attachment progress;
         Processor processor { model, owner.pool };
-        /** @brief Loads and reloads the workspace manifest into @c model. */
         Manifest manifest { model };
-        /** @brief Connections child tree of @c model.state holding attached client rows. */
-        juce::ValueTree state { model.state.getChildWithName (jam::Identifier::toType (Id::connections).toJuceIdentifier()) };
-        /** @brief Parameter attachment broadcasting overlay error messages as JSON-RPC notifications. */
-        jam::Model::ParameterAttachment message;
-        /** @brief Parameter attachment broadcasting pending job counts as JSON-RPC progress notifications. */
-        jam::Model::ParameterAttachment progress;
 
-        JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Workspace)
+        JAM_DECLARE_NON_COPYABLE (Workspace)
     };
 
     /**
-     * @brief Creates a Connection with workspace callbacks and schedules ownership transfer to @c connections.
+     * @brief Creates the object for a new client.
      *
-     * @return Raw pointer to the newly created Connection.
+     * The socket thread calls it and uses the returned pointer. The list of connections belongs to the message thread, so
+     * the object enters the list there.
+     *
+     * @return The connection, which the list owns.
      */
-    juce::InterprocessConnection* createConnectionObject() override;
-    /** @brief Stops the socket, deletes the port file, stops the timer, and quits the daemon. */
+    jam::InterprocessConnection* createConnectionObject() override;
+    /** @brief Ends the daemon: closes the socket, deletes the port file, and quits. */
     void timerCallback() override;
-    /**
-     * @brief Triggers daemon shutdown when the running executable changes on disk.
-     *
-     * @param file   Changed file in the executable folder.
-     * @param event  File watcher event kind (unused).
-     */
-    void fileChanged (const juce::File& file, jam::File::Watcher::Event event) override;
-    /**
-     * @brief Stops the idle timer, finds or creates the workspace for @p manifestFile, and attaches @p connection.
-     *
-     * @param connection         Client connection to attach.
-     * @param connectionState    ValueTree representing the connection.
-     * @param manifestFile       Manifest file identifying the workspace.
-     * @param toolchainArgument  Toolchain flag, or empty when none is given.
-     */
-    void attachConnection (Connection& connection, juce::ValueTree& connectionState, const juce::File& manifestFile, std::string_view toolchainArgument);
-    /**
-     * @brief Removes @p connectionState from whichever workspace owns it.
-     *
-     * @param connectionState  Connection ValueTree to detach.
-     */
-    void detachConnection (juce::ValueTree& connectionState);
-    /**
-     * @brief Erases the workspace for @p key and quits or restarts the idle timer when empty.
-     *
-     * @param key  Project key of the workspace to remove.
-     */
+    /** @brief Ends the daemon when its executable changes. The folder holds other programs, so the complete path must match. */
+    void fileChanged (const jam::File& file, jam::FileWatcher::Event event) override;
+    /** @brief Adds a client to its workspace, which the first client of a project creates. */
+    void attachConnection (Connection& connection, jam::Properties& connectionState, const jam::File& manifestFile, std::string_view toolchainArgument);
+    /** @brief Removes a client from its workspace. A client that sent no manifest has none. */
+    void detachConnection (jam::Properties& connectionState);
+    /** @brief Deletes a workspace, and ends the daemon after the last one when no client is connected. */
     void removeWorkspace (const jam::String& key);
-    /**
-     * @brief Sends @p message to every connection attached to @p workspaceConnections.
-     *
-     * @param workspaceConnections  Workspace connections tree filtering target clients.
-     * @param message               Serialized JSON-RPC notification payload.
-     */
-    void broadcast (const juce::ValueTree& workspaceConnections, const juce::MemoryBlock& message);
+    /** @brief Sends a message to each client of one workspace. */
+    void broadcast (const jam::Properties& workspaceConnections, const jam::MemoryBlock& message);
 
-    /**
-     * @brief Serializes a JSON-RPC work-done progress notification.
-     *
-     * @param progressType  LSP progress kind (begin, report, or end).
-     * @param pendingJobs   Number of remaining jobs.
-     * @param totalJobs     Total job count for the current batch.
-     * @return Serialized JSON-RPC notification block.
-     */
-    static juce::MemoryBlock getProgress (std::string_view progressType, int pendingJobs, int totalJobs);
-    /**
-     * @brief Serializes the JSON-RPC @c noPortMethod notification.
-     *
-     * @return Serialized JSON-RPC notification block.
-     */
-    static juce::MemoryBlock getNoPortNotification();
+    /** @brief Returns the `$/progress` message for a phase and the number of open and all jobs. */
+    static jam::MemoryBlock getProgress (std::string_view progressType, int pendingJobs, int totalJobs);
+    /** @brief Returns the message that a project has no source files. */
+    static jam::MemoryBlock getNoPortNotification();
 
-    /** @brief Port value passed to beginWaitingForSocket() so the OS assigns a free loopback port. */
+    /** @brief Lets the system select a free port. */
     static constexpr int anyPort { 0 };
 
-    /** @brief Shared thread pool passed to every Workspace processor. */
-    std::shared_ptr<juce::ThreadPool> pool { std::make_shared<juce::ThreadPool> (Processor::getPoolOptions (LINGModel::getDefaultThreads())) };
-    /** @brief Active workspaces keyed by project name. */
+    jam::ThreadPool pool { Processor::getPoolOptions (LINGModel::getDefaultThreads()) };
     jam::HashMap<jam::String, std::unique_ptr<Workspace>> workspaces;
-    /** @brief Owns all active client Connection objects. */
     jam::Owner<Connection> connections;
-    /** @brief Watches the executable folder so the daemon exits when its binary updates. */
-    jam::File::Watcher watcher;
+    jam::FileWatcher watcher;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Server)
+    JAM_DECLARE_NON_COPYABLE (Server)
 };

@@ -3,10 +3,12 @@
   <compounddef id="struct_symbol_document_1_1_access" kind="struct" language="C++" prot="private">
     <compoundname>SymbolDocument::Access</compoundname>
     <briefdescription>
+<para>Lets only <computeroutput><ref refid="class_symbol_document_1af2d5bcab3cf5391cc9dca5317f2e50dc" kindref="member">open()</ref></computeroutput> and <computeroutput><ref refid="class_symbol_document_1_1_builder" kindref="compound">Builder</ref></computeroutput> call the public constructors, which <computeroutput>std::make_unique</computeroutput> needs. </para>
     </briefdescription>
     <detaileddescription>
+<para>A document from another source would skip <computeroutput><ref refid="class_symbol_document_1a2cf7b9d06e4bc6e7177fc116c68fe406" kindref="member">isValidBuffer()</ref></computeroutput>. </para>
     </detaileddescription>
-    <location file="Source/SymbolDocument.h" line="520" column="5" bodyfile="Source/SymbolDocument.h" bodystart="520" bodyend="520"/>
+    <location file="SymbolDocument.h" line="558" column="5" bodyfile="SymbolDocument.h" bodystart="558" bodyend="558"/>
     <listofallmembers>
     </listofallmembers>
   </compounddef>

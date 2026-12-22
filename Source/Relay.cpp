@@ -13,10 +13,10 @@ static void appendNameArray (jam::String& json, const jam::Strings& names)
     });
 }
 
-static void addPositionArguments (juce::Array<juce::var>& requestArguments, const jam::JsonDocument& document, const jam::Document::Element& position)
+static void addPositionArguments (jam::Strings& requestArguments, const jam::JsonDocument& document, const jam::Document::Element& position)
 {
     for (const auto member : { lsp::Member::line, lsp::Member::character })
-        requestArguments.add (jam::String::getNumber<int> (document.getView (document.get (position, member))) + 1);
+        requestArguments.add (jam::String { jam::String::getNumber<int> (document.getView (document.get (position, member))) + 1 });
 }
 
 static void appendCapabilities (jam::String& json, std::string_view encoding)
@@ -73,9 +73,43 @@ static void appendServerInfo (jam::String& json)
     });
 }
 
-Relay::Relay (LINGModel& newModel, const juce::File& newManifestFile, std::string_view newToolchainArgument)
-    : Client (newModel, newManifestFile, newToolchainArgument)
+Relay::Relay (LINGModel& newModel, const jam::File& newManifestFile, std::string_view newToolchainArgument)
+    : Client { newModel, newManifestFile, newToolchainArgument }
 {
+    model.addInt (jam::Identifier::toType (Id::messages), Id::numMessages, 0);
+    model.addInt (jam::Identifier::toType (Id::messages), Id::isOpen, 1);
+    numMessages = std::make_unique<jam::Parameters::Attachment> (model.getParameters(), jam::Identifier::toType (Id::messages), Id::numMessages, [this] (const jam::PropertyValue&)
+    {
+        stdio.applyPendingData ([this] (const char* data, int size)
+        {
+            const auto numConsumed { jam::StdioProtocol::applyMessages (data, size, [this] (std::string_view body)
+            {
+                auto message { jam::JsonDocument::read (body) };
+
+                if (message != nullptr)
+                    setMessage (*message);
+                else
+                    sendError (jam::Strings::getView (Id::null), lsp::ErrorCodes::ParseError, mcp::Message::parseError);
+
+                return true;
+            }) };
+
+            if (size - numConsumed >= bufferSize)
+            {
+                sendError (jam::Strings::getView (Id::null), lsp::ErrorCodes::InvalidRequest, mcp::Message::invalidRequest);
+                exit();
+                return size;
+            }
+
+            return numConsumed;
+        });
+    });
+    isOpen = std::make_unique<jam::Parameters::Attachment> (model.getParameters(), jam::Identifier::toType (Id::messages), Id::isOpen, [this] (const jam::PropertyValue& value)
+    {
+        if (not jam::PropertyConvert::toBool (value))
+            exit();
+    });
+
     requestMethods.add (jam::Identifier { lsp::Method::initialize }, [this] (const jam::Identifier&, const jam::JsonDocument& document, const jam::Document::Element& root, const jam::Document::Token& idToken) { initialize (document, root, idToken); });
     notificationMethods.add (jam::Identifier { lsp::Method::initialized }, [this] (const jam::Identifier&, const jam::JsonDocument&, const jam::Document::Element&) { initialized(); });
     requestMethods.add (jam::Identifier { lsp::Method::shutdown }, [this] (const jam::Identifier&, const jam::JsonDocument& document, const jam::Document::Element&, const jam::Document::Token& idToken) { shutdown (document, idToken); });
@@ -88,97 +122,75 @@ Relay::Relay (LINGModel& newModel, const juce::File& newManifestFile, std::strin
     stdio.onBytesReady = [this] (int numBytes)
     {
         if (numBytes < 0)
-        {
-            model.getParameter<jam::Parameter<int>> (jam::Identifier::toType (Id::messages), Id::isOpen)->setValue (0);
-        }
+            model.storeValue (jam::Identifier::toType (Id::messages), Id::isOpen, 0);
         else
-        {
-            auto* numMessages { model.getParameter<jam::Parameter<int>> (jam::Identifier::toType (Id::messages), Id::numMessages) };
-            numMessages->setValue (numMessages->getValue() + 1);
-        }
+            model.storeValue (jam::Identifier::toType (Id::messages), Id::numMessages, model.getParameters().load<int> (jam::Identifier::toType (Id::messages), Id::numMessages) + 1);
     };
-
-    model.state.addListener (this);
 }
 
-Relay::~Relay()
-{
-    model.state.removeListener (this);
-    disconnect();
-}
+Relay::~Relay() = default;
 
 void Relay::start()
 {
-    static constexpr int bufferSize { 1 << 20 };
     static constexpr double maximumPeriodMilliseconds { 0.0 };
 
     Client::start();
-    const bool isOpen { stdio.open (nullptr, bufferSize, maximumPeriodMilliseconds) };
-    jassert (isOpen);
-    juce::ignoreUnused (isOpen);
+    [[maybe_unused]] const bool isStdioOpen { stdio.open (nullptr, bufferSize, maximumPeriodMilliseconds) };
+    EXPECT (isStdioOpen);
 }
+
 void Relay::connectionLost()
 {
-    if (isSessionActive())
-    {
-        juce::ValueTree connection { jam::Identifier::toType (Id::connection).toJuceIdentifier() };
+    for (const auto& id : pendingRequests)
+        sendError (id, lsp::ErrorCodes::RequestFailed, text::Diagnostics::failDaemonLost);
 
-        connection.setProperty (Id::positionEncoding.toJuceIdentifier(), messages[Id::positionEncoding.toJuceIdentifier()], nullptr);
-        requests.addChild (connection, 0, nullptr);
-    }
+    pendingRequests.clear();
+
+    if (isSessionActive())
+        requests.addChild (getConnectionProperties(), 0);
 
     reconnect();
 }
 
-void Relay::messageReceived (const juce::MemoryBlock& reply)
+void Relay::sendRequest (const jam::Properties& row)
+{
+    if (row.hasType (jam::Identifier::toType (Id::request)) and row.hasProperty (Id::id))
+        pendingRequests.emplace (jam::PropertyConvert::toString (row.getProperty (Id::id)));
+
+    Client::sendRequest (row);
+}
+
+void Relay::messageReceived (const jam::MemoryBlock& reply)
 {
     const std::string_view text { static_cast<const char*> (reply.getData()), reply.getSize() };
     const auto document { jam::JsonDocument::read (text) };
+    EXPECT (document != nullptr);
+    const auto& root { *document->getChildByToken (*document->getRoot(), document->getValue()) };
 
-    if (document != nullptr and document->contains (*document->getChildByToken (*document->getRoot(), document->getValue()), lsp::Member::method)
-        and document->getString (document->get (*document->getChildByToken (*document->getRoot(), document->getValue()), lsp::Member::method)).compare (Server::noPortMethod) == 0)
-        Client::setMessage (*document, *document->getChildByToken (*document->getRoot(), document->getValue()));
+    if (document->contains (root, lsp::Member::method) and document->getString (document->get (root, lsp::Member::method)).compare (lsp::Method::noPort) == 0)
+    {
+        Client::setMessage (*document, root);
+
+        for (const auto& id : pendingRequests)
+            sendEmptyResult (id);
+
+        pendingRequests.clear();
+    }
     else
-        jam::StdioProtocol::writeMessage (stdio, text);
-}
-
-void Relay::valueTreeChildAdded (juce::ValueTree& parentTree, juce::ValueTree& childWhichHasBeenAdded)
-{
-    if (parentTree == requests)
     {
-        if (isConnected())
-            sendRequest (childWhichHasBeenAdded);
-        else if (static_cast<int> (state[Id::port.toJuceIdentifier()]) == Server::noPort)
-            sendEmptyResult (childWhichHasBeenAdded);
+        const bool isReply { document->contains (root, lsp::Member::result) or document->contains (root, lsp::Member::error) };
+
+        if (not isReply or pendingRequests.erase (document->getView (document->get (root, lsp::Member::id))) > 0)
+            jam::StdioProtocol::writeMessage (stdio, text);
     }
 }
 
-void Relay::valueTreePropertyChanged (juce::ValueTree& tree, const juce::Identifier& property)
+void Relay::onNoPort (const jam::Properties& row)
 {
-    if (tree == messages and jam::Identifier { property } == Id::numMessages)
-    {
-        stdio.applyPendingData ([this] (const char* data, int size)
-        {
-            return jam::StdioProtocol::applyMessages (data, size, [this] (std::string_view body)
-            {
-                auto message { jam::JsonDocument::read (body) };
-                jassert (message != nullptr);
-                setMessage (*message);
-                return true;
-            });
-        });
-    }
-    else if (tree == messages and jam::Identifier { property } == Id::isOpen and not static_cast<bool> (tree[property]))
-        exit();
-    else if (tree == state and jam::Identifier { property } == Id::port and static_cast<int> (tree[property]) == Server::noPort)
-    {
-        while (requests.getNumChildren() > 0)
-        {
-            const auto row { requests.getChild (0) };
+    if (row.hasType (jam::Identifier::toType (Id::request)) and row.hasProperty (Id::id))
+        sendEmptyResult (jam::PropertyConvert::toString (row.getProperty (Id::id)));
 
-            sendEmptyResult (row);
-        }
-    }
+    requests.removeChild (row);
 }
 
 void Relay::setMessage (const jam::JsonDocument& document)
@@ -192,11 +204,18 @@ void Relay::setMessage (const jam::JsonDocument& document)
         const auto& idToken { document.get (root, lsp::Member::id) };
 
         if (requestMethods.contains (methodKey))
+        {
             requestMethods.get (methodKey, document, root, idToken);
-        else if (operations->contains (method))
-            addRequest (document, root, idToken, operations->at (jam::String { method }));
+        }
+        else if (const auto entry { operations->find (method) }; entry != operations->end())
+        {
+            const auto& [methodName, operation] { *entry };
+            addRequest (document, root, idToken, operation);
+        }
         else
-            sendError (document, idToken, lsp::ErrorCodes::MethodNotFound);
+        {
+            sendError (document, root, idToken, lsp::ErrorCodes::MethodNotFound);
+        }
     }
     else if (notificationMethods.contains (methodKey))
     {
@@ -206,47 +225,43 @@ void Relay::setMessage (const jam::JsonDocument& document)
 
 void Relay::addRequest (const jam::JsonDocument& document, const jam::Document::Element& root, const jam::Document::Token& idToken, const jam::Identifier& operation)
 {
-    if (static_cast<bool> (messages[Id::isShutDown.toJuceIdentifier()]))
+    if (jam::PropertyConvert::toBool (messages.getProperty (Id::isShutDown)))
     {
-        sendError (document, idToken, lsp::ErrorCodes::InvalidRequest);
+        sendError (document, root, idToken, lsp::ErrorCodes::InvalidRequest);
     }
-    else if (static_cast<bool> (messages[Id::isInitialized.toJuceIdentifier()]))
+    else if (jam::PropertyConvert::toBool (messages.getProperty (Id::isInitialized)))
     {
         auto request { getRequest (document, root, operation) };
 
-        request.setProperty (Id::id.toJuceIdentifier(), jam::String { document.getView (idToken) }.toJuceString(), nullptr);
-        requests.appendChild (request, nullptr);
+        request.setProperty (Id::id, jam::String { document.getView (idToken) });
+        requests.appendChild (request);
     }
     else
     {
-        sendError (document, idToken, lsp::ErrorCodes::ServerNotInitialized);
+        sendError (document, root, idToken, lsp::ErrorCodes::ServerNotInitialized);
     }
 }
 
-void Relay::sendEmptyResult (const juce::ValueTree& row)
+void Relay::sendEmptyResult (std::string_view id)
 {
-    if (row.hasType (jam::Identifier::toType (Id::request).toJuceIdentifier()) and row.hasProperty (Id::id.toJuceIdentifier()))
-    {
-        const jam::String id { row[Id::id.toJuceIdentifier()].toString() };
-
-        sendResponse (id, lsp::Member::result, [] (jam::String& json) { jam::JsonWriter::appendNull (json); });
-    }
-
-    requests.removeChild (row, nullptr);
+    sendResponse (id, lsp::Member::result, [] (jam::String& json) { jam::JsonWriter::appendNull (json); });
 }
 
-void Relay::sendError (const jam::JsonDocument& document, const jam::Document::Token& idToken, int code)
+void Relay::sendError (const jam::JsonDocument& document, const jam::Document::Element& root, const jam::Document::Token& idToken, int code)
 {
-    const auto& root { *document.getChildByToken (*document.getRoot(), document.getValue()) };
+    sendError (document.getView (idToken), code, document.getString (document.get (root, lsp::Member::method)));
+}
 
-    sendResponse (document.getView (idToken), lsp::Member::error, [&document, &root, code] (jam::String& json)
+void Relay::sendError (std::string_view id, int code, std::string_view message)
+{
+    sendResponse (id, lsp::Member::error, [code, message] (jam::String& json)
     {
-        jam::JsonWriter::appendObject (json, [&document, &root, code] (jam::String& members)
+        jam::JsonWriter::appendObject (json, [code, message] (jam::String& members)
         {
             jam::JsonWriter::appendKey (members, lsp::Member::code);
             jam::String::appendDecimal (members, code);
             jam::JsonWriter::appendKey (members, lsp::Member::message);
-            jam::JsonWriter::appendString (members, document.getString (document.get (root, lsp::Member::method)));
+            jam::JsonWriter::appendString (members, message);
         });
     });
 }
@@ -255,8 +270,8 @@ void Relay::initialize (const jam::JsonDocument& document, const jam::Document::
 {
     const auto encoding { getPositionEncoding (document, root) };
 
-    messages.setProperty (Id::positionEncoding.toJuceIdentifier(), jam::String { encoding }.toJuceString(), nullptr);
-    messages.setProperty (Id::isInitialized.toJuceIdentifier(), true, nullptr);
+    messages.setProperty (Id::positionEncoding, jam::String { encoding });
+    messages.setProperty (Id::isInitialized, true);
 
     sendResponse (document.getView (idToken), lsp::Member::result, [encoding] (jam::String& json)
     {
@@ -272,46 +287,51 @@ void Relay::initialize (const jam::JsonDocument& document, const jam::Document::
 
 void Relay::initialized()
 {
-    juce::ValueTree connection { jam::Identifier::toType (Id::connection).toJuceIdentifier() };
+    requests.appendChild (getConnectionProperties());
+}
 
-    connection.setProperty (Id::positionEncoding.toJuceIdentifier(), messages[Id::positionEncoding.toJuceIdentifier()], nullptr);
-    requests.appendChild (connection, nullptr);
+jam::Properties Relay::getConnectionProperties() const
+{
+    jam::Properties connection { jam::Identifier::toType (Id::connection) };
+
+    connection.setProperty (Id::positionEncoding, messages.getProperty (Id::positionEncoding));
+    return connection;
 }
 
 bool Relay::isSessionActive() const
 {
-    return static_cast<bool> (messages[Id::isInitialized.toJuceIdentifier()]) and not static_cast<bool> (messages[Id::isShutDown.toJuceIdentifier()]);
+    return jam::PropertyConvert::toBool (messages.getProperty (Id::isInitialized)) and not jam::PropertyConvert::toBool (messages.getProperty (Id::isShutDown));
 }
 
 void Relay::cancelRequest (const jam::JsonDocument& document, const jam::Document::Element& root)
 {
     if (isSessionActive())
     {
-        juce::ValueTree cancel { jam::Identifier::toType (Id::cancel).toJuceIdentifier() };
-        const auto& params { *document.getChildByToken (root, document.get (root, lsp::Member::params)) };
+        jam::Properties cancel { jam::Identifier::toType (Id::cancel) };
+        const auto& params { *document.getChildByToken (root, lsp::Member::params) };
 
-        cancel.setProperty (Id::id.toJuceIdentifier(), jam::String { document.getView (document.get (params, lsp::Member::id)) }.toJuceString(), nullptr);
-        requests.appendChild (cancel, nullptr);
+        cancel.setProperty (Id::id, jam::String { document.getView (document.get (params, lsp::Member::id)) });
+        requests.appendChild (cancel);
     }
 }
 
-juce::ValueTree Relay::getRequest (const jam::JsonDocument& document, const jam::Document::Element& root, const jam::Identifier& operation) const
+jam::Properties Relay::getRequest (const jam::JsonDocument& document, const jam::Document::Element& root, const jam::Identifier& operation) const
 {
-    juce::ValueTree request { jam::Identifier::toType (Id::request).toJuceIdentifier() };
-    const auto& params { *document.getChildByToken (root, document.get (root, lsp::Member::params)) };
+    jam::Properties request { jam::Identifier::toType (Id::request) };
+    const auto& params { *document.getChildByToken (root, lsp::Member::params) };
 
-    request.setProperty (Id::command.toJuceIdentifier(), operation.toString().toJuceString(), nullptr);
-    request.setProperty (Id::positionEncoding.toJuceIdentifier(), messages[Id::positionEncoding.toJuceIdentifier()], nullptr);
-    request.setProperty (Id::directory.toJuceIdentifier(), juce::File::getCurrentWorkingDirectory().getFullPathName(), nullptr);
-    request.setProperty (Id::arguments.toJuceIdentifier(), getRequestArguments (document, params, operation), nullptr);
+    request.setProperty (Id::command, operation.toString());
+    request.setProperty (Id::positionEncoding, messages.getProperty (Id::positionEncoding));
+    request.setProperty (Id::directory, jam::File::getCurrentWorkingDirectory().getFullPathName());
+    request.setProperty (Id::arguments, getRequestArguments (document, params, operation));
 
     for (const auto& name : { Id::type, Id::scope, Id::newName })
     {
-        if (document.contains (params, jam::Strings::getView (name.toString())))
+        if (document.contains (params, name))
         {
-            const auto& token { document.get (params, jam::Strings::getView (name.toString())) };
+            const auto& token { document.get (params, name) };
 
-            request.setProperty (name.toJuceIdentifier(), jam::String { document.getString (token) }.toJuceString(), nullptr);
+            request.setProperty (name, jam::String { document.getString (token) });
         }
     }
 
@@ -322,25 +342,24 @@ void Relay::setBuffer (const jam::JsonDocument& document, const jam::Document::E
 {
     if (isSessionActive())
     {
-        const auto& params { *document.getChildByToken (root, document.get (root, lsp::Member::params)) };
+        const auto& params { *document.getChildByToken (root, lsp::Member::params) };
         auto request { getRequest (document, root, Id::setBuffer) };
 
-        if (document.contains (params, lsp::Member::contentChanges))
+        if (const auto* contentChanges { document.getChildByToken (params, lsp::Member::contentChanges) }; contentChanges != nullptr)
         {
-            const auto& contentChanges { *document.getChildByToken (params, document.get (params, lsp::Member::contentChanges)) };
-            const auto& changes { *contentChanges.get<jam::Document::Tokens> (Id::tokens) };
-            const auto& change { *document.getChildByToken (contentChanges, changes.at (0)) };
+            const auto& changes { *contentChanges->get<jam::Document::Tokens> (Id::tokens) };
+            const auto& change { *document.getChildByToken (*contentChanges, changes.at (changes.size() - 1)) };
 
-            request.setProperty (Id::text.toJuceIdentifier(), jam::String { document.getString (document.get (change, lsp::Member::text)) }.toJuceString(), nullptr);
+            request.setProperty (Id::text, jam::String { document.getString (document.get (change, lsp::Member::text)) });
         }
         else
         {
-            const auto& textDocument { *document.getChildByToken (params, document.get (params, lsp::Member::textDocument)) };
+            const auto& textDocument { *document.getChildByToken (params, lsp::Member::textDocument) };
 
-            request.setProperty (Id::text.toJuceIdentifier(), jam::String { document.getString (document.get (textDocument, lsp::Member::text)) }.toJuceString(), nullptr);
+            request.setProperty (Id::text, jam::String { document.getString (document.get (textDocument, lsp::Member::text)) });
         }
 
-        requests.appendChild (request, nullptr);
+        requests.appendChild (request);
     }
 }
 
@@ -350,38 +369,33 @@ void Relay::removeBuffer (const jam::JsonDocument& document, const jam::Document
     {
         auto request { getRequest (document, root, Id::removeBuffer) };
 
-        requests.appendChild (request, nullptr);
+        requests.appendChild (request);
     }
 }
 
 void Relay::shutdown (const jam::JsonDocument& document, const jam::Document::Token& idToken)
 {
-    messages.setProperty (Id::isShutDown.toJuceIdentifier(), true, nullptr);
+    messages.setProperty (Id::isShutDown, true);
     sendResponse (document.getView (idToken), lsp::Member::result, [] (jam::String& json) { jam::JsonWriter::appendNull (json); });
 }
 
 void Relay::exit()
 {
-    juce::JUCEApplicationBase::getInstance()->setApplicationReturnValue (static_cast<bool> (messages[Id::isShutDown.toJuceIdentifier()]) ? EXIT_SUCCESS : EXIT_FAILURE);
-    juce::JUCEApplicationBase::quit();
+    jam::ApplicationBase::getInstance()->setApplicationReturnValue (jam::PropertyConvert::toBool (messages.getProperty (Id::isShutDown)) ? EXIT_SUCCESS : EXIT_FAILURE);
+    jam::ApplicationBase::quit();
 }
 
 std::string_view Relay::getPositionEncoding (const jam::JsonDocument& document, const jam::Document::Element& root)
 {
-    const auto& params { *document.getChildByToken (root, document.get (root, lsp::Member::params)) };
-    const auto& capabilities { *document.getChildByToken (params, document.get (params, lsp::Member::capabilities)) };
+    const auto& params { *document.getChildByToken (root, lsp::Member::params) };
+    const auto& capabilities { *document.getChildByToken (params, lsp::Member::capabilities) };
     std::string_view encoding { lsp::PositionEncodingType::UTF16 };
 
-    if (document.contains (capabilities, lsp::Member::general))
+    if (const auto* general { document.getChildByToken (capabilities, lsp::Member::general) }; general != nullptr)
     {
-        const auto& generalToken { document.get (capabilities, lsp::Member::general) };
-        const auto& general { *document.getChildByToken (capabilities, generalToken) };
-
-        if (document.contains (general, lsp::Member::positionEncodings))
+        if (const auto* encodings { document.getChildByToken (*general, lsp::Member::positionEncodings) }; encodings != nullptr)
         {
-            const auto& encodingsToken { document.get (general, lsp::Member::positionEncodings) };
-            const auto& encodings { *document.getChildByToken (general, encodingsToken) };
-            const auto& tokens { *encodings.get<jam::Document::Tokens> (Id::tokens) };
+            const auto& tokens { *encodings->get<jam::Document::Tokens> (Id::tokens) };
             const auto hasUtf8 { std::any_of (tokens.begin(), tokens.end(), [&document] (const jam::Document::Token& token) { return document.getString (token).compare (lsp::PositionEncodingType::UTF8) == 0; }) };
 
             if (hasUtf8)
@@ -392,48 +406,46 @@ std::string_view Relay::getPositionEncoding (const jam::JsonDocument& document, 
     return encoding;
 }
 
-juce::File Relay::getFile (const jam::JsonDocument& document, const jam::Document::Element& params)
+jam::File Relay::getFile (const jam::JsonDocument& document, const jam::Document::Element& params)
 {
-    const auto& owner { document.contains (params, lsp::Member::textDocument) ? *document.getChildByToken (params, document.get (params, lsp::Member::textDocument))
-                      : document.contains (params, lsp::Member::item) ? *document.getChildByToken (params, document.get (params, lsp::Member::item))
-                      : params };
+    const auto* textDocument { document.getChildByToken (params, lsp::Member::textDocument) };
+    const auto* item { textDocument == nullptr ? document.getChildByToken (params, lsp::Member::item) : nullptr };
+    const auto& owner { textDocument != nullptr ? *textDocument : (item != nullptr ? *item : params) };
 
-    return juce::URL { jam::String { document.getString (document.get (owner, lsp::Member::uri)) }.toJuceString() }.getLocalFile();
+    return jam::URL { document.getString (document.get (owner, lsp::Member::uri)) }.getLocalFile();
 }
 
-const jam::Document::Element& Relay::getPosition (const jam::JsonDocument& document, const jam::Document::Element& params)
+const jam::Document::Element* Relay::getPosition (const jam::JsonDocument& document, const jam::Document::Element& params)
 {
-    if (document.contains (params, lsp::Member::position))
-    {
-        const auto& positionToken { document.get (params, lsp::Member::position) };
+    if (const auto* position { document.getChildByToken (params, lsp::Member::position) }; position != nullptr)
+        return position;
 
-        return *document.getChildByToken (params, positionToken);
+    if (const auto* positions { document.getChildByToken (params, lsp::Member::positions) }; positions != nullptr)
+    {
+        const auto& positionTokens { *positions->get<jam::Document::Tokens> (Id::tokens) };
+
+        return document.getChildByToken (*positions, positionTokens.at (0));
     }
 
-    if (document.contains (params, lsp::Member::positions))
+    if (const auto* item { document.getChildByToken (params, lsp::Member::item) }; item != nullptr)
     {
-        const auto& positionsToken { document.get (params, lsp::Member::positions) };
-        const auto& positions { *document.getChildByToken (params, positionsToken) };
-        const auto& positionTokens { *positions.get<jam::Document::Tokens> (Id::tokens) };
+        const auto& selectionRange { *document.getChildByToken (*item, lsp::Member::selectionRange) };
 
-        return *document.getChildByToken (positions, positionTokens.at (0));
+        return document.getChildByToken (selectionRange, lsp::Member::start);
     }
 
-    const auto& item { *document.getChildByToken (params, document.get (params, lsp::Member::item)) };
-    const auto& selectionRange { *document.getChildByToken (item, document.get (item, lsp::Member::selectionRange)) };
-
-    return *document.getChildByToken (selectionRange, document.get (selectionRange, lsp::Member::start));
+    return nullptr;
 }
 
-juce::Array<juce::var> Relay::getRequestArguments (const jam::JsonDocument& document, const jam::Document::Element& params, const jam::Identifier& operation)
+jam::Strings Relay::getRequestArguments (const jam::JsonDocument& document, const jam::Document::Element& params, const jam::Identifier& operation)
 {
-    juce::Array<juce::var> requestArguments;
+    jam::Strings requestArguments;
 
     if (document.contains (params, lsp::Member::query))
     {
         const auto& queryToken { document.get (params, lsp::Member::query) };
 
-        requestArguments.add (jam::String { document.getString (queryToken) }.toJuceString());
+        requestArguments.add (document.getString (queryToken));
     }
     else
     {
@@ -441,14 +453,14 @@ juce::Array<juce::var> Relay::getRequestArguments (const jam::JsonDocument& docu
 
         if (Query::getArgumentShape (operation) == Id::range)
         {
-            const auto& range { *document.getChildByToken (params, document.get (params, lsp::Member::range)) };
+            const auto& range { *document.getChildByToken (params, lsp::Member::range) };
 
-            addPositionArguments (requestArguments, document, *document.getChildByToken (range, document.get (range, lsp::Member::start)));
-            addPositionArguments (requestArguments, document, *document.getChildByToken (range, document.get (range, lsp::Member::end)));
+            addPositionArguments (requestArguments, document, *document.getChildByToken (range, lsp::Member::start));
+            addPositionArguments (requestArguments, document, *document.getChildByToken (range, lsp::Member::end));
         }
-        else if (document.contains (params, lsp::Member::position) or document.contains (params, lsp::Member::positions) or document.contains (params, lsp::Member::item))
+        else if (const auto* position { getPosition (document, params) }; position != nullptr)
         {
-            addPositionArguments (requestArguments, document, getPosition (document, params));
+            addPositionArguments (requestArguments, document, *position);
         }
     }
 

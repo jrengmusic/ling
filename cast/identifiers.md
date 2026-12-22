@@ -24,6 +24,7 @@
 | column               | `column`               |             |
 | completion           | `completion`           |             |
 | completions          | `completions`          |             |
+| conditional          | `conditional`          |             |
 | connection           | `connection`           |             |
 | connections          | `connections`          |             |
 | daemon               | `daemon`               |             |
@@ -41,6 +42,7 @@
 | findReferences       | `findReferences`       |             |
 | fixIts               | `fixIts`               |             |
 | flag                 | `flag`                 |             |
+| function             | `function`             |             |
 | getFiles             | `getFiles`             |             |
 | goToDefinition       | `goToDefinition`       |             |
 | goToImplementation   | `goToImplementation`   |             |
@@ -52,17 +54,17 @@
 | initialized          | `initialized`          |             |
 | inlayHint            | `inlayHint`            |             |
 | inlayHints           | `inlayHints`           |             |
+| inner                | `inner`                |             |
 | isIndexed            | `isIndexed`            |             |
 | isInitialized        | `isInitialized`        |             |
 | isParsed             | `isParsed`             |             |
 | isRequested          | `isRequested`          |             |
 | isShutDown           | `isShutDown`           |             |
 | jobCount             | `jobCount`             |             |
-| jucePath             | `jucePath`             |             |
-| juceVersion          | `juceVersion`          |             |
 | language             | `language`             |             |
 | layoutGlob           | `layout_glob`          |             |
 | ling                 | `ling`                 |             |
+| loop                 | `loop`                 |             |
 | mcp                  | `mcp`                  |             |
 | module               | `module`               |             |
 | nameLength           | `nameLength`           |             |
@@ -72,7 +74,6 @@
 | output               | `output`               |             |
 | paddingLeft          | `paddingLeft`          |             |
 | paddingRight         | `paddingRight`         |             |
-| patch                | `patch`                |             |
 | pendingJobCount      | `pendingJobCount`      |             |
 | port                 | `port`                 |             |
 | positionEncoding     | `positionEncoding`     |             |
@@ -104,21 +105,17 @@
 | sourceGlob           | `source_glob`          |             |
 | stdioClient          | `stdio_client`         |             |
 | streams              | `streams`              |             |
-| submodule            | `submodule`            |             |
 | suite                | `suite`                |             |
-| swap                 | `swap`                 |             |
 | switchSourceHeader   | `switchSourceHeader`   |             |
 | symbol               | `symbol`               |             |
 | symbols              | `symbols`              |             |
 | syntactic            | `syntactic`            |             |
 | textObject           | `textObject`           |             |
-| threads              | `threads`              |             |
 | tier                 | `tier`                 |             |
 | timeout              | `timeout`              |             |
 | toolchain            | `toolchain`            |             |
 | toolchainArgument    | `toolchainArgument`    |             |
 | typeDefinition       | `typeDefinition`       |             |
 | typeSymbols          | `typeSymbols`          |             |
-| userModule           | `@user-module`         |             |
 | workspaceSymbol      | `workspaceSymbol`      |             |
 +----------------------+------------------------+-------------+

@@ -2,29 +2,30 @@
 <doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
   <compounddef id="struct_swap_validator" kind="struct" language="C++" prot="public">
     <compoundname>SwapValidator</compoundname>
-    <basecompoundref prot="public" virt="non-virtual">jam::Document::Validator</basecompoundref>
+    <basecompoundref refid="structjam_1_1Document_1_1Validator" prot="public" virt="non-virtual">jam::Document::Validator</basecompoundref>
     <includes refid="_swap_validator_8h" local="no">SwapValidator.h</includes>
     <sectiondef kind="public-static-func">
-      <memberdef kind="function" id="struct_swap_validator_1a5fa823f79b69927ee8d1138ef58eaa2e" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="struct_swap_validator_1a4dd34faa0a529eb6f271de588081117c" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
-        <definition>static void SwapValidator::addRules</definition>
+        <definition>void SwapValidator::addRules</definition>
         <argsstring>(Rules &amp;rules)</argsstring>
         <name>addRules</name>
         <qualifiedname>SwapValidator::addRules</qualifiedname>
         <param>
-          <type>Rules &amp;</type>
+          <type><ref refid="structjam_1_1Document_1_1Validator_1aa11d09ff96a0a5ea8eb8f4fe5adbc0dc" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Rules</ref> &amp;</type>
           <declname>rules</declname>
         </param>
         <briefdescription>
-<para>Registers root-element rules requiring matching Id::version and presence of Id::hash, Id::language, and Id::family. </para>
+<para>Adds the rules for the root of the tree. </para>
         </briefdescription>
         <detaileddescription>
+<para>The version must be the version of ling, and the source hash, the language hash and the family must exist.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>rules</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The rule set that receives the swap validation entries. </para>
+<para>Rule set that receives the rules. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -32,33 +33,54 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/SwapValidator.h" line="16" column="17"/>
+        <location file="SwapValidator.h" line="35" column="17" bodyfile="SwapValidator.cpp" bodystart="3" bodyend="29"/>
+        <references refid="structjam_1_1Function_1_1Map_1a00db11c115633978d6894657b19aa50a">jam::Function::Map&lt; typename KeyType, size_t capacity, typename... Signatures &gt;::add</references>
+        <references refid="classjam_1_1Strings_1a8e3e40b8d0f62af3dae581459534e0f0">jam::Strings::add</references>
+        <references refid="classjam_1_1String_1aeef68f09efe3db06572f701c91030275">jam::String::compare</references>
+        <references refid="structjam_1_1Document_1_1Element_1aa6513ec675e5d4bea5055c4436d69c27">jam::Document::Element::contains</references>
+        <references refid="structtext_1_1_diagnostics_1afba75a13e6c5d0f3df72f7c969ba90ef" compoundref="_text_8h" startline="46" endline="46">text::Diagnostics::failSwapRecord</references>
+        <references refid="structtext_1_1_diagnostics_1a2f45710676ce947b97c6c13fdd411af7" compoundref="_text_8h" startline="45" endline="45">text::Diagnostics::failSwapVersion</references>
+        <references refid="namespace_id_1afa4ee82fe737334ab9a7442aa5ad4b11" compoundref="_generated_8cpp" startline="56" endline="56">Id::family</references>
+        <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
+        <references refid="structjam_1_1Document_1_1Validator_1ae312aa89a14c722610cb75ac4732f6e2">jam::Document::Validator::getFailures</references>
+        <references refid="structjam_1_1Document_1afa15c06a56937a7195814a2aa2c7521d">jam::Document::getRoot</references>
+        <references refid="namespace_id_1aa54eee5f354ac1f26a7663f8855a42af" compoundref="_generated_8cpp" startline="80" endline="80">Id::language</references>
+        <referencedby refid="struct_swap_validator_1abe28c28edda7b07691d9b273cc7e3b2e" compoundref="_swap_validator_8cpp" startline="31" endline="43">getRules</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
-      <memberdef kind="function" id="struct_swap_validator_1aced6e83df1b49f3d6c3b3f5971febce8" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
-        <type>const Rules &amp;</type>
-        <definition>const Rules &amp; SwapValidator::getRules</definition>
+      <memberdef kind="function" id="struct_swap_validator_1abe28c28edda7b07691d9b273cc7e3b2e" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
+        <type>const <ref refid="structjam_1_1Document_1_1Validator_1aa11d09ff96a0a5ea8eb8f4fe5adbc0dc" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Rules</ref> &amp;</type>
+        <definition>const SwapValidator::Rules &amp; SwapValidator::getRules</definition>
         <argsstring>() const override</argsstring>
         <name>getRules</name>
         <qualifiedname>SwapValidator::getRules</qualifiedname>
+        <reimplements refid="structjam_1_1Document_1_1Validator_1a291ea29b1f589cb557114afcf8ebc49f">getRules</reimplements>
         <briefdescription>
-<para>Returns the swap validation rule set, built once on first use. </para>
+<para>Returns the rules, which the first call builds. </para>
         </briefdescription>
         <detaileddescription>
-<para><simplesect kind="return"><para>The rule set of the swap validator. </para>
+<para><simplesect kind="return"><para>Rule set that all validators share. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/SwapValidator.h" line="23" column="17"/>
+        <location file="SwapValidator.h" line="42" column="17" bodyfile="SwapValidator.cpp" bodystart="31" bodyend="43"/>
+        <references refid="struct_swap_validator_1a4dd34faa0a529eb6f271de588081117c" compoundref="_swap_validator_8cpp" startline="3" endline="29">addRules</references>
       </memberdef>
     </sectiondef>
     <briefdescription>
-<para>Validates deserialized swap jam::Document trees before <ref refid="class_index_1a949b1577cefed5c10c0160002e0d6e99" kindref="member">Index::readSwapFile()</ref> accepts them. </para>
+<para>Rejects a swap file that this version of ling did not write. </para>
     </briefdescription>
     <detaileddescription>
+<para>A swap file stays on the disk after an update of ling, and the layout of a tree can change between two versions. The check runs before the first use of the tree. After it, a reader can get the stamps of the root without a test.</para>
+<para>It does not compare the hashes. <computeroutput><ref refid="class_index_1a5f73ae84fc8272afc9cfde0b2f29e741" kindref="member">Index::readSwapFile()</ref></computeroutput> does that, because only the caller knows the expected values.</para>
+<para><programlisting filename=".cpp"><codeline><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>document<sp/>{<sp/><ref refid="structjam_1_1Document_1a2c45dd3c6adbb27232f2445286070362" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::getValid</ref><sp/>(<ref refid="namespacefiles_1a060e7cbd6fb4e810ae47de23a2d4cd02" kindref="member">language</ref>-&gt;read<sp/>(text,<sp/>bytes),<sp/>SwapValidator<sp/>{})<sp/>};</highlight></codeline>
+<codeline><highlight class="normal"></highlight></codeline>
+<codeline><highlight class="normal"></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(document<sp/>==<sp/></highlight><highlight class="keyword">nullptr</highlight><highlight class="normal">)</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>parseAgain<sp/>(text);</highlight></codeline>
+</programlisting> </para>
     </detaileddescription>
     <inheritancegraph>
       <node id="1">
@@ -69,6 +91,7 @@
       </node>
       <node id="2">
         <label>jam::Document::Validator</label>
+        <link refid="structjam_1_1Document_1_1Validator" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
     </inheritancegraph>
     <collaborationgraph>
@@ -80,12 +103,18 @@
       </node>
       <node id="2">
         <label>jam::Document::Validator</label>
+        <link refid="structjam_1_1Document_1_1Validator" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
     </collaborationgraph>
-    <location file="Source/SwapValidator.h" line="9" column="1" bodyfile="Source/SwapValidator.h" bodystart="10" bodyend="24"/>
+    <location file="SwapValidator.h" line="26" column="1" bodyfile="SwapValidator.h" bodystart="27" bodyend="43"/>
     <listofallmembers>
-      <member refid="struct_swap_validator_1a5fa823f79b69927ee8d1138ef58eaa2e" prot="public" virt="non-virtual"><scope>SwapValidator</scope><name>addRules</name></member>
-      <member refid="struct_swap_validator_1aced6e83df1b49f3d6c3b3f5971febce8" prot="public" virt="non-virtual"><scope>SwapValidator</scope><name>getRules</name></member>
+      <member refid="struct_swap_validator_1a4dd34faa0a529eb6f271de588081117c" prot="public" virt="non-virtual"><scope>SwapValidator</scope><name>addRules</name></member>
+      <member refid="structjam_1_1Document_1_1Validator_1ae312aa89a14c722610cb75ac4732f6e2" prot="public" virt="non-virtual"><scope>SwapValidator</scope><name>getFailures</name></member>
+      <member refid="struct_swap_validator_1abe28c28edda7b07691d9b273cc7e3b2e" prot="public" virt="virtual"><scope>SwapValidator</scope><name>getRules</name></member>
+      <member refid="structjam_1_1Document_1_1Validator_1a4c865b9cd143d7a8e65fec2b6fa07d5d" prot="public" virt="non-virtual"><scope>SwapValidator</scope><name>isValid</name></member>
+      <member refid="structjam_1_1Document_1_1Validator_1a4efee8a2f73b2e7532886f2a2fe50b15" prot="public" virt="non-virtual"><scope>SwapValidator</scope><name>isValid</name></member>
+      <member refid="structjam_1_1Document_1_1Validator_1aa11d09ff96a0a5ea8eb8f4fe5adbc0dc" prot="public" virt="non-virtual"><scope>SwapValidator</scope><name>Rules</name></member>
+      <member refid="structjam_1_1Document_1_1Validator_1a030f3f652455b0cd156ed8ca131fe79b" prot="public" virt="virtual"><scope>SwapValidator</scope><name>~Validator</name></member>
     </listofallmembers>
   </compounddef>
 </doxygen>

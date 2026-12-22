@@ -17,11 +17,29 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="generated/HashMaps.h" line="183" column="5" bodyfile="generated/HashMaps.h" bodystart="183" bodyend="185"/>
-        <references refid="structlsp_1_1_symbol_type_1ac3d8d571b6af4dd062aafdb90eab6f14" compoundref="_lsp_8h" startline="178" endline="178">lsp::SymbolType::Class</references>
+        <location file="generated/HashMaps.h" line="227" column="5" bodyfile="generated/HashMaps.h" bodystart="227" bodyend="229"/>
+        <references refid="structlsp_1_1_symbol_type_1ac3d8d571b6af4dd062aafdb90eab6f14" compoundref="_lsp_8h" startline="179" endline="179">lsp::SymbolType::Class</references>
         <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560a312e669975fd2c712a8ae31e760279d8">jam::LanguageRole::declaration</references>
-        <references refid="classjam_1_1HashMap_1ac95cdc1a311104ceb18e4a6d3dea6ea9">jam::HashMap&lt; int, jam::Union&lt; uint8_t, uint8_t &gt; &gt;::HashMap</references>
+        <references refid="classjam_1_1HashMap_1a0aa8c579e3e812fb162989158d55f35c">jam::HashMap&lt; int, jam::Union&lt; uint8_t, uint8_t &gt; &gt;::HashMap</references>
         <references refid="structjam_1_1Union_1a1ea5d51075b691d9e08a751836b4cd88">jam::Union&lt; typename... Ts &gt;::pack</references>
+        <referencedby refid="structmap_1_1_css_elements_1a611aeb7d410c933cf1460f28012f8d58" compoundref="_hash_maps_8h" startline="231" endline="235">getInstance</referencedby>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-static-func">
+      <memberdef kind="function" id="structmap_1_1_css_elements_1a611aeb7d410c933cf1460f28012f8d58" prot="public" static="yes" const="no" explicit="no" inline="yes" noexcept="yes" virt="non-virtual">
+        <type>const <ref refid="structmap_1_1_css_elements_1a18beb83c3eca3a262025f4b34e5d7b23" kindref="member">CssElements</ref> *</type>
+        <definition>static const CssElements * map::CssElements::getInstance</definition>
+        <argsstring>() noexcept</argsstring>
+        <name>getInstance</name>
+        <qualifiedname>map::CssElements::getInstance</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="generated/HashMaps.h" line="231" column="30" bodyfile="generated/HashMaps.h" bodystart="231" bodyend="235"/>
+        <references refid="structmap_1_1_css_elements_1a18beb83c3eca3a262025f4b34e5d7b23" compoundref="_hash_maps_8h" startline="227" endline="229">CssElements</references>
       </memberdef>
     </sectiondef>
     <briefdescription>
@@ -43,9 +61,22 @@
       </node>
     </inheritancegraph>
     <collaborationgraph>
+      <node id="3">
+        <label>jam::Array&lt; Bucket &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="4">
+        <label>jam::DummyCriticalSection</label>
+        <link refid="classjam_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
       <node id="2">
         <label>jam::HashMap&lt; int, jam::Union&lt; uint8_t, uint8_t &gt; &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
       </node>
       <node id="1">
         <label>map::CssElements</label>
@@ -54,105 +85,87 @@
         </childnode>
       </node>
     </collaborationgraph>
-    <location file="generated/HashMaps.h" line="181" column="1" bodyfile="generated/HashMaps.h" bodystart="182" bodyend="186"/>
+    <location file="generated/HashMaps.h" line="225" column="1" bodyfile="generated/HashMaps.h" bodystart="226" bodyend="236"/>
     <listofallmembers>
-      <member refid="classjam_1_1HashMap_1ae0758a9ff066fc1413514d8e66ed44ed" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>__attribute__</name></member>
-      <member refid="classjam_1_1HashMap_1af20e91310ec8716d1e64de45ef92f1dd" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>addOrReplace</name></member>
-      <member refid="classjam_1_1HashMap_1a0547661b92b435bf86a761e000fe856f" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>allocateBucketsFromShift</name></member>
-      <member refid="classjam_1_1HashMap_1a1441b0e69891b13ad4793ad710c83abc" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>allocator_type</name></member>
-      <member refid="classjam_1_1HashMap_1a5a46d490ce023d9b1d773eccc23a7904" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>at</name></member>
-      <member refid="classjam_1_1HashMap_1a0a9348e8114d8069e2c209ad2e6fb732" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>begin</name></member>
-      <member refid="classjam_1_1HashMap_1a0973fc9d7525aed61a3499e5dabf62ef" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>bucket_alloc</name></member>
-      <member refid="classjam_1_1HashMap_1a7b1189cafcb66d8ad72baa8958c169c4" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>bucket_container_type</name></member>
-      <member refid="classjam_1_1HashMap_1a36818cb8e62e0a7f6aaf09960c16f87e" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>bucket_type</name></member>
-      <member refid="classjam_1_1HashMap_1a68d147abd460a4dc8ce0756457956009" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>bucketIdxFromHash</name></member>
-      <member refid="classjam_1_1HashMap_1a8b155c933de4778f6c62718f10f8bf5f" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>calcNumBuckets</name></member>
-      <member refid="classjam_1_1HashMap_1a1fd3c4f309bcfe98005582d271dd14de" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>calcShiftsForSize</name></member>
-      <member refid="classjam_1_1HashMap_1a261e248201c119267b4a0f294dc87067" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>cbegin</name></member>
-      <member refid="classjam_1_1HashMap_1aa3336f8126e8324e29b1f70bb96dc3da" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>cend</name></member>
-      <member refid="classjam_1_1HashMap_1a8f863e00f5a073d806efe93f46a73e07" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>clear</name></member>
-      <member refid="classjam_1_1HashMap_1a60f7ced0a519d81f2943382aac4a3275" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>clearAndFillBucketsFromValues</name></member>
-      <member refid="classjam_1_1HashMap_1ac57d181509cf0977faea6fe19d52b0d1" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>clearBuckets</name></member>
-      <member refid="classjam_1_1HashMap_1a4849f8a4b3c2aa69fa4d314a4fc1d0e0" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>const_iterator</name></member>
-      <member refid="classjam_1_1HashMap_1a4c6074f7ceec2047627d8abc77a648a2" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>const_pointer</name></member>
-      <member refid="classjam_1_1HashMap_1a41df54d74bac85eda5a73770cb5ed85e" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>const_reference</name></member>
-      <member refid="classjam_1_1HashMap_1a62292e586b9c399c8013b9a18a5b11c8" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>contains</name></member>
-      <member refid="classjam_1_1HashMap_1a4d8914c35933719891a9818fcb6a20c5" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>copyBuckets</name></member>
+      <member refid="classjam_1_1HashMap_1a5b61793a108c374fb8e0daac69e798a2" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>allocateBucketsFromShift</name></member>
+      <member refid="classjam_1_1HashMap_1a851bf0dc13dc3f6564df46ead1eac829" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>at</name></member>
+      <member refid="classjam_1_1HashMap_1a1a7b1a363183eb8d48c6ddf118a83d9b" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>begin</name></member>
+      <member refid="classjam_1_1HashMap_1a2d045f9a553341c962697ddf0ee888bc" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>bucket_count</name></member>
+      <member refid="classjam_1_1HashMap_1ade84d7aca9873aad9bb3cce22a91019e" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>bucket_type</name></member>
+      <member refid="classjam_1_1HashMap_1a21639eb234479295bb518b88903ab19b" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>bucketIndexFromHash</name></member>
+      <member refid="classjam_1_1HashMap_1aca617bf272593f79ac9abaab1ac348d9" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>buckets</name></member>
+      <member refid="classjam_1_1HashMap_1a84befd150b26811813b3264daba02031" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>calcNumBuckets</name></member>
+      <member refid="classjam_1_1HashMap_1a80d9bb2e612aa56ad860392a201b0925" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>calcShiftsForSize</name></member>
+      <member refid="classjam_1_1HashMap_1a65d92398d79c4f1f3a5c20b0f45f5834" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>cbegin</name></member>
+      <member refid="classjam_1_1HashMap_1a0b37194ebaaad2b82d3440fd770372d0" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>cend</name></member>
+      <member refid="classjam_1_1HashMap_1ac4be6f2c75aeecb4cee62e6db87215d9" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>clear</name></member>
+      <member refid="classjam_1_1HashMap_1acd28c9040b16af4b2e70cec3b5fbc993" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>clearAndFillBucketsFromValues</name></member>
+      <member refid="classjam_1_1HashMap_1a1b7f9898574b5c2fd681e268d5a3c073" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>clearBuckets</name></member>
+      <member refid="classjam_1_1HashMap_1afb46de61daed86c615fdae5235c5bb3b" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>const_iterator</name></member>
+      <member refid="classjam_1_1HashMap_1adf6347e1d1e5dabf385cec0b203d96b0" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>const_pointer</name></member>
+      <member refid="classjam_1_1HashMap_1a69f2876f448f2a86f584b29db80fed23" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>const_reference</name></member>
+      <member refid="classjam_1_1HashMap_1a6c08063e0f8c4e80854ec2342e804a3e" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>contains</name></member>
+      <member refid="classjam_1_1HashMap_1aebddf1a47b475bb7c1536ab084a3eb3d" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>containsValue</name></member>
+      <member refid="classjam_1_1HashMap_1a80e58ee820a103847884f1b0d9aba41b" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>count</name></member>
       <member refid="structmap_1_1_css_elements_1a18beb83c3eca3a262025f4b34e5d7b23" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>CssElements</name></member>
-      <member refid="classjam_1_1HashMap_1a8b29b8d0ab0bbd7220c5e130f003ba42" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>deallocateBuckets</name></member>
-      <member refid="classjam_1_1HashMap_1a25ad81d4aba5fe677d5b0b5604d7dcb5" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>default_bucket_container_type</name></member>
-      <member refid="classjam_1_1HashMap_1aa89beee85e496be2b703f96f60de3225" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>defaultMaxLoadFactor</name></member>
-      <member refid="classjam_1_1HashMap_1a9fb7bdb14e16270d08cf1a6d5b86de80" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>difference_type</name></member>
-      <member refid="classjam_1_1HashMap_1ad41192b1a76567021152d2c701e261a2" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>dist_and_fingerprint_type</name></member>
-      <member refid="classjam_1_1HashMap_1a5c16b4e4677be14df0d468150857b32e" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>distAndFingerprintFromHash</name></member>
-      <member refid="classjam_1_1HashMap_1a1c3a5fc9a4d551c3fd37e8f9b847a605" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>distDec</name></member>
-      <member refid="classjam_1_1HashMap_1a0d121a0c30ff3a5c5be6ec807730deb5" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>distInc</name></member>
-      <member refid="classjam_1_1HashMap_1abf5902bc3a4621a1eca7172fbbfd6aac" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>doAt</name></member>
-      <member refid="classjam_1_1HashMap_1a9a6bddc051e7296727fb94517eddb39e" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>doErase</name></member>
-      <member refid="classjam_1_1HashMap_1ad19e43c5742c0896a9a843fbf5b75b8b" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>doEraseKey</name></member>
-      <member refid="classjam_1_1HashMap_1a77749dd3c5c75fb4236198cdee4ac999" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>doFind</name></member>
-      <member refid="classjam_1_1HashMap_1a4e35cfda8fa9a7e56444234f9d8b6c61" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>doInsertOrAssign</name></member>
-      <member refid="classjam_1_1HashMap_1a67b0f008952c24485a9ec15184aec2cf" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>doPlaceElement</name></member>
-      <member refid="classjam_1_1HashMap_1a12f24e229df16bde39dde7dd0ab0ed18" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>doTryEmplace</name></member>
-      <member refid="classjam_1_1HashMap_1a60500b2364e1a2a9143cb0638c23e751" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>emplace</name></member>
-      <member refid="classjam_1_1HashMap_1a12fef269acf62439f556963d371cd371" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>emplace_hint</name></member>
-      <member refid="classjam_1_1HashMap_1a06fbefe37841a3eafbbbf8d79c617add" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>empty</name></member>
-      <member refid="classjam_1_1HashMap_1aeb3706b7cb8b6a92790644ed3eb240ea" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>end</name></member>
-      <member refid="classjam_1_1HashMap_1adb3f2fb46725c6e42e36e65b8e4ffaf9" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>equal_range</name></member>
-      <member refid="classjam_1_1HashMap_1a5e682345379d0e9a688741607ee0108b" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>erase</name></member>
-      <member refid="classjam_1_1HashMap_1a442edb3408e66f57559f809ef2ccd7b8" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>eraseAndShiftDown</name></member>
-      <member refid="classjam_1_1HashMap_1a59cd6486a98fba81cdbb9bc0f581bcdb" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>extract</name></member>
-      <member refid="classjam_1_1HashMap_1aa8cd30d951846463b373eb6e82d96a3d" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>find</name></member>
-      <member refid="classjam_1_1HashMap_1a7a2b882f6caedd74ecc028232452d02e" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>get</name></member>
-      <member refid="classjam_1_1HashMap_1abbdfce1e3b24c04e9e998ad23954ce23" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>get_allocator</name></member>
-      <member refid="classjam_1_1HashMap_1a379920576b3efeaf688b0efed8f75cf7" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>getKey</name></member>
-      <member refid="classjam_1_1HashMap_1ae26b65d248e29606c72a3055053b0380" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>hash_function</name></member>
-      <member refid="classjam_1_1HashMap_1aa1cfaabd2a2337f31d97add649fd59d9" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>hasher</name></member>
-      <member refid="classjam_1_1HashMap_1ac95cdc1a311104ceb18e4a6d3dea6ea9" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>HashMap</name></member>
-      <member refid="classjam_1_1HashMap_1a451311bf5b413a65787cecea219026c4" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>increaseSize</name></member>
-      <member refid="classjam_1_1HashMap_1a862acacfcde5b2855b24ff245db4d55b" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>initialShifts</name></member>
-      <member refid="classjam_1_1HashMap_1a652692e674a0b76b04df95b4a64394d8" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>insert</name></member>
-      <member refid="classjam_1_1HashMap_1a6f9dd548f38c600ca3ccb61ba035320f" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>isFull</name></member>
-      <member refid="classjam_1_1HashMap_1a1b3c2bc243b08c7de408735e8d9721f8" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>iterator</name></member>
-      <member refid="classjam_1_1HashMap_1a2e20ccaf332573a1d5e0f03502c4c963" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>key_eq</name></member>
-      <member refid="classjam_1_1HashMap_1ab12cc452b0ad1fc8708f53b782694e7c" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>key_equal</name></member>
-      <member refid="classjam_1_1HashMap_1ae1f54122f8f3c24d76701c3423c90d75" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>key_type</name></member>
-      <member refid="classjam_1_1HashMap_1a4361a16ee7be6799ee8d79fbda64e07c" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>load_factor</name></member>
-      <member refid="classjam_1_1HashMap_1aff23abd42b4abdfc5d41d9201251d79b" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>m_buckets</name></member>
-      <member refid="classjam_1_1HashMap_1a7ea0b8301b60b25ebfa0730646f6ce13" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>m_equal</name></member>
-      <member refid="classjam_1_1HashMap_1a5c2f9fd99334d92d284160eb23eeaecc" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>m_hash</name></member>
-      <member refid="classjam_1_1HashMap_1a1f1d106a196f64f9f17dd3b6b2c5d3d2" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>m_maxBucketCapacity</name></member>
-      <member refid="classjam_1_1HashMap_1ac1b69d8a380c6e7eb9f4073f7c1dcec9" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>m_maxLoadFactor</name></member>
-      <member refid="classjam_1_1HashMap_1a774513805c3a46f9d3540dccd713cc9f" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>m_shifts</name></member>
-      <member refid="classjam_1_1HashMap_1af9b2f9cf93fed51e3cb3b65af85ff26b" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>m_values</name></member>
-      <member refid="classjam_1_1HashMap_1ab15af1b09ad585a9081d6810e851cd24" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>max_load_factor</name></member>
-      <member refid="classjam_1_1HashMap_1a513dac9fe9bc3103a5d93a2f70acb7d7" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>max_num_buckets</name></member>
-      <member refid="classjam_1_1HashMap_1a148556b5b3bd0b9ef10b84d80438d0d5" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>max_size</name></member>
-      <member refid="classjam_1_1HashMap_1ad7e0edaf4a7182baa68a74fa1c32e70e" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>mixedHash</name></member>
-      <member refid="classjam_1_1HashMap_1ac497b2c29f9b8f15f10a1ed5c54f2fa2" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>next</name></member>
-      <member refid="classjam_1_1HashMap_1a7273803402fba67a2e9d586872bca3cc" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>nextWhileLess</name></member>
-      <member refid="classjam_1_1HashMap_1a099f3eab8a09d267da761708f0ad4828" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>num_buckets</name></member>
-      <member refid="classjam_1_1HashMap_1a51d279d214810116b392ea0a71a86387" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>num_entries</name></member>
-      <member refid="classjam_1_1HashMap_1a90e80dd0dc0b72b9ac0c7e7f535b8dd9" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>operator=</name></member>
-      <member refid="classjam_1_1HashMap_1ae0c0e791b9ddf910797dabf72cefcf49" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>operator[]</name></member>
-      <member refid="classjam_1_1HashMap_1aa92f7898d10597b92ef5b0850b150149" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>placeAndShiftUp</name></member>
-      <member refid="classjam_1_1HashMap_1a39d8e01a3751b5edbcc40b9367ca8d56" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>pointer</name></member>
-      <member refid="classjam_1_1HashMap_1af15c6bb32836621468c5dc6470719fef" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>reference</name></member>
-      <member refid="classjam_1_1HashMap_1ab60a789c998c572a0177a126c751bd73" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>rehash</name></member>
-      <member refid="classjam_1_1HashMap_1aa1192acaea21516f404f72802be490c7" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>replace</name></member>
-      <member refid="classjam_1_1HashMap_1a3db285c84727357b41932fa3178d735f" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>replace_key</name></member>
-      <member refid="classjam_1_1HashMap_1a600403aabe23b189dfb729677258c7ca" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>reserve</name></member>
-      <member refid="classjam_1_1HashMap_1a85e610745893eb5c944cc480ed1fa719" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>size</name></member>
-      <member refid="classjam_1_1HashMap_1a2a4a7e9ed2b231e3f1faee7c8e0c791a" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>size_type</name></member>
-      <member refid="classjam_1_1HashMap_1af91a7ae1af81abf1278e49959f9677a1" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>swap</name></member>
-      <member refid="classjam_1_1HashMap_1af3ef015438ac55ee2401cb66441ae4f5" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>try_emplace</name></member>
-      <member refid="classjam_1_1HashMap_1aee2026225690bd80cc1949a989f89b6e" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>underlying_container_type</name></member>
-      <member refid="classjam_1_1HashMap_1ab65e058dfc3e07658357a3c3a734b8a5" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>underlying_value_type</name></member>
-      <member refid="classjam_1_1HashMap_1a3b8303d96e8ce38641761b57f8ecda82" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>value_container_type</name></member>
-      <member refid="classjam_1_1HashMap_1a09187adb9cff9653f1042e1e47ce7d3b" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>value_idx_type</name></member>
-      <member refid="classjam_1_1HashMap_1a91c4fd5f2baff3f8d984d0c51e86d4bb" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>value_type</name></member>
-      <member refid="classjam_1_1HashMap_1a1e47629c4899575a72f3b8bc1927a3c5" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>values</name></member>
-      <member refid="classjam_1_1HashMap_1ab368f3eba5598d190f3087857b6303bb" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>~HashMap</name></member>
+      <member refid="classjam_1_1HashMap_1ab6bbc01225927523d1aded67e3247bf8" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>deallocateBuckets</name></member>
+      <member refid="classjam_1_1HashMap_1aac231fb36e5a5d666960387ffc8c8acd" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>defaultMaxLoadFactor</name></member>
+      <member refid="classjam_1_1HashMap_1a9bd85f3304373869d642b092a822ceb5" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>difference_type</name></member>
+      <member refid="classjam_1_1HashMap_1ae9dc73b1c8aadc790d4b6d44cf2e495e" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>DistAndFingerprint</name></member>
+      <member refid="classjam_1_1HashMap_1a15701269288d0ea0a2bf970bcf73d51a" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>distAndFingerprintFromHash</name></member>
+      <member refid="classjam_1_1HashMap_1a103fc2e7914acfc3a8059881c03432b9" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>distDec</name></member>
+      <member refid="classjam_1_1HashMap_1a022b9a74009600d96ea26810393cd87d" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>distInc</name></member>
+      <member refid="classjam_1_1HashMap_1a3bf6cfdba17eb32491a0d7a803a50b91" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>emplace</name></member>
+      <member refid="classjam_1_1HashMap_1aff65813d8158ef0e2dd960db4e58054b" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>emplaceInBucket</name></member>
+      <member refid="classjam_1_1HashMap_1a136d382fc56a980571504b19601fc150" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>empty</name></member>
+      <member refid="classjam_1_1HashMap_1ae3cb3c001d91422060b8e8fbd1208d26" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>end</name></member>
+      <member refid="classjam_1_1HashMap_1a21ee5aef12cad7786585b0dbe7690fc5" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>equal</name></member>
+      <member refid="classjam_1_1HashMap_1a67f8591d82654c7bc233981b36915d76" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>erase</name></member>
+      <member refid="classjam_1_1HashMap_1abb2345573e79842c86479f7e9f20b069" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>eraseAndShiftDown</name></member>
+      <member refid="classjam_1_1HashMap_1ae9346037ea1a45a1831ba03d86481286" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>eraseBucket</name></member>
+      <member refid="classjam_1_1HashMap_1af23c69cba9d0769612ed742375ca788e" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>find</name></member>
+      <member refid="classjam_1_1HashMap_1ad222b1bddfb8a391952e96fc847e4f77" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>get</name></member>
+      <member refid="structmap_1_1_css_elements_1a611aeb7d410c933cf1460f28012f8d58" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>getInstance</name></member>
+      <member refid="classjam_1_1HashMap_1af3c5c5a065364f5820a5cc84c85e361a" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>getKey</name></member>
+      <member refid="classjam_1_1HashMap_1a36eb1f6550136698b4b3897d60f76796" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>hash</name></member>
+      <member refid="classjam_1_1HashMap_1a665f6365cdab9c9834b067cb02b2fd4c" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>hasher</name></member>
+      <member refid="classjam_1_1HashMap_1a0aa8c579e3e812fb162989158d55f35c" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>HashMap</name></member>
+      <member refid="classjam_1_1HashMap_1a68949c9971d47431cbc072b7f0c9361d" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>increaseSize</name></member>
+      <member refid="classjam_1_1HashMap_1a257b44c2efa4ddfce5bc7764dcde7c6f" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>initialShifts</name></member>
+      <member refid="classjam_1_1HashMap_1afad29892ca1366afdf8b50becee73dce" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>insert</name></member>
+      <member refid="classjam_1_1HashMap_1a844dd4f80db81b7c771714e3d8cb78f6" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>isFull</name></member>
+      <member refid="classjam_1_1HashMap_1a5f651f24dc2ff4aa17c2d7c9b642b4fb" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>iterator</name></member>
+      <member refid="classjam_1_1HashMap_1a47643ffac803b20cd0be2b8102283514" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>key_equal</name></member>
+      <member refid="classjam_1_1HashMap_1a2485a7efd0dfd3ce9c679e3855758164" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>key_type</name></member>
+      <member refid="classjam_1_1HashMap_1ae75806ae9f3876a7ed49d401a6a5b5ef" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>maxBucketCapacity</name></member>
+      <member refid="classjam_1_1HashMap_1a04ed6f6de8982a5718108c14f5c93dc3" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>maxBucketCount</name></member>
+      <member refid="classjam_1_1HashMap_1a38b98042aa08b8f7120de3308143ca59" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>mixedHash</name></member>
+      <member refid="classjam_1_1HashMap_1a774116f9a4eab876403bc721d3a71690" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>nextBucket</name></member>
+      <member refid="classjam_1_1HashMap_1aed424441fe37eddbcc6dbe7ed7b813fc" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>nextWhileLess</name></member>
+      <member refid="classjam_1_1HashMap_1a2abf05b3178b0d6ff5435d41a00ace46" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>numEntries</name></member>
+      <member refid="classjam_1_1HashMap_1aafc1bed4f483d71c2c87b46a7cbf5c87" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>operator=</name></member>
+      <member refid="classjam_1_1HashMap_1a48c3717327df3b726e73de0b8e3ddb67" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>operator[]</name></member>
+      <member refid="classjam_1_1HashMap_1a3bd5d1f04456ff3f651bf41e223b93f6" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>placeAndShiftUp</name></member>
+      <member refid="classjam_1_1HashMap_1a28016465a9fe08e1f0704cdef3e270f5" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>pointer</name></member>
+      <member refid="classjam_1_1HashMap_1af04dc6d361a29f4faae55a035f8c55de" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>reference</name></member>
+      <member refid="classjam_1_1HashMap_1a71e5bf7798d5cfe14d6fa81dfc034a17" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>removeValue</name></member>
+      <member refid="classjam_1_1HashMap_1a15ef686b39966a444f946c07702d3d81" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>reserve</name></member>
+      <member refid="classjam_1_1HashMap_1a0eb7b04384c9589445c20a03c2974c4c" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>reserveValues</name></member>
+      <member refid="classjam_1_1HashMap_1a6db9b171a03a9d7ad60f8b64f728e57f" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>set</name></member>
+      <member refid="classjam_1_1HashMap_1a09e5dc32d3cf10ad69416ed388aa78a1" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>shifts</name></member>
+      <member refid="classjam_1_1HashMap_1a8e8904cc7388a6807e25697020ca7dc5" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>size</name></member>
+      <member refid="classjam_1_1HashMap_1a610236aaef9c4ec752035616eee08c8b" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>size_type</name></member>
+      <member refid="classjam_1_1HashMap_1ab6817b6901b6b0b3fe239c9834bf51ad" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>swap</name></member>
+      <member refid="classjam_1_1HashMap_1a06a10b00d36b054d25a908695c1ebc95" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>try_emplace</name></member>
+      <member refid="classjam_1_1HashMap_1a55abaa3d68268e567d9a4a2f23f2674d" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>UnderlyingValue</name></member>
+      <member refid="classjam_1_1HashMap_1a29d61f5bdcc140a48018aa25c1cae3ec" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>value_container_type</name></member>
+      <member refid="classjam_1_1HashMap_1a00d18804919a50022652c818b2a9302f" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>value_type</name></member>
+      <member refid="classjam_1_1HashMap_1a831618fcb1de4e0d9c4fdd33c87e6a6d" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>valueAt</name></member>
+      <member refid="classjam_1_1HashMap_1a3490b3278c9dc652444fef2d595f91f5" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>valueCount</name></member>
+      <member refid="classjam_1_1HashMap_1af94e4172b193c186535cdece9aecfebc" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>ValueIndex</name></member>
+      <member refid="classjam_1_1HashMap_1a08649e494dfa507950abda20d8d161a5" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>values</name></member>
+      <member refid="classjam_1_1HashMap_1a2eda0fd34754e0fc267ac12e3f973447" prot="private" virt="non-virtual"><scope>map::CssElements</scope><name>valuesStorage</name></member>
+      <member refid="classjam_1_1HashMap_1a9133d702a3bac3df9838bb507cd68447" prot="public" virt="non-virtual"><scope>map::CssElements</scope><name>~HashMap</name></member>
     </listofallmembers>
   </compounddef>
 </doxygen>

@@ -2,9 +2,9 @@
 <doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
   <compounddef id="class_server" kind="class" language="C++" prot="public">
     <compoundname>Server</compoundname>
-    <basecompoundref prot="public" virt="non-virtual">juce::InterprocessConnectionServer</basecompoundref>
-    <basecompoundref prot="private" virt="non-virtual">juce::Timer</basecompoundref>
-    <basecompoundref prot="private" virt="non-virtual">jam::File::Watcher::Listener</basecompoundref>
+    <basecompoundref refid="classjam_1_1InterprocessConnectionServer" prot="public" virt="non-virtual">jam::InterprocessConnectionServer</basecompoundref>
+    <basecompoundref refid="classjam_1_1Timer" prot="private" virt="non-virtual">jam::Timer</basecompoundref>
+    <basecompoundref refid="classjam_1_1FileWatcher_1_1Listener" prot="private" virt="non-virtual">jam::FileWatcher::Listener</basecompoundref>
     <includes refid="_server_8h" local="no">Server.h</includes>
     <innerclass refid="class_server_1_1_workspace" prot="private">Server::Workspace</innerclass>
     <sectiondef kind="public-static-attrib">
@@ -16,29 +16,15 @@
         <qualifiedname>Server::noPort</qualifiedname>
         <initializer>{ -1 }</initializer>
         <briefdescription>
-<para>Sentinel written to the port file when the manifest yields zero files. </para>
+<para>Port value for a project that the daemon does not serve, because it has no source files. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Server.h" line="49" column="26" bodyfile="Source/Server.h" bodystart="49" bodyend="49"/>
-      </memberdef>
-      <memberdef kind="variable" id="class_server_1a11c934b229822184f97ed031ea91930a" prot="public" static="yes" constexpr="yes" mutable="no">
-        <type>std::string_view</type>
-        <definition>std::string_view Server::noPortMethod</definition>
-        <argsstring></argsstring>
-        <name>noPortMethod</name>
-        <qualifiedname>Server::noPortMethod</qualifiedname>
-        <initializer>{ &quot;ling/noPort&quot; }</initializer>
-        <briefdescription>
-<para>JSON-RPC notification method sent when a workspace discovers zero build files. </para>
-        </briefdescription>
-        <detaileddescription>
-        </detaileddescription>
-        <inbodydescription>
-        </inbodydescription>
-        <location file="Source/Server.h" line="51" column="39" bodyfile="Source/Server.h" bodystart="51" bodyend="51"/>
+        <location file="Server.h" line="67" column="26" bodyfile="Server.h" bodystart="67" bodyend="67"/>
+        <referencedby refid="class_client_1a02c9b37369068c3ea4ff21e30c07d9d5" compoundref="_client_8cpp" startline="163" endline="166">Client::hasNoPort</referencedby>
+        <referencedby refid="class_client_1ad054cdf5ac65b2e2c7e54e463940266f" compoundref="_client_8cpp" startline="146" endline="161">Client::setMessage</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-static-attrib">
@@ -50,76 +36,81 @@
         <qualifiedname>Server::anyPort</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
-<para>Port value passed to beginWaitingForSocket() so the OS assigns a free loopback port. </para>
+<para>Lets the system select a free port. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Server.h" line="200" column="26" bodyfile="Source/Server.h" bodystart="200" bodyend="200"/>
+        <location file="Server.h" line="171" column="26" bodyfile="Server.h" bodystart="171" bodyend="171"/>
+        <referencedby refid="class_server_1a7eac07d2582fa01c2671362efa955b31" compoundref="_server_8cpp" startline="120" endline="132">start</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-attrib">
-      <memberdef kind="variable" id="class_server_1aa04d2fbafd0aa0dbc24c9cca0feb58f9" prot="private" static="no" mutable="no">
-        <type>std::shared_ptr&lt; juce::ThreadPool &gt;</type>
-        <definition>std::shared_ptr&lt;juce::ThreadPool&gt; Server::pool</definition>
+      <memberdef kind="variable" id="class_server_1a742baa5697f2c748e2d3ee39f2c333e3" prot="private" static="no" mutable="no">
+        <type><ref refid="classjam_1_1ThreadPool" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::ThreadPool</ref></type>
+        <definition>jam::ThreadPool Server::pool</definition>
         <argsstring></argsstring>
         <name>pool</name>
         <qualifiedname>Server::pool</qualifiedname>
-        <initializer>{ std::make_shared&lt;juce::ThreadPool&gt; (<ref refid="class_processor_1a4e3a68aef6bbc142b764fab29983b96a" kindref="member">Processor::getPoolOptions</ref> (<ref refid="class_l_i_n_g_model_1a373e082ce14e4d57cec117b1277e40bf" kindref="member">LINGModel::getDefaultThreads</ref>())) }</initializer>
+        <initializer>{ <ref refid="class_processor_1aefbb1838b23a1d7107ca92d76c392c37" kindref="member">Processor::getPoolOptions</ref> (<ref refid="class_l_i_n_g_model_1a4093bd2465a3c37aeb3e0dc419c31a5b" kindref="member">LINGModel::getDefaultThreads</ref>()) }</initializer>
         <briefdescription>
-<para>Shared thread pool passed to every Workspace processor. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Server.h" line="203" column="21" bodyfile="Source/Server.h" bodystart="203" bodyend="203"/>
+        <location file="Server.h" line="173" column="21" bodyfile="Server.h" bodystart="173" bodyend="173"/>
       </memberdef>
-      <memberdef kind="variable" id="class_server_1a9358ae9611025b66a48de17018769268" prot="private" static="no" mutable="no">
-        <type>jam::HashMap&lt; juce::String, std::unique_ptr&lt; Workspace &gt; &gt;</type>
-        <definition>jam::HashMap&lt;juce::String, std::unique_ptr&lt;Workspace&gt; &gt; Server::workspaces</definition>
+      <memberdef kind="variable" id="class_server_1afafabc57afca6408615037ef82fc570f" prot="private" static="no" mutable="no">
+        <type><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; <ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref>, std::unique_ptr&lt; <ref refid="class_server_1_1_workspace" kindref="compound">Workspace</ref> &gt; &gt;</type>
+        <definition>jam::HashMap&lt;jam::String, std::unique_ptr&lt;Workspace&gt; &gt; Server::workspaces</definition>
         <argsstring></argsstring>
         <name>workspaces</name>
         <qualifiedname>Server::workspaces</qualifiedname>
         <briefdescription>
-<para>Active workspaces keyed by project name. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Server.h" line="205" column="18" bodyfile="Source/Server.h" bodystart="205" bodyend="-1"/>
+        <location file="Server.h" line="174" column="18" bodyfile="Server.h" bodystart="174" bodyend="-1"/>
+        <referencedby refid="class_server_1a06f5dbdba5c49497d866ee3f8f2162da" compoundref="_server_8cpp" startline="157" endline="169">attachConnection</referencedby>
+        <referencedby refid="class_server_1a812c726d2b36330fb71146fd61a99698" compoundref="_server_8cpp" startline="171" endline="181">detachConnection</referencedby>
+        <referencedby refid="class_server_1a4b4a8f8a05021ff3182f6feba666b7e6" compoundref="_server_8cpp" startline="183" endline="194">removeWorkspace</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_server_1a3a2a4962b7e0ad2886a6ff7bb27b6479" prot="private" static="no" mutable="no">
-        <type>jam::Owner&lt; <ref refid="class_connection" kindref="compound">Connection</ref> &gt;</type>
+        <type><ref refid="classjam_1_1Owner" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Owner</ref>&lt; <ref refid="class_connection" kindref="compound">Connection</ref> &gt;</type>
         <definition>jam::Owner&lt;Connection&gt; Server::connections</definition>
         <argsstring></argsstring>
         <name>connections</name>
         <qualifiedname>Server::connections</qualifiedname>
         <briefdescription>
-<para>Owns all active client <ref refid="class_connection" kindref="compound">Connection</ref> objects. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Server.h" line="207" column="16" bodyfile="Source/Server.h" bodystart="207" bodyend="-1"/>
+        <location file="Server.h" line="175" column="16" bodyfile="Server.h" bodystart="175" bodyend="-1"/>
+        <referencedby refid="class_server_1a15706a3aba82385443e1ceef14b2ee8b" compoundref="_server_8cpp" startline="196" endline="201">broadcast</referencedby>
+        <referencedby refid="class_server_1a6c3ebbf9162236426d52e91673ea89b9" compoundref="_server_8cpp" startline="139" endline="155">createConnectionObject</referencedby>
+        <referencedby refid="class_server_1a4b4a8f8a05021ff3182f6feba666b7e6" compoundref="_server_8cpp" startline="183" endline="194">removeWorkspace</referencedby>
       </memberdef>
-      <memberdef kind="variable" id="class_server_1ada6a7e2fbb9f1bd3ac8b7e6da017382c" prot="private" static="no" mutable="no">
-        <type>jam::File::Watcher</type>
-        <definition>jam::File::Watcher Server::watcher</definition>
+      <memberdef kind="variable" id="class_server_1afe2e6d28e8c55bdb73c084ce2860ce95" prot="private" static="no" mutable="no">
+        <type><ref refid="classjam_1_1FileWatcher" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::FileWatcher</ref></type>
+        <definition>jam::FileWatcher Server::watcher</definition>
         <argsstring></argsstring>
         <name>watcher</name>
         <qualifiedname>Server::watcher</qualifiedname>
         <briefdescription>
-<para>Watches the executable folder so the daemon exits when its binary updates. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Server.h" line="209" column="24" bodyfile="Source/Server.h" bodystart="209" bodyend="-1"/>
+        <location file="Server.h" line="176" column="22" bodyfile="Server.h" bodystart="176" bodyend="-1"/>
+        <referencedby refid="class_server_1ad5ec9462b520e59f7ea831e157ee5e59" compoundref="_server_8cpp" startline="107" endline="112">Server</referencedby>
+        <referencedby refid="class_server_1af575d2e7efe3b7130dcbffc2c163f5e6" compoundref="_server_8cpp" startline="114" endline="118">~Server</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
@@ -130,13 +121,21 @@
         <name>Server</name>
         <qualifiedname>Server::Server</qualifiedname>
         <briefdescription>
-<para>Watches the executable folder for binary changes and registers this server as its listener. </para>
+<para>Creates the worker pool, and watches the executable. </para>
         </briefdescription>
         <detaileddescription>
+<para>It does not listen before <computeroutput><ref refid="class_server_1a7eac07d2582fa01c2671362efa955b31" kindref="member">start()</ref></computeroutput>. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Server.h" line="25" column="5"/>
+        <location file="Server.h" line="48" column="5" bodyfile="Server.cpp" bodystart="107" bodyend="112"/>
+        <references refid="classjam_1_1FileWatcher_1a60a643e13426d36f114e4f1337ba4a77">jam::FileWatcher::addFolder</references>
+        <references refid="classjam_1_1FileWatcher_1a8767ef013237fbfa0e42baeaf7b8a92b">jam::FileWatcher::addListener</references>
+        <references refid="classjam_1_1FileWatcher_1a8076219b883f5720c9a4c57b3065a019">jam::FileWatcher::coalesceEvents</references>
+        <references refid="class_l_i_n_g_model_1a1c57527a53635e5f4efbcb6d27aa843e" compoundref="_l_i_n_g_model_8h" startline="78" endline="78">LINGModel::coalesceMs</references>
+        <references refid="structjam_1_1File_1a2013349bc8a15ce97f03a75a7094c9f5">jam::File::getSpecialLocation</references>
+        <references refid="class_server_1afe2e6d28e8c55bdb73c084ce2860ce95" compoundref="_server_8h" startline="176">watcher</references>
+        <referencedby refid="class_server_1_1_workspace_1a8d8d5936287aec08d202779eb83e101e" compoundref="_server_8cpp" startline="3" endline="42">Server::Workspace::Workspace</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_server_1af575d2e7efe3b7130dcbffc2c163f5e6" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type></type>
@@ -145,13 +144,16 @@
         <name>~Server</name>
         <qualifiedname>Server::~Server</qualifiedname>
         <briefdescription>
-<para>Removes the watcher listener and stops the socket. </para>
+<para>Stops the watcher and the socket. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Server.h" line="28" column="5"/>
+        <location file="Server.h" line="50" column="5" bodyfile="Server.cpp" bodystart="114" bodyend="118"/>
+        <references refid="classjam_1_1FileWatcher_1aa72202e6240d02e433c41721607212ba">jam::FileWatcher::removeListener</references>
+        <references refid="classjam_1_1InterprocessConnectionServer_1a8caa022633b0af0ad6e36363217cdbd3">jam::InterprocessConnectionServer::stop</references>
+        <references refid="class_server_1afe2e6d28e8c55bdb73c084ce2860ce95" compoundref="_server_8h" startline="176">watcher</references>
       </memberdef>
       <memberdef kind="function" id="class_server_1a7eac07d2582fa01c2671362efa955b31" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -160,116 +162,132 @@
         <name>start</name>
         <qualifiedname>Server::start</qualifiedname>
         <briefdescription>
-<para>Starts listening on a loopback port, writes the port file, and starts the idle timer. </para>
+<para>Opens the socket, then writes its port to the port file. </para>
         </briefdescription>
         <detaileddescription>
-<para>Asserts that the socket listens on <computeroutput>anyPort</computeroutput>, writes the bound port to <ref refid="class_server_1ad5a08b3091f224c3bac283f85833c65d" kindref="member">getPortFile()</ref>, and starts the timer with <computeroutput><ref refid="class_l_i_n_g_model_1a98c415ab589e5c16c6e98d1a8f0859a5" kindref="member">LINGModel::defaultTimeoutMs</ref></computeroutput>. </para>
+<para>The system selects a free port, because a fixed one could be in use. The file comes last: a client connects when it sees the file, so the socket must already listen. The timer then starts, so a daemon with no client ends. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Server.h" line="36" column="10"/>
+        <location file="Server.h" line="58" column="10" bodyfile="Server.cpp" bodystart="120" bodyend="132"/>
+        <references refid="class_server_1a30ea9ecd4c1f78867e08840da331d0df" compoundref="_server_8h" startline="171" endline="171">anyPort</references>
+        <references refid="classjam_1_1InterprocessConnectionServer_1ace937f6f1703e1747cff341f07c9c155">jam::InterprocessConnectionServer::beginWaitingForSocket</references>
+        <references refid="class_l_i_n_g_model_1a98c415ab589e5c16c6e98d1a8f0859a5" compoundref="_l_i_n_g_model_8h" startline="65" endline="65">LINGModel::defaultTimeoutMs</references>
+        <references refid="classjam_1_1InterprocessConnectionServer_1acc60c68147860c1923b179577cab1894">jam::InterprocessConnectionServer::getBoundPort</references>
+        <references refid="class_server_1a555f2673487f566f84f47c240ab7ac6d" compoundref="_server_8cpp" startline="134" endline="137">getPortFile</references>
+        <references refid="classjam_1_1IPAddress_1ae0831111f018e371fd16fb9fb0787e92">jam::IPAddress::local</references>
+        <references refid="classjam_1_1Timer_1a93d75ca4a6014df331d34d7b752778e5">jam::Timer::startTimer</references>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-static-func">
-      <memberdef kind="function" id="class_server_1ad5a08b3091f224c3bac283f85833c65d" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::File</type>
-        <definition>static juce::File Server::getPortFile</definition>
+      <memberdef kind="function" id="class_server_1a555f2673487f566f84f47c240ab7ac6d" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
+        <definition>jam::File Server::getPortFile</definition>
         <argsstring>()</argsstring>
         <name>getPortFile</name>
         <qualifiedname>Server::getPortFile</qualifiedname>
         <briefdescription>
-<para>Returns the daemon port file path for the current executable. </para>
+<para>Returns the file that tells a client where the daemon of this build listens. </para>
         </briefdescription>
         <detaileddescription>
-<para>Places the file inside the base cache directory using <computeroutput><ref refid="class_l_i_n_g_model_1a31b1617ce28670a0cbbb8fb0b7cfd09b" kindref="member">LINGModel::getDaemonName()</ref></computeroutput> and the port file extension.</para>
-<para><simplesect kind="return"><para>Daemon port file path. </para>
+<para><simplesect kind="return"><para>File in the cache folder. It exists only while a daemon runs, or after one stopped by an error. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Server.h" line="46" column="23"/>
+        <location file="Server.h" line="64" column="22" bodyfile="Server.cpp" bodystart="134" bodyend="137"/>
+        <references refid="class_l_i_n_g_model_1ad0f5e7290f2a345c0c0772995732b65c" compoundref="_l_i_n_g_model_8cpp" startline="121" endline="128">LINGModel::getCacheDirectory</references>
+        <references refid="structjam_1_1File_1abdc75fcdb97bbfff663ab2e7a4ad7461">jam::File::getChildFile</references>
+        <references refid="class_l_i_n_g_model_1aa1a022f93ba9d6509d1b4ff1358d8e02" compoundref="_l_i_n_g_model_8cpp" startline="113" endline="119">LINGModel::getDaemonName</references>
+        <references refid="namespacefiles_1a6750399c7cc488114be9db1a4a7d5966" compoundref="_generated_8cpp" startline="169" endline="169">files::lingPort</references>
+        <references refid="classjam_1_1String_1a83a50a21f6c2c5b63eb35040e6d5d956">jam::String::toFileName</references>
+        <referencedby refid="class_client_1a0278711a667a0a1e1f1aa3f043f3e052" compoundref="_client_8cpp" startline="20" endline="35">Client::Client</referencedby>
+        <referencedby refid="class_client_1a03fbf335433a66624210457ba50f83fb" compoundref="_client_8cpp" startline="61" endline="72">Client::connectToDaemon</referencedby>
+        <referencedby refid="class_client_1a2e5400c22bd73e25d832e8342e34d9f0" compoundref="_client_8cpp" startline="74" endline="82">Client::fileChanged</referencedby>
+        <referencedby refid="class_server_1a7eac07d2582fa01c2671362efa955b31" compoundref="_server_8cpp" startline="120" endline="132">start</referencedby>
+        <referencedby refid="class_server_1a408f595457a668bacb8c44ac186bfaf0" compoundref="_server_8cpp" startline="203" endline="215">timerCallback</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-func">
-      <memberdef kind="function" id="class_server_1a8804924ac4a75abb23c93872f0f896b7" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::InterprocessConnection *</type>
-        <definition>juce::InterprocessConnection * Server::createConnectionObject</definition>
+      <memberdef kind="function" id="class_server_1a6c3ebbf9162236426d52e91673ea89b9" prot="private" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type><ref refid="classjam_1_1InterprocessConnection" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::InterprocessConnection</ref> *</type>
+        <definition>jam::InterprocessConnection * Server::createConnectionObject</definition>
         <argsstring>() override</argsstring>
         <name>createConnectionObject</name>
         <qualifiedname>Server::createConnectionObject</qualifiedname>
+        <reimplements refid="classjam_1_1InterprocessConnectionServer_1ab7b1239b809be74b4efacbc52f9b87ae">createConnectionObject</reimplements>
         <briefdescription>
-<para>Creates a <ref refid="class_connection" kindref="compound">Connection</ref> with workspace callbacks and schedules ownership transfer to <computeroutput>connections</computeroutput>. </para>
+<para>Creates the object for a new client. </para>
         </briefdescription>
         <detaileddescription>
-<para><simplesect kind="return"><para>Raw pointer to the newly created <ref refid="class_connection" kindref="compound">Connection</ref>. </para>
+<para>The socket thread calls it and uses the returned pointer. The list of connections belongs to the message thread, so the object enters the list there.</para>
+<para><simplesect kind="return"><para>The connection, which the list owns. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Server.h" line="144" column="34"/>
+        <location file="Server.h" line="151" column="33" bodyfile="Server.cpp" bodystart="139" bodyend="155"/>
+        <references refid="classjam_1_1Owner_1a400b21f3cdddb8f4537f9505a4aac8b4">jam::Owner&lt; typename ObjectClass &gt;::add</references>
+        <references refid="class_server_1a06f5dbdba5c49497d866ee3f8f2162da" compoundref="_server_8cpp" startline="157" endline="169">attachConnection</references>
+        <references refid="classjam_1_1MessageManager_1ad43b9cbfa6b8d879763b235fd5139e9f">jam::MessageManager::callAsync</references>
+        <references refid="class_server_1a3a2a4962b7e0ad2886a6ff7bb27b6479" compoundref="_server_8h" startline="175">connections</references>
+        <references refid="class_server_1a812c726d2b36330fb71146fd61a99698" compoundref="_server_8cpp" startline="171" endline="181">detachConnection</references>
       </memberdef>
-      <memberdef kind="function" id="class_server_1a408f595457a668bacb8c44ac186bfaf0" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_server_1a408f595457a668bacb8c44ac186bfaf0" prot="private" static="no" const="no" explicit="no" inline="no" virt="virtual">
         <type>void</type>
         <definition>void Server::timerCallback</definition>
         <argsstring>() override</argsstring>
         <name>timerCallback</name>
         <qualifiedname>Server::timerCallback</qualifiedname>
+        <reimplements refid="classjam_1_1Timer_1a2fe64f5cddba80910e295559b360a89d">timerCallback</reimplements>
         <briefdescription>
-<para>Stops the socket, deletes the port file, stops the timer, and quits the daemon. </para>
+<para>Ends the daemon: closes the socket, deletes the port file, and quits. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Server.h" line="146" column="10"/>
+        <location file="Server.h" line="153" column="10" bodyfile="Server.cpp" bodystart="203" bodyend="215"/>
+        <references refid="class_server_1a555f2673487f566f84f47c240ab7ac6d" compoundref="_server_8cpp" startline="134" endline="137">getPortFile</references>
+        <references refid="classjam_1_1ApplicationBase_1ab5159fb9a9266b49a81140feb4f21678">jam::ApplicationBase::quit</references>
+        <references refid="classjam_1_1InterprocessConnectionServer_1a8caa022633b0af0ad6e36363217cdbd3">jam::InterprocessConnectionServer::stop</references>
+        <references refid="classjam_1_1Timer_1a1ca7796ba4332bfaace4c5d9172ca324">jam::Timer::stopTimer</references>
+        <referencedby refid="class_server_1a235b6f534cbfdba68021a4b29f301a30" compoundref="_server_8cpp" startline="217" endline="221">fileChanged</referencedby>
+        <referencedby refid="class_server_1a4b4a8f8a05021ff3182f6feba666b7e6" compoundref="_server_8cpp" startline="183" endline="194">removeWorkspace</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_server_1a81198eb3988a03f8c574be1706ab23c4" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_server_1a235b6f534cbfdba68021a4b29f301a30" prot="private" static="no" const="no" explicit="no" inline="no" virt="virtual">
         <type>void</type>
         <definition>void Server::fileChanged</definition>
-        <argsstring>(const juce::File &amp;file, jam::File::Watcher::Event event) override</argsstring>
+        <argsstring>(const jam::File &amp;file, jam::FileWatcher::Event event) override</argsstring>
         <name>fileChanged</name>
         <qualifiedname>Server::fileChanged</qualifiedname>
+        <reimplements refid="classjam_1_1FileWatcher_1_1Listener_1a643e3a2aa91075c943e3292301161306">fileChanged</reimplements>
         <param>
-          <type>const juce::File &amp;</type>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
           <declname>file</declname>
         </param>
         <param>
-          <type>jam::File::Watcher::Event</type>
+          <type><ref refid="classjam_1_1FileWatcher_1a7bedce66e7baef3eac9285fb38477db0" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::FileWatcher::Event</ref></type>
           <declname>event</declname>
         </param>
         <briefdescription>
-<para>Triggers daemon shutdown when the running executable changes on disk. </para>
+<para>Ends the daemon when its executable changes. </para>
         </briefdescription>
         <detaileddescription>
-<para><parameterlist kind="param"><parameteritem>
-<parameternamelist>
-<parametername>file</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>Changed file in the executable folder. </para>
-</parameterdescription>
-</parameteritem>
-<parameteritem>
-<parameternamelist>
-<parametername>event</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>File watcher event kind (unused). </para>
-</parameterdescription>
-</parameteritem>
-</parameterlist>
-</para>
+<para>The folder holds other programs, so the complete path must match. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Server.h" line="153" column="10"/>
+        <location file="Server.h" line="155" column="10" bodyfile="Server.cpp" bodystart="217" bodyend="221"/>
+        <references refid="structjam_1_1File_1a2013349bc8a15ce97f03a75a7094c9f5">jam::File::getSpecialLocation</references>
+        <references refid="class_server_1a408f595457a668bacb8c44ac186bfaf0" compoundref="_server_8cpp" startline="203" endline="215">timerCallback</references>
       </memberdef>
-      <memberdef kind="function" id="class_server_1a0c352b60fb21ab56b8b7db9eafe2d2d1" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_server_1a06f5dbdba5c49497d866ee3f8f2162da" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
         <definition>void Server::attachConnection</definition>
-        <argsstring>(Connection &amp;connection, juce::ValueTree &amp;connectionState, const juce::File &amp;manifestFile, const juce::String &amp;toolchainArgument)</argsstring>
+        <argsstring>(Connection &amp;connection, jam::Properties &amp;connectionState, const jam::File &amp;manifestFile, std::string_view toolchainArgument)</argsstring>
         <name>attachConnection</name>
         <qualifiedname>Server::attachConnection</qualifiedname>
         <param>
@@ -277,164 +295,107 @@
           <declname>connection</declname>
         </param>
         <param>
-          <type>juce::ValueTree &amp;</type>
+          <type><ref refid="classjam_1_1Properties" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;</type>
           <declname>connectionState</declname>
         </param>
         <param>
-          <type>const juce::File &amp;</type>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
           <declname>manifestFile</declname>
         </param>
         <param>
-          <type>const juce::String &amp;</type>
+          <type>std::string_view</type>
           <declname>toolchainArgument</declname>
         </param>
         <briefdescription>
-<para>Stops the idle timer, finds or creates the workspace for <computeroutput>manifestFile</computeroutput>, and attaches <computeroutput>connection</computeroutput>. </para>
+<para>Adds a client to its workspace, which the first client of a project creates. </para>
         </briefdescription>
         <detaileddescription>
-<para><parameterlist kind="param"><parameteritem>
-<parameternamelist>
-<parametername>connection</parametername>
-</parameternamelist>
-<parameterdescription>
-<para><ref refid="class_client" kindref="compound">Client</ref> connection to attach. </para>
-</parameterdescription>
-</parameteritem>
-<parameteritem>
-<parameternamelist>
-<parametername>connectionState</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>ValueTree representing the connection. </para>
-</parameterdescription>
-</parameteritem>
-<parameteritem>
-<parameternamelist>
-<parametername>manifestFile</parametername>
-</parameternamelist>
-<parameterdescription>
-<para><ref refid="class_manifest" kindref="compound">Manifest</ref> file identifying the workspace. </para>
-</parameterdescription>
-</parameteritem>
-<parameteritem>
-<parameternamelist>
-<parametername>toolchainArgument</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>Toolchain flag, or empty when none is given. </para>
-</parameterdescription>
-</parameteritem>
-</parameterlist>
-</para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Server.h" line="162" column="10"/>
+        <location file="Server.h" line="157" column="10" bodyfile="Server.cpp" bodystart="157" bodyend="169"/>
+        <references refid="class_l_i_n_g_model_1a4de8bb802ca34682e04d68d418226185" compoundref="_l_i_n_g_model_8cpp" startline="89" endline="98">LINGModel::getProjectName</references>
+        <references refid="classjam_1_1Timer_1a1ca7796ba4332bfaace4c5d9172ca324">jam::Timer::stopTimer</references>
+        <references refid="class_server_1afafabc57afca6408615037ef82fc570f" compoundref="_server_8h" startline="174">workspaces</references>
+        <referencedby refid="class_server_1a6c3ebbf9162236426d52e91673ea89b9" compoundref="_server_8cpp" startline="139" endline="155">createConnectionObject</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_server_1a2da981058848784dcd272b67b2a023af" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_server_1a812c726d2b36330fb71146fd61a99698" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
         <definition>void Server::detachConnection</definition>
-        <argsstring>(juce::ValueTree &amp;connectionState)</argsstring>
+        <argsstring>(jam::Properties &amp;connectionState)</argsstring>
         <name>detachConnection</name>
         <qualifiedname>Server::detachConnection</qualifiedname>
         <param>
-          <type>juce::ValueTree &amp;</type>
+          <type><ref refid="classjam_1_1Properties" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;</type>
           <declname>connectionState</declname>
         </param>
         <briefdescription>
-<para>Removes <computeroutput>connectionState</computeroutput> from whichever workspace owns it. </para>
+<para>Removes a client from its workspace. </para>
         </briefdescription>
         <detaileddescription>
-<para><parameterlist kind="param"><parameteritem>
-<parameternamelist>
-<parametername>connectionState</parametername>
-</parameternamelist>
-<parameterdescription>
-<para><ref refid="class_connection" kindref="compound">Connection</ref> ValueTree to detach. </para>
-</parameterdescription>
-</parameteritem>
-</parameterlist>
-</para>
+<para>A client that sent no manifest has none. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Server.h" line="168" column="10"/>
+        <location file="Server.h" line="159" column="10" bodyfile="Server.cpp" bodystart="171" bodyend="181"/>
+        <references refid="class_server_1afafabc57afca6408615037ef82fc570f" compoundref="_server_8h" startline="174">workspaces</references>
+        <referencedby refid="class_server_1a6c3ebbf9162236426d52e91673ea89b9" compoundref="_server_8cpp" startline="139" endline="155">createConnectionObject</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_server_1a75094f925674b42fa95d928383602865" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_server_1a4b4a8f8a05021ff3182f6feba666b7e6" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
         <definition>void Server::removeWorkspace</definition>
-        <argsstring>(const juce::String &amp;key)</argsstring>
+        <argsstring>(const jam::String &amp;key)</argsstring>
         <name>removeWorkspace</name>
         <qualifiedname>Server::removeWorkspace</qualifiedname>
         <param>
-          <type>const juce::String &amp;</type>
+          <type>const <ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref> &amp;</type>
           <declname>key</declname>
         </param>
         <briefdescription>
-<para>Erases the workspace for <computeroutput>key</computeroutput> and quits or restarts the idle timer when empty. </para>
+<para>Deletes a workspace, and ends the daemon after the last one when no client is connected. </para>
         </briefdescription>
         <detaileddescription>
-<para><parameterlist kind="param"><parameteritem>
-<parameternamelist>
-<parametername>key</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>Project key of the workspace to remove. </para>
-</parameterdescription>
-</parameteritem>
-</parameterlist>
-</para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Server.h" line="174" column="10"/>
+        <location file="Server.h" line="161" column="10" bodyfile="Server.cpp" bodystart="183" bodyend="194"/>
+        <references refid="class_server_1a3a2a4962b7e0ad2886a6ff7bb27b6479" compoundref="_server_8h" startline="175">connections</references>
+        <references refid="class_l_i_n_g_model_1a98c415ab589e5c16c6e98d1a8f0859a5" compoundref="_l_i_n_g_model_8h" startline="65" endline="65">LINGModel::defaultTimeoutMs</references>
+        <references refid="classjam_1_1Owner_1a755eba859fef233ed77a92c055bcb39b">jam::Owner&lt; typename ObjectClass &gt;::isEmpty</references>
+        <references refid="classjam_1_1Timer_1a93d75ca4a6014df331d34d7b752778e5">jam::Timer::startTimer</references>
+        <references refid="class_server_1a408f595457a668bacb8c44ac186bfaf0" compoundref="_server_8cpp" startline="203" endline="215">timerCallback</references>
+        <references refid="class_server_1afafabc57afca6408615037ef82fc570f" compoundref="_server_8h" startline="174">workspaces</references>
       </memberdef>
-      <memberdef kind="function" id="class_server_1a9fac6a259fa2693c5fb71572fde89493" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_server_1a15706a3aba82385443e1ceef14b2ee8b" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
         <definition>void Server::broadcast</definition>
-        <argsstring>(const juce::ValueTree &amp;workspaceConnections, const juce::MemoryBlock &amp;message)</argsstring>
+        <argsstring>(const jam::Properties &amp;workspaceConnections, const jam::MemoryBlock &amp;message)</argsstring>
         <name>broadcast</name>
         <qualifiedname>Server::broadcast</qualifiedname>
         <param>
-          <type>const juce::ValueTree &amp;</type>
+          <type>const <ref refid="classjam_1_1Properties" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;</type>
           <declname>workspaceConnections</declname>
         </param>
         <param>
-          <type>const juce::MemoryBlock &amp;</type>
+          <type>const <ref refid="classjam_1_1MemoryBlock" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::MemoryBlock</ref> &amp;</type>
           <declname>message</declname>
         </param>
         <briefdescription>
-<para>Sends <computeroutput>message</computeroutput> to every connection attached to <computeroutput>workspaceConnections</computeroutput>. </para>
+<para>Sends a message to each client of one workspace. </para>
         </briefdescription>
         <detaileddescription>
-<para><parameterlist kind="param"><parameteritem>
-<parameternamelist>
-<parametername>workspaceConnections</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>Workspace connections tree filtering target clients. </para>
-</parameterdescription>
-</parameteritem>
-<parameteritem>
-<parameternamelist>
-<parametername>message</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>Serialized JSON-RPC notification payload. </para>
-</parameterdescription>
-</parameteritem>
-</parameterlist>
-</para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Server.h" line="181" column="10"/>
+        <location file="Server.h" line="163" column="10" bodyfile="Server.cpp" bodystart="196" bodyend="201"/>
+        <references refid="class_server_1a3a2a4962b7e0ad2886a6ff7bb27b6479" compoundref="_server_8h" startline="175">connections</references>
+        <referencedby refid="class_server_1_1_workspace_1a8d8d5936287aec08d202779eb83e101e" compoundref="_server_8cpp" startline="3" endline="42">Server::Workspace::Workspace</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-static-func">
-      <memberdef kind="function" id="class_server_1a0058b0059a76ff6fc4cabe224774fdea" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::MemoryBlock</type>
-        <definition>static juce::MemoryBlock Server::getProgress</definition>
+      <memberdef kind="function" id="class_server_1a8ad5302f3c9308cdb7f6ca942d3db907" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="classjam_1_1MemoryBlock" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::MemoryBlock</ref></type>
+        <definition>jam::MemoryBlock Server::getProgress</definition>
         <argsstring>(std::string_view progressType, int pendingJobs, int totalJobs)</argsstring>
         <name>getProgress</name>
         <qualifiedname>Server::getProgress</qualifiedname>
@@ -451,66 +412,80 @@
           <declname>totalJobs</declname>
         </param>
         <briefdescription>
-<para>Serializes a JSON-RPC work-done progress notification. </para>
+<para>Returns the <computeroutput>$/progress</computeroutput> message for a phase and the number of open and all jobs. </para>
         </briefdescription>
         <detaileddescription>
-<para><parameterlist kind="param"><parameteritem>
-<parameternamelist>
-<parametername>progressType</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>LSP progress kind (begin, report, or end). </para>
-</parameterdescription>
-</parameteritem>
-<parameteritem>
-<parameternamelist>
-<parametername>pendingJobs</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>Number of remaining jobs. </para>
-</parameterdescription>
-</parameteritem>
-<parameteritem>
-<parameternamelist>
-<parametername>totalJobs</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>Total job count for the current batch. </para>
-</parameterdescription>
-</parameteritem>
-</parameterlist>
-<simplesect kind="return"><para>Serialized JSON-RPC notification block. </para>
-</simplesect>
-</para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Server.h" line="191" column="30"/>
+        <location file="Server.h" line="166" column="29" bodyfile="Server.cpp" bodystart="235" bodyend="291"/>
+        <references refid="structjam_1_1Function_1_1Map_1a00db11c115633978d6894657b19aa50a">jam::Function::Map&lt; typename KeyType, size_t capacity, typename... Signatures &gt;::add</references>
+        <references refid="classjam_1_1String_1adcb7cc5a4ff4a7d1c5329c54d4be611f">jam::String::appendDecimal</references>
+        <references refid="class_query_1a2c571f5680b49031d21f195688b73598" compoundref="_query_8h" startline="304" endline="308">Query::appendJsonRpc</references>
+        <references refid="structjam_1_1JsonWriter_1ac7861349480f661f90bf327872686ef5">jam::JsonWriter::appendKey</references>
+        <references refid="structjam_1_1JsonWriter_1af7e36be58d2d47daf877904d7c6d77e1">jam::JsonWriter::appendObject</references>
+        <references refid="structjam_1_1JsonWriter_1add8f4ae6cf6c25abb2f263d8fc2bde49">jam::JsonWriter::appendString</references>
+        <references refid="structlsp_1_1_work_done_progress_kind_1a11df04fdb700bcfe05939679e2a0b6ca" compoundref="_lsp_8h" startline="149" endline="149">lsp::WorkDoneProgressKind::Begin</references>
+        <references refid="structlsp_1_1_work_done_progress_kind_1ad29e2f846292bcc2c12cdbdc72783dd3" compoundref="_lsp_8h" startline="151" endline="151">lsp::WorkDoneProgressKind::End</references>
+        <references refid="structlsp_1_1_member_1aa9dc40ea8adab90b093e8f650a57954e" compoundref="_lsp_8h" startline="81" endline="81">lsp::Member::message</references>
+        <references refid="structlsp_1_1_member_1ac346c32145b8977fe701d383e98219e5" compoundref="_lsp_8h" startline="91" endline="91">lsp::Member::params</references>
+        <references refid="structlsp_1_1_member_1a7b726b51796f282a0fdcddfb93e78b17" compoundref="_lsp_8h" startline="138" endline="138">lsp::Member::percentage</references>
+        <references refid="structjam_1_1Function_1ae0c82daeeeb7f4c4eaf062d55601f5cd">jam::Function::pointerCapacity</references>
+        <references refid="structlsp_1_1_method_1a59d420cf49f878f36276d3999d7ab374" compoundref="_lsp_8h" startline="41" endline="41">lsp::Method::progress</references>
+        <references refid="structtext_1_1_progress_1a793016a05da81b509c04efadafc250b3" compoundref="_text_8h" startline="64" endline="64">text::Progress::progressSeparator</references>
+        <references refid="structtext_1_1_progress_1abf9c4945370061644cc893b1c0be27f8" compoundref="_text_8h" startline="63" endline="63">text::Progress::progressTitle</references>
+        <references refid="structtext_1_1_progress_1a6f31311cca3d4fafa241a3ab46702ec7" compoundref="_text_8h" startline="62" endline="62">text::Progress::progressToken</references>
+        <references refid="structlsp_1_1_work_done_progress_kind_1a25e72cc08d49fd24ac72da384efa9e1c" compoundref="_lsp_8h" startline="150" endline="150">lsp::WorkDoneProgressKind::Report</references>
+        <references refid="structlsp_1_1_member_1a4995b5281faffffe667fd094b4834b29" compoundref="_lsp_8h" startline="133" endline="133">lsp::Member::title</references>
+        <references refid="structlsp_1_1_member_1ac6e9bdc851cfd79b5e033ab11a54e02c" compoundref="_lsp_8h" startline="137" endline="137">lsp::Member::token</references>
+        <references refid="structlsp_1_1_member_1ae36ebac9b79611f03ae8a2cec76b26e5" compoundref="_lsp_8h" startline="72" endline="72">lsp::Member::type</references>
+        <references refid="structlsp_1_1_member_1a304ac3a986d7a9a9350767b9c06da10e" compoundref="_lsp_8h" startline="75" endline="75">lsp::Member::value</references>
+        <referencedby refid="class_server_1_1_workspace_1a7a1c46f3984afb9c1ded3ebef3ac1ef9" compoundref="_server_8cpp" startline="54" endline="71">Server::Workspace::addConnection</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_server_1ab9a35fe78515bcdeaca7fc8e9cae678c" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::MemoryBlock</type>
-        <definition>static juce::MemoryBlock Server::getNoPortNotification</definition>
+      <memberdef kind="function" id="class_server_1a098e990296fd012dee1918cab08519ec" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="classjam_1_1MemoryBlock" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::MemoryBlock</ref></type>
+        <definition>jam::MemoryBlock Server::getNoPortNotification</definition>
         <argsstring>()</argsstring>
         <name>getNoPortNotification</name>
         <qualifiedname>Server::getNoPortNotification</qualifiedname>
         <briefdescription>
-<para>Serializes the JSON-RPC <computeroutput>noPortMethod</computeroutput> notification. </para>
+<para>Returns the message that a project has no source files. </para>
         </briefdescription>
         <detaileddescription>
-<para><simplesect kind="return"><para>Serialized JSON-RPC notification block. </para>
-</simplesect>
-</para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Server.h" line="197" column="30"/>
+        <location file="Server.h" line="168" column="29" bodyfile="Server.cpp" bodystart="223" bodyend="233"/>
+        <references refid="class_query_1a2c571f5680b49031d21f195688b73598" compoundref="_query_8h" startline="304" endline="308">Query::appendJsonRpc</references>
+        <references refid="structjam_1_1JsonWriter_1af7e36be58d2d47daf877904d7c6d77e1">jam::JsonWriter::appendObject</references>
+        <references refid="structlsp_1_1_method_1a2f81fa7fe2e0fa281f4275b13f15b149" compoundref="_lsp_8h" startline="59" endline="59">lsp::Method::noPort</references>
+        <referencedby refid="class_server_1_1_workspace_1a7a1c46f3984afb9c1ded3ebef3ac1ef9" compoundref="_server_8cpp" startline="54" endline="71">Server::Workspace::addConnection</referencedby>
+        <referencedby refid="class_server_1_1_workspace_1ab9f1f963e3ed892c1180dc8df70ab8ea" compoundref="_server_8cpp" startline="88" endline="98">Server::Workspace::childAdded</referencedby>
       </memberdef>
     </sectiondef>
     <briefdescription>
-<para>Multi-workspace daemon socket server sharing one thread pool across active projects. </para>
+<para>Keeps the indexes in one process, so that every editor, agent and command shares them. </para>
     </briefdescription>
     <detaileddescription>
-<para>Listens on a loopback port and writes that port to <ref refid="class_server_1ad5a08b3091f224c3bac283f85833c65d" kindref="member">getPortFile()</ref>. Routes incoming connections to a Workspace keyed by project name and broadcasts workspace notifications. Stops the socket, deletes the port file, and quits when idle or when the executable changes on disk. </para>
+<para>Without a daemon, each run of ling would build its own index, and three open editors would hold three copies. The daemon holds one index for each project, and a client is only a connection to it.</para>
+<para>It is one process for each build of ling. The port file has the hash of the executable in its name, so a client finds only a daemon of its own build. <computeroutput><ref refid="class_client" kindref="compound">Client</ref></computeroutput> starts the daemon when it finds none.</para>
+<para>The daemon ends itself in two cases, so a user never has to stop it:<itemizedlist>
+<listitem><para>No client is connected for the timeout. Each project has its own timer, and the last one ends the daemon.</para>
+</listitem><listitem><para>The executable changes on the disk. The old daemon stops, and the next client starts the new build.</para>
+</listitem></itemizedlist>
+</para>
+<para>It listens only on the local address, because it gives the text of the source files to every client.</para>
+<para><programlisting filename=".cpp"><codeline><highlight class="normal">lock<sp/>=<sp/>std::make_unique&lt;jam::InterProcessLock&gt;<sp/>(<ref refid="class_l_i_n_g_model_1aa1a022f93ba9d6509d1b4ff1358d8e02" kindref="member">LINGModel::getDaemonName</ref>());</highlight></codeline>
+<codeline><highlight class="normal"></highlight></codeline>
+<codeline><highlight class="normal"></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(lock-&gt;enter<sp/>(0))<sp/></highlight><highlight class="comment">//<sp/>another<sp/>process<sp/>with<sp/>this<sp/>lock<sp/>is<sp/>already<sp/>the<sp/>daemon</highlight><highlight class="normal"></highlight></codeline>
+<codeline><highlight class="normal">{</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>server<sp/>=<sp/>std::make_unique&lt;Server&gt;();</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>server-&gt;start();</highlight></codeline>
+<codeline><highlight class="normal">}</highlight></codeline>
+</programlisting></para>
+<para><simplesect kind="see"><para><ref refid="class_client" kindref="compound">Client</ref>, <ref refid="class_connection" kindref="compound">Connection</ref>, <ref refid="class_processor" kindref="compound">Processor</ref> </para>
+</simplesect>
+</para>
     </detaileddescription>
     <inheritancegraph>
       <node id="1">
@@ -524,13 +499,16 @@
         </childnode>
       </node>
       <node id="4">
-        <label>jam::File::Watcher::Listener</label>
+        <label>jam::FileWatcher::Listener</label>
+        <link refid="classjam_1_1FileWatcher_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
       <node id="2">
-        <label>juce::InterprocessConnectionServer</label>
+        <label>jam::InterprocessConnectionServer</label>
+        <link refid="classjam_1_1InterprocessConnectionServer" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
       <node id="3">
-        <label>juce::Timer</label>
+        <label>jam::Timer</label>
+        <link refid="classjam_1_1Timer" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
     </inheritancegraph>
     <collaborationgraph>
@@ -539,43 +517,318 @@
         <link refid="class_server"/>
         <childnode refid="2" relation="public-inheritance">
         </childnode>
-        <childnode refid="3" relation="private-inheritance">
+        <childnode refid="14" relation="private-inheritance">
         </childnode>
-        <childnode refid="4" relation="private-inheritance">
+        <childnode refid="17" relation="private-inheritance">
+        </childnode>
+        <childnode refid="18" relation="usage">
+          <edgelabel>pool</edgelabel>
+        </childnode>
+        <childnode refid="25" relation="usage">
+          <edgelabel>workspaces</edgelabel>
+        </childnode>
+        <childnode refid="27" relation="usage">
+          <edgelabel>connections</edgelabel>
+        </childnode>
+        <childnode refid="28" relation="usage">
+          <edgelabel>watcher</edgelabel>
+        </childnode>
+      </node>
+      <node id="26">
+        <label>jam::Array&lt; Bucket &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="21" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="36">
+        <label>jam::Array&lt; ListenerClass * &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="21" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="20">
+        <label>jam::Array&lt; jam::ThreadPool::QueuedJob &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="21" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="22">
+        <label>jam::Array&lt; jam::ThreadPoolJob * &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="21" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="24">
+        <label>jam::Array&lt; std::unique_ptr&lt; ObjectClass &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="21" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="29">
+        <label>jam::AsyncUpdater</label>
+        <link refid="classjam_1_1AsyncUpdater" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="30" relation="usage">
+          <edgelabel>pending</edgelabel>
+          <edgelabel>queued</edgelabel>
+        </childnode>
+        <childnode refid="29" relation="usage">
+          <edgelabel>firstQueuedUpdater</edgelabel>
+          <edgelabel>nextUpdater</edgelabel>
+        </childnode>
+        <childnode refid="31" relation="usage">
+          <edgelabel>lastTriggeredUpdater</edgelabel>
+        </childnode>
+      </node>
+      <node id="32">
+        <label>jam::CriticalSection</label>
+        <link refid="classjam_1_1CriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>mutex</edgelabel>
+        </childnode>
+      </node>
+      <node id="21">
+        <label>jam::DummyCriticalSection</label>
+        <link refid="classjam_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="28">
+        <label>jam::FileWatcher</label>
+        <link refid="classjam_1_1FileWatcher" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="29" relation="private-inheritance">
+        </childnode>
+        <childnode refid="14" relation="private-inheritance">
+        </childnode>
+        <childnode refid="32" relation="usage">
+          <edgelabel>pendingLock</edgelabel>
+        </childnode>
+        <childnode refid="34" relation="usage">
+          <edgelabel>pendingEvents</edgelabel>
+        </childnode>
+        <childnode refid="35" relation="usage">
+          <edgelabel>listeners</edgelabel>
+        </childnode>
+        <childnode refid="37" relation="usage">
+          <edgelabel>sources</edgelabel>
+        </childnode>
+      </node>
+      <node id="17">
+        <label>jam::FileWatcher::Listener</label>
+        <link refid="classjam_1_1FileWatcher_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="34">
+        <label>jam::HashMap&lt; jam::File, Event &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="26" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="25">
+        <label>jam::HashMap&lt; jam::String, std::unique_ptr&lt; Server::Workspace &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="26" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="2">
+        <label>jam::InterprocessConnectionServer</label>
+        <link refid="classjam_1_1InterprocessConnectionServer" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>serverTransport</edgelabel>
+        </childnode>
+        <childnode refid="13" relation="usage">
+          <edgelabel>acceptor</edgelabel>
         </childnode>
       </node>
       <node id="4">
-        <label>jam::File::Watcher::Listener</label>
+        <label>jam::InterprocessTransport</label>
+        <link refid="classjam_1_1InterprocessTransport" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="5" relation="usage">
+          <edgelabel>socket</edgelabel>
+        </childnode>
+        <childnode refid="8" relation="usage">
+          <edgelabel>pipe</edgelabel>
+        </childnode>
+        <childnode refid="10" relation="usage">
+          <edgelabel>connectedHostName</edgelabel>
+        </childnode>
       </node>
-      <node id="2">
-        <label>juce::InterprocessConnectionServer</label>
+      <node id="35">
+        <label>jam::ListenerList&lt; jam::FileWatcher::Listener &gt;</label>
+        <link refid="classjam_1_1ListenerList" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="36" relation="usage">
+          <edgelabel>listeners</edgelabel>
+        </childnode>
+      </node>
+      <node id="9">
+        <label>jam::NamedPipe</label>
+        <link refid="classjam_1_1NamedPipe" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="7" relation="usage">
+          <edgelabel>native</edgelabel>
+        </childnode>
+      </node>
+      <node id="27">
+        <label>jam::Owner&lt; Connection &gt;</label>
+        <link refid="classjam_1_1Owner" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="24" relation="usage">
+          <edgelabel>entries</edgelabel>
+        </childnode>
+      </node>
+      <node id="37">
+        <label>jam::Owner&lt; Source &gt;</label>
+        <link refid="classjam_1_1Owner" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="24" relation="usage">
+          <edgelabel>entries</edgelabel>
+        </childnode>
+      </node>
+      <node id="23">
+        <label>jam::Owner&lt; jam::ThreadPool::Worker &gt;</label>
+        <link refid="classjam_1_1Owner" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="24" relation="usage">
+          <edgelabel>entries</edgelabel>
+        </childnode>
+      </node>
+      <node id="6">
+        <label>jam::StreamingSocket</label>
+        <link refid="classjam_1_1StreamingSocket" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="7" relation="usage">
+          <edgelabel>native</edgelabel>
+        </childnode>
+      </node>
+      <node id="10">
+        <label>jam::String</label>
+        <link refid="classjam_1_1String" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="11" relation="usage">
+          <edgelabel>storage</edgelabel>
+        </childnode>
+      </node>
+      <node id="18">
+        <label>jam::ThreadPool</label>
+        <link refid="classjam_1_1ThreadPool" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="19" relation="usage">
+          <edgelabel>mutex</edgelabel>
+        </childnode>
+        <childnode refid="20" relation="usage">
+          <edgelabel>pendingJobs</edgelabel>
+        </childnode>
+        <childnode refid="22" relation="usage">
+          <edgelabel>activeJobs</edgelabel>
+        </childnode>
+        <childnode refid="23" relation="usage">
+          <edgelabel>workers</edgelabel>
+        </childnode>
+      </node>
+      <node id="14">
+        <label>jam::Timer</label>
+        <link refid="classjam_1_1Timer" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="15" relation="usage">
+          <edgelabel>nextTimerKey</edgelabel>
+        </childnode>
+        <childnode refid="16" relation="usage">
+          <edgelabel>timerThreadInstancePointer</edgelabel>
+        </childnode>
+      </node>
+      <node id="16">
+        <label>std::atomic&lt; TimerThread * &gt;</label>
+      </node>
+      <node id="30">
+        <label>std::atomic&lt; bool &gt;</label>
+      </node>
+      <node id="31">
+        <label>std::atomic&lt; jam::AsyncUpdater * &gt;</label>
+        <childnode refid="29" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="15">
+        <label>std::atomic&lt; uint64_t &gt;</label>
+      </node>
+      <node id="12">
+        <label>std::basic_string&lt; Char &gt;</label>
+      </node>
+      <node id="19">
+        <label>std::mutex</label>
+      </node>
+      <node id="33">
+        <label>std::recursive_mutex</label>
+      </node>
+      <node id="11">
+        <label>std::string</label>
+        <childnode refid="12" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="13">
+        <label>std::unique_ptr&lt; AcceptThread &gt;</label>
+      </node>
+      <node id="7">
+        <label>std::unique_ptr&lt; Native &gt;</label>
       </node>
       <node id="3">
-        <label>juce::Timer</label>
+        <label>std::unique_ptr&lt; jam::InterprocessTransport &gt;</label>
+        <childnode refid="4" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="8">
+        <label>std::unique_ptr&lt; jam::NamedPipe &gt;</label>
+        <childnode refid="9" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="5">
+        <label>std::unique_ptr&lt; jam::StreamingSocket &gt;</label>
+        <childnode refid="6" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
       </node>
     </collaborationgraph>
-    <location file="Source/Server.h" line="19" column="1" bodyfile="Source/Server.h" bodystart="22" bodyend="212"/>
+    <location file="Server.h" line="42" column="1" bodyfile="Server.h" bodystart="45" bodyend="179"/>
     <listofallmembers>
+      <member refid="classjam_1_1InterprocessConnectionServer_1a4068cec0780d345c29b487b13b9247b6" prot="private" virt="non-virtual"><scope>Server</scope><name>acceptLoop</name></member>
+      <member refid="classjam_1_1InterprocessConnectionServer_1a1192964df7087e59c1fafa212457c1a4" prot="private" virt="non-virtual"><scope>Server</scope><name>acceptor</name></member>
+      <member refid="classjam_1_1Timer_1a69a69990e5ed3dc2fc64547e2c5c6413" prot="private" virt="non-virtual"><scope>Server</scope><name>allocateTimerKey</name></member>
       <member refid="class_server_1a30ea9ecd4c1f78867e08840da331d0df" prot="private" virt="non-virtual"><scope>Server</scope><name>anyPort</name></member>
-      <member refid="class_server_1a0c352b60fb21ab56b8b7db9eafe2d2d1" prot="private" virt="non-virtual"><scope>Server</scope><name>attachConnection</name></member>
-      <member refid="class_server_1a9fac6a259fa2693c5fb71572fde89493" prot="private" virt="non-virtual"><scope>Server</scope><name>broadcast</name></member>
+      <member refid="class_server_1a06f5dbdba5c49497d866ee3f8f2162da" prot="private" virt="non-virtual"><scope>Server</scope><name>attachConnection</name></member>
+      <member refid="classjam_1_1InterprocessConnectionServer_1ace937f6f1703e1747cff341f07c9c155" prot="public" virt="non-virtual"><scope>Server</scope><name>beginWaitingForSocket</name></member>
+      <member refid="class_server_1a15706a3aba82385443e1ceef14b2ee8b" prot="private" virt="non-virtual"><scope>Server</scope><name>broadcast</name></member>
+      <member refid="classjam_1_1Timer_1af43c9bee09996bed2cfa5f2eb9ac9115" prot="private" virt="non-virtual"><scope>Server</scope><name>callAfterDelay</name></member>
+      <member refid="classjam_1_1Timer_1a53632f8543fb0798f6353d5dbab2870b" prot="private" virt="non-virtual"><scope>Server</scope><name>Callback</name></member>
+      <member refid="classjam_1_1Timer_1acd6c656019ee7173cd05b810223787bd" prot="private" virt="non-virtual"><scope>Server</scope><name>callbackCapacity</name></member>
+      <member refid="classjam_1_1Timer_1ac9f36851e049af6a34c7ed1505bda4c2" prot="private" virt="non-virtual"><scope>Server</scope><name>callPendingTimersSynchronously</name></member>
       <member refid="class_server_1a3a2a4962b7e0ad2886a6ff7bb27b6479" prot="private" virt="non-virtual"><scope>Server</scope><name>connections</name></member>
-      <member refid="class_server_1a8804924ac4a75abb23c93872f0f896b7" prot="private" virt="non-virtual"><scope>Server</scope><name>createConnectionObject</name></member>
-      <member refid="class_server_1a2da981058848784dcd272b67b2a023af" prot="private" virt="non-virtual"><scope>Server</scope><name>detachConnection</name></member>
-      <member refid="class_server_1a81198eb3988a03f8c574be1706ab23c4" prot="private" virt="non-virtual"><scope>Server</scope><name>fileChanged</name></member>
-      <member refid="class_server_1ab9a35fe78515bcdeaca7fc8e9cae678c" prot="private" virt="non-virtual"><scope>Server</scope><name>getNoPortNotification</name></member>
-      <member refid="class_server_1ad5a08b3091f224c3bac283f85833c65d" prot="public" virt="non-virtual"><scope>Server</scope><name>getPortFile</name></member>
-      <member refid="class_server_1a0058b0059a76ff6fc4cabe224774fdea" prot="private" virt="non-virtual"><scope>Server</scope><name>getProgress</name></member>
+      <member refid="class_server_1a6c3ebbf9162236426d52e91673ea89b9" prot="private" virt="virtual"><scope>Server</scope><name>createConnectionObject</name></member>
+      <member refid="classjam_1_1Timer_1ae277787decf31ba4126c509ccb3f48ec" prot="private" virt="non-virtual"><scope>Server</scope><name>deleteInstance</name></member>
+      <member refid="class_server_1a812c726d2b36330fb71146fd61a99698" prot="private" virt="non-virtual"><scope>Server</scope><name>detachConnection</name></member>
+      <member refid="class_server_1a235b6f534cbfdba68021a4b29f301a30" prot="private" virt="virtual"><scope>Server</scope><name>fileChanged</name></member>
+      <member refid="classjam_1_1InterprocessConnectionServer_1acc60c68147860c1923b179577cab1894" prot="public" virt="non-virtual"><scope>Server</scope><name>getBoundPort</name></member>
+      <member refid="class_server_1a098e990296fd012dee1918cab08519ec" prot="private" virt="non-virtual"><scope>Server</scope><name>getNoPortNotification</name></member>
+      <member refid="classjam_1_1Timer_1a99cea315a9e1f080bf8f1e2fbaf3108d" prot="private" virt="non-virtual"><scope>Server</scope><name>getOrCreateTimerThread</name></member>
+      <member refid="class_server_1a555f2673487f566f84f47c240ab7ac6d" prot="public" virt="non-virtual"><scope>Server</scope><name>getPortFile</name></member>
+      <member refid="class_server_1a8ad5302f3c9308cdb7f6ca942d3db907" prot="private" virt="non-virtual"><scope>Server</scope><name>getProgress</name></member>
+      <member refid="classjam_1_1Timer_1a230d5c441104b0bc639276996651d060" prot="private" virt="non-virtual"><scope>Server</scope><name>getTimerInterval</name></member>
+      <member refid="classjam_1_1Timer_1ac02ea3962af413075f127888697875af" prot="private" virt="non-virtual"><scope>Server</scope><name>getTimerThreadInstance</name></member>
+      <member refid="classjam_1_1Timer_1a8e1f48414adbf3df8216baac89f6bd73" prot="private" virt="non-virtual"><scope>Server</scope><name>getTimerThreadWithoutCreating</name></member>
+      <member refid="classjam_1_1InterprocessConnectionServer_1af4c62d87b2a9edf014b7857a4456d427" prot="public" virt="non-virtual"><scope>Server</scope><name>InterprocessConnectionServer</name></member>
+      <member refid="classjam_1_1Timer_1a9ce593cad49f28f721dd1628f3ce8a10" prot="private" virt="non-virtual"><scope>Server</scope><name>isTimerRunning</name></member>
+      <member refid="classjam_1_1Timer_1a5571b8915aa07c39ecc6bc2d40265ce3" prot="private" virt="non-virtual"><scope>Server</scope><name>nextTimerKey</name></member>
       <member refid="class_server_1ac65d04b24db4f4357641cc5e16bb2c3b" prot="public" virt="non-virtual"><scope>Server</scope><name>noPort</name></member>
-      <member refid="class_server_1a11c934b229822184f97ed031ea91930a" prot="public" virt="non-virtual"><scope>Server</scope><name>noPortMethod</name></member>
-      <member refid="class_server_1aa04d2fbafd0aa0dbc24c9cca0feb58f9" prot="private" virt="non-virtual"><scope>Server</scope><name>pool</name></member>
-      <member refid="class_server_1a75094f925674b42fa95d928383602865" prot="private" virt="non-virtual"><scope>Server</scope><name>removeWorkspace</name></member>
+      <member refid="class_server_1a742baa5697f2c748e2d3ee39f2c333e3" prot="private" virt="non-virtual"><scope>Server</scope><name>pool</name></member>
+      <member refid="class_server_1a4b4a8f8a05021ff3182f6feba666b7e6" prot="private" virt="non-virtual"><scope>Server</scope><name>removeWorkspace</name></member>
       <member refid="class_server_1ad5ec9462b520e59f7ea831e157ee5e59" prot="public" virt="non-virtual"><scope>Server</scope><name>Server</name></member>
+      <member refid="classjam_1_1InterprocessConnectionServer_1ac850bbe45d25fefdb587866204a5da68" prot="private" virt="non-virtual"><scope>Server</scope><name>serverTransport</name></member>
       <member refid="class_server_1a7eac07d2582fa01c2671362efa955b31" prot="public" virt="non-virtual"><scope>Server</scope><name>start</name></member>
-      <member refid="class_server_1a408f595457a668bacb8c44ac186bfaf0" prot="private" virt="non-virtual"><scope>Server</scope><name>timerCallback</name></member>
-      <member refid="class_server_1ada6a7e2fbb9f1bd3ac8b7e6da017382c" prot="private" virt="non-virtual"><scope>Server</scope><name>watcher</name></member>
-      <member refid="class_server_1a9358ae9611025b66a48de17018769268" prot="private" virt="non-virtual"><scope>Server</scope><name>workspaces</name></member>
+      <member refid="classjam_1_1Timer_1a93d75ca4a6014df331d34d7b752778e5" prot="private" virt="non-virtual"><scope>Server</scope><name>startTimer</name></member>
+      <member refid="classjam_1_1Timer_1a8511c427b64d0e49ed0bc75c8ec83e44" prot="private" virt="non-virtual"><scope>Server</scope><name>startTimerHz</name></member>
+      <member refid="classjam_1_1InterprocessConnectionServer_1a8caa022633b0af0ad6e36363217cdbd3" prot="public" virt="non-virtual"><scope>Server</scope><name>stop</name></member>
+      <member refid="classjam_1_1Timer_1a1ca7796ba4332bfaace4c5d9172ca324" prot="private" virt="non-virtual"><scope>Server</scope><name>stopTimer</name></member>
+      <member refid="classjam_1_1Timer_1a82cc29597224d24550474304d1023490" prot="private" virt="non-virtual"><scope>Server</scope><name>Timer</name></member>
+      <member refid="class_server_1a408f595457a668bacb8c44ac186bfaf0" prot="private" virt="virtual"><scope>Server</scope><name>timerCallback</name></member>
+      <member refid="classjam_1_1Timer_1ae60d785e5093eabd83da3ea87a60b774" prot="private" virt="non-virtual"><scope>Server</scope><name>timerKey</name></member>
+      <member refid="classjam_1_1Timer_1ac12df152db266253ba15604894d4b28c" prot="private" virt="non-virtual"><scope>Server</scope><name>timerThreadInstancePointer</name></member>
+      <member refid="class_server_1afe2e6d28e8c55bdb73c084ce2860ce95" prot="private" virt="non-virtual"><scope>Server</scope><name>watcher</name></member>
+      <member refid="class_server_1afafabc57afca6408615037ef82fc570f" prot="private" virt="non-virtual"><scope>Server</scope><name>workspaces</name></member>
+      <member refid="classjam_1_1InterprocessConnectionServer_1a9a3411907812cdbde73e23aafb6ac523" prot="public" virt="virtual"><scope>Server</scope><name>~InterprocessConnectionServer</name></member>
+      <member refid="classjam_1_1FileWatcher_1_1Listener_1abcb90150719e2241775b5f88680a6550" prot="private" virt="virtual"><scope>Server</scope><name>~Listener</name></member>
       <member refid="class_server_1af575d2e7efe3b7130dcbffc2c163f5e6" prot="public" virt="non-virtual"><scope>Server</scope><name>~Server</name></member>
+      <member refid="classjam_1_1Timer_1a94fa76dd6c32ed276ad55c996fd35d99" prot="private" virt="virtual"><scope>Server</scope><name>~Timer</name></member>
     </listofallmembers>
   </compounddef>
 </doxygen>

@@ -1,164 +1,191 @@
+/**
+ * @file Manifest.h
+ * @brief The reader of the project manifest.
+ */
+
 #pragma once
-#include <JuceHeader.h>
+#include <jam.h>
 #include "generated/Generated.h"
 #include "LINGModel.h"
 
 /**
  * @class Manifest
- * @brief Reads the manifest on a pool thread, and sets the toolchain, roots, timeout, and threads of the model.
+ * @brief Turns the manifest of a project into the toolchain, the roots and the daemon settings of the model.
  *
- * A change of the manifest path starts one reading. The reading parses and
- * validates the manifest, then builds the toolchain child from the toolchain rows
- * matching the toolchain argument and the pattern rows. A failed validation sets
- * the message, and the toolchain child is empty.
+ * It has no public function except the constructor. Set `Id::manifest` on the model, and the reader answers with two
+ * trees, `toolchain` and `roots`, and the properties `Id::timeout` and `Id::coalesce`. The model sends the same
+ * property again when the manifest or a build file changes on the disk, so an edit has the effect of a restart.
+ *
+ * The read runs on a worker thread, because the check of a build parses its complete compiler database. The result
+ * goes to the model on the message thread.
+ *
+ * A failure never leaves the project without an answer. An invalid manifest gives a `toolchain` tree with an
+ * `Id::message`, which the user sees, and the project folder as the only root. A path to a folder gives a project
+ * with no toolchain.
+ *
+ * @code{.cpp}
+ * LINGModel model;
+ * Manifest manifest { model };
+ *
+ * model.getProperties().setProperty (Id::manifest, manifestFile.getFullPathName());
+ * @endcode
+ *
+ * @see Validator, Processor
  */
-class Manifest : private juce::ValueTree::Listener,
-                 private juce::AsyncUpdater
+class Manifest : private jam::Properties::Listener,
+                 public jam::AsyncUpdater
 {
 public:
     /**
-     * @brief Listens to the model, so that a change of the manifest path starts a reading.
+     * @brief Listens for a manifest path on the model.
      *
-     * @param newModel  The model whose manifest path starts the readings.
+     * @param newModel  Model of the run. It must outlive this object.
      */
     explicit Manifest (LINGModel& newModel);
 
-    /** @brief Removes the manifest from the listeners of the model. */
+    /** @brief Stops listening, and waits for a job that runs. */
     ~Manifest() override;
 
 private:
     /**
-     * @brief Starts a reading when the manifest path of the model changes.
+     * @brief Reads the manifest again when the model reports its path.
      *
-     * Only a change of Id::manifest on the state tree of the model starts a reading.
-     *
-     * @param tree      The tree whose property changed.
-     * @param property  The changed property. Only Id::manifest starts a reading.
+     * @param tree      Tree that holds the property.
+     * @param property  Property that changed.
      */
-    void valueTreePropertyChanged (juce::ValueTree& tree, const juce::Identifier& property) override;
+    void propertyChanged (jam::Properties& tree, const jam::Identifier& property) override;
 
-    /**
-     * @brief Starts one reading of the manifest, through the pool.
-     *
-     * The manifest path and the toolchain argument are copied from the model on
-     * the calling thread. A running reading is removed when it has not started. Otherwise
-     * it is signalled and kept until it ends, and a newer reading waits in nextJob.
-     * File I/O, parsing, and validation run on the pool so the message thread stays free.
-     */
+    /** @brief Queues a read of the current manifest. A new read replaces an old one that has not finished. */
     void addJob();
 
     /**
-     * @brief One reading of the manifest, run on the pool. It holds the results until the message thread applies them.
-     *
-     * The job parses and validates the manifest. A valid manifest gives the toolchain
-     * child, the roots child, and the timeout and threads values from the daemon table.
-     * A failed validation gives an empty toolchain child carrying the message property,
-     * the project roots, and the default timeout and thread count.
+     * @struct ManifestJob
+     * @brief Pool job that parses and validates a manifest file (or directory) off the message thread.
      */
-    struct ManifestJob : public juce::ThreadPoolJob
+    struct ManifestJob : public jam::ThreadPoolJob
     {
         /**
-         * @brief Creates a reading of one manifest.
+         * @brief Captures the owning `Manifest`, manifest path, and requested toolchain argument.
          *
-         * @param ownerToUse              The manifest that owns the reading.
-         * @param manifestPathToUse       The path of the manifest.
-         * @param toolchainArgumentToUse  The toolchain argument.
+         * @param ownerToUse              Owning `Manifest` notified via `triggerAsyncUpdate()` upon completion.
+         * @param manifestPathToUse       Filesystem path to the manifest file or project directory.
+         * @param toolchainArgumentToUse  Requested toolchain argument, or empty for newest built lane / `debugLane` fallback.
          */
         ManifestJob (Manifest& ownerToUse, std::string_view manifestPathToUse, std::string_view toolchainArgumentToUse);
 
         /**
-         * @brief Parses, validates, and reads the manifest. Runs on a pool thread.
+         * @brief Parses and validates the manifest, resolves daemon settings and toolchain build readiness, and triggers an async update.
          *
-         * @return jobHasFinished, which the pool reads as the end of the job.
+         * @return `JobStatus::jobHasFinished` when processing completes.
          */
         JobStatus runJob() override;
 
-        Manifest& owner;///< The manifest that owns the reading. The job signals it when it ends.
-        jam::String manifestPath;///< The path of the manifest, copied from the model on the calling thread.
-        jam::String toolchainArgument;///< The toolchain argument, copied from the model on the calling thread.
-        juce::ValueTree toolchain;///< The toolchain child that the job builds. It holds the message property when validation fails.
-        juce::ValueTree roots;///< The roots child that the job builds.
-        int timeout { 0 };///< The timeout in milliseconds, from the daemon table, or the default timeout.
-        int threads { LINGModel::getDefaultThreads() };///< The worker thread count from the daemon table, or LINGModel::getDefaultThreads().
-        /** @brief The watcher coalescing window in milliseconds from the daemon table, or LINGModel::defaultCoalesceMs. */
+        /** @brief Owning `Manifest` instance receiving completion notifications. */
+        Manifest& owner;
+
+        /** @brief Path to the manifest file or directory being loaded. */
+        jam::String manifestPath;
+
+        /** @brief Requested toolchain argument before auto-selection fallback. */
+        jam::String toolchainArgument;
+
+        /** @brief Parsed Markdown manifest document, or null for directory manifests / parse failures. */
+        std::unique_ptr<jam::MarkdownDocument> manifest;
+
+        /** @brief Outcome of `Validator` checks on the parsed manifest. */
+        jam::Result validationResult { jam::Result::ok() };
+
+        /** @brief Outcome of `Validator::isValidBuild` on the selected toolchain lane. */
+        jam::Result buildResult { jam::Result::ok() };
+
+        /** @brief Resolved toolchain argument (explicit or auto-selected lane). */
+        jam::String selectedArgument;
+
+        /** @brief Build files of every `cmake` lane in the toolchain tables. */
+        jam::Strings buildFiles;
+
+        /** @brief Resolved daemon idle shutdown timeout in milliseconds. */
+        int timeout { LINGModel::defaultTimeoutMs };
+
+        /** @brief Resolved file-watcher coalesce interval in milliseconds. */
         int coalesce { LINGModel::defaultCoalesceMs };
-        std::atomic<bool> isFinished { false };///< Set to true when runJob ends. The message thread reads it with acquire order.
+
+        /** @brief `true` when `manifestPath` refers to a directory rather than a Markdown manifest file. */
+        bool isDirectoryManifest { false };
+
+        /** @brief Set to `true` once `runJob()` completes and results are ready for `handleAsyncUpdate()`. */
+        std::atomic<bool> isFinished { false };
     };
 
     /**
-     * @brief Applies a finished reading on the message thread, and starts the queued reading.
-     *
-     * The results are applied only when no newer reading waits. The finished reading
-     * leaves the pool before the queued reading starts.
+     * @brief Publishes finished `ManifestJob` results (`toolchain`, `roots`, `timeout`, `coalesce`) onto `model` on the message thread.
      */
     void handleAsyncUpdate() override;
 
     /**
-     * @brief Sets the timeout, thread count, and watcher coalesce window of the model, and replaces its roots and toolchain children.
+     * @brief Writes the resolved toolchain tree, roots tree, and daemon timing parameters onto `model`.
      *
-     * @param toolchain  The toolchain child that replaces the current one.
-     * @param roots      The roots child that replaces the current one.
-     * @param timeout    The timeout, in milliseconds, that Id::timeout receives.
-     * @param threads    The worker thread count that Id::threads receives.
-     * @param coalesce   The watcher event coalescing window, in milliseconds, that Id::coalesce receives.
+     * @param toolchain  Resolved toolchain `jam::Properties` subtree.
+     * @param roots      Resolved workspace roots `jam::Properties` subtree.
+     * @param timeout    Daemon timeout in milliseconds.
+     * @param coalesce   File-watcher coalesce interval in milliseconds.
      */
-    void setToolchain (const juce::ValueTree& toolchain, const juce::ValueTree& roots, int timeout, int threads, int coalesce);
+    void setToolchain (const jam::Properties& toolchain, const jam::Properties& roots, int timeout, int coalesce);
 
     /**
-     * @brief Returns an integer setting from the daemon table of @p manifest, or @p defaultValue when absent.
+     * @brief Reads a daemon configuration integer row from `manifest`, falling back to `defaultValue`.
      *
-     * @param manifest      Parsed manifest markdown document.
-     * @param rowId         Row identifier in the daemon table (such as Id::timeout or Id::threads).
-     * @param defaultValue  Fallback integer returned when no daemon table contains @p rowId.
-     * @return The configured integer value, or @p defaultValue.
+     * @param manifest      Parsed manifest document.
+     * @param rowId         Identifier of the daemon row to query.
+     * @param defaultValue  Value returned when the row is absent.
+     * @return The resolved integer setting.
      */
     static int getDaemonValue (const jam::MarkdownDocument& manifest, const jam::Identifier& rowId, int defaultValue);
 
     /**
-     * @brief Builds the roots child holding the project root and any user-module and patched-JUCE roots.
+     * @brief Builds the `roots` properties subtree from root rows in `manifest` relative to `manifestFile`.
      *
-     * @param manifest      Parsed manifest markdown document.
+     * @param manifest      Parsed manifest document.
+     * @param manifestFile  Manifest file used to resolve relative root paths.
+     * @return Populated roots `jam::Properties` tree.
+     */
+    static jam::Properties getRoots (const jam::MarkdownDocument& manifest, const jam::File& manifestFile);
+
+    /**
+     * @brief Builds the `toolchain` properties subtree for `selectedArgument` from `manifest`.
+     *
+     * @param manifest          Parsed manifest document.
+     * @param selectedArgument  Resolved toolchain argument identifying the active lane.
+     * @param buildFiles        Build files of every `cmake` lane, stored as `Id::buildFiles`.
+     * @param buildResult       Outcome of `Validator::isValidBuild`.
+     * @param manifestFile      Manifest file used to resolve relative paths.
+     * @return Populated toolchain `jam::Properties` tree.
+     */
+    static jam::Properties getToolchain (const jam::MarkdownDocument& manifest, std::string_view selectedArgument, const jam::Strings& buildFiles, const jam::Result& buildResult, const jam::File& manifestFile);
+
+    /**
+     * @brief Appends pattern rows from `manifest` into `toolchain`, resolving relative paths against `manifestFile`.
+     *
+     * @param toolchain     Target toolchain properties tree.
+     * @param manifest      Parsed manifest document containing pattern rows.
      * @param manifestFile  Manifest file used to resolve relative paths.
-     * @return An Id::roots ValueTree containing one Id::root child per source tree and swap directory.
      */
-    static juce::ValueTree getRoots (const jam::MarkdownDocument& manifest, const juce::File& manifestFile);
+    static void addPatternRows (jam::Properties& toolchain, const jam::MarkdownDocument& manifest, const jam::File& manifestFile);
 
-    /**
-     * @brief Builds the toolchain child for @p toolchainArgument and appends pattern rows from @p manifest.
-     *
-     * When @p toolchainArgument is empty, selects the newest built lane (by @c .ninja_log mtime with
-     * @c compile_commands.json present), else @c debug, else the default lane. Always attaches
-     * @c Id::buildFiles for all declared lanes and delegates lane and build validation to
-     * Validator::isValidBuild(), setting @c Id::message on failure.
-     *
-     * @param manifest           Parsed manifest markdown document.
-     * @param toolchainArgument  Explicit toolchain flag selecting matching toolchain rows, or empty for automatic selection.
-     * @param manifestFile       Manifest file used to resolve build and pattern-row directories.
-     * @return An Id::toolchain ValueTree containing matching command rows, pattern rows, and Id::buildFiles.
-     */
-    static juce::ValueTree getToolchain (const jam::MarkdownDocument& manifest, std::string_view toolchainArgument, const juce::File& manifestFile);
-
-    /**
-     * @brief Appends sourceGlob, layoutGlob, and binary pattern rows from @p manifest onto @p toolchain.
-     *
-     * @param toolchain     Target Id::toolchain tree that receives the pattern rows.
-     * @param manifest      Parsed manifest markdown document.
-     * @param manifestFile  Manifest file used to resolve relative directory paths.
-     */
-    static void addPatternRows (juce::ValueTree& toolchain, const jam::MarkdownDocument& manifest, const juce::File& manifestFile);
-
-    /** @brief The number of threads of the pool. One thread runs the readings one after another. */
+    /** @brief Worker count for the dedicated manifest loader thread pool. */
     static constexpr int threadCount { 1 };
 
-    /** @brief The model that the readings read and write. The application owns it. */
+    /** @brief Model whose manifest path triggers reloads and receives resolved settings. */
     LINGModel& model;
-    /** @brief Row index used for the single manifest reading job in manifestJobs. */
+
+    /** @brief Row key of the single manifest job in `manifestJobs`. */
     static constexpr int manifestRow { 0 };
 
-    /** @brief Active and queued manifest reading jobs managed on pool. */
+    /** @brief Active and completed `ManifestJob` instances awaiting message-thread harvest. */
     jam::ThreadPoolJobs<ManifestJob> manifestJobs;
-    /** @brief The thread pool that runs the readings, with threadCount threads. */
-    juce::ThreadPool pool { juce::ThreadPool::Options{}.withNumberOfThreads (threadCount) };
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Manifest)
+    /** @brief Single-threaded pool executing `ManifestJob` reads off the message thread. */
+    jam::ThreadPool pool { jam::ThreadPool::Options {}.withNumberOfThreads (threadCount) };
+
+    JAM_DECLARE_NON_COPYABLE (Manifest)
 };

@@ -19,24 +19,196 @@ cmake_minimum_required (VERSION 3.25)
 set (CMAKE_CXX_STANDARD 17)
 set (CMAKE_CXX_STANDARD_REQUIRED ON)
 set (CMAKE_CXX_EXTENSIONS OFF)
+set (CMAKE_OBJCXX_STANDARD 17)
+set (CMAKE_OBJCXX_STANDARD_REQUIRED ON)
+set (CMAKE_OBJCXX_EXTENSIONS OFF)
 set (CMAKE_BUILD_TYPE Release CACHE STRING "")
 set (CMAKE_C_VISIBILITY_PRESET hidden)
 set (CMAKE_CXX_VISIBILITY_PRESET hidden)
 set (CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 set (CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
-set (CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
+
+if(WIN32)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded$<$<CONFIG:Debug>:Debug>)
+endif()
 
 project (languageCore LANGUAGES C CXX)
 
-set (jucePath "${CMAKE_CURRENT_SOURCE_DIR}/../../../../JUCE")
+if(APPLE)
+    enable_language(OBJC OBJCXX)
+endif()
 
-add_subdirectory ("${jucePath}" "${CMAKE_BINARY_DIR}/JUCE")
-juce_add_module ("${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_core")
-juce_add_module ("${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_subprocess")
+find_program(CAST_CCACHE ccache NO_CACHE REQUIRED)
+get_property(CAST_LANGUAGES GLOBAL PROPERTY ENABLED_LANGUAGES)
+
+foreach(CAST_LANGUAGE ${CAST_LANGUAGES})
+    set(CMAKE_${CAST_LANGUAGE}_COMPILER_LAUNCHER "${CAST_CCACHE}")
+endforeach()
+
+set (CAST_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
+
+find_package(Threads REQUIRED)
+
+add_library(jam_core INTERFACE)
+file(GLOB _jam_mod_sources_jam_core CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_core/jam_core.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_core/jam_core_*.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_core/jam_core.cc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_core/jam_core_*.cc"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_core/jam_core.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_core/jam_core_*.cpp")
+foreach(_jam_mod_src IN LISTS _jam_mod_sources_jam_core)
+    if(APPLE)
+        string(REGEX REPLACE "\\.cpp$" ".mm" _jam_mod_mm "${_jam_mod_src}")
+        if(NOT "${_jam_mod_mm}" STREQUAL "${_jam_mod_src}" AND EXISTS "${_jam_mod_mm}")
+            set(_jam_mod_src "${_jam_mod_mm}")
+        endif()
+    endif()
+    target_sources(jam_core INTERFACE "${_jam_mod_src}")
+    set_source_files_properties("${_jam_mod_src}" PROPERTIES SKIP_PRECOMPILE_HEADERS ON)
+    if("${_jam_mod_src}" MATCHES "\\.c$")
+        set_source_files_properties("${_jam_mod_src}" PROPERTIES LANGUAGE C C_STANDARD 11 C_STANDARD_REQUIRED ON)
+        if(MSVC AND NOT CMAKE_C_COMPILER_ID MATCHES "Clang")
+            set_source_files_properties("${_jam_mod_src}" PROPERTIES COMPILE_OPTIONS "/experimental:c11atomics")
+        endif()
+    endif()
+endforeach()
+target_include_directories(jam_core INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
+target_compile_definitions(jam_core INTERFACE
+    JAM_MODULE_AVAILABLE_jam_core=1
+    $<$<NOT:$<CONFIG:Debug>>:NDEBUG=1>
+)
+
+
+target_link_libraries(jam_core INTERFACE Threads::Threads)
+
+if(MSVC)
+    set_source_files_properties("${CAST_MODULE_PATH}/jam_graphics/jam_graphics_FreeType.cpp" PROPERTIES COMPILE_FLAGS "/wd4005 /wd4804")
+else()
+    set_source_files_properties("${CAST_MODULE_PATH}/jam_graphics/jam_graphics_FreeType.cpp" PROPERTIES COMPILE_FLAGS "-Wno-macro-redefined")
+endif()
+if(MSVC)
+    set_source_files_properties("${CAST_MODULE_PATH}/jam_graphics/jam_graphics_FreeType.mm" PROPERTIES COMPILE_FLAGS "")
+else()
+    set_source_files_properties("${CAST_MODULE_PATH}/jam_graphics/jam_graphics_FreeType.mm" PROPERTIES COMPILE_FLAGS "-Wno-macro-redefined")
+endif()
+if(MSVC)
+    set_source_files_properties("${CAST_MODULE_PATH}/jam_graphics/jam_graphics_HarfBuzz.cpp" PROPERTIES COMPILE_FLAGS "")
+else()
+    set_source_files_properties("${CAST_MODULE_PATH}/jam_graphics/jam_graphics_HarfBuzz.cpp" PROPERTIES COMPILE_FLAGS "-Wno-nontrivial-memcall")
+endif()
+if(MSVC)
+    set_source_files_properties("${CAST_MODULE_PATH}/jam_vulkan/jam_vulkan.cpp" PROPERTIES COMPILE_FLAGS "")
+else()
+    set_source_files_properties("${CAST_MODULE_PATH}/jam_vulkan/jam_vulkan.cpp" PROPERTIES COMPILE_FLAGS "-Wno-nullability-completeness -Wno-nullability-extension -fno-strict-aliasing")
+endif()
+if(MSVC)
+    set_source_files_properties("${CAST_MODULE_PATH}/jam_vulkan/jam_vulkan.mm" PROPERTIES COMPILE_FLAGS "")
+else()
+    set_source_files_properties("${CAST_MODULE_PATH}/jam_vulkan/jam_vulkan.mm" PROPERTIES COMPILE_FLAGS "-Wno-nullability-completeness -Wno-nullability-extension -fno-strict-aliasing")
+endif()
+
+include("${CAST_MODULE_PATH}/generated/jam_Banner.cmake")
+
+function(jam_link_module_libraries CAST_MODULE CAST_MODULE_FRAMEWORKS CAST_MODULE_WINDOWS_LIBS CAST_MODULE_LINUX_LIBS CAST_MODULE_SEARCH_PATHS)
+    if(TARGET ${CAST_MODULE})
+        string(REGEX MATCHALL "[^, \n]+" CAST_SEARCH_PATHS "${CAST_MODULE_SEARCH_PATHS}")
+        list(TRANSFORM CAST_SEARCH_PATHS PREPEND "${CAST_MODULE_PATH}/${CAST_MODULE}/")
+        target_include_directories(${CAST_MODULE} INTERFACE ${CAST_SEARCH_PATHS})
+
+        if(APPLE)
+            string(REGEX MATCHALL "[^, \n]+" CAST_LIBRARIES "${CAST_MODULE_FRAMEWORKS}")
+            list(TRANSFORM CAST_LIBRARIES PREPEND "-framework ")
+        elseif(WIN32)
+            string(REGEX MATCHALL "[^, \n]+" CAST_LIBRARIES "${CAST_MODULE_WINDOWS_LIBS}")
+        else()
+            string(REGEX MATCHALL "[^, \n]+" CAST_LIBRARIES "${CAST_MODULE_LINUX_LIBS}")
+        endif()
+
+        target_link_libraries(${CAST_MODULE} INTERFACE ${CAST_LIBRARIES})
+    endif()
+endfunction()
+
+jam_link_module_libraries(jam_animation              ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_audio_basics           "Accelerate"                                                                       ""                                                               ""       "")
+jam_link_module_libraries(jam_audio_devices          "CoreAudio, CoreMIDI, AudioToolbox, CoreFoundation"                                "ole32 winmm avrt ksuser dsound"                                 ""       "../sdk/ASIO")
+jam_link_module_libraries(jam_audio_processors       "AudioToolbox, CoreAudio, CoreFoundation, CoreMIDI, Cocoa"                         "ole32 user32"                                                   "dl"     "../sdk/CLAP ../sdk/VST2 ../sdk/VST3")
+jam_link_module_libraries(jam_audio_utils            "CoreAudioKit, DiscRecording, IOKit"                                               "winmm ole32"                                                    ""       "")
+jam_link_module_libraries(jam_clap                   ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_core                   "CoreFoundation, CoreServices, Foundation, IOKit, Security"                        "advapi32 shell32 ole32 shlwapi version ws2_32 iphlpapi winhttp" ""       "")
+jam_link_module_libraries(jam_cryptography           "Security"                                                                         "bcrypt"                                                         ""       "")
+jam_link_module_libraries(jam_data_structures        ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_debug                  ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_document               ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_js                     ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_dsp                    "Accelerate"                                                                       ""                                                               ""       "")
+jam_link_module_libraries(jam_events                 "CoreFoundation, CoreServices"                                                     "user32 ws2_32 shell32 ole32"                                    ""       "")
+jam_link_module_libraries(jam_finder                 ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_fuzzy                  ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_git                    ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_graphics               "Accelerate, CoreText, CoreFoundation, CoreGraphics, ApplicationServices, ImageIO" "d2d1 dwrite windowscodecs shlwapi"                              ""       "fonts/freetype/include fonts/harfbuzz unicode/sheenbidi/Headers image_formats/zlib")
+jam_link_module_libraries(jam_gui_basics             "Cocoa, CoreGraphics, QuartzCore, CoreVideo"                                       "dwmapi user32 imm32 gdi32 shell32 comdlg32 comctl32 ole32"      ""       "")
+jam_link_module_libraries(jam_markdown               ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_markdown_graphics      ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_mermaid_diagram        ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_model_context_protocol ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_opentype               ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_pdf                    ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_plugin_client          "AudioToolbox, CoreAudio, CoreFoundation, Cocoa"                                   "ole32 user32 gdi32 shell32 comdlg32"                            ""       "../sdk/CLAP ../sdk/VST2 ../sdk/VST3 ../sdk/AAX/Interfaces ../sdk/AAX/Interfaces/ACF")
+jam_link_module_libraries(jam_profiler               ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_style                  ""                                                                                 ""                                                               ""       ".")
+jam_link_module_libraries(jam_syntax_tree            ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_terminal               ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_tui                    ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_vulkan                 "QuartzCore Metal IOSurface"                                                       "d3d11 dxgi dcomp"                                               "vulkan" "")
+jam_link_module_libraries(jam_web                    ""                                                                                 ""                                                               ""       ".")
+jam_link_module_libraries(jam_analytics              ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_audio_formats          "AudioToolbox, CoreFoundation"                                                     "mfplat mfreadwrite mfuuid propsys ole32"                        ""       "")
+jam_link_module_libraries(jam_box2d                  ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_gui_extra              "Cocoa, UserNotifications"                                                         "shell32 ole32 oleaut32"                                         ""       "")
+jam_link_module_libraries(jam_http                   ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_midi_ci                ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_osc                    ""                                                                                 ""                                                               ""       "")
+jam_link_module_libraries(jam_video                  "AVFoundation, AVKit, CoreMedia, CoreVideo, QuartzCore"                            "mfplat mfreadwrite mfuuid strmiids ole32"                       ""       "")
 
 add_library (languageCore STATIC Source/ling_LanguageCore.cpp)
-target_include_directories (languageCore PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source ${CMAKE_CURRENT_SOURCE_DIR}/Source/generated ${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_syntax_tree/document "${jucePath}/modules/juce_graphics/fonts/harfbuzz")
-target_link_libraries (languageCore PRIVATE jam_core jam_subprocess)
+set_target_properties (languageCore PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+set (CAST_COMPILE_DEFINITIONS
+"$<$<PLATFORM_ID:Windows>:WIN32_LEAN_AND_MEAN=1>"
+"$<$<PLATFORM_ID:Windows>:NOMINMAX=1>"
+"$<$<PLATFORM_ID:Windows>:_WIN32_IE=0x0A00>"
+"$<$<NOT:$<PLATFORM_ID:Windows>>:HAVE_UNISTD_H>"
+JAM_BUILDING_SHARED_LIB=1
+"$<$<CONFIG:Debug>:DEBUG=1;_DEBUG=1>"
+"$<$<NOT:$<CONFIG:Debug>>:NDEBUG=1>"
+)
+
+target_compile_definitions (languageCore PRIVATE ${CAST_COMPILE_DEFINITIONS})
+target_include_directories (languageCore PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source ${CMAKE_CURRENT_SOURCE_DIR}/Source/generated ${CAST_MODULE_PATH}/jam_syntax_tree/document "${CAST_MODULE_PATH}")
+
+set(CAST_HEADER_MODULES_languageCore
+    jam_core
+)
+set(CAST_HEADER_DIRECTORY_languageCore "${CMAKE_CURRENT_BINARY_DIR}/jam_header_languageCore")
+set(CAST_HEADER_INCLUDES_languageCore "")
+foreach(CAST_HEADER_MODULE IN LISTS CAST_HEADER_MODULES_languageCore)
+    string(APPEND CAST_HEADER_INCLUDES_languageCore "#include <${CAST_HEADER_MODULE}/${CAST_HEADER_MODULE}.h>\n")
+endforeach()
+file(CONFIGURE
+    OUTPUT "${CAST_HEADER_DIRECTORY_languageCore}/jam.h"
+    CONTENT "#pragma once\n\n${CAST_HEADER_INCLUDES_languageCore}\n#if __has_include (<BinaryData.h>)\n#include <BinaryData.h>\n#endif\n"
+    @ONLY
+)
+target_include_directories(languageCore PRIVATE "${CAST_HEADER_DIRECTORY_languageCore}")
+target_precompile_headers(languageCore PRIVATE "$<$<COMPILE_LANGUAGE:CXX>:<jam.h$<ANGLE-R>>")
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    target_compile_options(languageCore PRIVATE "SHELL:-Xclang -fno-pch-timestamp")
+endif()
+
+target_link_libraries (languageCore PRIVATE
+    jam_core
+)
 
 # ==============================================================================
 # POST BUILD — pack
@@ -51,11 +223,6 @@ if(APPLE)
     set(CAST_PACK_format "zip")
 elseif(WIN32)
     set(CAST_PACK_format "zip")
-endif()
-if(APPLE)
-    set(CAST_PACK_platform "macOS")
-elseif(WIN32)
-    set(CAST_PACK_platform "Windows")
 endif()
 
 get_filename_component(CAST_PACK_NAME "${CMAKE_SOURCE_DIR}" NAME)

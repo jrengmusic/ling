@@ -1,63 +1,66 @@
+/**
+ * @file Legend.h
+ * @brief The names of the semantic tokens that ling sends to an editor.
+ */
+
 #pragma once
-#include <JuceHeader.h>
+#include <jam.h>
 
 /**
  * @class Legend
- * @brief Provides the unified LSP semantic token type and modifier tables shared across all languages.
+ * @brief Gives all languages one list of token types, because LSP lets a server state only one.
+ *
+ * An editor gets the list in the reply to its first request. After that, a token refers to a type by its index. The types
+ * of LSP come first, and each language adds the names that LSP does not have. A name that two languages use is in the list
+ * one time, so an editor needs one color rule for it.
+ *
+ * The first call builds each list. The order depends only on the tables in the source, so an index has the same meaning in
+ * the relay and in the daemon, which are two processes of the same build.
+ *
+ * @code{.cpp}
+ * const auto type { Legend::getTypeIndex ("function") };
+ * const auto modifiers { Legend::getModifierBit ("declaration") | Legend::getModifierBit ("static") };
+ * @endcode
  */
 class Legend
 {
 public:
     /**
-     * @brief Returns the deduplicated semantic token type names advertised in server capabilities.
+     * @brief Returns the token types, for the capabilities of the server.
      *
-     * @return Const reference to the ordered semantic token type list.
+     * @return Names. The position of a name is its number in a token.
      */
     static const jam::Strings& getTypes();
 
     /**
-     * @brief Returns the semantic token modifier names advertised in server capabilities.
+     * @brief Returns the token modifiers, for the capabilities of the server.
      *
-     * @return Const reference to the ordered semantic token modifier list.
+     * @return Names. The position of a name is its bit in a token.
      */
     static const jam::Strings& getModifiers();
 
     /**
-     * @brief Returns the zero-based legend index of @p name, asserting that it exists.
+     * @brief Returns the number of a token type.
      *
-     * @param name  Semantic token type name registered in getTypes().
-     * @return Zero-based index in getTypes().
+     * @param name  Name in `getTypes()`. Another name is an error in a language table, and the function asserts.
+     * @return Index in `getTypes()`.
      */
     static int getTypeIndex (std::string_view name);
 
     /**
-     * @brief Returns the bitmask (`1 << index`) for modifier @p name, asserting that it exists.
+     * @brief Returns the bit of a token modifier. Join bits with `|`.
      *
-     * @param name  Semantic token modifier name registered in getModifiers().
-     * @return Single-bit integer mask for @p name.
+     * @param name  Name in `getModifiers()`. Another name is an error in a language table, and the function asserts.
+     * @return A number with one bit set.
      */
     static int getModifierBit (std::string_view name);
 
 private:
     /**
-     * @brief Builds the merged list of LSP standard types and built-in grammar token types.
+     * @brief Adds each name that the list does not have.
      *
-     * @return Ordered list of unique semantic token type names.
-     */
-    static jam::Strings buildTypes();
-
-    /**
-     * @brief Builds the list of LSP standard semantic token modifier names.
-     *
-     * @return Ordered list of unique semantic token modifier names.
-     */
-    static jam::Strings buildModifiers();
-
-    /**
-     * @brief Appends each name from @p tokenNames not already present in @p names.
-     *
-     * @param names       Target string list receiving deduplicated entries.
-     * @param tokenNames  Bimap providing token type or modifier names.
+     * @param names       List to extend.
+     * @param tokenNames  Names of one table.
      */
     static void addNames (jam::Strings& names, const jam::Bimap<int>& tokenNames);
 };

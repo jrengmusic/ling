@@ -9,18 +9,17 @@
 +==========================+===================================================================+=======================================================================+
 | failNotFound             | `not found`                                                       | A file argument that does not exist.                                  |
 | failFlagUnknown          | `unknown flag`                                                    | Not --help or --version, or a rejected argument after the manifest.   |
-| failIndexAlias           | `unknown index alias`                                             | An @alias cell in a manifest table that ## index does not declare.    |
-| failPatternColumn        | `pattern column not declared`                                     | A glob or binary table lacks a required header column.                |
-| failPatternEmpty         | `pattern value is empty`                                          | A glob or binary table row has an empty required cell.                |
+| failIndexAlias           | `unknown index alias`                                             | A manifest table cell whose alias ## index does not declare.          |
+| failPatternColumn        | `pattern column not declared`                                     | A root, glob, or binary table lacks a required header column.         |
+| failPatternEmpty         | `pattern value is empty`                                          | A root, glob, or binary table row has an empty required cell.         |
 | failToolchainArgument    | `toolchain argument not declared`                                 | A --\<word\> CLI argument matched no toolchain row's argument column. |
 | failToolchainColumn      | `toolchain column not declared`                                   | A ## toolchain table's header row declares no command or flag column. |
-| failToolchainFlag        | `toolchain build directory flag missing`                          | A cmake or ninja toolchain row lacks its -B or -C directory flag.     |
+| failToolchainFlag        | `toolchain build directory flag missing`                          | A ninja toolchain row lacks its -C directory flag.                    |
 | failNoBuild              | `no build found - build the project so ling can index it`         | Selected toolchain lane lacks compile_commands.json or .ninja_deps.   |
 | failBuildManifestInvalid | `compile_commands.json is not valid - rebuild the project`        | Selected toolchain lane compile_commands.json failed JSON parsing.    |
 | failDaemonStart          | `daemon did not start`                                            | A daemon that did not start.                                          |
 | failDaemonLost           | `daemon connection lost`                                          | A connection to the daemon that ended before the result.              |
 | failDaemonTimeout        | `daemon timeout must be a positive integer`                       | A ## daemon timeout cell is not a positive integer.                   |
-| failDaemonThreads        | `daemon threads must be a positive integer`                       | A ## daemon threads cell is not a positive integer.                   |
 | failDaemonCoalesce       | `daemon coalesce must be a positive integer`                      | A ## daemon coalesce cell is not a positive integer.                  |
 | failSwapVersion          | `swap of another version: remove the swap folder and build again` | A swap file that another version of LING wrote.                       |
 | failSwapRecord           | `swap record incomplete`                                          | A swap file whose root or record misses a field.                      |

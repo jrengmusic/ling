@@ -1,29 +1,26 @@
 #include "Operation.h"
+#include "Server.h"
 
-Operation::Operation (LINGModel& newModel, const juce::File& newManifestFile, std::string_view newToolchainArgument, juce::MemoryBlock&& newRequest)
-    : Client (newModel, newManifestFile, newToolchainArgument)
-    , request (std::move (newRequest))
+Operation::Operation (LINGModel& newModel, const jam::File& newManifestFile, std::string_view newToolchainArgument, jam::MemoryBlock&& newRequest)
+    : Client { newModel, newManifestFile, newToolchainArgument }
+    , request { std::move (newRequest) }
 {
-    state.addListener (this);
 }
 
-Operation::~Operation()
-{
-    state.removeListener (this);
-    disconnect();
-}
+Operation::~Operation() = default;
 
 void Operation::connectionMade()
 {
     Client::connectionMade();
-    sendMessage (request);
+    [[maybe_unused]] const auto isSent { sendMessage (request) };
+    EXPECT (isSent);
 }
 
-void Operation::messageReceived (const juce::MemoryBlock& reply)
+void Operation::messageReceived (const jam::MemoryBlock& reply)
 {
     const auto document { jam::JsonDocument::read (std::string_view { static_cast<const char*> (reply.getData()), reply.getSize() }) };
 
-    jassert (document != nullptr);
+    EXPECT (document != nullptr);
 
     const auto& root { *document->getChildByToken (*document->getRoot(), document->getValue()) };
 
@@ -31,21 +28,25 @@ void Operation::messageReceived (const juce::MemoryBlock& reply)
     {
         setMessage (*document, root);
     }
-    else
+    else if (not hasNoPort())
     {
         const auto newline { static_cast<char> (Chars::newline) };
 
-        fwrite (reply.getData(), sizeof (char), reply.getSize(), stdout);
-        fwrite (&newline, sizeof (char), 1, stdout);
-        disconnect (waitForDisconnect, juce::InterprocessConnection::Notify::no);
-        juce::JUCEApplicationBase::getInstance()->setApplicationReturnValue (document->contains (root, lsp::Member::error) ? EXIT_FAILURE : EXIT_SUCCESS);
-        juce::JUCEApplicationBase::quit();
+        [[maybe_unused]] const auto written { fwrite (reply.getData(), sizeof (char), reply.getSize(), stdout) };
+        EXPECT (written == reply.getSize());
+        [[maybe_unused]] const auto newlineWritten { fwrite (&newline, sizeof (char), 1, stdout) };
+        EXPECT (newlineWritten == 1);
+        disconnect (waitForDisconnect, jam::InterprocessConnection::Notify::no);
+        jam::ApplicationBase::getInstance()->setApplicationReturnValue (document->contains (root, lsp::Member::error) ? EXIT_FAILURE : EXIT_SUCCESS);
+        jam::ApplicationBase::quit();
     }
 }
 
-void Operation::valueTreePropertyChanged (juce::ValueTree& tree, const juce::Identifier& property)
+void Operation::propertyChanged (jam::Properties& tree, const jam::Identifier& property)
 {
-    if (tree == state and jam::Identifier { property } == Id::port and static_cast<int> (tree[property]) == Server::noPort)
+    Client::propertyChanged (tree, property);
+
+    if (tree == state and property == Id::port and hasNoPort())
     {
         jam::String json;
 
@@ -59,8 +60,9 @@ void Operation::valueTreePropertyChanged (juce::ValueTree& tree, const juce::Ide
         });
 
         jam::Codec::Utf8::appendEncoded (json, Chars::newline);
-        fwrite (json.data(), sizeof (char), json.size(), stdout);
-        juce::JUCEApplicationBase::getInstance()->setApplicationReturnValue (EXIT_SUCCESS);
-        juce::JUCEApplicationBase::quit();
+        [[maybe_unused]] const auto written { fwrite (json.data(), sizeof (char), json.size(), stdout) };
+        EXPECT (written == json.size());
+        jam::ApplicationBase::getInstance()->setApplicationReturnValue (EXIT_SUCCESS);
+        jam::ApplicationBase::quit();
     }
 }

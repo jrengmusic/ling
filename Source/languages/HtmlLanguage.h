@@ -1,10 +1,24 @@
+/**
+ * @file HtmlLanguage.h
+ * @brief The language of web pages.
+ */
 #pragma once
-#include <JuceHeader.h>
+#include <jam.h>
 #include "../BuiltInLanguage.h"
 
 /**
  * @class HtmlLanguage
- * @brief BuiltInLanguage specialization for HTML documents using map::HtmlElements and map::HtmlTokenType.
+ * @brief Gives the symbols of a web page, and follows a link to an anchor in the same or another page.
+ *
+ * The tag and the `id` value of an element are declarations, and the `href` value is a reference. `map::HtmlElements` states
+ * this, and `map::HtmlTokenType` states the color of each token.
+ *
+ * @code{.cpp}
+ * const HtmlLanguage html { "html" };
+ * const auto [document, symbols] { html.parse (text, path) };
+ * @endcode
+ *
+ * @see BuiltInLanguage
  */
 class HtmlLanguage : public BuiltInLanguage<map::HtmlElements, map::HtmlTokenType>
 {
@@ -12,39 +26,36 @@ public:
     using BuiltInLanguage<map::HtmlElements, map::HtmlTokenType>::BuiltInLanguage;
 
     /**
-     * @brief Parses HTML @p text and builds its inline SymbolDocument via getParsed().
+     * @brief Parses a web page and collects its symbols.
      *
-     * @param text  UTF-8 HTML source bytes.
-     * @param path  Canonical source file path.
-     * @return Pair of parsed jam::Document and its built SymbolDocument.
+     * @param text  Text of the file, in UTF-8.
+     * @param path  Full path of the file.
+     * @return Syntax tree and symbols, or two `nullptr` when the text cannot be parsed.
      */
-    std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> parse (std::string_view text, const jam::String& path) const override;
+    std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> parse (std::string_view text, std::string_view path) const override;
 
     /**
-     * @brief Reconstructs a cached HTML jam::Document from @p text and swap bytes @p stored.
+     * @brief Builds the syntax tree from a swap file.
      *
-     * @param text    Current UTF-8 source bytes.
-     * @param stored  Serialized swap file bytes.
-     * @return Deserialized jam::Document, or nullptr if incompatible.
+     * @param text    Text of the file, in UTF-8. The tree points into it.
+     * @param stored  Bytes of the swap file.
+     * @return The syntax tree, or `nullptr` when the bytes are not valid.
      */
     std::unique_ptr<jam::Document> read (std::string_view text, std::string_view stored) const override;
 
 protected:
     /**
-     * @brief Resolves `#id` anchor references to the target file and normalized fragment identifier.
+     * @brief Gives a link the symbol number of its target.
      *
-     * For tokens carrying jam::LanguageRole::reference (such as `href` values), splits
-     * @p name at `#`: the substring before `#` resolves relative to @p file's parent directory
-     * (or @p file itself when empty for same-file `#id` anchors), and the substring after `#`
-     * is hashed via getSymbolHash(). Declarations fall back to BuiltInLanguage::getSymbol().
+     * @param file  File that holds the token.
+     * @param name  Tag name, value of `id`, or target of a link.
+     * @param role  Roles of the token.
+     * @return Symbol number.
      *
-     * @param file  HTML file containing the token.
-     * @param name  Token text (tag name, `id` value, or `href` destination).
-     * @param role  Bitmask of jam::LanguageRole flags for the token slot.
-     * @return 64-bit symbol identifier matching the target declaration.
+     * @see BuiltInLanguage::getLinkSymbol()
      */
-    juce::int64 getSymbol (const juce::File& file, std::string_view name, int role) const override;
+    int64_t getSymbol (const jam::File& file, std::string_view name, int role) const override;
 
 private:
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (HtmlLanguage)
+    JAM_DECLARE_NON_COPYABLE (HtmlLanguage)
 };

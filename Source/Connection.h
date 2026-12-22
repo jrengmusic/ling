@@ -1,93 +1,103 @@
+/**
+ * @file Connection.h
+ * @brief Server-side TCP connection bridging a client socket and a workspace's property tree.
+ */
 #pragma once
-#include <JuceHeader.h>
+#include <jam.h>
 #include "generated/Generated.h"
 #include "Query.h"
 
 /**
  * @class Connection
- * @brief One client connection of the daemon: reads serialized ValueTree messages from the client and sends each result back.
+ * @brief Turns the messages of one client into rows of a workspace, and the results of those rows into replies.
  *
- * Deserializes incoming binary ValueTree blocks for connection metadata, request
- * cancellation, and queued request rows under its Id::connection row in the model.
- * When a request row receives Id::result, sends the binary JSON-RPC payload to the
- * client and removes the row.
+ * The socket thread and the index know nothing of each other. A connection writes each request as a child of
+ * its `state`. `Processor` listens to the tree, computes the answer, and writes `Id::result` on the row. The
+ * connection then sends the bytes and removes the row. The row is the only link, so a request needs no table
+ * of open calls.
+ *
+ * A client sends three types of tree:
+ * - `Id::connection`: the first one names the manifest, and `Server` attaches the connection to the workspace
+ *   of that manifest. A later one updates the properties of the session, such as the position encoding.
+ * - `Id::request`: a new row of `state`.
+ * - `Id::cancel`: the row with the same id gets the error `RequestCancelled`.
+ *
+ * A connection owns no work and no index. `Server` creates it through `createConnectionObject()`, and it
+ * removes itself from the list of the server when the socket closes.
+ *
+ * @code{.cpp}
+ * auto connection { std::make_unique<Connection> (
+ *     connections,
+ *     [this] (Connection& client, jam::Properties& state, const jam::File& manifest, std::string_view argument)
+ *     {
+ *         attachConnection (client, state, manifest, argument);
+ *     },
+ *     [this] (jam::Properties& state) { detachConnection (state); }) };
+ * @endcode
+ *
+ * @see Client, Server, Processor
  */
-class Connection : public juce::InterprocessConnection,
-                   private juce::ValueTree::Listener
+class Connection : public jam::InterprocessConnection,
+                   private jam::Properties::Listener
 {
 public:
-    /** @brief Callback attaching this connection to a workspace when its manifest message arrives. */
-    using Attach = std::function<void (Connection&, juce::ValueTree&, const juce::File&, std::string_view)>;
-    /** @brief Callback detaching this connection from its workspace when the socket disconnects. */
-    using Detach = std::function<void (Connection&, juce::ValueTree&)>;
+    /** @brief Attaches a connection to the workspace of a manifest and a toolchain argument. Called one time, from the first message. */
+    using Attach = jam::FixedSizeFunction<jam::Function::pointerCapacity * 2, void (Connection&, jam::Properties&, const jam::File&, std::string_view)>;
+    /** @brief Detaches the state of a connection from its workspace. Called when the socket closes, also when no workspace has the connection. */
+    using Detach = jam::FixedSizeFunction<jam::Function::pointerCapacity * 2, void (jam::Properties&)>;
 
     /**
-     * @brief Creates a connection that makes its callbacks on the message thread, and stores its owner and attach/detach callbacks.
+     * @brief Creates a connection that is not attached to a workspace.
      *
-     * @param newConnections  The owner of the connections. A lost connection removes itself from it.
-     * @param newOnAttach     Callback invoked when the client sends its manifest and toolchain argument.
-     * @param newOnDetach     Callback invoked when the connection is lost.
+     * @param newConnections  List of the server that owns this connection. The connection removes itself from it.
+     * @param newOnAttach     Finds or creates the workspace. Must not be empty.
+     * @param newOnDetach     Releases the workspace. Must not be empty.
      */
     Connection (jam::Owner<Connection>& newConnections, Attach newOnAttach, Detach newOnDetach);
 
-    /**
-     * @brief Removes the listener, and disconnects before the members are destroyed.
-     *
-     * The JUCE base class requires a derived connection to disconnect in its destructor.
-     */
+    /** @brief Stops listening to `state`. */
     ~Connection() override;
 
     /**
-     * @brief Tells whether this connection's state tree is currently parented under @p connectionsTree.
+     * @brief Tells whether this connection belongs to a workspace.
      *
-     * @param connectionsTree  Workspace connections ValueTree to test membership against.
-     * @return @c true when @c state is a direct child of @p connectionsTree.
+     * The parent of `state` is the only record of the workspace, so the server needs no second table to send a
+     * notification to the clients of one project.
+     *
+     * @param connectionsTree  `Id::connections` tree of the workspace.
+     * @return `true` when `state` is a child of `connectionsTree`.
      */
-    bool isIn (const juce::ValueTree& connectionsTree) const;
+    bool isIn (const jam::Properties& connectionsTree) const;
 
 private:
-    /**
-     * @brief Creates the connection @c state tree and listens to it.
-     */
+    /** @brief Creates an empty `state` for the client and listens to it. */
     void connectionMade() override;
-
-    /**
-     * @brief Invokes @c onDetach to leave the workspace, then removes this object from @c connections.
-     *
-     * The owner destroys the object during this call.
-     */
+    /** @brief Detaches the workspace, and removes this connection from the list of the server. This deletes the object. */
     void connectionLost() override;
-
     /**
-     * @brief Deserializes a client message ValueTree and updates connection metadata, cancels a request, or queues a request row.
+     * @brief Reads a tree from the socket and acts on its type.
      *
-     * An Id::connection tree copies its properties onto @c state. An Id::cancel tree
-     * finds the matching pending request child by Id::id and marks it RequestCancelled.
-     * Any other tree (an Id::request) is appended as a child of @c state.
+     * Only the first `Id::connection` tree with a manifest attaches a workspace. The properties of each
+     * `Id::connection` tree go to `state`, where `Processor` reads the position encoding.
      *
-     * @param message  The serialized juce::ValueTree bytes of one client message.
+     * @param message  Bytes from `Client::getMessageData()`.
      */
-    void messageReceived (const juce::MemoryBlock& message) override;
-
+    void messageReceived (const jam::MemoryBlock& message) override;
     /**
-     * @brief Sends the binary JSON-RPC result of an Id::request row to the client, then removes the row.
+     * @brief Sends the reply of a request when its result is ready, then removes the row.
      *
-     * Only a change of Id::result on an Id::request row acts.
+     * The result is a shared pointer to the complete bytes of the reply, so the socket reads the memory that
+     * the worker wrote and no copy is made.
      *
-     * @param tree      The tree whose property changed. Only an Id::request row acts.
-     * @param property  The changed property. Only Id::result acts.
+     * @param tree      Row that holds the property.
+     * @param property  Property that changed. Only `Id::result` of an `Id::request` row has an effect.
      */
-    void valueTreePropertyChanged (juce::ValueTree& tree, const juce::Identifier& property) override;
+    void propertyChanged (jam::Properties& tree, const jam::Identifier& property) override;
 
-    /** @brief The owner of the connections of the server. This connection removes itself from it when the client is lost. */
     jam::Owner<Connection>& connections;
-
-    /** @brief Callback invoked once on attachment to register this connection with a workspace. */
     Attach onAttach;
-    /** @brief Callback invoked in connectionLost() to remove this connection from its workspace. */
     Detach onDetach;
-    /** @brief Connection ValueTree holding client metadata and queued Id::request children. */
-    juce::ValueTree state;
+    jam::Properties state;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Connection)
+    JAM_DECLARE_NON_COPYABLE (Connection)
 };

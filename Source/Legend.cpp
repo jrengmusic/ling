@@ -3,21 +3,46 @@
 
 static int getNameIndex (const jam::Strings& names, std::string_view name)
 {
-    const auto index { names.indexOf (name, false, 0) };
+    const auto index { names.indexOf (name) };
 
-    jassert (index >= 0);
+    EXPECT (index >= 0);
     return index;
 }
 
 const jam::Strings& Legend::getTypes()
 {
-    static const jam::Strings types (buildTypes());
+    static const jam::Strings types (
+        []
+        {
+            jam::Strings names;
+
+            addNames (names, lsp::SemanticTokenType {});
+            addNames (names, map::MarkdownTokenType {});
+            addNames (names, map::DocumentTokenType {});
+            addNames (names, map::MermaidTokenType {});
+            addNames (names, map::JsonTokenType {});
+            addNames (names, map::CssTokenType {});
+            addNames (names, map::XmlTokenType {});
+            addNames (names, map::HtmlTokenType {});
+
+            return names;
+        }()
+    );
     return types;
 }
 
 const jam::Strings& Legend::getModifiers()
 {
-    static const jam::Strings modifiers (buildModifiers());
+    static const jam::Strings modifiers (
+        []
+        {
+            jam::Strings names;
+
+            addNames (names, lsp::SemanticTokenModifier {});
+
+            return names;
+        }()
+    );
     return modifiers;
 }
 
@@ -31,34 +56,9 @@ int Legend::getModifierBit (std::string_view name)
     return 1 << getNameIndex (getModifiers(), name);
 }
 
-jam::Strings Legend::buildTypes()
-{
-    jam::Strings types;
-
-    addNames (types, lsp::SemanticTokenType {});
-    addNames (types, map::MarkdownTokenType {});
-    addNames (types, map::DocumentTokenType {});
-    addNames (types, map::MermaidTokenType {});
-    addNames (types, map::JsonTokenType {});
-    addNames (types, map::CssTokenType {});
-    addNames (types, map::XmlTokenType {});
-    addNames (types, map::HtmlTokenType {});
-
-    return types;
-}
-
-jam::Strings Legend::buildModifiers()
-{
-    jam::Strings modifiers;
-
-    addNames (modifiers, lsp::SemanticTokenModifier {});
-
-    return modifiers;
-}
-
 void Legend::addNames (jam::Strings& names, const jam::Bimap<int>& tokenNames)
 {
     for (const auto& [tokenKey, tokenName] : tokenNames.get())
-        if (not names.contains (tokenName, false))
+        if (not names.contains (tokenName))
             names.add (tokenName);
 }

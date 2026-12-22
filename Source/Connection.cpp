@@ -1,64 +1,66 @@
 #include "Connection.h"
 
 Connection::Connection (jam::Owner<Connection>& newConnections, Attach newOnAttach, Detach newOnDetach)
-    : juce::InterprocessConnection (true)
-    , connections (newConnections)
-    , onAttach (std::move (newOnAttach))
-    , onDetach (std::move (newOnDetach))
+    : jam::InterprocessConnection {}
+    , connections { newConnections }
+    , onAttach { std::move (newOnAttach) }
+    , onDetach { std::move (newOnDetach) }
 {
-    jassert (onAttach != nullptr and onDetach != nullptr);
+    EXPECT (static_cast<bool> (onAttach) and static_cast<bool> (onDetach));
 }
 
 Connection::~Connection()
 {
     state.removeListener (this);
-    disconnect();
 }
 
-bool Connection::isIn (const juce::ValueTree& connectionsTree) const
+bool Connection::isIn (const jam::Properties& connectionsTree) const
 {
     return state.getParent() == connectionsTree;
 }
 
 void Connection::connectionMade()
 {
-    state = juce::ValueTree { jam::Identifier::toType (Id::connection).toJuceIdentifier() };
+    state = jam::Properties { jam::Identifier::toType (Id::connection) };
     state.addListener (this);
 }
 
 void Connection::connectionLost()
 {
-    onDetach (*this, state);
-    connections.remove (connections.indexOf (this));
+    onDetach (state);
+    const auto index { connections.indexOf (this) };
+    EXPECT (index >= 0);
+    connections.remove (index);
 }
 
-void Connection::messageReceived (const juce::MemoryBlock& message)
+void Connection::messageReceived (const jam::MemoryBlock& message)
 {
-    const auto tree { juce::ValueTree::readFromData (message.getData(), message.getSize()) };
+    const auto tree { jam::Properties::readFromData (message.getData(), message.getSize()) };
 
-    if (tree.hasType (jam::Identifier::toType (Id::connection).toJuceIdentifier()))
+    if (tree.hasType (jam::Identifier::toType (Id::connection)))
     {
-        if (not state.getParent().isValid() and tree.hasProperty (Id::manifest.toJuceIdentifier()))
-            onAttach (*this, state, juce::File { tree[Id::manifest.toJuceIdentifier()].toString() }, jam::String { tree[Id::toolchainArgument.toJuceIdentifier()].toString() });
+        if (not state.getParent().isValid() and tree.hasProperty (Id::manifest))
+            onAttach (*this, state, jam::File { jam::PropertyConvert::toString (tree.getProperty (Id::manifest)) }, jam::PropertyConvert::toString (tree.getProperty (Id::toolchainArgument)));
 
-        state.copyPropertiesFrom (tree, nullptr);
+        state.copyPropertiesFrom (tree);
     }
-    else if (tree.hasType (jam::Identifier::toType (Id::cancel).toJuceIdentifier()))
+    else if (tree.hasType (jam::Identifier::toType (Id::cancel)))
     {
-        if (auto request { state.getChildWithProperty (Id::id.toJuceIdentifier(), tree[Id::id.toJuceIdentifier()]) }; request.isValid())
+        if (auto request { state.getChildWithProperty (Id::id, tree.getProperty (Id::id)) }; request.isValid())
             Query::setError (request, lsp::ErrorCodes::RequestCancelled);
     }
     else
     {
-        state.appendChild (tree, nullptr);
+        state.appendChild (tree);
     }
 }
 
-void Connection::valueTreePropertyChanged (juce::ValueTree& tree, const juce::Identifier& property)
+void Connection::propertyChanged (jam::Properties& tree, const jam::Identifier& property)
 {
-    if (jam::Identifier { property } == Id::result and tree.hasType (jam::Identifier::toType (Id::request).toJuceIdentifier()))
+    if (property == Id::result and tree.hasType (jam::Identifier::toType (Id::request)))
     {
-        sendMessage (*tree[Id::result.toJuceIdentifier()].getBinaryData());
-        state.removeChild (tree, nullptr);
+        const auto resultValue { tree.getProperty (Id::result) };
+        sendMessage (*std::get<std::shared_ptr<const jam::MemoryBlock>> (resultValue));
+        state.removeChild (tree);
     }
 }

@@ -115,6 +115,7 @@ public:
 
     void add (unsigned long long word);
     bool contains (unsigned long long word) const;
+    void applyToKeys (const std::function<void (unsigned long long key)>& function) const;
 
 private:
     struct Implementation;
@@ -267,7 +268,7 @@ public:
     DynamicLibrary& operator= (const DynamicLibrary&) = delete;
     ~DynamicLibrary();
 
-    void* getFunction (const char* name);
+    void* getFunction (const char* name) const;
 
 private:
     struct Implementation;

@@ -18,7 +18,16 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/SymbolDocument.h" line="146" column="17" bodyfile="Source/SymbolDocument.h" bodystart="146" bodyend="146"/>
+        <location file="SymbolDocument.h" line="142" column="17" bodyfile="SymbolDocument.h" bodystart="142" bodyend="142"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1ac4353fd209e4a4a8a4932ea36215fda7" compoundref="_symbol_document_8cpp" startline="129" endline="151">SymbolDocument::Builder::addSymbol</referencedby>
+        <referencedby refid="class_query_1abc2251f052d1d916b5678d86e964f6de" compoundref="_query_8cpp" startline="1461" endline="1524">Query::appendImpact</referencedby>
+        <referencedby refid="class_query_1a1af630e950e748883bd8aace09b6e235" compoundref="_query_8h" startline="504" endline="516">Query::applyToDeclarations</referencedby>
+        <referencedby refid="class_query_1a7d98690db81b3e8de810ea6b0bc3b0f7" compoundref="_query_8h" startline="790" endline="819">Query::applyToImplementations</referencedby>
+        <referencedby refid="class_query_1a0fa52a16ae0dccc309bbb52f581d82d2" compoundref="_query_8cpp" startline="421" endline="437">Query::documentHighlight</referencedby>
+        <referencedby refid="class_query_1a629f4e0c05d78a9a07f85b11963bcb8e" compoundref="_query_8cpp" startline="403" endline="419">Query::findReferences</referencedby>
+        <referencedby refid="class_query_1ae6923bd8f08e5fc9296cc680e164bca0" compoundref="_query_8cpp" startline="957" endline="985">Query::getRecordType</referencedby>
+        <referencedby refid="class_query_1a323fdfd85657f70e48997b34d118d098" compoundref="_query_8cpp" startline="1404" endline="1416">Query::incomingCalls</referencedby>
+        <referencedby refid="class_query_1a6eea4f9f2f265f0b2e3146d06d23a6c7" compoundref="_query_8cpp" startline="439" endline="466">Query::rename</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_symbol_record_1a4e9b806e44148a09ed9f03a4f66ab813" prot="public" static="no" mutable="no">
         <type>int32_t</type>
@@ -34,7 +43,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/SymbolDocument.h" line="147" column="17" bodyfile="Source/SymbolDocument.h" bodystart="147" bodyend="147"/>
+        <location file="SymbolDocument.h" line="143" column="17" bodyfile="SymbolDocument.h" bodystart="143" bodyend="143"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1ac4353fd209e4a4a8a4932ea36215fda7" compoundref="_symbol_document_8cpp" startline="129" endline="151">SymbolDocument::Builder::addSymbol</referencedby>
+        <referencedby refid="class_index_1a5837c1f93d2f053f686a2056533af55a" compoundref="_index_8cpp" startline="799" endline="802">Index::isRecordBefore</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_symbol_record_1a23f80aa4ab77331e0b1ab7c731c1a091" prot="public" static="no" mutable="no">
         <type>int32_t</type>
@@ -50,7 +61,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/SymbolDocument.h" line="148" column="17" bodyfile="Source/SymbolDocument.h" bodystart="148" bodyend="148"/>
+        <location file="SymbolDocument.h" line="144" column="17" bodyfile="SymbolDocument.h" bodystart="144" bodyend="144"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1ac4353fd209e4a4a8a4932ea36215fda7" compoundref="_symbol_document_8cpp" startline="129" endline="151">SymbolDocument::Builder::addSymbol</referencedby>
+        <referencedby refid="class_index_1a5837c1f93d2f053f686a2056533af55a" compoundref="_index_8cpp" startline="799" endline="802">Index::isRecordBefore</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_symbol_record_1a4651689f905e2c60d53b6d2c41800203" prot="public" static="no" mutable="no">
         <type>int32_t</type>
@@ -66,7 +79,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/SymbolDocument.h" line="149" column="17" bodyfile="Source/SymbolDocument.h" bodystart="149" bodyend="149"/>
+        <location file="SymbolDocument.h" line="145" column="17" bodyfile="SymbolDocument.h" bodystart="145" bodyend="145"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1ac4353fd209e4a4a8a4932ea36215fda7" compoundref="_symbol_document_8cpp" startline="129" endline="151">SymbolDocument::Builder::addSymbol</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_symbol_record_1a9e587fac690bd9a8b7dab7bf1ca8be80" prot="public" static="no" mutable="no">
         <type>int32_t</type>
@@ -76,13 +90,16 @@
         <qualifiedname>SymbolDocument::SymbolRecord::role</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
-<para>Bitmask of jam::LanguageRole flags for this occurrence. </para>
+<para>Bitmask of <ref refid="structjam_1_1LanguageRole" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageRole</ref> flags for this occurrence. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/SymbolDocument.h" line="150" column="17" bodyfile="Source/SymbolDocument.h" bodystart="150" bodyend="150"/>
+        <location file="SymbolDocument.h" line="146" column="17" bodyfile="SymbolDocument.h" bodystart="146" bodyend="146"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1ac4353fd209e4a4a8a4932ea36215fda7" compoundref="_symbol_document_8cpp" startline="129" endline="151">SymbolDocument::Builder::addSymbol</referencedby>
+        <referencedby refid="class_query_1a9854c0c2f16f3f2b3b133a75db5482ee" compoundref="_query_8h" startline="848" endline="871">Query::applyToDerivedFrom</referencedby>
+        <referencedby refid="class_query_1acd6773413cdde23ae30f9e3363a3b998" compoundref="_query_8cpp" startline="838" endline="894">Query::typeDefinition</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_symbol_record_1af0c60f99415ccfa3e5f0c88ea59271f7" prot="public" static="no" mutable="no">
         <type>int32_t</type>
@@ -92,13 +109,14 @@
         <qualifiedname>SymbolDocument::SymbolRecord::type</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
-<para>Token type (map::SyntaxTokenType) of the symbol. </para>
+<para>Type the language reports: the library token type, or the packed symbol type of a built-in grammar. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/SymbolDocument.h" line="151" column="17" bodyfile="Source/SymbolDocument.h" bodystart="151" bodyend="151"/>
+        <location file="SymbolDocument.h" line="147" column="17" bodyfile="SymbolDocument.h" bodystart="147" bodyend="147"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1ac4353fd209e4a4a8a4932ea36215fda7" compoundref="_symbol_document_8cpp" startline="129" endline="151">SymbolDocument::Builder::addSymbol</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_symbol_record_1a0c3ef9cfb17bf2ee6e8dadd17a475143" prot="public" static="no" mutable="no">
         <type>int32_t</type>
@@ -108,13 +126,16 @@
         <qualifiedname>SymbolDocument::SymbolRecord::hover</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
-<para><ref refid="class_index" kindref="compound">Index</ref> into the file&apos;s <ref refid="struct_symbol_document_1_1_hover_entry" kindref="compound">HoverEntry</ref> slice, or jam::LanguageCallbacks::noHover. </para>
+<para><ref refid="class_index" kindref="compound">Index</ref> into the file&apos;s <ref refid="struct_symbol_document_1_1_hover_entry" kindref="compound">HoverEntry</ref> slice, or <ref refid="structjam_1_1LanguageCallbacks_1a41f0bf20e8cafe5a5f3e02c8be9355b4" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks::noHover</ref>. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/SymbolDocument.h" line="152" column="17" bodyfile="Source/SymbolDocument.h" bodystart="152" bodyend="152"/>
+        <location file="SymbolDocument.h" line="148" column="17" bodyfile="SymbolDocument.h" bodystart="148" bodyend="148"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1ac4353fd209e4a4a8a4932ea36215fda7" compoundref="_symbol_document_8cpp" startline="129" endline="151">SymbolDocument::Builder::addSymbol</referencedby>
+        <referencedby refid="class_query_1a28a0f93ed78f200dd73b6d4db51e171f" compoundref="_query_8cpp" startline="370" endline="401">Query::appendHoverDefinition</referencedby>
+        <referencedby refid="class_query_1a8282027342b33ed1798e1e901a522921" compoundref="_query_8cpp" startline="468" endline="543">Query::hover</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_symbol_record_1a10efa1f9d41d12eb31c8b4dd20ef0e18" prot="public" static="no" mutable="no">
         <type>uint32_t</type>
@@ -130,7 +151,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/SymbolDocument.h" line="153" column="18" bodyfile="Source/SymbolDocument.h" bodystart="153" bodyend="153"/>
+        <location file="SymbolDocument.h" line="149" column="18" bodyfile="SymbolDocument.h" bodystart="149" bodyend="149"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1ac4353fd209e4a4a8a4932ea36215fda7" compoundref="_symbol_document_8cpp" startline="129" endline="151">SymbolDocument::Builder::addSymbol</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_symbol_record_1a3b2b7fdf0f3f200db974d385ae91968d" prot="public" static="no" mutable="no">
         <type>uint32_t</type>
@@ -146,15 +168,17 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/SymbolDocument.h" line="154" column="18" bodyfile="Source/SymbolDocument.h" bodystart="154" bodyend="154"/>
+        <location file="SymbolDocument.h" line="150" column="18" bodyfile="SymbolDocument.h" bodystart="150" bodyend="150"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1ac4353fd209e4a4a8a4932ea36215fda7" compoundref="_symbol_document_8cpp" startline="129" endline="151">SymbolDocument::Builder::addSymbol</referencedby>
       </memberdef>
     </sectiondef>
     <briefdescription>
-<para>One indexed symbol occurrence at a 1-based line and column. </para>
+<para>One place in the text that names a symbol: a declaration, a definition or a use. </para>
     </briefdescription>
     <detaileddescription>
+<para>The records of a file are sorted by position. Two records can have the same position, when one name stands for two symbols. </para>
     </detaileddescription>
-    <location file="Source/SymbolDocument.h" line="144" column="5" bodyfile="Source/SymbolDocument.h" bodystart="145" bodyend="155"/>
+    <location file="SymbolDocument.h" line="140" column="5" bodyfile="SymbolDocument.h" bodystart="141" bodyend="151"/>
     <listofallmembers>
       <member refid="struct_symbol_document_1_1_symbol_record_1a23f80aa4ab77331e0b1ab7c731c1a091" prot="public" virt="non-virtual"><scope>SymbolDocument::SymbolRecord</scope><name>column</name></member>
       <member refid="struct_symbol_document_1_1_symbol_record_1a0c3ef9cfb17bf2ee6e8dadd17a475143" prot="public" virt="non-virtual"><scope>SymbolDocument::SymbolRecord</scope><name>hover</name></member>

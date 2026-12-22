@@ -19,46 +19,46 @@
         <name>~Language</name>
         <qualifiedname>Language::~Language</qualifiedname>
         <briefdescription>
-<para>Releases derived language backends through a base pointer. </para>
+<para>Lets the owner delete a language through this interface. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Language.h" line="17" column="13"/>
+        <location file="Language.h" line="40" column="13"/>
       </memberdef>
-      <memberdef kind="function" id="class_language_1aa23f1df5cd018950d06f9b0ddf1c2e23" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
-        <type>std::pair&lt; std::unique_ptr&lt; jam::Document &gt;, std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt; &gt;</type>
+      <memberdef kind="function" id="class_language_1a164a51c074c001923e258d11833e0d7c" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
+        <type>std::pair&lt; std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;, std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt; &gt;</type>
         <definition>virtual std::pair&lt; std::unique_ptr&lt; jam::Document &gt;, std::unique_ptr&lt; SymbolDocument &gt; &gt; Language::parse</definition>
-        <argsstring>(std::string_view text, const juce::String &amp;path) const =0</argsstring>
+        <argsstring>(std::string_view text, std::string_view path) const =0</argsstring>
         <name>parse</name>
         <qualifiedname>Language::parse</qualifiedname>
-        <reimplementedby refid="class_css_language_1ac198c1d5706cba2de211e5f00d36f07c">parse</reimplementedby>
-        <reimplementedby refid="class_html_language_1ab70a874e005e765e4bc3f505c7817b98">parse</reimplementedby>
-        <reimplementedby refid="class_json_language_1a20ba4d8b616c6b2ad7015d529d2b23d4">parse</reimplementedby>
-        <reimplementedby refid="class_library_language_1a66d627bfab7ebc49f7a80b158303301f">parse</reimplementedby>
-        <reimplementedby refid="class_markdown_language_1a054ac0c70ccf1830a39d1a7188df4c76">parse</reimplementedby>
-        <reimplementedby refid="class_mermaid_language_1a9dff601b4eb70a5afce80b8ae4d86d9f">parse</reimplementedby>
-        <reimplementedby refid="class_xml_language_1a17abe74983a9d487d2e6d4943a648b37">parse</reimplementedby>
+        <reimplementedby refid="class_css_language_1abf5da1361d823bf9eaf160244b5e0307">parse</reimplementedby>
+        <reimplementedby refid="class_html_language_1ada07dfd75fc976e55bb46d16aac316cf">parse</reimplementedby>
+        <reimplementedby refid="class_json_language_1a507a367e299725444076b9eefa9ac095">parse</reimplementedby>
+        <reimplementedby refid="class_library_language_1a5c28e4f0abbf703e91d2c848a85fd1c8">parse</reimplementedby>
+        <reimplementedby refid="class_markdown_language_1a16950073290c6ceceb96bed1ab7124c7">parse</reimplementedby>
+        <reimplementedby refid="class_mermaid_language_1aed6f4b48942a17b015ecde0718ce83e0">parse</reimplementedby>
+        <reimplementedby refid="class_xml_language_1a693b49d9d209abb73c38b9c4faea528b">parse</reimplementedby>
         <param>
           <type>std::string_view</type>
           <declname>text</declname>
         </param>
         <param>
-          <type>const juce::String &amp;</type>
+          <type>std::string_view</type>
           <declname>path</declname>
         </param>
         <briefdescription>
-<para>Parses <computeroutput>text</computeroutput> into a jam::Document and an optional inline <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref>. </para>
+<para>Builds the syntax tree of a file, and the symbols that the text alone gives. </para>
         </briefdescription>
         <detaileddescription>
-<para>Built-in languages build both trees synchronously; library languages return a null <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> and populate symbols asynchronously in <ref refid="class_language_1a8be0bd7956e0304c9dfa6f34de424ad9" kindref="member">index()</ref>.</para>
+<para>The symbols make a jump to a name and an outline possible before the first <computeroutput><ref refid="class_language_1a8be0bd7956e0304c9dfa6f34de424ad9" kindref="member">index()</ref></computeroutput> ends.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>text</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>UTF-8 source text to parse. </para>
+<para>Text of the file, in UTF-8. The tree points into it. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -66,59 +66,60 @@
 <parametername>path</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Canonical source file path. </para>
+<para>Full path of the file. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Pair of parsed document (or nullptr on failure) and optional symbol document. </para>
+<simplesect kind="return"><para>Syntax tree and symbols, or two <computeroutput>nullptr</computeroutput> when the text cannot be parsed. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Language.h" line="29" column="23"/>
+        <location file="Language.h" line="51" column="23"/>
       </memberdef>
-      <memberdef kind="function" id="class_language_1ad9d9019bec5846302d4b69bd308b7183" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
-        <type>juce::Result</type>
-        <definition>virtual juce::Result Language::isValid</definition>
+      <memberdef kind="function" id="class_language_1ac8f2d61abef30daca5a2ca3bbcba6a55" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
+        <type><ref refid="classjam_1_1Result" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref></type>
+        <definition>virtual jam::Result Language::isValid</definition>
         <argsstring>(std::string_view text) const =0</argsstring>
         <name>isValid</name>
         <qualifiedname>Language::isValid</qualifiedname>
-        <reimplementedby refid="class_built_in_language_1abb7f2d4981fc084fe3f21e6267a94f7b">isValid</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1abb7f2d4981fc084fe3f21e6267a94f7b">isValid</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1abb7f2d4981fc084fe3f21e6267a94f7b">isValid</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1abb7f2d4981fc084fe3f21e6267a94f7b">isValid</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1abb7f2d4981fc084fe3f21e6267a94f7b">isValid</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1abb7f2d4981fc084fe3f21e6267a94f7b">isValid</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1abb7f2d4981fc084fe3f21e6267a94f7b">isValid</reimplementedby>
-        <reimplementedby refid="class_library_language_1a98d09a72882f321eade1636991e99a6b">isValid</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a20ece7273032402ae70795604386300f">isValid</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a20ece7273032402ae70795604386300f">isValid</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a20ece7273032402ae70795604386300f">isValid</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a20ece7273032402ae70795604386300f">isValid</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a20ece7273032402ae70795604386300f">isValid</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a20ece7273032402ae70795604386300f">isValid</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a20ece7273032402ae70795604386300f">isValid</reimplementedby>
+        <reimplementedby refid="class_library_language_1aea058fb15e2123f9083e39af55acba92">isValid</reimplementedby>
         <param>
           <type>std::string_view</type>
           <declname>text</declname>
         </param>
         <briefdescription>
-<para>Validates syntax of <computeroutput>text</computeroutput> without building an index entry. </para>
+<para>Returns the reason that a text cannot be parsed, for the message to the user. </para>
         </briefdescription>
         <detaileddescription>
+<para><computeroutput><ref refid="class_language_1a164a51c074c001923e258d11833e0d7c" kindref="member">parse()</ref></computeroutput> gives no reason, so call this only after a failure.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>text</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>UTF-8 source text to validate. </para>
+<para>Text of the file, in UTF-8. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Result indicating syntax validity or an error diagnostic. </para>
+<simplesect kind="return"><para>Failure with the reason, or success. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Language.h" line="37" column="26"/>
+        <location file="Language.h" line="61" column="25"/>
       </memberdef>
       <memberdef kind="function" id="class_language_1a392c16dfaf08d7ed566e4e3983bb7ac9" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
-        <type>std::unique_ptr&lt; jam::Document &gt;</type>
+        <type>std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;</type>
         <definition>virtual std::unique_ptr&lt; jam::Document &gt; Language::read</definition>
         <argsstring>(std::string_view text, std::string_view stored) const =0</argsstring>
         <name>read</name>
@@ -139,15 +140,16 @@
           <declname>stored</declname>
         </param>
         <briefdescription>
-<para>Deserializes a cached swap document against current source <computeroutput>text</computeroutput>. </para>
+<para>Builds the syntax tree from the bytes of a swap file, which is faster than a parse. </para>
         </briefdescription>
         <detaileddescription>
+<para>The bytes hold positions and not text. Pass the same text that the tree was made from, or the tree is wrong.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>text</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Current UTF-8 source bytes that token views reference. </para>
+<para>Text of the file, in UTF-8. The tree points into it. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -155,17 +157,17 @@
 <parametername>stored</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Serialized swap file bytes. </para>
+<para>Bytes of the swap file. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Validated jam::Document, or nullptr when <computeroutput>stored</computeroutput> is incompatible. </para>
+<simplesect kind="return"><para>The syntax tree, or <computeroutput>nullptr</computeroutput> when the bytes are not a tree of this language. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Language.h" line="46" column="29"/>
+        <location file="Language.h" line="72" column="29"/>
       </memberdef>
       <memberdef kind="function" id="class_language_1a8be0bd7956e0304c9dfa6f34de424ad9" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>int</type>
@@ -206,19 +208,20 @@
           <declname>bufferCount</declname>
         </param>
         <param>
-          <type>const jam::LanguageCallbacks &amp;</type>
+          <type>const <ref refid="structjam_1_1LanguageCallbacks" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks</ref> &amp;</type>
           <declname>callbacks</declname>
         </param>
         <briefdescription>
-<para>Runs unit-level symbol indexing for one translation unit and reports records via <computeroutput>callbacks</computeroutput>. </para>
+<para>Runs the compiler front end on one unit, and reports each symbol, type and diagnostic. </para>
         </briefdescription>
         <detaileddescription>
+<para>It is a C interface with callbacks and not a return value, because the code can be in a library from another compiler. The callbacks run on the calling thread, before the function returns.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>arguments</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Compiler driver argument array. </para>
+<para>Command line of the compiler for the unit. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -234,7 +237,7 @@
 <parametername>directory</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Working directory for the unit. </para>
+<para>Working folder of the compiler. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -242,7 +245,7 @@
 <parametername>bufferPaths</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Paths of unsaved editor buffers overriding disk contents. </para>
+<para>Files that an editor has open. Their text replaces the text on the disk. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -250,7 +253,7 @@
 <parametername>bufferTexts</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>UTF-8 texts aligned with <computeroutput>bufferPaths</computeroutput>. </para>
+<para>Text of each file in <computeroutput>bufferPaths</computeroutput>, in UTF-8. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -258,7 +261,7 @@
 <parametername>bufferCount</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Number of unsaved buffers in <computeroutput>bufferPaths</computeroutput> and <computeroutput>bufferTexts</computeroutput>. </para>
+<para>Number of entries in <computeroutput>bufferPaths</computeroutput> and in <computeroutput>bufferTexts</computeroutput>. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -266,17 +269,17 @@
 <parametername>callbacks</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Callback table receiving symbol, outline, hover, hint, diagnostic, completion, and fix-it records. </para>
+<para>Receives the records. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Zero on success, or a nonzero error code from the backend. </para>
+<simplesect kind="return"><para>Zero for success. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Language.h" line="60" column="17"/>
+        <location file="Language.h" line="89" column="17"/>
       </memberdef>
       <memberdef kind="function" id="class_language_1a373e97c0fb11550d40cfa069fba7222b" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>bool</type>
@@ -293,16 +296,16 @@
         <reimplementedby refid="class_built_in_language_1a2a9dee54dbdf570fe2538a151ccd32ac">hasIndex</reimplementedby>
         <reimplementedby refid="class_library_language_1a6773bd225fdb2cae1f879f141e2ecec8">hasIndex</reimplementedby>
         <briefdescription>
-<para>Tells whether this backend supports unit-level indexing via <ref refid="class_language_1a8be0bd7956e0304c9dfa6f34de424ad9" kindref="member">index()</ref>. </para>
+<para>Tells whether <computeroutput><ref refid="class_language_1a8be0bd7956e0304c9dfa6f34de424ad9" kindref="member">index()</ref></computeroutput> gives more than <computeroutput><ref refid="class_language_1a164a51c074c001923e258d11833e0d7c" kindref="member">parse()</ref></computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
-<para><simplesect kind="return"><para><computeroutput>true</computeroutput> for library languages that run external index passes; <computeroutput>false</computeroutput> for built-in grammars. </para>
+<para><simplesect kind="return"><para><computeroutput>false</computeroutput> when the records of the parse are final. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Language.h" line="67" column="18"/>
+        <location file="Language.h" line="96" column="18"/>
       </memberdef>
       <memberdef kind="function" id="class_language_1a43b8120736963690a482aae116019105" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>int</type>
@@ -339,19 +342,20 @@
           <declname>cacheDirectory</declname>
         </param>
         <param>
-          <type>const jam::LanguageCallbacks &amp;</type>
+          <type>const <ref refid="structjam_1_1LanguageCallbacks" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks</ref> &amp;</type>
           <declname>callbacks</declname>
         </param>
         <briefdescription>
-<para>Discovers translation units from toolchain command rows and reports them via <computeroutput>callbacks</computeroutput>. </para>
+<para>Finds the files of this language in a project, and the units that must be indexed. </para>
         </briefdescription>
         <detaileddescription>
+<para>The language gets the toolchain rows of the manifest and takes the rows that it knows. All languages get the same rows.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>arguments</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Flattened command argument strings across all toolchain rows. </para>
+<para>Words of all rows, one row after the other. The first word of a row is its command. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -359,7 +363,7 @@
 <parametername>argumentCounts</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Argument count for each toolchain row. </para>
+<para>Number of words of each row. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -367,7 +371,7 @@
 <parametername>rowCount</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Number of rows in <computeroutput>argumentCounts</computeroutput>. </para>
+<para>Number of rows. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -375,7 +379,7 @@
 <parametername>directory</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Project root directory. </para>
+<para>Folder of the project. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -383,7 +387,7 @@
 <parametername>cacheDirectory</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Project cache directory for build or compilation databases. </para>
+<para>Folder where the language can write files for the project. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -391,17 +395,17 @@
 <parametername>callbacks</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Callbacks receiving discovered units, build files, and messages. </para>
+<para>Receives each unit, each file whose change means a new search, and each message. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Zero on success, or a nonzero error code from the backend. </para>
+<simplesect kind="return"><para>Zero for success. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Language.h" line="80" column="17"/>
+        <location file="Language.h" line="112" column="17"/>
       </memberdef>
       <memberdef kind="function" id="class_language_1aba611040df762266ca041ca011ec57e2" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>bool</type>
@@ -418,7 +422,7 @@
         <reimplementedby refid="class_built_in_language_1aa221b4be556c9066437170b575592d4e">hasRole</reimplementedby>
         <reimplementedby refid="class_library_language_1a4feadd63445dcbd5c5fe788151579e86">hasRole</reimplementedby>
         <param>
-          <type>const jam::Document::Element &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>element</declname>
         </param>
         <param>
@@ -426,7 +430,7 @@
           <declname>role</declname>
         </param>
         <briefdescription>
-<para>Tells whether <computeroutput>element</computeroutput> carries the given jam::LanguageRole bitmask. </para>
+<para>Tells whether an element has a role, such as a declaration or a call. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -434,7 +438,7 @@
 <parametername>element</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Document element to inspect. </para>
+<para>Element of a tree from this language. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -442,17 +446,17 @@
 <parametername>role</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Bitmask of jam::LanguageRole flags to test. </para>
+<para>Bits from <computeroutput><ref refid="structjam_1_1LanguageRole" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageRole</ref></computeroutput>. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para><computeroutput>true</computeroutput> when any bit of <computeroutput>role</computeroutput> is set on <computeroutput>element</computeroutput>. </para>
+<simplesect kind="return"><para><computeroutput>true</computeroutput> when the element has one of the roles. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Language.h" line="89" column="18"/>
+        <location file="Language.h" line="121" column="18"/>
       </memberdef>
       <memberdef kind="function" id="class_language_1a44c383aa2124008873c41b9d2d9a8861" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>int</type>
@@ -469,11 +473,11 @@
         <reimplementedby refid="class_built_in_language_1afaa4de8cb0889d305a658a8171d654a5">getSymbolType</reimplementedby>
         <reimplementedby refid="class_library_language_1aa5ba07dec1c80d999a12c799df7298e8">getSymbolType</reimplementedby>
         <param>
-          <type>const jam::Document::Element &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>element</declname>
         </param>
         <briefdescription>
-<para>Returns the LSP SymbolKind integer for <computeroutput>element</computeroutput>. </para>
+<para>Returns the symbol type that an editor shows for a declaration, such as class or function. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -481,17 +485,17 @@
 <parametername>element</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Document element to classify. </para>
+<para>Element of a tree from this language. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>LSP SymbolKind integer value. </para>
+<simplesect kind="return"><para>Number of the LSP symbol kind. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Language.h" line="97" column="17"/>
+        <location file="Language.h" line="129" column="17"/>
       </memberdef>
       <memberdef kind="function" id="class_language_1a8b4bb63191d8379a26ce449c5c11c839" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>int</type>
@@ -512,25 +516,26 @@
           <declname>tokenType</declname>
         </param>
         <briefdescription>
-<para>Maps a language-specific token type to its index in <ref refid="class_legend_1aac2c419a4be87381ab6629282773b8a5" kindref="member">Legend::getTypes()</ref>. </para>
+<para>Returns the color class of a token. </para>
         </briefdescription>
         <detaileddescription>
+<para>LSP lets a server send its list of types one time, so all languages share the list in <computeroutput><ref refid="class_legend" kindref="compound">Legend</ref></computeroutput>.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>tokenType</parametername>
 </parameternamelist>
 <parameterdescription>
-<para><ref refid="class_language" kindref="compound">Language</ref> token type integer. </para>
+<para>Token type of this language. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Zero-based semantic token type index in the shared server legend. </para>
+<simplesect kind="return"><para><ref refid="class_index" kindref="compound">Index</ref> in <computeroutput><ref refid="class_legend_1aaa72d339f7385c6cf4462cb6f6c2294b" kindref="member">Legend::getTypes()</ref></computeroutput>. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Language.h" line="105" column="17"/>
+        <location file="Language.h" line="139" column="17"/>
       </memberdef>
       <memberdef kind="function" id="class_language_1a47ee33c2a64c73d3169cc3987f89f408" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>int</type>
@@ -551,7 +556,7 @@
           <declname>tokenType</declname>
         </param>
         <briefdescription>
-<para>Maps a language-specific token type to its bitmask in <ref refid="class_legend_1a9a5424631ccd0a404da9a1b685e1cea4" kindref="member">Legend::getModifiers()</ref>. </para>
+<para>Returns what is special about a token, such as a declaration or a constant. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -559,17 +564,17 @@
 <parametername>tokenType</parametername>
 </parameternamelist>
 <parameterdescription>
-<para><ref refid="class_language" kindref="compound">Language</ref> token type integer. </para>
+<para>Token type of this language. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Bitmask of semantic token modifiers in the shared server legend. </para>
+<simplesect kind="return"><para>Bits, one for each name in <computeroutput><ref refid="class_legend_1a4bd9db5976be7ca9af8a41b1e8eb72ee" kindref="member">Legend::getModifiers()</ref></computeroutput>. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Language.h" line="113" column="17"/>
+        <location file="Language.h" line="147" column="17"/>
       </memberdef>
       <memberdef kind="function" id="class_language_1a05bcdae53a619c323b12598feaf37333" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>int</type>
@@ -590,7 +595,7 @@
           <declname>tokenType</declname>
         </param>
         <briefdescription>
-<para>Maps a language-specific token type to an LSP CompletionItemKind integer. </para>
+<para>Returns the symbol that an editor shows next to a completion. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -598,38 +603,38 @@
 <parametername>tokenType</parametername>
 </parameternamelist>
 <parameterdescription>
-<para><ref refid="class_language" kindref="compound">Language</ref> token type integer. </para>
+<para>Token type of this language. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>LSP CompletionItemKind integer value. </para>
+<simplesect kind="return"><para>Number of the LSP completion item kind. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Language.h" line="121" column="17"/>
+        <location file="Language.h" line="155" column="17"/>
       </memberdef>
-      <memberdef kind="function" id="class_language_1a2108f1f96098f267d4cc1c2f6726a600" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
-        <type>jam::Strings</type>
+      <memberdef kind="function" id="class_language_1af51c53af97c565556532896ff42d59d4" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
+        <type><ref refid="classjam_1_1Strings" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Strings</ref></type>
         <definition>virtual jam::Strings Language::getCounterparts</definition>
-        <argsstring>(const juce::String &amp;extension) const =0</argsstring>
+        <argsstring>(std::string_view extension) const =0</argsstring>
         <name>getCounterparts</name>
         <qualifiedname>Language::getCounterparts</qualifiedname>
-        <reimplementedby refid="class_built_in_language_1ab9171cafdadc32ff128bcab36156b625">getCounterparts</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1ab9171cafdadc32ff128bcab36156b625">getCounterparts</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1ab9171cafdadc32ff128bcab36156b625">getCounterparts</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1ab9171cafdadc32ff128bcab36156b625">getCounterparts</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1ab9171cafdadc32ff128bcab36156b625">getCounterparts</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1ab9171cafdadc32ff128bcab36156b625">getCounterparts</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1ab9171cafdadc32ff128bcab36156b625">getCounterparts</reimplementedby>
-        <reimplementedby refid="class_library_language_1a862e3665ef217999993f67584047225b">getCounterparts</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a3d31cb43e4b7f1e81bfa3963cb5c250e">getCounterparts</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a3d31cb43e4b7f1e81bfa3963cb5c250e">getCounterparts</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a3d31cb43e4b7f1e81bfa3963cb5c250e">getCounterparts</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a3d31cb43e4b7f1e81bfa3963cb5c250e">getCounterparts</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a3d31cb43e4b7f1e81bfa3963cb5c250e">getCounterparts</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a3d31cb43e4b7f1e81bfa3963cb5c250e">getCounterparts</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a3d31cb43e4b7f1e81bfa3963cb5c250e">getCounterparts</reimplementedby>
+        <reimplementedby refid="class_library_language_1a190d37013aaaea118d3aa76a314ac99e">getCounterparts</reimplementedby>
         <param>
-          <type>const juce::String &amp;</type>
+          <type>std::string_view</type>
           <declname>extension</declname>
         </param>
         <briefdescription>
-<para>Returns candidate counterpart file extensions for <computeroutput>extension</computeroutput> (without leading dot). </para>
+<para>Returns the extensions of the other file of a pair, such as <computeroutput>cpp</computeroutput> for <computeroutput>h</computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -637,50 +642,51 @@
 <parametername>extension</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Source file extension without a leading dot. </para>
+<para>Extension without a dot. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Ordered list of paired counterpart extensions in jam::Strings, or empty when none exist. </para>
+<simplesect kind="return"><para>Extensions in the order of preference. Empty when the language has no pairs. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Language.h" line="129" column="26"/>
+        <location file="Language.h" line="163" column="26"/>
       </memberdef>
-      <memberdef kind="function" id="class_language_1a0d17de8eed2a3cf897188084fc2e9ad7" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
+      <memberdef kind="function" id="class_language_1ac57be8f157f6df665b1639d3b7749706" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt;</type>
         <definition>virtual std::unique_ptr&lt; SymbolDocument &gt; Language::getSymbols</definition>
-        <argsstring>(const jam::Document &amp;document, const juce::String &amp;path) const =0</argsstring>
+        <argsstring>(const jam::Document &amp;document, std::string_view path) const =0</argsstring>
         <name>getSymbols</name>
         <qualifiedname>Language::getSymbols</qualifiedname>
-        <reimplementedby refid="class_built_in_language_1a496cd39d0c2ab8fd1626a6454a3bc714">getSymbols</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1a496cd39d0c2ab8fd1626a6454a3bc714">getSymbols</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1a496cd39d0c2ab8fd1626a6454a3bc714">getSymbols</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1a496cd39d0c2ab8fd1626a6454a3bc714">getSymbols</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1a496cd39d0c2ab8fd1626a6454a3bc714">getSymbols</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1a496cd39d0c2ab8fd1626a6454a3bc714">getSymbols</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1a496cd39d0c2ab8fd1626a6454a3bc714">getSymbols</reimplementedby>
-        <reimplementedby refid="class_library_language_1a926bfe3bc21bfc36190bd0a1736409fb">getSymbols</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a2f81dea8efd73b845bed845441501b63">getSymbols</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a2f81dea8efd73b845bed845441501b63">getSymbols</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a2f81dea8efd73b845bed845441501b63">getSymbols</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a2f81dea8efd73b845bed845441501b63">getSymbols</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a2f81dea8efd73b845bed845441501b63">getSymbols</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a2f81dea8efd73b845bed845441501b63">getSymbols</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a2f81dea8efd73b845bed845441501b63">getSymbols</reimplementedby>
+        <reimplementedby refid="class_library_language_1a18ff30217f6e60144e590425d282b77e">getSymbols</reimplementedby>
         <param>
-          <type>const jam::Document &amp;</type>
+          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const juce::String &amp;</type>
+          <type>std::string_view</type>
           <declname>path</declname>
         </param>
         <briefdescription>
-<para>Builds an in-memory <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> directly from a parsed <computeroutput>document</computeroutput>. </para>
+<para>Collects the symbols of a syntax tree. </para>
         </briefdescription>
         <detaileddescription>
+<para><computeroutput><ref refid="class_language_1a164a51c074c001923e258d11833e0d7c" kindref="member">parse()</ref></computeroutput> calls it for a new tree. Call it for a tree from <computeroutput><ref refid="class_language_1a392c16dfaf08d7ed566e4e3983bb7ac9" kindref="member">read()</ref></computeroutput>, because a swap file holds no symbols.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Parsed jam::Document to extract symbols and outlines from. </para>
+<para>Tree from this language. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -688,24 +694,299 @@
 <parametername>path</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Canonical source file path. </para>
+<para>Full path of the file. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Built <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref>, or nullptr when symbols are produced by <ref refid="class_language_1a8be0bd7956e0304c9dfa6f34de424ad9" kindref="member">index()</ref>. </para>
+<simplesect kind="return"><para>Symbols of the file. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Language.h" line="138" column="29"/>
+        <location file="Language.h" line="174" column="29"/>
+        <references refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" compoundref="_language_8cpp" startline="8" endline="17">addOutlines</references>
+        <references refid="class_language_1ae0d1a868b9cd6179e2bb96486f3619dc" compoundref="_language_8cpp" startline="3" endline="6">getLastTokenIndex</references>
+        <references refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" compoundref="_language_8cpp" startline="19" endline="32">getParentIndex</references>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-static-func">
+      <memberdef kind="function" id="class_language_1ae0d1a868b9cd6179e2bb96486f3619dc" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int Language::getLastTokenIndex</definition>
+        <argsstring>(const jam::Document::Element &amp;element)</argsstring>
+        <name>getLastTokenIndex</name>
+        <qualifiedname>Language::getLastTokenIndex</qualifiedname>
+        <param>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <declname>element</declname>
+        </param>
+        <briefdescription>
+<para>Returns the index of the name itself in a qualified name. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>The tokens of the name <computeroutput><ref refid="structjam_1_1Function_1_1Map_1a00db11c115633978d6894657b19aa50a" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Processor::Events::add</ref></computeroutput> are the scopes and then the name. The last one names the element.</para>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>element</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Element with name tokens. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para><ref refid="class_index" kindref="compound">Index</ref> in <computeroutput>Id::nameTokens</computeroutput>, or -1 when the list is empty. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Language.h" line="184" column="16" bodyfile="Language.cpp" bodystart="3" bodyend="6"/>
+        <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
+        <referencedby refid="class_query_1abc2251f052d1d916b5678d86e964f6de" compoundref="_query_8cpp" startline="1461" endline="1524">Query::appendImpact</referencedby>
+        <referencedby refid="class_query_1a9e92ccd6027cc9884ee9d42bed2cc7ad" compoundref="_query_8cpp" startline="1360" endline="1384">Query::appendIncomingRun</referencedby>
+        <referencedby refid="class_query_1a9854c0c2f16f3f2b3b133a75db5482ee" compoundref="_query_8h" startline="848" endline="871">Query::applyToDerivedFrom</referencedby>
+        <referencedby refid="class_query_1a7d98690db81b3e8de810ea6b0bc3b0f7" compoundref="_query_8h" startline="790" endline="819">Query::applyToImplementations</referencedby>
+        <referencedby refid="class_query_1a2ae4ab02c14df0ad3aaf29d3b46fe8a9" compoundref="_query_8cpp" startline="1215" endline="1260">Query::getMatches</referencedby>
+        <referencedby refid="class_language_1ac57be8f157f6df665b1639d3b7749706">getSymbols</referencedby>
+        <referencedby refid="class_built_in_language_1afaa4de8cb0889d305a658a8171d654a5" compoundref="_built_in_language_8h" startline="190" endline="196">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getSymbolType</referencedby>
+        <referencedby refid="class_built_in_language_1aa221b4be556c9066437170b575592d4e" compoundref="_built_in_language_8h" startline="170" endline="182">BuiltInLanguage&lt; Elements, TokenTypes &gt;::hasRole</referencedby>
+        <referencedby refid="class_query_1ae75e21288ac81e436aa0f11511ca37b5" compoundref="_query_8cpp" startline="1418" endline="1450">Query::outgoingCalls</referencedby>
+        <referencedby refid="class_query_1a21687a112249c6880a2cb57ca485a0f1" compoundref="_query_8cpp" startline="1262" endline="1294">Query::workspaceSymbol</referencedby>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="protected-func">
+      <memberdef kind="function" id="class_language_1a5ea26072e203fbe910bdde38feeb9044" prot="protected" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void Language::addOutlines</definition>
+        <argsstring>(SymbolDocument::Builder &amp;builder, int fileIndex, const jam::Document &amp;document, const jam::Array&lt; const jam::Document::Element * &gt; &amp;declarations) const</argsstring>
+        <name>addOutlines</name>
+        <qualifiedname>Language::addOutlines</qualifiedname>
+        <param>
+          <type><ref refid="class_symbol_document_1_1_builder" kindref="compound">SymbolDocument::Builder</ref> &amp;</type>
+          <declname>builder</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>fileIndex</declname>
+        </param>
+        <param>
+          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <declname>document</declname>
+        </param>
+        <param>
+          <type>const <ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> * &gt; &amp;</type>
+          <declname>declarations</declname>
+        </param>
+        <briefdescription>
+<para>Adds the outline of a file. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Gives each declaration its number first, so that <computeroutput><ref refid="class_language_1a8d315cb188ba0415dadaf2b9385037b8" kindref="member">addOutline()</ref></computeroutput> can name a parent.</para>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>builder</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Receives the entries. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>fileIndex</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>File in <computeroutput>builder</computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>document</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Tree of the file. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>declarations</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Declarations in the order of the text. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Language.h" line="197" column="10" bodyfile="Language.cpp" bodystart="8" bodyend="17"/>
+        <references refid="class_language_1a8d315cb188ba0415dadaf2b9385037b8">addOutline</references>
+        <references refid="classjam_1_1HashMap_1a06a10b00d36b054d25a908695c1ebc95">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::try_emplace</references>
+        <referencedby refid="class_built_in_language_1a2f81dea8efd73b845bed845441501b63" compoundref="_built_in_language_8h" startline="141" endline="161">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getSymbols</referencedby>
+        <referencedby refid="class_language_1ac57be8f157f6df665b1639d3b7749706">getSymbols</referencedby>
+        <referencedby refid="class_library_language_1a18ff30217f6e60144e590425d282b77e" compoundref="_library_language_8cpp" startline="167" endline="186">LibraryLanguage::getSymbols</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_language_1a8d315cb188ba0415dadaf2b9385037b8" prot="protected" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
+        <type>void</type>
+        <definition>virtual void Language::addOutline</definition>
+        <argsstring>(SymbolDocument::Builder &amp;builder, int fileIndex, const jam::Document &amp;document, const jam::Document::Element &amp;element, const jam::HashMap&lt; const jam::Document::Element *, int &gt; &amp;declarationIndices) const =0</argsstring>
+        <name>addOutline</name>
+        <qualifiedname>Language::addOutline</qualifiedname>
+        <reimplementedby refid="class_built_in_language_1abddb3a8263dcc83d95d0ad4872830230">addOutline</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1abddb3a8263dcc83d95d0ad4872830230">addOutline</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1abddb3a8263dcc83d95d0ad4872830230">addOutline</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1abddb3a8263dcc83d95d0ad4872830230">addOutline</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1abddb3a8263dcc83d95d0ad4872830230">addOutline</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1abddb3a8263dcc83d95d0ad4872830230">addOutline</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1abddb3a8263dcc83d95d0ad4872830230">addOutline</reimplementedby>
+        <reimplementedby refid="class_library_language_1aa33105a26391b3c5c7e00aa43580e0f5">addOutline</reimplementedby>
+        <param>
+          <type><ref refid="class_symbol_document_1_1_builder" kindref="compound">SymbolDocument::Builder</ref> &amp;</type>
+          <declname>builder</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>fileIndex</declname>
+        </param>
+        <param>
+          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <declname>document</declname>
+        </param>
+        <param>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <declname>element</declname>
+        </param>
+        <param>
+          <type>const <ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> *, int &gt; &amp;</type>
+          <declname>declarationIndices</declname>
+        </param>
+        <briefdescription>
+<para>Adds the outline entry of one declaration. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>The language selects the name and the range.</para>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>builder</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Receives the entry. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>fileIndex</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>File in <computeroutput>builder</computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>document</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Tree of the file. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>element</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Declaration. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>declarationIndices</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Outline number of each declaration, for <computeroutput><ref refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" kindref="member">getParentIndex()</ref></computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Language.h" line="217" column="18"/>
+        <referencedby refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" compoundref="_language_8cpp" startline="8" endline="17">addOutlines</referencedby>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="protected-static-func">
+      <memberdef kind="function" id="class_language_1abcf47dfa9f2b9509c17ce22a71876179" prot="protected" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int Language::getParentIndex</definition>
+        <argsstring>(const jam::Document::Element &amp;element, const jam::HashMap&lt; const jam::Document::Element *, int &gt; &amp;declarationIndices)</argsstring>
+        <name>getParentIndex</name>
+        <qualifiedname>Language::getParentIndex</qualifiedname>
+        <param>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <declname>element</declname>
+        </param>
+        <param>
+          <type>const <ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> *, int &gt; &amp;</type>
+          <declname>declarationIndices</declname>
+        </param>
+        <briefdescription>
+<para>Finds the declaration that contains an element. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>element</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Element that needs a parent. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>declarationIndices</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Outline number of each declaration. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>Number of the nearest declaration around the element, or <computeroutput><ref refid="class_symbol_document_1a07429fecfabe254bc5e70271b580bc10" kindref="member">SymbolDocument::noParent</ref></computeroutput>. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Language.h" line="206" column="16" bodyfile="Language.cpp" bodystart="19" bodyend="32"/>
+        <references refid="classjam_1_1HashMap_1ae3cb3c001d91422060b8e8fbd1208d26">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::end</references>
+        <references refid="classjam_1_1HashMap_1af23c69cba9d0769612ed742375ca788e">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::find</references>
+        <references refid="class_symbol_document_1a07429fecfabe254bc5e70271b580bc10" compoundref="_symbol_document_8h" startline="41" endline="41">SymbolDocument::noParent</references>
+        <references refid="structjam_1_1Document_1_1Element_1a5623d0f90f93f35dd68edcd215e75561">jam::Document::Element::parent</references>
+        <referencedby refid="class_built_in_language_1abddb3a8263dcc83d95d0ad4872830230" compoundref="_built_in_language_8h" startline="428" endline="443">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addOutline</referencedby>
+        <referencedby refid="class_library_language_1aa33105a26391b3c5c7e00aa43580e0f5" compoundref="_library_language_8cpp" startline="142" endline="165">LibraryLanguage::addOutline</referencedby>
+        <referencedby refid="class_language_1ac57be8f157f6df665b1639d3b7749706">getSymbols</referencedby>
       </memberdef>
     </sectiondef>
     <briefdescription>
-<para>Abstract language backend interface unifying built-in grammars and loaded language libraries. </para>
+<para>Lets the index work with every language in the same way. </para>
     </briefdescription>
     <detaileddescription>
-<para><ref refid="class_processor" kindref="compound">Processor</ref> and <ref refid="class_index" kindref="compound">Index</ref> operate against <ref refid="class_language" kindref="compound">Language</ref> polymorphically for parsing, swap serialization, translation-unit discovery, unit indexing, and LSP symbol classification. </para>
+<para><computeroutput><ref refid="class_processor" kindref="compound">Processor</ref></computeroutput> and <computeroutput><ref refid="class_index" kindref="compound">Index</ref></computeroutput> know no language. They call this interface, and the language decides what a declaration is, how a file is parsed and which units a project has. A new language needs no change in the engine.</para>
+<para>There are two ways to add one:<itemizedlist>
+<listitem><para><computeroutput><ref refid="class_library_language" kindref="compound">LibraryLanguage</ref></computeroutput> loads a library that <computeroutput>cast</computeroutput> generates from tables. Use it for a programming language. The library is a separate file, so a user can change the tables and build it without a build of ling.</para>
+</listitem><listitem><para><computeroutput><ref refid="class_built_in_language" kindref="compound">BuiltInLanguage</ref></computeroutput> is a template for a markup language. Use it when the text alone gives all symbols.</para>
+</listitem></itemizedlist>
+</para>
+<para>A language gives data in two steps. <computeroutput><ref refid="class_language_1a164a51c074c001923e258d11833e0d7c" kindref="member">parse()</ref></computeroutput> sees one file and answers at once. <computeroutput><ref refid="class_language_1a8be0bd7956e0304c9dfa6f34de424ad9" kindref="member">index()</ref></computeroutput> sees a complete unit with its compiler flags and takes longer. A markup language has only the first step, and <computeroutput><ref refid="class_language_1a373e97c0fb11550d40cfa069fba7222b" kindref="member">hasIndex()</ref></computeroutput> returns <computeroutput>false</computeroutput>.</para>
+<para>All functions are <computeroutput>const</computeroutput>, and workers call them at the same time. A language must hold no state that changes.</para>
+<para><programlisting filename=".cpp"><codeline><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>[document,<sp/><ref refid="namespace_id_1a6b0a119b17950e722ea637f0df14f6b2" kindref="member">symbols</ref>]<sp/>{<sp/><ref refid="namespacefiles_1a060e7cbd6fb4e810ae47de23a2d4cd02" kindref="member">language</ref>.parse<sp/>(text,<sp/>path)<sp/>};</highlight></codeline>
+<codeline><highlight class="normal"></highlight></codeline>
+<codeline><highlight class="normal"></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(document<sp/>==<sp/></highlight><highlight class="keyword">nullptr</highlight><highlight class="normal">)</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>model.setMessage<sp/>(<ref refid="namespacefiles_1a060e7cbd6fb4e810ae47de23a2d4cd02" kindref="member">language</ref>.<ref refid="classjam_1_1Identifier_1a9760d54245a3e8e229853306b49f6f08" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">isValid</ref><sp/>(text).getErrorMessage());</highlight></codeline>
+</programlisting></para>
+<para><simplesect kind="see"><para><ref refid="class_built_in_language" kindref="compound">BuiltInLanguage</ref>, <ref refid="class_library_language" kindref="compound">LibraryLanguage</ref> </para>
+</simplesect>
+</para>
     </detaileddescription>
     <inheritancegraph>
       <node id="14">
@@ -797,20 +1078,24 @@
         </childnode>
       </node>
     </inheritancegraph>
-    <location file="Source/Language.h" line="13" column="1" bodyfile="Source/Language.h" bodystart="14" bodyend="139"/>
+    <location file="Language.h" line="36" column="1" bodyfile="Language.h" bodystart="37" bodyend="218"/>
     <listofallmembers>
+      <member refid="class_language_1a8d315cb188ba0415dadaf2b9385037b8" prot="protected" virt="pure-virtual"><scope>Language</scope><name>addOutline</name></member>
+      <member refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" prot="protected" virt="non-virtual"><scope>Language</scope><name>addOutlines</name></member>
       <member refid="class_language_1a43b8120736963690a482aae116019105" prot="public" virt="pure-virtual"><scope>Language</scope><name>addUnits</name></member>
       <member refid="class_language_1a05bcdae53a619c323b12598feaf37333" prot="public" virt="pure-virtual"><scope>Language</scope><name>getCompletionType</name></member>
-      <member refid="class_language_1a2108f1f96098f267d4cc1c2f6726a600" prot="public" virt="pure-virtual"><scope>Language</scope><name>getCounterparts</name></member>
+      <member refid="class_language_1af51c53af97c565556532896ff42d59d4" prot="public" virt="pure-virtual"><scope>Language</scope><name>getCounterparts</name></member>
+      <member refid="class_language_1ae0d1a868b9cd6179e2bb96486f3619dc" prot="public" virt="non-virtual"><scope>Language</scope><name>getLastTokenIndex</name></member>
+      <member refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" prot="protected" virt="non-virtual"><scope>Language</scope><name>getParentIndex</name></member>
       <member refid="class_language_1a47ee33c2a64c73d3169cc3987f89f408" prot="public" virt="pure-virtual"><scope>Language</scope><name>getSemanticModifiers</name></member>
       <member refid="class_language_1a8b4bb63191d8379a26ce449c5c11c839" prot="public" virt="pure-virtual"><scope>Language</scope><name>getSemanticType</name></member>
-      <member refid="class_language_1a0d17de8eed2a3cf897188084fc2e9ad7" prot="public" virt="pure-virtual"><scope>Language</scope><name>getSymbols</name></member>
+      <member refid="class_language_1ac57be8f157f6df665b1639d3b7749706" prot="public" virt="pure-virtual"><scope>Language</scope><name>getSymbols</name></member>
       <member refid="class_language_1a44c383aa2124008873c41b9d2d9a8861" prot="public" virt="pure-virtual"><scope>Language</scope><name>getSymbolType</name></member>
       <member refid="class_language_1a373e97c0fb11550d40cfa069fba7222b" prot="public" virt="pure-virtual"><scope>Language</scope><name>hasIndex</name></member>
       <member refid="class_language_1aba611040df762266ca041ca011ec57e2" prot="public" virt="pure-virtual"><scope>Language</scope><name>hasRole</name></member>
       <member refid="class_language_1a8be0bd7956e0304c9dfa6f34de424ad9" prot="public" virt="pure-virtual"><scope>Language</scope><name>index</name></member>
-      <member refid="class_language_1ad9d9019bec5846302d4b69bd308b7183" prot="public" virt="pure-virtual"><scope>Language</scope><name>isValid</name></member>
-      <member refid="class_language_1aa23f1df5cd018950d06f9b0ddf1c2e23" prot="public" virt="pure-virtual"><scope>Language</scope><name>parse</name></member>
+      <member refid="class_language_1ac8f2d61abef30daca5a2ca3bbcba6a55" prot="public" virt="pure-virtual"><scope>Language</scope><name>isValid</name></member>
+      <member refid="class_language_1a164a51c074c001923e258d11833e0d7c" prot="public" virt="pure-virtual"><scope>Language</scope><name>parse</name></member>
       <member refid="class_language_1a392c16dfaf08d7ed566e4e3983bb7ac9" prot="public" virt="pure-virtual"><scope>Language</scope><name>read</name></member>
       <member refid="class_language_1a31ccc6a98a6c40a452a66a18ca604c79" prot="public" virt="virtual"><scope>Language</scope><name>~Language</name></member>
     </listofallmembers>

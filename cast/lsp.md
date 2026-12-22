@@ -44,6 +44,7 @@
 | @view | rename               | `textDocument/rename`               |             |
 | @view | codeAction           | `textDocument/codeAction`           |             |
 | @view | switchSourceHeader   | `textDocument/switchSourceHeader`   |             |
+| @view | noPort               | `ling/noPort`                       |             |
 +-------+----------------------+-------------------------------------+-------------+
 
 ## Member

@@ -29,8 +29,6 @@ namespace files
 
 extern const jam::Identifier archiveExtension;       ///< Extension of the language archives in the binary data.
 extern const jam::Identifier buildLog;               ///< Build log written by Ninja inside a lane build folder.
-extern const jam::Identifier castJuceCache;          ///< Cache folder of the patched JUCE of cast below the home folder.
-extern const jam::Identifier castJuceLocalCache;     ///< Cache folder of the patched JUCE of cast in %LOCALAPPDATA%.
 extern const jam::Identifier compilerManifest;       ///< Compilation database written by CMake inside a lane build folder.
 extern const jam::Identifier core;                   ///< Character and token table file of a language build.
 extern const jam::Identifier debugLane;              ///< Fallback toolchain lane when no lane has a build.
@@ -42,6 +40,7 @@ extern const jam::Identifier ninjaCommand;           ///< Build tool command in 
 extern const jam::Identifier language;               ///< Folder of the language folders, below the config folder and below the cache folder.
 extern const jam::Identifier languageConstruction;   ///< Construction table file of a language.
 extern const jam::Identifier languageCore;           ///< Folder of the carried library in the language archives.
+extern const jam::Identifier languageEntry;          ///< Entry point exported by a language library.
 extern const jam::Identifier languageInterface;      ///< Boundary header of a language library.
 extern const jam::Identifier languageLibrary;        ///< Library that a language build writes, below its cache folder.
 extern const jam::Identifier languageLibraryWindows; ///< Library that a language build writes on Windows, below its cache folder.
@@ -59,8 +58,6 @@ extern const jam::Identifier lsp;                    ///< LSP value table file o
 extern const jam::Identifier screenErase;            ///< Screen erase sequence.
 extern const jam::Identifier sourceDirectoryVariable;///< The CMake variable that a manifest cell uses for the project folder.
 extern const jam::Identifier syntaxTree;             ///< Syntax table file of a language build.
-extern const jam::Identifier userModulePathVariable; ///< The CMake variable that a manifest cell uses for the user module folder.
-extern const jam::Identifier userModulesInfo;        ///< File name of the module table in the user module folder.
 
 /**______________________________END OF NAMESPACE______________________________*/
 }// namespace files

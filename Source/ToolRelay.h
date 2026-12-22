@@ -1,6 +1,6 @@
 /**
  * @file ToolRelay.h
- * @brief Relays MCP tool calls between the standard input server and the daemon connection of a manifest.
+ * @brief The MCP server of ling.
  */
 
 #pragma once
@@ -9,102 +9,111 @@
 
 /**
  * @class ToolRelay
- * @brief Serves MCP tool calls over standard input, with one ToolClient for each manifest.
+ * @brief Lets an agent ask the daemon through MCP tools over stdin and stdout.
  *
- * The clients are keyed by the full path name of their manifest. The relay exposes the declared tools through an MCP server and translates each
- * call into a request row. It queues cancel rows for cancelled requests. Each
- * daemon reply goes back to the MCP caller as a tool result or a tool error.
- * Daemon showMessage notifications update the model message.
+ * It serves `ling --mcp <manifest>`. The list of tools and the usage text come from `tools.json`, which `cast`
+ * generates from the help document, so the tools and the help cannot differ.
+ *
+ * An agent works in more than one project in one session. The relay finds the manifest for each call: it walks up
+ * from the folder of the file until it finds one. A query names no file, so it goes to the manifest of the
+ * command line. Each project gets its own `ToolClient` on the first call.
+ *
+ * @code{.cpp}
+ * toolRelay = std::make_unique<ToolRelay> (model, manifestFile, "project-info.md", toolchainArgument);
+ * toolRelay->start();
+ * @endcode
+ *
+ * @see Relay for the same service over LSP.
  */
 class ToolRelay
 {
 public:
     /**
-     * @brief Creates the tool relay for a manifest and binds the MCP server handlers.
+     * @brief Creates the MCP server and connects each tool to a daemon operation.
      *
-     * Registers each query tool on @c server. Sets @c onInputClosed to quit with
-     * success and @c onCancelled to queue an Id::cancel row on each client.
+     * The end of stdin quits the process with success. A cancel goes to every client, because a cancel names only
+     * the call and not the project.
      *
-     * @param newModel              The model shared with created ToolClient instances.
-     * @param newManifestFile       The default manifest. start() creates its client. getManifestFile() returns it for a query, or when no manifest is found.
-     * @param newManifestName       The file name that a request manifest must match.
-     * @param newToolchainArgument  The toolchain argument that the clients receive.
+     * @param newModel              Model that all clients share.
+     * @param newManifestFile       Manifest of the command line. It serves each call for which no nearer manifest exists.
+     * @param newManifestName       File name of a manifest, for the search in the parent folders.
+     * @param newToolchainArgument  Toolchain argument for all clients. Empty when the command line gives none.
      */
-    ToolRelay (LINGModel& newModel, const juce::File& newManifestFile, std::string_view newManifestName, std::string_view newToolchainArgument);
+    ToolRelay (LINGModel& newModel, const jam::File& newManifestFile, std::string_view newManifestName, std::string_view newToolchainArgument);
 
     /**
-     * @brief Starts the daemon client of the manifest and opens the MCP standard input server.
+     * @brief Connects to the daemon for the manifest of the command line, then reads stdin.
      *
-     * Starts the client before @c server so incoming tool calls queue onto an active client.
+     * The daemon starts to build the index before the first call, so the first answer comes sooner.
      */
     void start();
 
 private:
     /**
-     * @brief Builds an Id::request row for a tool call, and adds it to the client of the manifest that getManifestFile() returns for it.
+     * @brief Builds an `Id::request` row for a tool call and appends it to the target manifest's `ToolClient`.
      *
-     * Sets Id::positionEncoding to lsp::PositionEncodingType::UTF16. Stores the current working
-     * directory in Id::directory, so the daemon resolves relative file paths against it.
+     * Sets `Id::positionEncoding` to `lsp::PositionEncodingType::UTF16` and stores the current
+     * working directory in `Id::directory` so the daemon resolves relative file paths against it.
      *
      * @param requestId  The JSON-RPC request identifier from the MCP call.
      * @param document   The parsed JSON document holding the tool arguments.
      * @param arguments  The arguments object element of the tool call.
      * @param command    The ling operation identifier for the tool.
-     * @param shape      The argument shape identifier from Query::getArgumentShape().
+     * @param shape      The argument shape identifier from `Query::getArgumentShape()`.
      */
     void addRequest (std::string_view requestId, const jam::JsonDocument& document, const jam::Document::Element& arguments, const jam::Identifier& command, const jam::Identifier& shape);
 
     /**
      * @brief Extracts the positional argument array of a request row from MCP tool arguments.
      *
-     * Packs file, line, and column for Id::position. Packs file for Id::file, and
-     * query for Id::query. Returns an empty array for any other shape.
+     * Packs `(file, line, column)` for `Id::position`, `(file)` for `Id::file`, and `(query)`
+     * for `Id::query`. Returns an empty array for any other shape.
      *
      * @param document   The parsed JSON document holding the tool arguments.
      * @param arguments  The validated arguments object element of the tool call.
      * @param shape      The argument shape identifier selecting which fields to extract.
      * @return Ordered argument values for the request row.
      */
-    static juce::Array<juce::var> getRequestArguments (const jam::JsonDocument& document, const jam::Document::Element& arguments, const jam::Identifier& shape);
+    static jam::Strings getRequestArguments (const jam::JsonDocument& document, const jam::Document::Element& arguments, const jam::Identifier& shape);
 
     /**
-     * @brief Returns the manifest of a request: the manifest found upward from the folder of its file, or manifestFile.
+     * @brief Resolves the manifest for a request by walking upward from the file's parent directory, falling back to `manifestFile`.
      *
-     * A query request has no file, so it always gets manifestFile. For any other shape, the parent
-     * folder of the request file is searched by LINGModel::getManifestFile() for manifestName. When
-     * no manifest is found, manifestFile is returned.
+     * Query requests have no file and always return `manifestFile`. For other shapes, searches
+     * upward from the parent folder of the request file via `LINGModel::getManifestFile()` for
+     * `manifestName`, returning `manifestFile` when none is found.
      *
-     * @param request  The request row. Its directory and its file argument give the file.
-     * @param shape    The argument shape identifier from Query::getArgumentShape().
-     * @return The manifest file of the request.
+     * @param request  The request row whose directory and file argument identify the source file.
+     * @param shape    The argument shape identifier from `Query::getArgumentShape()`.
+     * @return The resolved manifest file for the request.
      */
-    juce::File getManifestFile (const juce::ValueTree& request, const jam::Identifier& shape) const;
+    jam::File getManifestFile (const jam::Properties& request, const jam::Identifier& shape) const;
 
     /**
-     * @brief Returns the client of a manifest, and creates and starts it when no client exists for the manifest path.
+     * @brief Returns the `ToolClient` for `requestManifest`, creating and starting one if absent.
      *
-     * @param requestManifest  The manifest that the client serves.
-     * @return The client of the manifest.
+     * @param requestManifest  The manifest served by the client.
+     * @return Reference to the active `ToolClient` for `requestManifest`.
      */
-    ToolClient& getOrCreateClient (const juce::File& requestManifest);
+    ToolClient& getOrCreateClient (const jam::File& requestManifest);
 
-    /** @brief Shared model passed to each ToolClient created by getOrCreateClient(). */
+    /** @brief Shared model passed to each `ToolClient` created by `getOrCreateClient()`. */
     LINGModel& model;
 
-    /** @brief The default manifest. start() creates its client, and getManifestFile() returns it when no other manifest applies. */
-    const juce::File manifestFile;
+    /** @brief Default manifest whose client is created in `start()` and returned when no closer manifest applies. */
+    const jam::File manifestFile;
 
-    /** @brief The file name that a request manifest must have. getManifestFile() searches upward for it. */
+    /** @brief Manifest file name matched when `getManifestFile()` searches upward. */
     const jam::String manifestName;
 
-    /** @brief The toolchain argument that each client receives. */
+    /** @brief Toolchain argument forwarded to every created `ToolClient`. */
     const jam::String toolchainArgument;
 
-    /** @brief MCP server exposing the tools from @c files::lingTools over standard input and output. */
+    /** @brief MCP server exposing the tools from `files::lingTools` over standard input and output. */
     jam::ModelContextServer server { BinaryData::getString (files::lingTools), ProjectInfo::projectName, ProjectInfo::versionString };
 
-    /** @brief One ToolClient for each manifest, keyed by the full path name of the manifest. */
+    /** @brief Active `ToolClient` instances keyed by the full path name of their manifest. */
     jam::HashMap<jam::String, std::unique_ptr<ToolClient>> clients;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (ToolRelay)
+    JAM_DECLARE_NON_COPYABLE (ToolRelay)
 };

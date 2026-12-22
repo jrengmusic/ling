@@ -1,30 +1,81 @@
 #include "LINGModel.h"
 
+LINGModel::PropertiesListener::PropertiesListener (LINGModel& ownerToUse)
+    : owner { ownerToUse }
+{
+}
+
+void LINGModel::PropertiesListener::propertyChanged (jam::Properties& tree, const jam::Identifier& property)
+{
+    if (tree == owner.getProperties() and property == Id::manifest)
+        owner.watcher.addFolder (getProjectDirectory (jam::File { jam::PropertyConvert::toString (owner.getProperties().getProperty (Id::manifest)) }));
+    else if (tree == owner.getProperties() and property == Id::coalesce)
+        owner.watcher.coalesceEvents (jam::PropertyConvert::toInt (owner.getProperties().getProperty (Id::coalesce)));
+}
+
+void LINGModel::PropertiesListener::childAdded (jam::Properties&, jam::Properties& childWhichHasBeenAdded)
+{
+    if (childWhichHasBeenAdded.hasType (jam::Identifier::toType (Id::files)))
+    {
+        for (const auto& row : childWhichHasBeenAdded)
+        {
+            const auto folder { jam::File { jam::PropertyConvert::toString (row.getProperty (Id::path)) }.getParentDirectory() };
+
+            if (folder.isDirectory())
+                owner.watcher.addFolder (folder);
+        }
+
+        const auto buildFilesValue { childWhichHasBeenAdded.getProperty (Id::buildFiles) };
+
+        if (const auto* paths { std::get_if<jam::Strings> (&buildFilesValue) }; paths != nullptr)
+        {
+            for (const auto path : *paths)
+            {
+                auto folder { jam::File { path }.getParentDirectory() };
+
+                while (not folder.isDirectory() and folder != folder.getParentDirectory())
+                    folder = folder.getParentDirectory();
+
+                if (folder.isDirectory())
+                    owner.watcher.addFolder (folder);
+            }
+        }
+    }
+    else if (childWhichHasBeenAdded.hasType (jam::Identifier::toType (Id::language)) and childWhichHasBeenAdded.hasProperty (Id::path))
+    {
+        owner.watcher.addFolder (jam::File { jam::PropertyConvert::toString (childWhichHasBeenAdded.getProperty (Id::path)) });
+    }
+}
+
 LINGModel::LINGModel()
-    : jam::Model (jam::Identifier::toType (Id::ling))
+    : jam::Model { jam::Identifier::toType (Id::ling) }
 {
     static constexpr int maximumMessageLength { 4096 };
 
-    getOrCreateChildWithName (jam::Identifier::toType (Id::files));
-    getOrCreateChildWithName (jam::Identifier::toType (Id::roots));
-    getOrCreateChildWithName (jam::Identifier::toType (Id::connections));
-    getOrCreateChildWithName (jam::Identifier::toType (Id::buffers));
-    auto overlayRow { getOrCreateChildWithName (jam::Identifier::toType (Id::overlay)) };
-    createAndAddParameter<jam::ParameterText> (overlayRow, Id::message, jam::String {}, maximumMessageLength);
-    createAndAddParameter<jam::Parameter<int>> (overlayRow, Id::jobCount, 0);
-    createAndAddParameter<jam::Parameter<int>> (overlayRow, Id::pendingJobCount, 0);
-    state.setProperty (Id::timeout.toJuceIdentifier(), defaultTimeoutMs, nullptr);
-    state.setProperty (Id::coalesce.toJuceIdentifier(), defaultCoalesceMs, nullptr);
+    getProperties().getOrCreateChildWithName (jam::Identifier::toType (Id::files));
+    getProperties().getOrCreateChildWithName (jam::Identifier::toType (Id::roots));
+    getProperties().getOrCreateChildWithName (jam::Identifier::toType (Id::connections));
+    getProperties().getOrCreateChildWithName (jam::Identifier::toType (Id::buffers));
+    addText (jam::Identifier::toType (Id::overlay), Id::message, {}, maximumMessageLength);
+    addInt (jam::Identifier::toType (Id::overlay), Id::jobCount, 0);
+    addInt (jam::Identifier::toType (Id::overlay), Id::pendingJobCount, 0);
+    getProperties().setProperty (Id::timeout, defaultTimeoutMs);
+    getProperties().setProperty (Id::coalesce, defaultCoalesceMs);
+    getProperties().addListener (&propertiesListener);
 
     watcher.coalesceEvents (defaultCoalesceMs);
     watcher.addListener (this);
 }
 
+LINGModel::~LINGModel()
+{
+    watcher.removeListener (this);
+    getProperties().removeListener (&propertiesListener);
+}
+
 void LINGModel::setMessage (std::string_view text)
 {
-    auto* param { getParameter<jam::ParameterText> (jam::Identifier::toType (Id::overlay), Id::message) };
-
-    param->setValue (text);
+    storeValue (jam::Identifier::toType (Id::overlay), Id::message, text);
 }
 
 int LINGModel::getDefaultThreads()
@@ -32,10 +83,10 @@ int LINGModel::getDefaultThreads()
     static constexpr int minimumThreads { 2 };
     static constexpr int reservedCpus { 2 };
 
-    return std::max (minimumThreads, juce::SystemStats::getNumCpus() - reservedCpus);
+    return jam::Utilities::findMaximum (minimumThreads, jam::SystemStats::getNumCpus() - reservedCpus);
 }
 
-jam::String LINGModel::getProjectName (const juce::File& manifest, std::string_view toolchainArgument)
+jam::String LINGModel::getProjectName (const jam::File& manifest, std::string_view toolchainArgument)
 {
     jam::String key { manifest.getFullPathName() };
     jam::String name;
@@ -46,250 +97,184 @@ jam::String LINGModel::getProjectName (const juce::File& manifest, std::string_v
     return name;
 }
 
-jam::String LINGModel::getDaemonName()
+uint64_t LINGModel::getBuildHash()
 {
     static const auto buildHash { []
     {
-        const juce::MemoryMappedFile executable { juce::File::getSpecialLocation (juce::File::currentExecutableFile), juce::MemoryMappedFile::readOnly };
+        const jam::MemoryMappedFile executable { jam::File::getSpecialLocation (jam::File::SpecialLocationType::currentExecutableFile), jam::MemoryMappedFile::AccessMode::readOnly };
 
-        jassert (executable.getData() != nullptr);
+        EXPECT (executable.getData() != nullptr);
         return jam::Wyhash::hashBytes (executable.getData(), executable.getSize());
     }() };
 
+    return buildHash;
+}
+
+jam::String LINGModel::getDaemonName()
+{
     jam::String name;
 
-    jam::Codec::Hex::appendEncoded (name, buildHash);
+    jam::Codec::Hex::appendEncoded (name, getBuildHash());
     return name;
 }
 
-juce::File LINGModel::getCacheDirectory()
+jam::File LINGModel::getCacheDirectory()
 {
-#if JUCE_WINDOWS
-    return juce::File::getSpecialLocation (juce::File::windowsLocalAppData).getChildFile (files::lingLocalCache.toString().toJuceString());
+#if JAM_WINDOWS
+    return jam::File::getSpecialLocation (jam::File::SpecialLocationType::windowsLocalAppData).getChildFile (files::lingLocalCache);
 #else
-    return juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile (files::lingCache.toString().toJuceString());
+    return jam::File::getSpecialLocation (jam::File::SpecialLocationType::userHomeDirectory).getChildFile (files::lingCache);
 #endif
 }
 
-juce::File LINGModel::getConfigDirectory()
+jam::File LINGModel::getConfigDirectory()
 {
-    return juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile (files::lingConfig.toString().toJuceString());
+    return jam::File::getSpecialLocation (jam::File::SpecialLocationType::userHomeDirectory).getChildFile (files::lingConfig);
 }
 
-juce::Array<juce::File> LINGModel::getLanguageDirectories()
+jam::Array<jam::File> LINGModel::getLanguageDirectories()
 {
-    auto folders (getConfigDirectory().getChildFile (files::language.toString().toJuceString()).findChildFiles (juce::File::findDirectories, false));
+    auto folders (getConfigDirectory().getChildFile (files::language).findChildFiles (jam::File::TypesOfFileToFind::findDirectories, false));
 
-    folders.removeIf ([] (const juce::File& folder) { return not folder.getChildFile (files::languageConstruction.toString().toJuceString()).existsAsFile(); });
+    folders.removeIf ([] (const jam::File& folder) { return not folder.getChildFile (files::languageConstruction).existsAsFile(); });
     folders.sort();
     return folders;
 }
 
-juce::Array<juce::File> LINGModel::getOrCreateLanguageDirectories()
+jam::Array<jam::File> LINGModel::getOrCreateLanguageDirectories()
 {
     if (getLanguageDirectories().isEmpty())
     {
-        const auto folder { getConfigDirectory().getChildFile (files::language.toString().toJuceString()).getChildFile (files::defaultLanguage.toString().toJuceString()) };
+        const auto folder { getConfigDirectory().getChildFile (files::language).getChildFile (files::defaultLanguage) };
         [[maybe_unused]] const auto isCreated { folder.createDirectory() };
-        jassert (isCreated.wasOk());
+        EXPECT (isCreated.wasOk());
 
         for (const auto& fileName : { files::languageSpell, files::languageTemplate, files::languageConstruction })
         {
             const BinaryData::Raw resource { fileName };
-            [[maybe_unused]] const auto isWritten { folder.getChildFile (fileName.toString().toJuceString()).replaceWithData (resource.data, static_cast<size_t> (resource.size)) };
-            jassert (isWritten);
+            [[maybe_unused]] const auto isWritten { folder.getChildFile (fileName).replaceWithData (jam::Span<const uint8_t> { reinterpret_cast<const uint8_t*> (resource.data), static_cast<size_t> (resource.size) }) };
+            EXPECT (isWritten.wasOk());
         }
     }
 
     return getLanguageDirectories();
 }
 
-juce::File LINGModel::getLanguageLibrary (const juce::File& languageFolder)
+jam::File LINGModel::getLanguageLibrary (const jam::File& languageFolder)
 {
-#if JUCE_WINDOWS
-    return languageFolder.getChildFile (files::languageLibraryWindows.toString().toJuceString());
+#if JAM_WINDOWS
+    return languageFolder.getChildFile (files::languageLibraryWindows);
 #else
-    return languageFolder.getChildFile (files::languageLibrary.toString().toJuceString());
+    return languageFolder.getChildFile (files::languageLibrary);
 #endif
 }
 
-juce::File LINGModel::getCacheDirectory (const juce::File& manifest, std::string_view toolchainArgument)
+jam::File LINGModel::getCacheDirectory (const jam::File& manifest, std::string_view toolchainArgument)
 {
-    return getCacheDirectory().getChildFile (getProjectName (manifest, toolchainArgument).toJuceString());
+    return getCacheDirectory().getChildFile (getProjectName (manifest, toolchainArgument));
 }
 
-juce::File LINGModel::getProjectDirectory (const juce::File& manifest)
+jam::File LINGModel::getProjectDirectory (const jam::File& manifest)
 {
     return manifest.isDirectory() ? manifest : manifest.getParentDirectory();
 }
 
-juce::File LINGModel::getManifestFile (const juce::File& folder, std::string_view fileName)
+jam::File LINGModel::getManifestFile (const jam::File& folder, std::string_view fileName)
 {
-    const auto targetName { jam::String { fileName }.toJuceString() };
     auto parent { folder };
-    auto candidate { parent.getChildFile (targetName) };
+    auto candidate { parent.getChildFile (fileName) };
 
     while (not candidate.existsAsFile() and not parent.isRoot())
     {
         parent = parent.getParentDirectory();
-        candidate = parent.getChildFile (targetName);
+        candidate = parent.getChildFile (fileName);
     }
 
-    return candidate.existsAsFile() ? candidate.getLinkedTarget() : juce::File {};
+    return candidate.existsAsFile() ? candidate.getLinkedTarget() : jam::File {};
 }
 
-juce::File LINGModel::getPatchedDirectory (std::string_view version, const jam::Strings& patchFiles)
+jam::File LINGModel::getSwapFile (const jam::File& file, std::string_view extension) const
 {
-    jam::String concatenation { version };
-
-    for (const auto patchFile : patchFiles)
-    {
-        const jam::String text { juce::File { patchFile.toJuceString() }.loadFileAsString() };
-
-        for (std::size_t index { 0 }; index < text.size(); ++index)
-        {
-            const auto isLineEnd { index + 1 == text.size() or text.at (index + 1) == static_cast<char> (Chars::newline) };
-
-            if (not (text.at (index) == static_cast<char> (Chars::carriageReturn) and isLineEnd))
-                concatenation.pushBack (text.at (index));
-        }
-    }
-
-    const jam::String hash { juce::SHA256 (concatenation.data(), concatenation.size()).toHexString() };
-
-#if JUCE_WINDOWS
-    return juce::File::getSpecialLocation (juce::File::windowsLocalAppData).getChildFile (files::castJuceLocalCache.toString().toJuceString()).getChildFile (hash.toJuceString());
-#else
-    return juce::File::getSpecialLocation (juce::File::userHomeDirectory).getChildFile (files::castJuceCache.toString().toJuceString()).getChildFile (hash.toJuceString());
-#endif
-}
-
-juce::File LINGModel::getSwapFile (const juce::File& file, std::string_view extension) const
-{
-    juce::ValueTree row;
+    jam::Properties row;
     int size { 0 };
 
-    for (const auto& root : state.getChildWithName (jam::Identifier::toType (Id::roots).toJuceIdentifier()))
+    for (const auto& root : getProperties().getChildWithName (jam::Identifier::toType (Id::roots)))
     {
-        const jam::String path { root[Id::path.toJuceIdentifier()].toString() };
+        const jam::String path { jam::PropertyConvert::toString (root.getProperty (Id::path)) };
 
-        if (path.length() > size and file.isAChildOf (juce::File { path.toJuceString() }))
+        if (path.length() > size and file.isAChildOf (jam::File { path }))
         {
             row = root;
             size = path.length();
         }
     }
 
-    const jam::String toolchainArgument { state[Id::toolchainArgument.toJuceIdentifier()].toString() };
-    const juce::File manifest { state[Id::manifest.toJuceIdentifier()].toString() };
+    const jam::String toolchainArgument { jam::PropertyConvert::toString (getProperties().getProperty (Id::toolchainArgument)) };
+    const jam::File manifest { jam::PropertyConvert::toString (getProperties().getProperty (Id::manifest)) };
 
     if (row.isValid())
     {
-        const auto relativeName { jam::String::toFileName (jam::String { file.getRelativePathFrom (juce::File { row[Id::path.toJuceIdentifier()].toString() }) }, extension) };
-        const juce::File swapDirectory { row[Id::swap.toJuceIdentifier()].toString() };
+        const auto relativeName { jam::String::toFileName (file.getRelativePathFrom (jam::File { jam::PropertyConvert::toString (row.getProperty (Id::path)) }), extension) };
+        const jam::File swapDirectory { jam::PropertyConvert::toString (row.getProperty (Id::swap)) };
 
         if (extension.compare (files::lingSwap) == 0)
-            return swapDirectory.getChildFile (relativeName.toJuceString());
+            return swapDirectory.getChildFile (relativeName);
 
-        return swapDirectory.getChildFile (getProjectName (manifest, toolchainArgument).toJuceString()).getChildFile (relativeName.toJuceString());
+        return swapDirectory.getChildFile (getProjectName (manifest, toolchainArgument)).getChildFile (relativeName);
     }
 
-    const jam::String bytes { file.getFullPathName() };
+    const jam::String& bytes { file.getFullPathName() };
     jam::String name;
 
     jam::Codec::Hex::appendEncoded (name, jam::Wyhash::hashBytes (bytes.data(), bytes.size()));
-    return getCacheDirectory (manifest, toolchainArgument).getChildFile (jam::String::toFileName (name, extension).toJuceString());
+    return getCacheDirectory (manifest, toolchainArgument).getChildFile (jam::String::toFileName (name, extension));
 }
 
-juce::File LINGModel::getOrCreateSwapFile (const juce::File& file, std::string_view extension) const
+jam::File LINGModel::getOrCreateSwapFile (const jam::File& file, std::string_view extension) const
 {
     const auto swapFile { getSwapFile (file, extension) };
     [[maybe_unused]] const auto isCreated { swapFile.getParentDirectory().createDirectory() };
 
-    jassert (isCreated.wasOk());
+    EXPECT (isCreated.wasOk());
     return swapFile;
 }
 
-bool LINGModel::isWithinRoots (const jam::Array<juce::File>& roots, const juce::File& file)
+bool LINGModel::isWithinRoots (const jam::Array<jam::File>& roots, const jam::File& file)
 {
-    return roots.isEmpty() or std::any_of (roots.begin(), roots.end(), [&file] (const juce::File& root)
+    return roots.isEmpty() or std::any_of (roots.begin(), roots.end(), [&file] (const jam::File& root)
     {
         return file == root or file.isAChildOf (root);
     });
 }
 
-void LINGModel::valueTreePropertyChanged (juce::ValueTree& tree, const juce::Identifier& property)
-{
-    jam::Model::valueTreePropertyChanged (tree, property);
-
-    const jam::Identifier propertyId { property };
-    if (tree == state and propertyId == Id::manifest)
-        watcher.addFolder (getProjectDirectory (juce::File { state[Id::manifest.toJuceIdentifier()].toString() }));
-    else if (tree == state and propertyId == Id::coalesce)
-        watcher.coalesceEvents (static_cast<int> (state[Id::coalesce.toJuceIdentifier()]));
-}
-
-void LINGModel::valueTreeChildAdded (juce::ValueTree& parentTree, juce::ValueTree& childWhichHasBeenAdded)
-{
-    jam::Model::valueTreeChildAdded (parentTree, childWhichHasBeenAdded);
-
-    if (childWhichHasBeenAdded.hasType (jam::Identifier::toType (Id::files).toJuceIdentifier()))
-    {
-        for (const auto& row : childWhichHasBeenAdded)
-        {
-            const auto folder { juce::File { row[Id::path.toJuceIdentifier()].toString() }.getParentDirectory() };
-
-            if (folder.isDirectory())
-                watcher.addFolder (folder);
-        }
-
-        if (const auto* paths { childWhichHasBeenAdded[Id::buildFiles.toJuceIdentifier()].getArray() }; paths != nullptr)
-        {
-            for (const auto& path : *paths)
-            {
-                auto folder { juce::File { path.toString() }.getParentDirectory() };
-
-                while (not folder.isDirectory() and folder != folder.getParentDirectory())
-                    folder = folder.getParentDirectory();
-
-                if (folder.isDirectory())
-                    watcher.addFolder (folder);
-            }
-        }
-    }
-    else if (childWhichHasBeenAdded.hasType (jam::Identifier::toType (Id::language).toJuceIdentifier()) and childWhichHasBeenAdded.hasProperty (Id::path.toJuceIdentifier()))
-    {
-        watcher.addFolder (juce::File { childWhichHasBeenAdded[Id::path.toJuceIdentifier()].toString() });
-    }
-}
-
-void LINGModel::fileChanged (const juce::File& file, jam::File::Watcher::Event)
+void LINGModel::fileChanged (const jam::File& file, jam::FileWatcher::Event)
 {
     const auto path { file.getFullPathName() };
-    const auto files { state.getChildWithName (jam::Identifier::toType (Id::files).toJuceIdentifier()) };
+    const auto files { getProperties().getChildWithName (jam::Identifier::toType (Id::files)) };
     const auto languageFolder { file.getParentDirectory().getParentDirectory() };
     const auto folder { getLanguageLibrary (languageFolder) == file ? languageFolder : file.getParentDirectory() };
-    auto languageRow { state.getChildWithProperty (Id::path.toJuceIdentifier(), folder.getFullPathName()) };
-    const auto isPath { [&path] (const juce::var& entry) { return entry.toString().compare (path) == 0; } };
+    auto languageRow { getProperties().getChildWithProperty (Id::path, folder.getFullPathName()) };
+    const auto isPath { [&path] (std::string_view entry) { return path.compare (entry) == 0; } };
     const auto hasPath { [&files, &isPath] (const jam::Identifier& property)
     {
-        const auto* paths { files[property.toJuceIdentifier()].getArray() };
+        const auto value { files.getProperty (property) };
+        const auto* paths { std::get_if<jam::Strings> (&value) };
         return paths != nullptr and std::any_of (paths->begin(), paths->end(), isPath);
     } };
 
-    if (isPath (state[Id::manifest.toJuceIdentifier()]) or hasPath (Id::buildFiles))
+    if (isPath (jam::PropertyConvert::toString (getProperties().getProperty (Id::manifest))) or hasPath (Id::buildFiles))
     {
-        state.sendPropertyChangeMessage (Id::manifest.toJuceIdentifier());
+        getProperties().sendPropertyChangeMessage (Id::manifest);
     }
-    else if (languageRow.hasType (jam::Identifier::toType (Id::language).toJuceIdentifier()))
+    else if (languageRow.hasType (jam::Identifier::toType (Id::language)))
     {
-        languageRow.sendPropertyChangeMessage (Id::path.toJuceIdentifier());
+        languageRow.sendPropertyChangeMessage (Id::path);
     }
     else
     {
-        auto row { files.getChildWithProperty (Id::path.toJuceIdentifier(), path) };
+        auto row { files.getChildWithProperty (Id::path, path) };
 
         if (row.isValid())
-            row.sendPropertyChangeMessage (Id::path.toJuceIdentifier());
+            row.sendPropertyChangeMessage (Id::path);
     }
 }

@@ -1,14 +1,24 @@
 /**
  * @file JsonLanguage.h
- * @brief Built-in JSON language parser and symbol document reader.
+ * @brief The language of JSON files.
  */
 #pragma once
-#include <JuceHeader.h>
+#include <jam.h>
 #include "../BuiltInLanguage.h"
 
 /**
  * @class JsonLanguage
- * @brief Built-in language implementation for JSON source files.
+ * @brief Gives the symbols of a JSON file, for an outline and a jump in a large file.
+ *
+ * Each key is a declaration. `map::JsonElements` states this, and `map::JsonTokenType` states the color of each token. It uses
+ * `jam::JsonLanguageDocument` and not `jam::JsonDocument`, because an editor needs a tree with a range for each element.
+ *
+ * @code{.cpp}
+ * const JsonLanguage json { "json" };
+ * const auto [document, symbols] { json.parse (text, path) };
+ * @endcode
+ *
+ * @see BuiltInLanguage
  */
 class JsonLanguage : public BuiltInLanguage<map::JsonElements, map::JsonTokenType>
 {
@@ -16,21 +26,23 @@ public:
     using BuiltInLanguage<map::JsonElements, map::JsonTokenType>::BuiltInLanguage;
 
     /**
-     * @brief Parses JSON text into a document tree and symbol document.
-     * @param text  Source text to parse.
-     * @param path  File path of the source document.
-     * @return Parsed document and symbol document pair.
+     * @brief Parses a JSON file and collects its symbols.
+     *
+     * @param text  Text of the file, in UTF-8.
+     * @param path  Full path of the file.
+     * @return Syntax tree and symbols, or two `nullptr` when the text cannot be parsed.
      */
-    std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> parse (std::string_view text, const jam::String& path) const override;
+    std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> parse (std::string_view text, std::string_view path) const override;
 
     /**
-     * @brief Restores a JSON document from serialized storage.
-     * @param text    Original source text.
-     * @param stored  Serialized document bytes.
-     * @return Restored document.
+     * @brief Builds the syntax tree from a swap file.
+     *
+     * @param text    Text of the file, in UTF-8. The tree points into it.
+     * @param stored  Bytes of the swap file.
+     * @return The syntax tree, or `nullptr` when the bytes are not valid.
      */
     std::unique_ptr<jam::Document> read (std::string_view text, std::string_view stored) const override;
 
 private:
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (JsonLanguage)
+    JAM_DECLARE_NON_COPYABLE (JsonLanguage)
 };

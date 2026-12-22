@@ -13,6 +13,7 @@
           <name>symbol</name>
           <initializer>= 1</initializer>
           <briefdescription>
+<para>Non-callable syntactic symbols. </para>
           </briefdescription>
           <detaileddescription>
           </detaileddescription>
@@ -21,34 +22,49 @@
           <name>callable</name>
           <initializer>= 2</initializer>
           <briefdescription>
+<para>Callable syntactic symbols (functions/methods). </para>
           </briefdescription>
           <detaileddescription>
           </detaileddescription>
         </enumvalue>
         <briefdescription>
+<para>Separates a function from a type or a variable with the same name, which the text alone can do. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="139" column="5" bodyfile="Source/LibraryLanguage.h" bodystart="140" bodyend="143"/>
+        <location file="LibraryLanguage.h" line="161" column="5" bodyfile="LibraryLanguage.h" bodystart="162" bodyend="165"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-attrib">
       <memberdef kind="variable" id="class_library_language_1a0b665e9fe45a4e298a28493a270c3634" prot="private" static="no" mutable="no">
-        <type>std::shared_ptr&lt; const jam::LanguageLibrary &gt;</type>
+        <type>std::shared_ptr&lt; const <ref refid="structjam_1_1LanguageLibrary" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageLibrary</ref> &gt;</type>
         <definition>std::shared_ptr&lt;const jam::LanguageLibrary&gt; LibraryLanguage::library</definition>
         <argsstring></argsstring>
         <name>library</name>
         <qualifiedname>LibraryLanguage::library</qualifiedname>
         <briefdescription>
-<para>Loaded dynamic language library backing this adapter. </para>
+<para>Library that does the work. It stays loaded as long as an object uses it. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="151" column="21" bodyfile="Source/LibraryLanguage.h" bodystart="151" bodyend="-1"/>
+        <location file="LibraryLanguage.h" line="199" column="21" bodyfile="LibraryLanguage.h" bodystart="199" bodyend="-1"/>
+        <referencedby refid="class_library_language_1a2a0c87b695a29271feacb1b61e75e814" compoundref="_library_language_8cpp" startline="93" endline="140">addRecords</referencedby>
+        <referencedby refid="class_library_language_1a4300332c29ec78e9b28590e102a79b60" compoundref="_library_language_8cpp" startline="40" endline="43">addUnits</referencedby>
+        <referencedby refid="class_library_language_1aa44fd125caa31882deb63e884f0f1ec6" compoundref="_library_language_8cpp" startline="72" endline="75">getCompletionType</referencedby>
+        <referencedby refid="class_library_language_1a190d37013aaaea118d3aa76a314ac99e" compoundref="_library_language_8cpp" startline="77" endline="86">getCounterparts</referencedby>
+        <referencedby refid="class_library_language_1a76c35a81e58468107899711604caa206" compoundref="_library_language_8cpp" startline="60" endline="70">getSemanticModifiers</referencedby>
+        <referencedby refid="class_library_language_1a3202d343bec470da47e4eefadd8c3dd7" compoundref="_library_language_8cpp" startline="55" endline="58">getSemanticType</referencedby>
+        <referencedby refid="class_library_language_1aa5ba07dec1c80d999a12c799df7298e8" compoundref="_library_language_8cpp" startline="50" endline="53">getSymbolType</referencedby>
+        <referencedby refid="class_library_language_1a4feadd63445dcbd5c5fe788151579e86" compoundref="_library_language_8cpp" startline="45" endline="48">hasRole</referencedby>
+        <referencedby refid="class_library_language_1a97aeb0f0b63caccf1ccc2aaa28957aab" compoundref="_library_language_8cpp" startline="30" endline="33">index</referencedby>
+        <referencedby refid="class_library_language_1aea058fb15e2123f9083e39af55acba92" compoundref="_library_language_8cpp" startline="20" endline="23">isValid</referencedby>
+        <referencedby refid="class_library_language_1abaeda9653abac848f2332040cca19ec8" compoundref="_library_language_8cpp" startline="4" endline="7">LibraryLanguage</referencedby>
+        <referencedby refid="class_library_language_1a5c28e4f0abbf703e91d2c848a85fd1c8" compoundref="_library_language_8cpp" startline="9" endline="18">parse</referencedby>
+        <referencedby refid="class_library_language_1a6f24cd64a8f6439dc68442a9bcb6dab3" compoundref="_library_language_8cpp" startline="25" endline="28">read</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
@@ -59,11 +75,11 @@
         <name>LibraryLanguage</name>
         <qualifiedname>LibraryLanguage::LibraryLanguage</qualifiedname>
         <param>
-          <type>std::shared_ptr&lt; const jam::LanguageLibrary &gt;</type>
+          <type>std::shared_ptr&lt; const <ref refid="structjam_1_1LanguageLibrary" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageLibrary</ref> &gt;</type>
           <declname>libraryToUse</declname>
         </param>
         <briefdescription>
-<para>Creates a backend wrapping the loaded <computeroutput>libraryToUse</computeroutput>. </para>
+<para>Creates the language on a loaded library. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -71,7 +87,7 @@
 <parametername>libraryToUse</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Shared pointer to the loaded dynamic language library. </para>
+<para>Library. The object keeps it loaded. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -79,25 +95,26 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="18" column="14"/>
+        <location file="LibraryLanguage.h" line="34" column="14" bodyfile="LibraryLanguage.cpp" bodystart="4" bodyend="7"/>
+        <references refid="class_library_language_1a0b665e9fe45a4e298a28493a270c3634" compoundref="_library_language_8h" startline="199">library</references>
       </memberdef>
-      <memberdef kind="function" id="class_library_language_1a66d627bfab7ebc49f7a80b158303301f" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
-        <type>std::pair&lt; std::unique_ptr&lt; jam::Document &gt;, std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt; &gt;</type>
+      <memberdef kind="function" id="class_library_language_1a5c28e4f0abbf703e91d2c848a85fd1c8" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
+        <type>std::pair&lt; std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;, std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt; &gt;</type>
         <definition>std::pair&lt; std::unique_ptr&lt; jam::Document &gt;, std::unique_ptr&lt; SymbolDocument &gt; &gt; LibraryLanguage::parse</definition>
-        <argsstring>(std::string_view text, const juce::String &amp;path) const override</argsstring>
+        <argsstring>(std::string_view text, std::string_view path) const override</argsstring>
         <name>parse</name>
         <qualifiedname>LibraryLanguage::parse</qualifiedname>
-        <reimplements refid="class_language_1aa23f1df5cd018950d06f9b0ddf1c2e23">parse</reimplements>
+        <reimplements refid="class_language_1a164a51c074c001923e258d11833e0d7c">parse</reimplements>
         <param>
           <type>std::string_view</type>
           <declname>text</declname>
         </param>
         <param>
-          <type>const juce::String &amp;</type>
+          <type>std::string_view</type>
           <declname>path</declname>
         </param>
         <briefdescription>
-<para>Parses <computeroutput>text</computeroutput> into a jam::Document; returns a null <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> because symbols come from <ref refid="class_library_language_1a97aeb0f0b63caccf1ccc2aaa28957aab" kindref="member">index()</ref>. </para>
+<para>Parses a file with the tables of the library, and collects its first symbols. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -105,7 +122,7 @@
 <parametername>text</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>UTF-8 source text to parse. </para>
+<para>Text of the file, in UTF-8. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -113,31 +130,34 @@
 <parametername>path</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Canonical source file path (unused by the library parser). </para>
+<para>Full path of the file. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Pair of parsed document and nullptr. </para>
+<simplesect kind="return"><para>Syntax tree and symbols of the tier <computeroutput>syntactic</computeroutput>, or two <computeroutput>nullptr</computeroutput>. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="27" column="15"/>
+        <location file="LibraryLanguage.h" line="43" column="15" bodyfile="LibraryLanguage.cpp" bodystart="9" bodyend="18"/>
+        <references refid="class_library_language_1a18ff30217f6e60144e590425d282b77e" compoundref="_library_language_8cpp" startline="167" endline="186">getSymbols</references>
+        <references refid="class_library_language_1a0b665e9fe45a4e298a28493a270c3634" compoundref="_library_language_8h" startline="199">library</references>
+        <references refid="structjam_1_1Document_1a367d65133f164cf9421ff0c3ddf2bbf6">jam::Document::parse</references>
       </memberdef>
-      <memberdef kind="function" id="class_library_language_1a98d09a72882f321eade1636991e99a6b" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
-        <type>juce::Result</type>
-        <definition>juce::Result LibraryLanguage::isValid</definition>
+      <memberdef kind="function" id="class_library_language_1aea058fb15e2123f9083e39af55acba92" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
+        <type><ref refid="classjam_1_1Result" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref></type>
+        <definition>jam::Result LibraryLanguage::isValid</definition>
         <argsstring>(std::string_view text) const override</argsstring>
         <name>isValid</name>
         <qualifiedname>LibraryLanguage::isValid</qualifiedname>
-        <reimplements refid="class_language_1ad9d9019bec5846302d4b69bd308b7183">isValid</reimplements>
+        <reimplements refid="class_language_1ac8f2d61abef30daca5a2ca3bbcba6a55">isValid</reimplements>
         <param>
           <type>std::string_view</type>
           <declname>text</declname>
         </param>
         <briefdescription>
-<para>Validates syntax of <computeroutput>text</computeroutput> using the loaded language library. </para>
+<para>Validates syntax of <computeroutput><ref refid="namespacetext" kindref="compound">text</ref></computeroutput> using the loaded language library. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -155,10 +175,12 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="35" column="18"/>
+        <location file="LibraryLanguage.h" line="51" column="17" bodyfile="LibraryLanguage.cpp" bodystart="20" bodyend="23"/>
+        <references refid="structjam_1_1LanguageDocument_1a33c1e49fd907d1e6a58cc70bab70d971">jam::LanguageDocument::isValid</references>
+        <references refid="class_library_language_1a0b665e9fe45a4e298a28493a270c3634" compoundref="_library_language_8h" startline="199">library</references>
       </memberdef>
       <memberdef kind="function" id="class_library_language_1a6f24cd64a8f6439dc68442a9bcb6dab3" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
-        <type>std::unique_ptr&lt; jam::Document &gt;</type>
+        <type>std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;</type>
         <definition>std::unique_ptr&lt; jam::Document &gt; LibraryLanguage::read</definition>
         <argsstring>(std::string_view text, std::string_view stored) const override</argsstring>
         <name>read</name>
@@ -173,7 +195,7 @@
           <declname>stored</declname>
         </param>
         <briefdescription>
-<para>Reconstructs a jam::Document from <computeroutput>text</computeroutput> and cached swap bytes <computeroutput>stored</computeroutput>. </para>
+<para>Reconstructs a <computeroutput><ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref></computeroutput> from <computeroutput><ref refid="namespacetext" kindref="compound">text</ref></computeroutput> and cached swap bytes <computeroutput>stored</computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -193,13 +215,15 @@
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Validated jam::Document, or nullptr when incompatible. </para>
+<simplesect kind="return"><para>Validated <computeroutput><ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref></computeroutput>, or <computeroutput>nullptr</computeroutput> when incompatible. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="44" column="21"/>
+        <location file="LibraryLanguage.h" line="60" column="21" bodyfile="LibraryLanguage.cpp" bodystart="25" bodyend="28"/>
+        <references refid="class_library_language_1a0b665e9fe45a4e298a28493a270c3634" compoundref="_library_language_8h" startline="199">library</references>
+        <references refid="structjam_1_1LanguageDocument_1ac3f1e0cc6c7734d7875970f3dfd59067">jam::LanguageDocument::read</references>
       </memberdef>
       <memberdef kind="function" id="class_library_language_1a97aeb0f0b63caccf1ccc2aaa28957aab" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
         <type>int</type>
@@ -233,7 +257,7 @@
           <declname>bufferCount</declname>
         </param>
         <param>
-          <type>const jam::LanguageCallbacks &amp;</type>
+          <type>const <ref refid="structjam_1_1LanguageCallbacks" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks</ref> &amp;</type>
           <declname>callbacks</declname>
         </param>
         <briefdescription>
@@ -303,7 +327,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="58" column="9"/>
+        <location file="LibraryLanguage.h" line="74" column="9" bodyfile="LibraryLanguage.cpp" bodystart="30" bodyend="33"/>
+        <references refid="structjam_1_1LanguageLibrary_1ae48fe142967d9165af6afa018173651c">jam::LanguageLibrary::index</references>
+        <references refid="class_library_language_1a0b665e9fe45a4e298a28493a270c3634" compoundref="_library_language_8h" startline="199">library</references>
       </memberdef>
       <memberdef kind="function" id="class_library_language_1a6773bd225fdb2cae1f879f141e2ecec8" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
         <type>bool</type>
@@ -313,7 +339,7 @@
         <qualifiedname>LibraryLanguage::hasIndex</qualifiedname>
         <reimplements refid="class_language_1a373e97c0fb11550d40cfa069fba7222b">hasIndex</reimplements>
         <briefdescription>
-<para>Reports that library languages perform unit-level indexing via <ref refid="class_library_language_1a97aeb0f0b63caccf1ccc2aaa28957aab" kindref="member">index()</ref>. </para>
+<para>Returns <computeroutput>true</computeroutput>, because the records of the parse are only a start. </para>
         </briefdescription>
         <detaileddescription>
 <para><simplesect kind="return"><para><computeroutput>true</computeroutput>. </para>
@@ -322,7 +348,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="65" column="10"/>
+        <location file="LibraryLanguage.h" line="81" column="10" bodyfile="LibraryLanguage.cpp" bodystart="35" bodyend="38"/>
       </memberdef>
       <memberdef kind="function" id="class_library_language_1a4300332c29ec78e9b28590e102a79b60" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
         <type>int</type>
@@ -352,7 +378,7 @@
           <declname>cacheDirectory</declname>
         </param>
         <param>
-          <type>const jam::LanguageCallbacks &amp;</type>
+          <type>const <ref refid="structjam_1_1LanguageCallbacks" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks</ref> &amp;</type>
           <declname>callbacks</declname>
         </param>
         <briefdescription>
@@ -414,7 +440,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="78" column="9"/>
+        <location file="LibraryLanguage.h" line="94" column="9" bodyfile="LibraryLanguage.cpp" bodystart="40" bodyend="43"/>
+        <references refid="structjam_1_1LanguageLibrary_1a8b675c736763e5486a6b2bf2de0791b9">jam::LanguageLibrary::addUnits</references>
+        <references refid="class_library_language_1a0b665e9fe45a4e298a28493a270c3634" compoundref="_library_language_8h" startline="199">library</references>
       </memberdef>
       <memberdef kind="function" id="class_library_language_1a4feadd63445dcbd5c5fe788151579e86" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
         <type>bool</type>
@@ -424,7 +452,7 @@
         <qualifiedname>LibraryLanguage::hasRole</qualifiedname>
         <reimplements refid="class_language_1aba611040df762266ca041ca011ec57e2">hasRole</reimplements>
         <param>
-          <type>const jam::Document::Element &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>element</declname>
         </param>
         <param>
@@ -432,7 +460,7 @@
           <declname>role</declname>
         </param>
         <briefdescription>
-<para>Queries the library&apos;s role flags for <computeroutput>element&apos;s</computeroutput> token type. </para>
+<para>Queries the library&apos;s role flags for <computeroutput>element</computeroutput>&apos;s token type. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -440,7 +468,7 @@
 <parametername>element</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Document element carrying Id::type. </para>
+<para>Document element carrying <computeroutput>Id::type</computeroutput>. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -448,7 +476,7 @@
 <parametername>role</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Bitmask of jam::LanguageRole flags to test. </para>
+<para>Bitmask of <computeroutput><ref refid="structjam_1_1LanguageRole" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageRole</ref></computeroutput> flags to test. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -458,7 +486,11 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="87" column="10"/>
+        <location file="LibraryLanguage.h" line="103" column="10" bodyfile="LibraryLanguage.cpp" bodystart="45" bodyend="48"/>
+        <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
+        <references refid="structjam_1_1LanguageLibrary_1a88d9dc84420fe3b861c20c010e71c742">jam::LanguageLibrary::hasRole</references>
+        <references refid="class_library_language_1a0b665e9fe45a4e298a28493a270c3634" compoundref="_library_language_8h" startline="199">library</references>
+        <referencedby refid="class_library_language_1a18ff30217f6e60144e590425d282b77e" compoundref="_library_language_8cpp" startline="167" endline="186">getSymbols</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_library_language_1aa5ba07dec1c80d999a12c799df7298e8" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
         <type>int</type>
@@ -468,11 +500,11 @@
         <qualifiedname>LibraryLanguage::getSymbolType</qualifiedname>
         <reimplements refid="class_language_1a44c383aa2124008873c41b9d2d9a8861">getSymbolType</reimplements>
         <param>
-          <type>const jam::Document::Element &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>element</declname>
         </param>
         <briefdescription>
-<para>Returns the library&apos;s LSP SymbolKind integer for <computeroutput>element&apos;s</computeroutput> token type. </para>
+<para>Returns the library&apos;s LSP <computeroutput>SymbolKind</computeroutput> integer for <computeroutput>element</computeroutput>&apos;s token type. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -480,17 +512,21 @@
 <parametername>element</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Document element carrying Id::type. </para>
+<para>Document element carrying <computeroutput>Id::type</computeroutput>. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>LSP SymbolKind integer value. </para>
+<simplesect kind="return"><para>LSP <computeroutput>SymbolKind</computeroutput> integer value. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="95" column="9"/>
+        <location file="LibraryLanguage.h" line="111" column="9" bodyfile="LibraryLanguage.cpp" bodystart="50" bodyend="53"/>
+        <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
+        <references refid="structjam_1_1LanguageLibrary_1a323c643a2f3ef3e938b8c107ca67d80e">jam::LanguageLibrary::getSymbolType</references>
+        <references refid="class_library_language_1a0b665e9fe45a4e298a28493a270c3634" compoundref="_library_language_8h" startline="199">library</references>
+        <referencedby refid="class_library_language_1aa33105a26391b3c5c7e00aa43580e0f5" compoundref="_library_language_8cpp" startline="142" endline="165">addOutline</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_library_language_1a3202d343bec470da47e4eefadd8c3dd7" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
         <type>int</type>
@@ -504,7 +540,7 @@
           <declname>tokenType</declname>
         </param>
         <briefdescription>
-<para>Maps the library&apos;s semantic token type for <computeroutput>tokenType</computeroutput> into <ref refid="class_legend_1aac2c419a4be87381ab6629282773b8a5" kindref="member">Legend::getTypes()</ref>. </para>
+<para>Maps the library&apos;s semantic token type for <computeroutput>tokenType</computeroutput> into <computeroutput><ref refid="class_legend_1aaa72d339f7385c6cf4462cb6f6c2294b" kindref="member">Legend::getTypes()</ref></computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -516,13 +552,18 @@
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Zero-based index in <ref refid="class_legend_1aac2c419a4be87381ab6629282773b8a5" kindref="member">Legend::getTypes()</ref>. </para>
+<simplesect kind="return"><para>Zero-based index in <computeroutput><ref refid="class_legend_1aaa72d339f7385c6cf4462cb6f6c2294b" kindref="member">Legend::getTypes()</ref></computeroutput>. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="103" column="9"/>
+        <location file="LibraryLanguage.h" line="119" column="9" bodyfile="LibraryLanguage.cpp" bodystart="55" bodyend="58"/>
+        <references refid="classjam_1_1Strings_1a39cef69c10fe3119b141e623c9c7df37">jam::Strings::at</references>
+        <references refid="structjam_1_1LanguageLibrary_1afd1504da222fc7ee1aa5904b5bd1f3cf">jam::LanguageLibrary::getSemanticType</references>
+        <references refid="class_legend_1a83fd65e7ea6ce119c5827549b71a15b5" compoundref="_legend_8cpp" startline="49" endline="52">Legend::getTypeIndex</references>
+        <references refid="class_library_language_1a0b665e9fe45a4e298a28493a270c3634" compoundref="_library_language_8h" startline="199">library</references>
+        <references refid="structjam_1_1LanguageLibrary_1acf56a2a84e4c2014272bce89bdfd9fef">jam::LanguageLibrary::semanticTokenTypes</references>
       </memberdef>
       <memberdef kind="function" id="class_library_language_1a76c35a81e58468107899711604caa206" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
         <type>int</type>
@@ -536,25 +577,32 @@
           <declname>tokenType</declname>
         </param>
         <briefdescription>
-<para>Remaps the library&apos;s semantic modifier bits for <computeroutput>tokenType</computeroutput> into <ref refid="class_legend_1a9a5424631ccd0a404da9a1b685e1cea4" kindref="member">Legend::getModifiers()</ref>. </para>
+<para>Returns the modifiers of a token in the numbers of <computeroutput><ref refid="class_legend" kindref="compound">Legend</ref></computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
+<para>The library numbers its modifiers in the order of its own table, so each bit is moved by its name.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>tokenType</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Library token type integer. </para>
+<para>Token type of the library. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Bitmask over <ref refid="class_legend_1a9a5424631ccd0a404da9a1b685e1cea4" kindref="member">Legend::getModifiers()</ref>. </para>
+<simplesect kind="return"><para>Bits, one for each name in <computeroutput><ref refid="class_legend_1a4bd9db5976be7ca9af8a41b1e8eb72ee" kindref="member">Legend::getModifiers()</ref></computeroutput>. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="111" column="9"/>
+        <location file="LibraryLanguage.h" line="129" column="9" bodyfile="LibraryLanguage.cpp" bodystart="60" bodyend="70"/>
+        <references refid="classjam_1_1Strings_1a39cef69c10fe3119b141e623c9c7df37">jam::Strings::at</references>
+        <references refid="class_legend_1ad1fa80511732a8032045b295031338fb" compoundref="_legend_8cpp" startline="54" endline="57">Legend::getModifierBit</references>
+        <references refid="structjam_1_1LanguageLibrary_1a29fb224a78f9e1c1d9293021ce377644">jam::LanguageLibrary::getSemanticModifiers</references>
+        <references refid="class_library_language_1a0b665e9fe45a4e298a28493a270c3634" compoundref="_library_language_8h" startline="199">library</references>
+        <references refid="structjam_1_1LanguageLibrary_1a98366c9386676164fb87dee2852cbc56">jam::LanguageLibrary::semanticTokenModifiers</references>
+        <references refid="classjam_1_1Strings_1a6e9725c26e13e395def58defc50d7259">jam::Strings::size</references>
       </memberdef>
       <memberdef kind="function" id="class_library_language_1aa44fd125caa31882deb63e884f0f1ec6" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
         <type>int</type>
@@ -568,7 +616,7 @@
           <declname>tokenType</declname>
         </param>
         <briefdescription>
-<para>Returns the library&apos;s LSP CompletionItemKind integer for <computeroutput>tokenType</computeroutput>. </para>
+<para>Returns the library&apos;s LSP <computeroutput>CompletionItemKind</computeroutput> integer for <computeroutput>tokenType</computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -580,23 +628,25 @@
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>LSP CompletionItemKind integer value. </para>
+<simplesect kind="return"><para>LSP <computeroutput>CompletionItemKind</computeroutput> integer value. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="119" column="9"/>
+        <location file="LibraryLanguage.h" line="137" column="9" bodyfile="LibraryLanguage.cpp" bodystart="72" bodyend="75"/>
+        <references refid="structjam_1_1LanguageLibrary_1a4314dd4c1fb4c3787eadef8558d66e1f">jam::LanguageLibrary::getCompletionType</references>
+        <references refid="class_library_language_1a0b665e9fe45a4e298a28493a270c3634" compoundref="_library_language_8h" startline="199">library</references>
       </memberdef>
-      <memberdef kind="function" id="class_library_language_1a862e3665ef217999993f67584047225b" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
-        <type>jam::Strings</type>
+      <memberdef kind="function" id="class_library_language_1a190d37013aaaea118d3aa76a314ac99e" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
+        <type><ref refid="classjam_1_1Strings" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Strings</ref></type>
         <definition>jam::Strings LibraryLanguage::getCounterparts</definition>
-        <argsstring>(const juce::String &amp;extension) const override</argsstring>
+        <argsstring>(std::string_view extension) const override</argsstring>
         <name>getCounterparts</name>
         <qualifiedname>LibraryLanguage::getCounterparts</qualifiedname>
-        <reimplements refid="class_language_1a2108f1f96098f267d4cc1c2f6726a600">getCounterparts</reimplements>
+        <reimplements refid="class_language_1af51c53af97c565556532896ff42d59d4">getCounterparts</reimplements>
         <param>
-          <type>const juce::String &amp;</type>
+          <type>std::string_view</type>
           <declname>extension</declname>
         </param>
         <briefdescription>
@@ -612,31 +662,35 @@
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Paired extensions as jam::Strings, or empty when <computeroutput>extension</computeroutput> is unpaired. </para>
+<simplesect kind="return"><para>Paired extensions as <computeroutput><ref refid="classjam_1_1Strings" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Strings</ref></computeroutput>, or empty when <computeroutput>extension</computeroutput> is unpaired. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="127" column="18"/>
+        <location file="LibraryLanguage.h" line="145" column="18" bodyfile="LibraryLanguage.cpp" bodystart="77" bodyend="86"/>
+        <references refid="structjam_1_1LanguageLibrary_1a0e004ebd39e6b28e6bc30e901c86ff2a">jam::LanguageLibrary::counterparts</references>
+        <references refid="classjam_1_1HashMap_1ae3cb3c001d91422060b8e8fbd1208d26">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::end</references>
+        <references refid="classjam_1_1HashMap_1af23c69cba9d0769612ed742375ca788e">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::find</references>
+        <references refid="class_library_language_1a0b665e9fe45a4e298a28493a270c3634" compoundref="_library_language_8h" startline="199">library</references>
       </memberdef>
-      <memberdef kind="function" id="class_library_language_1a926bfe3bc21bfc36190bd0a1736409fb" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
+      <memberdef kind="function" id="class_library_language_1a18ff30217f6e60144e590425d282b77e" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
         <type>std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt;</type>
         <definition>std::unique_ptr&lt; SymbolDocument &gt; LibraryLanguage::getSymbols</definition>
-        <argsstring>(const jam::Document &amp;document, const juce::String &amp;path) const override</argsstring>
+        <argsstring>(const jam::Document &amp;document, std::string_view path) const override</argsstring>
         <name>getSymbols</name>
         <qualifiedname>LibraryLanguage::getSymbols</qualifiedname>
-        <reimplements refid="class_language_1a0d17de8eed2a3cf897188084fc2e9ad7">getSymbols</reimplements>
+        <reimplements refid="class_language_1ac57be8f157f6df665b1639d3b7749706">getSymbols</reimplements>
         <param>
-          <type>const jam::Document &amp;</type>
+          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const juce::String &amp;</type>
+          <type>std::string_view</type>
           <declname>path</declname>
         </param>
         <briefdescription>
-<para>Returns nullptr because library languages build <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> records during <ref refid="class_library_language_1a97aeb0f0b63caccf1ccc2aaa28957aab" kindref="member">index()</ref>. </para>
+<para>Collects the symbols that the names in the text give. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -644,7 +698,7 @@
 <parametername>document</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Parsed document (unused). </para>
+<para>Tree from this language. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -652,28 +706,37 @@
 <parametername>path</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Source file path (unused). </para>
+<para>Full path of the file. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>nullptr. </para>
+<simplesect kind="return"><para>Symbols of the tier <computeroutput>syntactic</computeroutput>. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="136" column="21"/>
+        <location file="LibraryLanguage.h" line="154" column="21" bodyfile="LibraryLanguage.cpp" bodystart="167" bodyend="186"/>
+        <references refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" compoundref="_language_8cpp" startline="8" endline="17">Language::addOutlines</references>
+        <references refid="class_library_language_1a2a0c87b695a29271feacb1b61e75e814" compoundref="_library_language_8cpp" startline="93" endline="140">addRecords</references>
+        <references refid="class_symbol_document_1_1_builder_1a07d75298bd826155b819103528d7c16b" compoundref="_symbol_document_8cpp" startline="447" endline="450">SymbolDocument::Builder::buildInMemory</references>
+        <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560a312e669975fd2c712a8ae31e760279d8">jam::LanguageRole::declaration</references>
+        <references refid="class_symbol_document_1_1_builder_1a69dbcd989fa1c2b7d521101c268ed9cb" compoundref="_symbol_document_8cpp" startline="108" endline="127">SymbolDocument::Builder::getOrCreateFile</references>
+        <references refid="class_library_language_1a4feadd63445dcbd5c5fe788151579e86" compoundref="_library_language_8cpp" startline="45" endline="48">hasRole</references>
+        <references refid="class_symbol_document_1_1_builder_1a582e6a33c6d08b73b75081d73d877577" compoundref="_symbol_document_8cpp" startline="257" endline="278">SymbolDocument::Builder::sortAndDeduplicate</references>
+        <references refid="class_symbol_document_1a8bb2261f0ec460b0a73bdd8a4e83c7e1ada931a8c2716e8abd753197076c180be" compoundref="_symbol_document_8h" startline="52">SymbolDocument::syntactic</references>
+        <referencedby refid="class_library_language_1a5c28e4f0abbf703e91d2c848a85fd1c8" compoundref="_library_language_8cpp" startline="9" endline="18">parse</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-static-func">
-      <memberdef kind="function" id="class_library_language_1aaca13efa640855af16364068c09946d2" prot="private" static="yes" const="no" explicit="no" inline="no" noexcept="yes" virt="non-virtual">
-        <type>juce::int64</type>
-        <definition>static juce::int64 LibraryLanguage::getSyntacticSymbol</definition>
+      <memberdef kind="function" id="class_library_language_1a5c0f09c43b1b89205d4666b5534b3da9" prot="private" static="yes" const="no" explicit="no" inline="no" noexcept="yes" virt="non-virtual">
+        <type>int64_t</type>
+        <definition>int64_t LibraryLanguage::getSyntacticSymbol</definition>
         <argsstring>(SyntacticGroup group, std::string_view name) noexcept</argsstring>
         <name>getSyntacticSymbol</name>
         <qualifiedname>LibraryLanguage::getSyntacticSymbol</qualifiedname>
         <param>
-          <type>SyntacticGroup</type>
+          <type><ref refid="class_library_language_1a06ddc049b409bc4f019295b07b37f014" kindref="member">SyntacticGroup</ref></type>
           <declname>group</declname>
         </param>
         <param>
@@ -681,34 +744,36 @@
           <declname>name</declname>
         </param>
         <briefdescription>
+<para>Returns a symbol number that depends only on the name, so that all files give the same one. </para>
         </briefdescription>
         <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>group</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Group of the name. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>name</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Name without its scope. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>Symbol number. </para>
+</simplesect>
+</para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="145" column="24"/>
-      </memberdef>
-      <memberdef kind="function" id="class_library_language_1a153489be1c2d82dd340285666c3bf655" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>int</type>
-        <definition>static int LibraryLanguage::getParentIndex</definition>
-        <argsstring>(const jam::Document::Element &amp;element, const jam::HashMap&lt; const jam::Document::Element *, int &gt; &amp;declarationIndices)</argsstring>
-        <name>getParentIndex</name>
-        <qualifiedname>LibraryLanguage::getParentIndex</qualifiedname>
-        <param>
-          <type>const jam::Document::Element &amp;</type>
-          <declname>element</declname>
-        </param>
-        <param>
-          <type>const jam::HashMap&lt; const jam::Document::Element *, int &gt; &amp;</type>
-          <declname>declarationIndices</declname>
-        </param>
-        <briefdescription>
-        </briefdescription>
-        <detaileddescription>
-        </detaileddescription>
-        <inbodydescription>
-        </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="149" column="16"/>
+        <location file="LibraryLanguage.h" line="174" column="20" bodyfile="LibraryLanguage.cpp" bodystart="88" bodyend="91"/>
+        <references refid="structjam_1_1Wyhash_1ab2a7f791d1f8170cc0696e870455bfc8">jam::Wyhash::fold</references>
+        <references refid="structjam_1_1Wyhash_1ae23ca315970a1ebef7583535095582a4">jam::Wyhash::hashBytes</references>
+        <referencedby refid="class_library_language_1a2a0c87b695a29271feacb1b61e75e814" compoundref="_library_language_8cpp" startline="93" endline="140">addRecords</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-func">
@@ -727,57 +792,82 @@
           <declname>fileIndex</declname>
         </param>
         <param>
-          <type>const jam::Document &amp;</type>
+          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const jam::Document::Element &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>element</declname>
         </param>
         <briefdescription>
+<para>Adds a record for each part of the name of an element. </para>
         </briefdescription>
         <detaileddescription>
+<para>The scopes of a qualified name are references. Only the last part has the role of the element.</para>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>builder</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Receives the records. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>fileIndex</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>File in <computeroutput>builder</computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>document</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Tree of the file. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>element</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Element. One without a name or without a role gives no record. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="146" column="10"/>
+        <location file="LibraryLanguage.h" line="186" column="10" bodyfile="LibraryLanguage.cpp" bodystart="93" bodyend="140"/>
+        <references refid="class_symbol_document_1_1_builder_1ac4353fd209e4a4a8a4932ea36215fda7" compoundref="_symbol_document_8cpp" startline="129" endline="151">SymbolDocument::Builder::addSymbol</references>
+        <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560aabe35d8b1f9ede12d4e5cd592dc74854">jam::LanguageRole::base</references>
+        <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560ad7ae813d2336970559fe3dc2d8dc94ba">jam::LanguageRole::call</references>
+        <references refid="class_library_language_1a06ddc049b409bc4f019295b07b37f014a765d2ec94553b7cf4c971e7dfcf0e851" compoundref="_library_language_8h" startline="164">callable</references>
+        <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560a312e669975fd2c712a8ae31e760279d8">jam::LanguageRole::declaration</references>
+        <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560a09e1e37b590bc430d8e5693b92ee26e3">jam::LanguageRole::definition</references>
+        <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560ae02e398cce599c7a9104f79075820c25">jam::LanguageRole::function</references>
+        <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
+        <references refid="structjam_1_1Document_1ab310233c0713dd798d14927d6bb3e35f">jam::Document::getColumnNumber</references>
+        <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
+        <references refid="class_library_language_1a5c0f09c43b1b89205d4666b5534b3da9" compoundref="_library_language_8cpp" startline="88" endline="91">getSyntacticSymbol</references>
+        <references refid="structjam_1_1Document_1a87bb9275594c8b0da70139d14782597d">jam::Document::getView</references>
+        <references refid="structjam_1_1LanguageLibrary_1a88d9dc84420fe3b861c20c010e71c742">jam::LanguageLibrary::hasRole</references>
+        <references refid="class_library_language_1a0b665e9fe45a4e298a28493a270c3634" compoundref="_library_language_8h" startline="199">library</references>
+        <references refid="structjam_1_1LanguageCallbacks_1a41f0bf20e8cafe5a5f3e02c8be9355b4">jam::LanguageCallbacks::noHover</references>
+        <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560ad7df63664e092d445c3779e56fc8a1bb">jam::LanguageRole::reference</references>
+        <references refid="class_library_language_1a06ddc049b409bc4f019295b07b37f014a97bff26855a8bfa63e05d5477e794b24" compoundref="_library_language_8h" startline="163">symbol</references>
+        <referencedby refid="class_library_language_1a18ff30217f6e60144e590425d282b77e" compoundref="_library_language_8cpp" startline="167" endline="186">getSymbols</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_library_language_1a5f77a92f7cfb6db6049e14b84e259285" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
-        <type>void</type>
-        <definition>void LibraryLanguage::addOutlines</definition>
-        <argsstring>(SymbolDocument::Builder &amp;builder, int fileIndex, const jam::Document &amp;document, const jam::Array&lt; const jam::Document::Element * &gt; &amp;declarations) const</argsstring>
-        <name>addOutlines</name>
-        <qualifiedname>LibraryLanguage::addOutlines</qualifiedname>
-        <param>
-          <type><ref refid="class_symbol_document_1_1_builder" kindref="compound">SymbolDocument::Builder</ref> &amp;</type>
-          <declname>builder</declname>
-        </param>
-        <param>
-          <type>int</type>
-          <declname>fileIndex</declname>
-        </param>
-        <param>
-          <type>const jam::Document &amp;</type>
-          <declname>document</declname>
-        </param>
-        <param>
-          <type>const jam::Array&lt; const jam::Document::Element * &gt; &amp;</type>
-          <declname>declarations</declname>
-        </param>
-        <briefdescription>
-        </briefdescription>
-        <detaileddescription>
-        </detaileddescription>
-        <inbodydescription>
-        </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="147" column="10"/>
-      </memberdef>
-      <memberdef kind="function" id="class_library_language_1a510e2b954d344e0f892276d6cc90d147" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="class_library_language_1aa33105a26391b3c5c7e00aa43580e0f5" prot="private" static="no" const="yes" explicit="no" inline="no" virt="virtual">
         <type>void</type>
         <definition>void LibraryLanguage::addOutline</definition>
-        <argsstring>(SymbolDocument::Builder &amp;builder, int fileIndex, const jam::Document &amp;document, const jam::Document::Element &amp;element, const jam::HashMap&lt; const jam::Document::Element *, int &gt; &amp;declarationIndices) const</argsstring>
+        <argsstring>(SymbolDocument::Builder &amp;builder, int fileIndex, const jam::Document &amp;document, const jam::Document::Element &amp;element, const jam::HashMap&lt; const jam::Document::Element *, int &gt; &amp;declarationIndices) const override</argsstring>
         <name>addOutline</name>
         <qualifiedname>LibraryLanguage::addOutline</qualifiedname>
+        <reimplements refid="class_language_1a8d315cb188ba0415dadaf2b9385037b8">addOutline</reimplements>
         <param>
           <type><ref refid="class_symbol_document_1_1_builder" kindref="compound">SymbolDocument::Builder</ref> &amp;</type>
           <declname>builder</declname>
@@ -787,30 +877,84 @@
           <declname>fileIndex</declname>
         </param>
         <param>
-          <type>const jam::Document &amp;</type>
+          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const jam::Document::Element &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>element</declname>
         </param>
         <param>
-          <type>const jam::HashMap&lt; const jam::Document::Element *, int &gt; &amp;</type>
+          <type>const <ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> *, int &gt; &amp;</type>
           <declname>declarationIndices</declname>
         </param>
         <briefdescription>
+<para>Emits a syntactic outline entry for <computeroutput>element</computeroutput> into <computeroutput>builder</computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>builder</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Symbol document builder receiving the outline entry. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>fileIndex</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>File table index associated with <computeroutput>document</computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>document</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Parsed document owning <computeroutput>element</computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>element</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Declaration element to emit. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>declarationIndices</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Map from declaration element pointer to outline index for parent lookup. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/LibraryLanguage.h" line="148" column="10"/>
+        <location file="LibraryLanguage.h" line="197" column="10" bodyfile="LibraryLanguage.cpp" bodystart="142" bodyend="165"/>
+        <references refid="class_symbol_document_1_1_builder_1a480e5fb8d4dad25e3617ae5fc627e01c" compoundref="_symbol_document_8cpp" startline="206" endline="223">SymbolDocument::Builder::addOutline</references>
+        <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
+        <references refid="structjam_1_1Document_1ab310233c0713dd798d14927d6bb3e35f">jam::Document::getColumnNumber</references>
+        <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
+        <references refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" compoundref="_language_8cpp" startline="19" endline="32">Language::getParentIndex</references>
+        <references refid="class_library_language_1aa5ba07dec1c80d999a12c799df7298e8" compoundref="_library_language_8cpp" startline="50" endline="53">getSymbolType</references>
       </memberdef>
     </sectiondef>
     <briefdescription>
-<para>Adapts a dynamically loaded jam::LanguageLibrary to the <ref refid="class_language" kindref="compound">Language</ref> interface. </para>
+<para>Puts a loaded language library behind the <computeroutput><ref refid="class_language" kindref="compound">Language</ref></computeroutput> interface. </para>
     </briefdescription>
     <detaileddescription>
+<para>The library has a C interface and its own numbers for tokens, types and modifiers. This class converts the numbers to those of LSP and <computeroutput><ref refid="class_legend" kindref="compound">Legend</ref></computeroutput>, and it makes the first symbols of a file, which the library does not.</para>
+<para>Those first symbols have no compiler behind them. Two functions with the same name get the same number, so a jump can show more than one target. They are replaced when <computeroutput><ref refid="class_library_language_1a97aeb0f0b63caccf1ccc2aaa28957aab" kindref="member">index()</ref></computeroutput> ends.</para>
+<para><programlisting filename=".cpp"><codeline><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/><ref refid="class_library_language_1a0b665e9fe45a4e298a28493a270c3634" kindref="member">library</ref><sp/>{<sp/><ref refid="structjam_1_1LanguageLibrary_1ae56da9fd9048b93516059d32a9097356" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageLibrary::getLanguageLibrary</ref><sp/>(file,<sp/>entryName)<sp/>};<sp/><ref refid="class_library_language_1a0b665e9fe45a4e298a28493a270c3634" kindref="member">library</ref><sp/>!=<sp/></highlight><highlight class="keyword">nullptr</highlight><highlight class="normal">)</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="class_library_language_1a97aeb0f0b63caccf1ccc2aaa28957aab" kindref="member">index</ref>.languages.set<sp/>(family,<sp/>std::make_shared&lt;const<sp/>LibraryLanguage&gt;<sp/>(<ref refid="class_library_language_1a0b665e9fe45a4e298a28493a270c3634" kindref="member">library</ref>));</highlight></codeline>
+</programlisting> </para>
     </detaileddescription>
     <inheritancegraph>
       <node id="2">
@@ -834,29 +978,223 @@
         <link refid="class_library_language"/>
         <childnode refid="2" relation="public-inheritance">
         </childnode>
+        <childnode refid="3" relation="usage">
+          <edgelabel>library</edgelabel>
+        </childnode>
+      </node>
+      <node id="16">
+        <label>jam::Array&lt; Bucket &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="17" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="22">
+        <label>jam::Array&lt; char &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="17" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="23">
+        <label>jam::Array&lt; jam::Union&lt; int32_t, int32_t &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="17" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="14">
+        <label>jam::Bimap&lt; int &gt;</label>
+        <link refid="classjam_1_1Bimap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="15" relation="usage">
+          <edgelabel>map</edgelabel>
+        </childnode>
+        <childnode refid="18" relation="usage">
+          <edgelabel>inverse</edgelabel>
+        </childnode>
+      </node>
+      <node id="7">
+        <label>jam::Document::Vocabulary</label>
+        <link refid="structjam_1_1Document_1_1Vocabulary" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="8" relation="usage">
+          <edgelabel>classes</edgelabel>
+        </childnode>
+        <childnode refid="12" relation="usage">
+          <edgelabel>commentClose</edgelabel>
+          <edgelabel>commentOpen</edgelabel>
+          <edgelabel>lineCommentOpen</edgelabel>
+          <edgelabel>rawStringOpen</edgelabel>
+        </childnode>
+      </node>
+      <node id="17">
+        <label>jam::DummyCriticalSection</label>
+        <link refid="classjam_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="6">
+        <label>jam::DynamicLibrary</label>
+        <link refid="classjam_1_1DynamicLibrary" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="15">
+        <label>jam::HashMap&lt; KeyType, ValueType &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="16" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="18">
+        <label>jam::HashMap&lt; ValueType, KeyType &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="16" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="26">
+        <label>jam::HashMap&lt; jam::String, jam::Strings &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="16" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="25">
+        <label>jam::HashMap&lt; jam::Union&lt; int32_t, int32_t &gt;, int, jam::Strings::CaseFoldHash, jam::Strings::CaseFoldEqual &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="16" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="24">
+        <label>jam::HashMap&lt; jam::Union&lt; int32_t, int32_t &gt;, int, jam::Strings::TransparentHash, jam::Strings::TransparentEqual &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="16" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="4">
+        <label>jam::LanguageLibrary</label>
+        <link refid="structjam_1_1LanguageLibrary" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="5" relation="usage">
+          <edgelabel>library</edgelabel>
+        </childnode>
+        <childnode refid="7" relation="usage">
+          <edgelabel>vocabulary</edgelabel>
+        </childnode>
+        <childnode refid="14" relation="usage">
+          <edgelabel>keywords</edgelabel>
+        </childnode>
+        <childnode refid="19" relation="usage">
+          <edgelabel>completionTypes</edgelabel>
+          <edgelabel>roles</edgelabel>
+          <edgelabel>semanticModifiers</edgelabel>
+          <edgelabel>semanticTypes</edgelabel>
+          <edgelabel>symbolTypes</edgelabel>
+        </childnode>
+        <childnode refid="20" relation="usage">
+          <edgelabel>semanticTokenModifiers</edgelabel>
+          <edgelabel>semanticTokenTypes</edgelabel>
+        </childnode>
+        <childnode refid="26" relation="usage">
+          <edgelabel>counterparts</edgelabel>
+        </childnode>
+      </node>
+      <node id="8">
+        <label>jam::LookupTable&lt; int, int, 256 &gt;</label>
+        <link refid="structjam_1_1LookupTable" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="9" relation="usage">
+          <edgelabel>defaultValue</edgelabel>
+        </childnode>
+        <childnode refid="11" relation="usage">
+          <edgelabel>slots</edgelabel>
+        </childnode>
+      </node>
+      <node id="19">
+        <label>jam::LookupTable&lt; int, int, map::SyntaxTokenType::base+1 &gt;</label>
+        <link refid="structjam_1_1LookupTable" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="9" relation="usage">
+          <edgelabel>defaultValue</edgelabel>
+        </childnode>
+        <childnode refid="11" relation="usage">
+          <edgelabel>slots</edgelabel>
+        </childnode>
+      </node>
+      <node id="10">
+        <label>jam::SharedObject&lt; Data &gt;</label>
+        <link refid="classjam_1_1SharedObject" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="20">
+        <label>jam::Strings</label>
+        <link refid="classjam_1_1Strings" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="21" relation="usage">
+          <edgelabel>arena</edgelabel>
+        </childnode>
+        <childnode refid="23" relation="usage">
+          <edgelabel>spans</edgelabel>
+        </childnode>
+        <childnode refid="24" relation="usage">
+          <edgelabel>exactPositions</edgelabel>
+        </childnode>
+        <childnode refid="25" relation="usage">
+          <edgelabel>foldedPositions</edgelabel>
+        </childnode>
+      </node>
+      <node id="9">
+        <label>jam::Value</label>
+        <link refid="classjam_1_1Value" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="10" relation="usage">
+          <edgelabel>object</edgelabel>
+        </childnode>
+      </node>
+      <node id="11">
+        <label>std::array&lt; jam::Value, static_cast&lt; size_t &gt;(Capacity)&gt;</label>
+        <childnode refid="9" relation="usage">
+          <edgelabel>elements</edgelabel>
+        </childnode>
+      </node>
+      <node id="13">
+        <label>std::basic_string_view&lt; Char &gt;</label>
+      </node>
+      <node id="3">
+        <label>std::shared_ptr&lt; const jam::LanguageLibrary &gt;</label>
+        <childnode refid="4" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="12">
+        <label>std::string_view</label>
+        <childnode refid="13" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="21">
+        <label>std::unique_ptr&lt; jam::Array&lt; char &gt; &gt;</label>
+        <childnode refid="22" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="5">
+        <label>std::unique_ptr&lt; jam::DynamicLibrary &gt;</label>
+        <childnode refid="6" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
       </node>
     </collaborationgraph>
-    <location file="Source/LibraryLanguage.h" line="10" column="1" bodyfile="Source/LibraryLanguage.h" bodystart="11" bodyend="154"/>
+    <location file="LibraryLanguage.h" line="26" column="1" bodyfile="LibraryLanguage.h" bodystart="27" bodyend="202"/>
     <listofallmembers>
-      <member refid="class_library_language_1a510e2b954d344e0f892276d6cc90d147" prot="private" virt="non-virtual"><scope>LibraryLanguage</scope><name>addOutline</name></member>
-      <member refid="class_library_language_1a5f77a92f7cfb6db6049e14b84e259285" prot="private" virt="non-virtual"><scope>LibraryLanguage</scope><name>addOutlines</name></member>
+      <member refid="class_library_language_1aa33105a26391b3c5c7e00aa43580e0f5" prot="private" virt="virtual"><scope>LibraryLanguage</scope><name>addOutline</name></member>
+      <member refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" prot="protected" virt="non-virtual"><scope>LibraryLanguage</scope><name>addOutlines</name></member>
       <member refid="class_library_language_1a2a0c87b695a29271feacb1b61e75e814" prot="private" virt="non-virtual"><scope>LibraryLanguage</scope><name>addRecords</name></member>
       <member refid="class_library_language_1a4300332c29ec78e9b28590e102a79b60" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>addUnits</name></member>
       <member refid="class_library_language_1aa44fd125caa31882deb63e884f0f1ec6" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>getCompletionType</name></member>
-      <member refid="class_library_language_1a862e3665ef217999993f67584047225b" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>getCounterparts</name></member>
-      <member refid="class_library_language_1a153489be1c2d82dd340285666c3bf655" prot="private" virt="non-virtual"><scope>LibraryLanguage</scope><name>getParentIndex</name></member>
+      <member refid="class_library_language_1a190d37013aaaea118d3aa76a314ac99e" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>getCounterparts</name></member>
+      <member refid="class_language_1ae0d1a868b9cd6179e2bb96486f3619dc" prot="public" virt="non-virtual"><scope>LibraryLanguage</scope><name>getLastTokenIndex</name></member>
+      <member refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" prot="protected" virt="non-virtual"><scope>LibraryLanguage</scope><name>getParentIndex</name></member>
       <member refid="class_library_language_1a76c35a81e58468107899711604caa206" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>getSemanticModifiers</name></member>
       <member refid="class_library_language_1a3202d343bec470da47e4eefadd8c3dd7" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>getSemanticType</name></member>
-      <member refid="class_library_language_1a926bfe3bc21bfc36190bd0a1736409fb" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>getSymbols</name></member>
+      <member refid="class_library_language_1a18ff30217f6e60144e590425d282b77e" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>getSymbols</name></member>
       <member refid="class_library_language_1aa5ba07dec1c80d999a12c799df7298e8" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>getSymbolType</name></member>
-      <member refid="class_library_language_1aaca13efa640855af16364068c09946d2" prot="private" virt="non-virtual"><scope>LibraryLanguage</scope><name>getSyntacticSymbol</name></member>
+      <member refid="class_library_language_1a5c0f09c43b1b89205d4666b5534b3da9" prot="private" virt="non-virtual"><scope>LibraryLanguage</scope><name>getSyntacticSymbol</name></member>
       <member refid="class_library_language_1a6773bd225fdb2cae1f879f141e2ecec8" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>hasIndex</name></member>
       <member refid="class_library_language_1a4feadd63445dcbd5c5fe788151579e86" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>hasRole</name></member>
       <member refid="class_library_language_1a97aeb0f0b63caccf1ccc2aaa28957aab" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>index</name></member>
-      <member refid="class_library_language_1a98d09a72882f321eade1636991e99a6b" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>isValid</name></member>
+      <member refid="class_library_language_1aea058fb15e2123f9083e39af55acba92" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>isValid</name></member>
       <member refid="class_library_language_1a0b665e9fe45a4e298a28493a270c3634" prot="private" virt="non-virtual"><scope>LibraryLanguage</scope><name>library</name></member>
       <member refid="class_library_language_1abaeda9653abac848f2332040cca19ec8" prot="public" virt="non-virtual"><scope>LibraryLanguage</scope><name>LibraryLanguage</name></member>
-      <member refid="class_library_language_1a66d627bfab7ebc49f7a80b158303301f" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>parse</name></member>
+      <member refid="class_library_language_1a5c28e4f0abbf703e91d2c848a85fd1c8" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>parse</name></member>
       <member refid="class_library_language_1a6f24cd64a8f6439dc68442a9bcb6dab3" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>read</name></member>
       <member refid="class_library_language_1a06ddc049b409bc4f019295b07b37f014" prot="private" virt="non-virtual"><scope>LibraryLanguage</scope><name>SyntacticGroup</name></member>
       <member refid="class_language_1a31ccc6a98a6c40a452a66a18ca604c79" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>~Language</name></member>

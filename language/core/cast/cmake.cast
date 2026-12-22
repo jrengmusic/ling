@@ -4,24 +4,59 @@ cmake_minimum_required (VERSION 3.25)
 set (CMAKE_CXX_STANDARD 17)
 set (CMAKE_CXX_STANDARD_REQUIRED ON)
 set (CMAKE_CXX_EXTENSIONS OFF)
+set (CMAKE_OBJCXX_STANDARD 17)
+set (CMAKE_OBJCXX_STANDARD_REQUIRED ON)
+set (CMAKE_OBJCXX_EXTENSIONS OFF)
 set (CMAKE_BUILD_TYPE Release CACHE STRING "")
 set (CMAKE_C_VISIBILITY_PRESET hidden)
 set (CMAKE_CXX_VISIBILITY_PRESET hidden)
 set (CMAKE_VISIBILITY_INLINES_HIDDEN ON)
 set (CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "")
-set (CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
+
+if(WIN32)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded$<$<CONFIG:Debug>:Debug>)
+endif()
 
 project (languageCore LANGUAGES C CXX)
 
-set (jucePath "${CMAKE_CURRENT_SOURCE_DIR}/../../../../JUCE")
+if(APPLE)
+    enable_language(OBJC OBJCXX)
+endif()
 
-add_subdirectory ("${jucePath}" "${CMAKE_BINARY_DIR}/JUCE")
-juce_add_module ("${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_core")
-juce_add_module ("${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_subprocess")
+find_program(CAST_CCACHE ccache NO_CACHE REQUIRED)
+get_property(CAST_LANGUAGES GLOBAL PROPERTY ENABLED_LANGUAGES)
+
+foreach(CAST_LANGUAGE ${CAST_LANGUAGES})
+    set(CMAKE_${CAST_LANGUAGE}_COMPILER_LAUNCHER "${CAST_CCACHE}")
+endforeach()
+
+set (CAST_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../../../jam")
+
+find_package(Threads REQUIRED)
+
+:::[list]:::
+
+:::[list]:::
+
+:::[list]:::
+
+:::module-libraries:::
 
 add_library (languageCore STATIC Source/ling_LanguageCore.cpp)
-target_include_directories (languageCore PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source ${CMAKE_CURRENT_SOURCE_DIR}/Source/generated ${CMAKE_CURRENT_SOURCE_DIR}/../../../jam/jam_syntax_tree/document "${jucePath}/modules/juce_graphics/fonts/harfbuzz")
-target_link_libraries (languageCore PRIVATE jam_core jam_subprocess)
+set_target_properties (languageCore PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+set (CAST_COMPILE_DEFINITIONS
+:::[list]:::
+)
+
+target_compile_definitions (languageCore PRIVATE ${CAST_COMPILE_DEFINITIONS})
+target_include_directories (languageCore PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Source ${CMAKE_CURRENT_SOURCE_DIR}/Source/generated ${CAST_MODULE_PATH}/jam_syntax_tree/document "${CAST_MODULE_PATH}")
+
+:::framework-header:::
+
+target_link_libraries (languageCore PRIVATE
+:::[list]:::
+)
 
 # ==============================================================================
 # POST BUILD — pack
@@ -38,6 +73,14 @@ add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
     VERBATIM
     USES_TERMINAL
 )
+```
+
+```link
+    :::name:::
+```
+
+```value
+:::value:::
 ```
 
 ```pack-value

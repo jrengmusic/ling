@@ -2,7 +2,7 @@
 <doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
   <compounddef id="structmap_1_1_parameters" kind="struct" language="C++" prot="public">
     <compoundname>map::Parameters</compoundname>
-    <basecompoundref refid="classjam_1_1HashMap" prot="public" virt="non-virtual">jam::HashMap&lt; juce::Identifier, juce::Identifier &gt;</basecompoundref>
+    <basecompoundref refid="classjam_1_1HashMap" prot="public" virt="non-virtual">jam::HashMap&lt; jam::Identifier, jam::Identifier &gt;</basecompoundref>
     <includes refid="_hash_maps_8h" local="no">HashMaps.h</includes>
     <sectiondef kind="public-func">
       <memberdef kind="function" id="structmap_1_1_parameters_1abefa36df62b87fe4d24bac0b0d0ca7d6" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
@@ -17,36 +17,53 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="generated/HashMaps.h" line="68" column="5" bodyfile="generated/HashMaps.h" bodystart="68" bodyend="93"/>
-        <references refid="namespaceId_1a8e3c31a00f1381f678ad224da3cd62c0" compoundref="_generated_8cpp" startline="39" endline="39">Id::codeAction</references>
-        <references refid="namespaceId_1a90d09a1fe12817bae48b3de26a581099" compoundref="_generated_8cpp" startline="41" endline="41">Id::completion</references>
-        <references refid="namespaceId_1a2107cf267116a0b24ec9915fde2a636d" compoundref="_generated_8cpp" startline="48" endline="48">Id::diagnostics</references>
-        <references refid="namespaceId_1a717e80d830c08370a8cd99acf64c240f" compoundref="_generated_8cpp" startline="49" endline="49">Id::documentHighlight</references>
-        <references refid="namespaceId_1a9947284b24de3386df57b1c5b2501c85" compoundref="_generated_8cpp" startline="50" endline="50">Id::documentSymbol</references>
-        <references refid="namespaceId_1a5d963020f2ab66034cf12eef33500c62">Id::file</references>
-        <references refid="namespaceId_1abbdc178885bde82b89d9f4a5ad555b4b" compoundref="_generated_8cpp" startline="57" endline="57">Id::findReferences</references>
-        <references refid="namespaceId_1ac94961d3bdd8b9a52a6a4fb7bf47e68d" compoundref="_generated_8cpp" startline="61" endline="61">Id::goToDefinition</references>
-        <references refid="namespaceId_1a01a15e6c02065e9f26cad3e82689a311" compoundref="_generated_8cpp" startline="62" endline="62">Id::goToImplementation</references>
-        <references refid="classjam_1_1HashMap_1ac95cdc1a311104ceb18e4a6d3dea6ea9">jam::HashMap&lt; juce::Identifier, juce::Identifier &gt;::HashMap</references>
-        <references refid="namespaceId_1ac2cff7c4729de94f8f46197b096b895c" compoundref="_generated_8cpp" startline="65" endline="65">Id::hover</references>
-        <references refid="namespaceId_1a0188ba472fb95d66c840ffeb2cf0b460" compoundref="_generated_8cpp" startline="67" endline="67">Id::incomingCalls</references>
-        <references refid="namespaceId_1a5627a3cf285528d261f135996ef65349" compoundref="_generated_8cpp" startline="69" endline="69">Id::inlayHint</references>
-        <references refid="namespaceId_1aaa63db3dc0cf7bf93d73c441cf7be14b" compoundref="_generated_8cpp" startline="85" endline="85">Id::outgoingCalls</references>
-        <references refid="namespaceId_1ab2bf6f9d792fef11eb68e5fed089504f">Id::position</references>
-        <references refid="namespaceId_1a5823d8e8ab4b40ba52db4306a987d867" compoundref="_generated_8cpp" startline="94" endline="94">Id::prepareCallHierarchy</references>
-        <references refid="namespaceId_1af93bd9b005815485f307964285f7f8d9" compoundref="_generated_8cpp" startline="97" endline="97">Id::publishDiagnostics</references>
-        <references refid="namespaceId_1a92ee26540762f8c4f2b057e5a12e5cea" compoundref="_generated_8cpp" startline="99" endline="99">Id::query</references>
-        <references refid="namespaceId_1aec4170f20f580e8736befa263a18bd93">Id::range</references>
-        <references refid="namespaceId_1aad0ca276603f44bfae192bf795fb64af" compoundref="_generated_8cpp" startline="101" endline="101">Id::removeBuffer</references>
-        <references refid="namespaceId_1a10f39e38b9adf98ea06f50744e8fa3d4" compoundref="_generated_8cpp" startline="102" endline="102">Id::rename</references>
-        <references refid="namespaceId_1a9b79effe381232472bc9390a5af9cb6b" compoundref="_generated_8cpp" startline="111" endline="111">Id::selectionRange</references>
-        <references refid="namespaceId_1af58fd32d9f39f4419ae884e98a3e233f" compoundref="_generated_8cpp" startline="112" endline="112">Id::semanticTokens</references>
-        <references refid="namespaceId_1a77534265af4aa58d574fcbbd002e6ddf" compoundref="_generated_8cpp" startline="113" endline="113">Id::semanticTokensRange</references>
-        <references refid="namespaceId_1a0bcf014c9c53b7f2fa4440cd2c80ed8b" compoundref="_generated_8cpp" startline="114" endline="114">Id::setBuffer</references>
-        <references refid="namespaceId_1a4209a7067c7eb245097a18e748ef7ae5" compoundref="_generated_8cpp" startline="124" endline="124">Id::switchSourceHeader</references>
-        <references refid="namespaceId_1ac313f3035a06f75de138e495ef910f6e" compoundref="_generated_8cpp" startline="127" endline="127">Id::textObject</references>
-        <references refid="namespaceId_1aa33edb082bc6444dfb84f472fc20a45d" compoundref="_generated_8cpp" startline="132" endline="132">Id::typeDefinition</references>
-        <references refid="namespaceId_1aa6860c2ad4c8ac830e4fc0ae63fafd30" compoundref="_generated_8cpp" startline="135" endline="135">Id::workspaceSymbol</references>
+        <location file="generated/HashMaps.h" line="75" column="5" bodyfile="generated/HashMaps.h" bodystart="75" bodyend="101"/>
+        <references refid="namespace_id_1a57984aba53bccd0580f2ae2ad7c549ef" compoundref="_generated_8cpp" startline="39" endline="39">Id::codeAction</references>
+        <references refid="namespace_id_1a4adac00dac588352f7c9f74f3e3854f2" compoundref="_generated_8cpp" startline="41" endline="41">Id::completion</references>
+        <references refid="namespace_id_1a792f561176eaa40f646ba6058fc33fe2" compoundref="_generated_8cpp" startline="49" endline="49">Id::diagnostics</references>
+        <references refid="namespace_id_1a4489964ec942be056abea0efe55579fc" compoundref="_generated_8cpp" startline="50" endline="50">Id::documentHighlight</references>
+        <references refid="namespace_id_1aa3e01590f63e2a41d47f990e7c38c83f" compoundref="_generated_8cpp" startline="51" endline="51">Id::documentSymbol</references>
+        <references refid="namespace_id_1a6bad90a0f04bf86f768d2d279599db46" compoundref="_generated_8cpp" startline="58" endline="58">Id::findReferences</references>
+        <references refid="namespace_id_1a51bce8f46a62f79da8dd7c633dcc5215" compoundref="_generated_8cpp" startline="63" endline="63">Id::goToDefinition</references>
+        <references refid="namespace_id_1ab89b5a9cec29a2aa18e92251b558a612" compoundref="_generated_8cpp" startline="64" endline="64">Id::goToImplementation</references>
+        <references refid="classjam_1_1HashMap_1a0aa8c579e3e812fb162989158d55f35c">jam::HashMap&lt; jam::Identifier, jam::Identifier &gt;::HashMap</references>
+        <references refid="namespace_id_1a2d56787c0b9a4b5dccd8cc0ae7ed8fa8" compoundref="_generated_8cpp" startline="66" endline="66">Id::hover</references>
+        <references refid="namespace_id_1a7a3c2f6d3dfa0f028879baef392ab3ad" compoundref="_generated_8cpp" startline="68" endline="68">Id::impact</references>
+        <references refid="namespace_id_1a2e110b79ea5f3da1f7021b39bda56f01" compoundref="_generated_8cpp" startline="69" endline="69">Id::incomingCalls</references>
+        <references refid="namespace_id_1a3cc7902b54de4ee8e7c32ad2ba2addda" compoundref="_generated_8cpp" startline="71" endline="71">Id::inlayHint</references>
+        <references refid="namespace_id_1ac46390f62838ebfa906d8aa095f94b58" compoundref="_generated_8cpp" startline="88" endline="88">Id::outgoingCalls</references>
+        <references refid="namespace_id_1af03b1ec9fde638f19dbc939554758f03" compoundref="_generated_8cpp" startline="96" endline="96">Id::prepareCallHierarchy</references>
+        <references refid="namespace_id_1a980bed481da372994f63f2baa954707e" compoundref="_generated_8cpp" startline="99" endline="99">Id::publishDiagnostics</references>
+        <references refid="namespace_id_1aa4b657ae6db45321f915ff34ee634920" compoundref="_generated_8cpp" startline="101" endline="101">Id::query</references>
+        <references refid="namespace_id_1a9e2d3fea69f85fb0fe97b062aa8b26b0" compoundref="_generated_8cpp" startline="103" endline="103">Id::removeBuffer</references>
+        <references refid="namespace_id_1afbd87bb3c633728c4b2c13a338871214" compoundref="_generated_8cpp" startline="104" endline="104">Id::rename</references>
+        <references refid="namespace_id_1ad54164335796399d7fad2babbbad2d39" compoundref="_generated_8cpp" startline="113" endline="113">Id::selectionRange</references>
+        <references refid="namespace_id_1ad404168891798576221ddc306efc72bc" compoundref="_generated_8cpp" startline="115" endline="115">Id::semanticTokens</references>
+        <references refid="namespace_id_1a30699c46c7ae1ef0e787ff50605c5e7a" compoundref="_generated_8cpp" startline="116" endline="116">Id::semanticTokensRange</references>
+        <references refid="namespace_id_1a034b77a0085fa159a93ad87fd591f671" compoundref="_generated_8cpp" startline="117" endline="117">Id::setBuffer</references>
+        <references refid="namespace_id_1a20e3738b5bbd0752dc406284348d8067" compoundref="_generated_8cpp" startline="125" endline="125">Id::switchSourceHeader</references>
+        <references refid="namespace_id_1aab98b09dc19f72544a1aebcef090f35d" compoundref="_generated_8cpp" startline="129" endline="129">Id::textObject</references>
+        <references refid="namespace_id_1a59c1ab7ba86cf349beeb01c03ed22320" compoundref="_generated_8cpp" startline="134" endline="134">Id::typeDefinition</references>
+        <references refid="namespace_id_1abc2933af3a19559668a6763b671de877" compoundref="_generated_8cpp" startline="136" endline="136">Id::workspaceSymbol</references>
+        <referencedby refid="structmap_1_1_parameters_1a5448f966f124d98aea6ab644f01a161a" compoundref="_hash_maps_8h" startline="103" endline="107">getInstance</referencedby>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-static-func">
+      <memberdef kind="function" id="structmap_1_1_parameters_1a5448f966f124d98aea6ab644f01a161a" prot="public" static="yes" const="no" explicit="no" inline="yes" noexcept="yes" virt="non-virtual">
+        <type>const <ref refid="structmap_1_1_parameters_1abefa36df62b87fe4d24bac0b0d0ca7d6" kindref="member">Parameters</ref> *</type>
+        <definition>static const Parameters * map::Parameters::getInstance</definition>
+        <argsstring>() noexcept</argsstring>
+        <name>getInstance</name>
+        <qualifiedname>map::Parameters::getInstance</qualifiedname>
+        <briefdescription>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="generated/HashMaps.h" line="103" column="29" bodyfile="generated/HashMaps.h" bodystart="103" bodyend="107"/>
+        <references refid="structmap_1_1_parameters_1abefa36df62b87fe4d24bac0b0d0ca7d6" compoundref="_hash_maps_8h" startline="75" endline="101">Parameters</references>
+        <referencedby refid="class_query_1acc6e19e77e1737b8643a72f33c264f4f" compoundref="_query_8cpp" startline="46" endline="58">Query::getArgumentShape</referencedby>
       </memberdef>
     </sectiondef>
     <briefdescription>
@@ -56,7 +73,7 @@
     </detaileddescription>
     <inheritancegraph>
       <node id="2">
-        <label>jam::HashMap&lt; juce::Identifier, juce::Identifier &gt;</label>
+        <label>jam::HashMap&lt; jam::Identifier, jam::Identifier &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
       <node id="1">
@@ -67,9 +84,22 @@
       </node>
     </inheritancegraph>
     <collaborationgraph>
+      <node id="3">
+        <label>jam::Array&lt; Bucket &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="4" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="4">
+        <label>jam::DummyCriticalSection</label>
+        <link refid="classjam_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
       <node id="2">
-        <label>jam::HashMap&lt; juce::Identifier, juce::Identifier &gt;</label>
+        <label>jam::HashMap&lt; jam::Identifier, jam::Identifier &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
       </node>
       <node id="1">
         <label>map::Parameters</label>
@@ -78,105 +108,87 @@
         </childnode>
       </node>
     </collaborationgraph>
-    <location file="generated/HashMaps.h" line="66" column="1" bodyfile="generated/HashMaps.h" bodystart="67" bodyend="94"/>
+    <location file="generated/HashMaps.h" line="73" column="1" bodyfile="generated/HashMaps.h" bodystart="74" bodyend="108"/>
     <listofallmembers>
-      <member refid="classjam_1_1HashMap_1ae0758a9ff066fc1413514d8e66ed44ed" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>__attribute__</name></member>
-      <member refid="classjam_1_1HashMap_1af20e91310ec8716d1e64de45ef92f1dd" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>addOrReplace</name></member>
-      <member refid="classjam_1_1HashMap_1a0547661b92b435bf86a761e000fe856f" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>allocateBucketsFromShift</name></member>
-      <member refid="classjam_1_1HashMap_1a1441b0e69891b13ad4793ad710c83abc" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>allocator_type</name></member>
-      <member refid="classjam_1_1HashMap_1a5a46d490ce023d9b1d773eccc23a7904" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>at</name></member>
-      <member refid="classjam_1_1HashMap_1a0a9348e8114d8069e2c209ad2e6fb732" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>begin</name></member>
-      <member refid="classjam_1_1HashMap_1a0973fc9d7525aed61a3499e5dabf62ef" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>bucket_alloc</name></member>
-      <member refid="classjam_1_1HashMap_1a7b1189cafcb66d8ad72baa8958c169c4" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>bucket_container_type</name></member>
-      <member refid="classjam_1_1HashMap_1a36818cb8e62e0a7f6aaf09960c16f87e" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>bucket_type</name></member>
-      <member refid="classjam_1_1HashMap_1a68d147abd460a4dc8ce0756457956009" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>bucketIdxFromHash</name></member>
-      <member refid="classjam_1_1HashMap_1a8b155c933de4778f6c62718f10f8bf5f" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>calcNumBuckets</name></member>
-      <member refid="classjam_1_1HashMap_1a1fd3c4f309bcfe98005582d271dd14de" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>calcShiftsForSize</name></member>
-      <member refid="classjam_1_1HashMap_1a261e248201c119267b4a0f294dc87067" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>cbegin</name></member>
-      <member refid="classjam_1_1HashMap_1aa3336f8126e8324e29b1f70bb96dc3da" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>cend</name></member>
-      <member refid="classjam_1_1HashMap_1a8f863e00f5a073d806efe93f46a73e07" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>clear</name></member>
-      <member refid="classjam_1_1HashMap_1a60f7ced0a519d81f2943382aac4a3275" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>clearAndFillBucketsFromValues</name></member>
-      <member refid="classjam_1_1HashMap_1ac57d181509cf0977faea6fe19d52b0d1" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>clearBuckets</name></member>
-      <member refid="classjam_1_1HashMap_1a4849f8a4b3c2aa69fa4d314a4fc1d0e0" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>const_iterator</name></member>
-      <member refid="classjam_1_1HashMap_1a4c6074f7ceec2047627d8abc77a648a2" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>const_pointer</name></member>
-      <member refid="classjam_1_1HashMap_1a41df54d74bac85eda5a73770cb5ed85e" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>const_reference</name></member>
-      <member refid="classjam_1_1HashMap_1a62292e586b9c399c8013b9a18a5b11c8" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>contains</name></member>
-      <member refid="classjam_1_1HashMap_1a4d8914c35933719891a9818fcb6a20c5" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>copyBuckets</name></member>
-      <member refid="classjam_1_1HashMap_1a8b29b8d0ab0bbd7220c5e130f003ba42" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>deallocateBuckets</name></member>
-      <member refid="classjam_1_1HashMap_1a25ad81d4aba5fe677d5b0b5604d7dcb5" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>default_bucket_container_type</name></member>
-      <member refid="classjam_1_1HashMap_1aa89beee85e496be2b703f96f60de3225" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>defaultMaxLoadFactor</name></member>
-      <member refid="classjam_1_1HashMap_1a9fb7bdb14e16270d08cf1a6d5b86de80" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>difference_type</name></member>
-      <member refid="classjam_1_1HashMap_1ad41192b1a76567021152d2c701e261a2" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>dist_and_fingerprint_type</name></member>
-      <member refid="classjam_1_1HashMap_1a5c16b4e4677be14df0d468150857b32e" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>distAndFingerprintFromHash</name></member>
-      <member refid="classjam_1_1HashMap_1a1c3a5fc9a4d551c3fd37e8f9b847a605" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>distDec</name></member>
-      <member refid="classjam_1_1HashMap_1a0d121a0c30ff3a5c5be6ec807730deb5" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>distInc</name></member>
-      <member refid="classjam_1_1HashMap_1abf5902bc3a4621a1eca7172fbbfd6aac" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>doAt</name></member>
-      <member refid="classjam_1_1HashMap_1a9a6bddc051e7296727fb94517eddb39e" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>doErase</name></member>
-      <member refid="classjam_1_1HashMap_1ad19e43c5742c0896a9a843fbf5b75b8b" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>doEraseKey</name></member>
-      <member refid="classjam_1_1HashMap_1a77749dd3c5c75fb4236198cdee4ac999" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>doFind</name></member>
-      <member refid="classjam_1_1HashMap_1a4e35cfda8fa9a7e56444234f9d8b6c61" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>doInsertOrAssign</name></member>
-      <member refid="classjam_1_1HashMap_1a67b0f008952c24485a9ec15184aec2cf" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>doPlaceElement</name></member>
-      <member refid="classjam_1_1HashMap_1a12f24e229df16bde39dde7dd0ab0ed18" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>doTryEmplace</name></member>
-      <member refid="classjam_1_1HashMap_1a60500b2364e1a2a9143cb0638c23e751" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>emplace</name></member>
-      <member refid="classjam_1_1HashMap_1a12fef269acf62439f556963d371cd371" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>emplace_hint</name></member>
-      <member refid="classjam_1_1HashMap_1a06fbefe37841a3eafbbbf8d79c617add" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>empty</name></member>
-      <member refid="classjam_1_1HashMap_1aeb3706b7cb8b6a92790644ed3eb240ea" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>end</name></member>
-      <member refid="classjam_1_1HashMap_1adb3f2fb46725c6e42e36e65b8e4ffaf9" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>equal_range</name></member>
-      <member refid="classjam_1_1HashMap_1a5e682345379d0e9a688741607ee0108b" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>erase</name></member>
-      <member refid="classjam_1_1HashMap_1a442edb3408e66f57559f809ef2ccd7b8" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>eraseAndShiftDown</name></member>
-      <member refid="classjam_1_1HashMap_1a59cd6486a98fba81cdbb9bc0f581bcdb" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>extract</name></member>
-      <member refid="classjam_1_1HashMap_1aa8cd30d951846463b373eb6e82d96a3d" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>find</name></member>
-      <member refid="classjam_1_1HashMap_1a7a2b882f6caedd74ecc028232452d02e" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>get</name></member>
-      <member refid="classjam_1_1HashMap_1abbdfce1e3b24c04e9e998ad23954ce23" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>get_allocator</name></member>
-      <member refid="classjam_1_1HashMap_1a379920576b3efeaf688b0efed8f75cf7" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>getKey</name></member>
-      <member refid="classjam_1_1HashMap_1ae26b65d248e29606c72a3055053b0380" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>hash_function</name></member>
-      <member refid="classjam_1_1HashMap_1aa1cfaabd2a2337f31d97add649fd59d9" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>hasher</name></member>
-      <member refid="classjam_1_1HashMap_1ac95cdc1a311104ceb18e4a6d3dea6ea9" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>HashMap</name></member>
-      <member refid="classjam_1_1HashMap_1a451311bf5b413a65787cecea219026c4" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>increaseSize</name></member>
-      <member refid="classjam_1_1HashMap_1a862acacfcde5b2855b24ff245db4d55b" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>initialShifts</name></member>
-      <member refid="classjam_1_1HashMap_1a652692e674a0b76b04df95b4a64394d8" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>insert</name></member>
-      <member refid="classjam_1_1HashMap_1a6f9dd548f38c600ca3ccb61ba035320f" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>isFull</name></member>
-      <member refid="classjam_1_1HashMap_1a1b3c2bc243b08c7de408735e8d9721f8" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>iterator</name></member>
-      <member refid="classjam_1_1HashMap_1a2e20ccaf332573a1d5e0f03502c4c963" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>key_eq</name></member>
-      <member refid="classjam_1_1HashMap_1ab12cc452b0ad1fc8708f53b782694e7c" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>key_equal</name></member>
-      <member refid="classjam_1_1HashMap_1ae1f54122f8f3c24d76701c3423c90d75" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>key_type</name></member>
-      <member refid="classjam_1_1HashMap_1a4361a16ee7be6799ee8d79fbda64e07c" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>load_factor</name></member>
-      <member refid="classjam_1_1HashMap_1aff23abd42b4abdfc5d41d9201251d79b" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>m_buckets</name></member>
-      <member refid="classjam_1_1HashMap_1a7ea0b8301b60b25ebfa0730646f6ce13" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>m_equal</name></member>
-      <member refid="classjam_1_1HashMap_1a5c2f9fd99334d92d284160eb23eeaecc" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>m_hash</name></member>
-      <member refid="classjam_1_1HashMap_1a1f1d106a196f64f9f17dd3b6b2c5d3d2" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>m_maxBucketCapacity</name></member>
-      <member refid="classjam_1_1HashMap_1ac1b69d8a380c6e7eb9f4073f7c1dcec9" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>m_maxLoadFactor</name></member>
-      <member refid="classjam_1_1HashMap_1a774513805c3a46f9d3540dccd713cc9f" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>m_shifts</name></member>
-      <member refid="classjam_1_1HashMap_1af9b2f9cf93fed51e3cb3b65af85ff26b" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>m_values</name></member>
-      <member refid="classjam_1_1HashMap_1ab15af1b09ad585a9081d6810e851cd24" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>max_load_factor</name></member>
-      <member refid="classjam_1_1HashMap_1a513dac9fe9bc3103a5d93a2f70acb7d7" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>max_num_buckets</name></member>
-      <member refid="classjam_1_1HashMap_1a148556b5b3bd0b9ef10b84d80438d0d5" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>max_size</name></member>
-      <member refid="classjam_1_1HashMap_1ad7e0edaf4a7182baa68a74fa1c32e70e" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>mixedHash</name></member>
-      <member refid="classjam_1_1HashMap_1ac497b2c29f9b8f15f10a1ed5c54f2fa2" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>next</name></member>
-      <member refid="classjam_1_1HashMap_1a7273803402fba67a2e9d586872bca3cc" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>nextWhileLess</name></member>
-      <member refid="classjam_1_1HashMap_1a099f3eab8a09d267da761708f0ad4828" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>num_buckets</name></member>
-      <member refid="classjam_1_1HashMap_1a51d279d214810116b392ea0a71a86387" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>num_entries</name></member>
-      <member refid="classjam_1_1HashMap_1a90e80dd0dc0b72b9ac0c7e7f535b8dd9" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>operator=</name></member>
-      <member refid="classjam_1_1HashMap_1ae0c0e791b9ddf910797dabf72cefcf49" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>operator[]</name></member>
+      <member refid="classjam_1_1HashMap_1a5b61793a108c374fb8e0daac69e798a2" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>allocateBucketsFromShift</name></member>
+      <member refid="classjam_1_1HashMap_1a851bf0dc13dc3f6564df46ead1eac829" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>at</name></member>
+      <member refid="classjam_1_1HashMap_1a1a7b1a363183eb8d48c6ddf118a83d9b" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>begin</name></member>
+      <member refid="classjam_1_1HashMap_1a2d045f9a553341c962697ddf0ee888bc" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>bucket_count</name></member>
+      <member refid="classjam_1_1HashMap_1ade84d7aca9873aad9bb3cce22a91019e" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>bucket_type</name></member>
+      <member refid="classjam_1_1HashMap_1a21639eb234479295bb518b88903ab19b" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>bucketIndexFromHash</name></member>
+      <member refid="classjam_1_1HashMap_1aca617bf272593f79ac9abaab1ac348d9" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>buckets</name></member>
+      <member refid="classjam_1_1HashMap_1a84befd150b26811813b3264daba02031" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>calcNumBuckets</name></member>
+      <member refid="classjam_1_1HashMap_1a80d9bb2e612aa56ad860392a201b0925" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>calcShiftsForSize</name></member>
+      <member refid="classjam_1_1HashMap_1a65d92398d79c4f1f3a5c20b0f45f5834" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>cbegin</name></member>
+      <member refid="classjam_1_1HashMap_1a0b37194ebaaad2b82d3440fd770372d0" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>cend</name></member>
+      <member refid="classjam_1_1HashMap_1ac4be6f2c75aeecb4cee62e6db87215d9" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>clear</name></member>
+      <member refid="classjam_1_1HashMap_1acd28c9040b16af4b2e70cec3b5fbc993" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>clearAndFillBucketsFromValues</name></member>
+      <member refid="classjam_1_1HashMap_1a1b7f9898574b5c2fd681e268d5a3c073" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>clearBuckets</name></member>
+      <member refid="classjam_1_1HashMap_1afb46de61daed86c615fdae5235c5bb3b" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>const_iterator</name></member>
+      <member refid="classjam_1_1HashMap_1adf6347e1d1e5dabf385cec0b203d96b0" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>const_pointer</name></member>
+      <member refid="classjam_1_1HashMap_1a69f2876f448f2a86f584b29db80fed23" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>const_reference</name></member>
+      <member refid="classjam_1_1HashMap_1a6c08063e0f8c4e80854ec2342e804a3e" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>contains</name></member>
+      <member refid="classjam_1_1HashMap_1aebddf1a47b475bb7c1536ab084a3eb3d" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>containsValue</name></member>
+      <member refid="classjam_1_1HashMap_1a80e58ee820a103847884f1b0d9aba41b" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>count</name></member>
+      <member refid="classjam_1_1HashMap_1ab6bbc01225927523d1aded67e3247bf8" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>deallocateBuckets</name></member>
+      <member refid="classjam_1_1HashMap_1aac231fb36e5a5d666960387ffc8c8acd" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>defaultMaxLoadFactor</name></member>
+      <member refid="classjam_1_1HashMap_1a9bd85f3304373869d642b092a822ceb5" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>difference_type</name></member>
+      <member refid="classjam_1_1HashMap_1ae9dc73b1c8aadc790d4b6d44cf2e495e" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>DistAndFingerprint</name></member>
+      <member refid="classjam_1_1HashMap_1a15701269288d0ea0a2bf970bcf73d51a" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>distAndFingerprintFromHash</name></member>
+      <member refid="classjam_1_1HashMap_1a103fc2e7914acfc3a8059881c03432b9" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>distDec</name></member>
+      <member refid="classjam_1_1HashMap_1a022b9a74009600d96ea26810393cd87d" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>distInc</name></member>
+      <member refid="classjam_1_1HashMap_1a3bf6cfdba17eb32491a0d7a803a50b91" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>emplace</name></member>
+      <member refid="classjam_1_1HashMap_1aff65813d8158ef0e2dd960db4e58054b" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>emplaceInBucket</name></member>
+      <member refid="classjam_1_1HashMap_1a136d382fc56a980571504b19601fc150" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>empty</name></member>
+      <member refid="classjam_1_1HashMap_1ae3cb3c001d91422060b8e8fbd1208d26" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>end</name></member>
+      <member refid="classjam_1_1HashMap_1a21ee5aef12cad7786585b0dbe7690fc5" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>equal</name></member>
+      <member refid="classjam_1_1HashMap_1a67f8591d82654c7bc233981b36915d76" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>erase</name></member>
+      <member refid="classjam_1_1HashMap_1abb2345573e79842c86479f7e9f20b069" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>eraseAndShiftDown</name></member>
+      <member refid="classjam_1_1HashMap_1ae9346037ea1a45a1831ba03d86481286" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>eraseBucket</name></member>
+      <member refid="classjam_1_1HashMap_1af23c69cba9d0769612ed742375ca788e" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>find</name></member>
+      <member refid="classjam_1_1HashMap_1ad222b1bddfb8a391952e96fc847e4f77" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>get</name></member>
+      <member refid="structmap_1_1_parameters_1a5448f966f124d98aea6ab644f01a161a" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>getInstance</name></member>
+      <member refid="classjam_1_1HashMap_1af3c5c5a065364f5820a5cc84c85e361a" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>getKey</name></member>
+      <member refid="classjam_1_1HashMap_1a36eb1f6550136698b4b3897d60f76796" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>hash</name></member>
+      <member refid="classjam_1_1HashMap_1a665f6365cdab9c9834b067cb02b2fd4c" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>hasher</name></member>
+      <member refid="classjam_1_1HashMap_1a0aa8c579e3e812fb162989158d55f35c" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>HashMap</name></member>
+      <member refid="classjam_1_1HashMap_1a68949c9971d47431cbc072b7f0c9361d" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>increaseSize</name></member>
+      <member refid="classjam_1_1HashMap_1a257b44c2efa4ddfce5bc7764dcde7c6f" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>initialShifts</name></member>
+      <member refid="classjam_1_1HashMap_1afad29892ca1366afdf8b50becee73dce" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>insert</name></member>
+      <member refid="classjam_1_1HashMap_1a844dd4f80db81b7c771714e3d8cb78f6" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>isFull</name></member>
+      <member refid="classjam_1_1HashMap_1a5f651f24dc2ff4aa17c2d7c9b642b4fb" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>iterator</name></member>
+      <member refid="classjam_1_1HashMap_1a47643ffac803b20cd0be2b8102283514" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>key_equal</name></member>
+      <member refid="classjam_1_1HashMap_1a2485a7efd0dfd3ce9c679e3855758164" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>key_type</name></member>
+      <member refid="classjam_1_1HashMap_1ae75806ae9f3876a7ed49d401a6a5b5ef" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>maxBucketCapacity</name></member>
+      <member refid="classjam_1_1HashMap_1a04ed6f6de8982a5718108c14f5c93dc3" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>maxBucketCount</name></member>
+      <member refid="classjam_1_1HashMap_1a38b98042aa08b8f7120de3308143ca59" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>mixedHash</name></member>
+      <member refid="classjam_1_1HashMap_1a774116f9a4eab876403bc721d3a71690" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>nextBucket</name></member>
+      <member refid="classjam_1_1HashMap_1aed424441fe37eddbcc6dbe7ed7b813fc" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>nextWhileLess</name></member>
+      <member refid="classjam_1_1HashMap_1a2abf05b3178b0d6ff5435d41a00ace46" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>numEntries</name></member>
+      <member refid="classjam_1_1HashMap_1aafc1bed4f483d71c2c87b46a7cbf5c87" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>operator=</name></member>
+      <member refid="classjam_1_1HashMap_1a48c3717327df3b726e73de0b8e3ddb67" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>operator[]</name></member>
       <member refid="structmap_1_1_parameters_1abefa36df62b87fe4d24bac0b0d0ca7d6" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>Parameters</name></member>
-      <member refid="classjam_1_1HashMap_1aa92f7898d10597b92ef5b0850b150149" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>placeAndShiftUp</name></member>
-      <member refid="classjam_1_1HashMap_1a39d8e01a3751b5edbcc40b9367ca8d56" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>pointer</name></member>
-      <member refid="classjam_1_1HashMap_1af15c6bb32836621468c5dc6470719fef" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>reference</name></member>
-      <member refid="classjam_1_1HashMap_1ab60a789c998c572a0177a126c751bd73" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>rehash</name></member>
-      <member refid="classjam_1_1HashMap_1aa1192acaea21516f404f72802be490c7" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>replace</name></member>
-      <member refid="classjam_1_1HashMap_1a3db285c84727357b41932fa3178d735f" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>replace_key</name></member>
-      <member refid="classjam_1_1HashMap_1a600403aabe23b189dfb729677258c7ca" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>reserve</name></member>
-      <member refid="classjam_1_1HashMap_1a85e610745893eb5c944cc480ed1fa719" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>size</name></member>
-      <member refid="classjam_1_1HashMap_1a2a4a7e9ed2b231e3f1faee7c8e0c791a" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>size_type</name></member>
-      <member refid="classjam_1_1HashMap_1af91a7ae1af81abf1278e49959f9677a1" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>swap</name></member>
-      <member refid="classjam_1_1HashMap_1af3ef015438ac55ee2401cb66441ae4f5" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>try_emplace</name></member>
-      <member refid="classjam_1_1HashMap_1aee2026225690bd80cc1949a989f89b6e" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>underlying_container_type</name></member>
-      <member refid="classjam_1_1HashMap_1ab65e058dfc3e07658357a3c3a734b8a5" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>underlying_value_type</name></member>
-      <member refid="classjam_1_1HashMap_1a3b8303d96e8ce38641761b57f8ecda82" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>value_container_type</name></member>
-      <member refid="classjam_1_1HashMap_1a09187adb9cff9653f1042e1e47ce7d3b" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>value_idx_type</name></member>
-      <member refid="classjam_1_1HashMap_1a91c4fd5f2baff3f8d984d0c51e86d4bb" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>value_type</name></member>
-      <member refid="classjam_1_1HashMap_1a1e47629c4899575a72f3b8bc1927a3c5" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>values</name></member>
-      <member refid="classjam_1_1HashMap_1ab368f3eba5598d190f3087857b6303bb" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>~HashMap</name></member>
+      <member refid="classjam_1_1HashMap_1a3bd5d1f04456ff3f651bf41e223b93f6" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>placeAndShiftUp</name></member>
+      <member refid="classjam_1_1HashMap_1a28016465a9fe08e1f0704cdef3e270f5" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>pointer</name></member>
+      <member refid="classjam_1_1HashMap_1af04dc6d361a29f4faae55a035f8c55de" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>reference</name></member>
+      <member refid="classjam_1_1HashMap_1a71e5bf7798d5cfe14d6fa81dfc034a17" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>removeValue</name></member>
+      <member refid="classjam_1_1HashMap_1a15ef686b39966a444f946c07702d3d81" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>reserve</name></member>
+      <member refid="classjam_1_1HashMap_1a0eb7b04384c9589445c20a03c2974c4c" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>reserveValues</name></member>
+      <member refid="classjam_1_1HashMap_1a6db9b171a03a9d7ad60f8b64f728e57f" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>set</name></member>
+      <member refid="classjam_1_1HashMap_1a09e5dc32d3cf10ad69416ed388aa78a1" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>shifts</name></member>
+      <member refid="classjam_1_1HashMap_1a8e8904cc7388a6807e25697020ca7dc5" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>size</name></member>
+      <member refid="classjam_1_1HashMap_1a610236aaef9c4ec752035616eee08c8b" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>size_type</name></member>
+      <member refid="classjam_1_1HashMap_1ab6817b6901b6b0b3fe239c9834bf51ad" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>swap</name></member>
+      <member refid="classjam_1_1HashMap_1a06a10b00d36b054d25a908695c1ebc95" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>try_emplace</name></member>
+      <member refid="classjam_1_1HashMap_1a55abaa3d68268e567d9a4a2f23f2674d" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>UnderlyingValue</name></member>
+      <member refid="classjam_1_1HashMap_1a29d61f5bdcc140a48018aa25c1cae3ec" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>value_container_type</name></member>
+      <member refid="classjam_1_1HashMap_1a00d18804919a50022652c818b2a9302f" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>value_type</name></member>
+      <member refid="classjam_1_1HashMap_1a831618fcb1de4e0d9c4fdd33c87e6a6d" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>valueAt</name></member>
+      <member refid="classjam_1_1HashMap_1a3490b3278c9dc652444fef2d595f91f5" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>valueCount</name></member>
+      <member refid="classjam_1_1HashMap_1af94e4172b193c186535cdece9aecfebc" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>ValueIndex</name></member>
+      <member refid="classjam_1_1HashMap_1a08649e494dfa507950abda20d8d161a5" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>values</name></member>
+      <member refid="classjam_1_1HashMap_1a2eda0fd34754e0fc267ac12e3f973447" prot="private" virt="non-virtual"><scope>map::Parameters</scope><name>valuesStorage</name></member>
+      <member refid="classjam_1_1HashMap_1a9133d702a3bac3df9838bb507cd68447" prot="public" virt="non-virtual"><scope>map::Parameters</scope><name>~HashMap</name></member>
     </listofallmembers>
   </compounddef>
 </doxygen>

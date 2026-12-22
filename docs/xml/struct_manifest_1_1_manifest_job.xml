@@ -2,7 +2,7 @@
 <doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
   <compounddef id="struct_manifest_1_1_manifest_job" kind="struct" language="C++" prot="private">
     <compoundname>Manifest::ManifestJob</compoundname>
-    <basecompoundref prot="public" virt="non-virtual">juce::ThreadPoolJob</basecompoundref>
+    <basecompoundref refid="classjam_1_1ThreadPoolJob" prot="public" virt="non-virtual">jam::ThreadPoolJob</basecompoundref>
     <sectiondef kind="public-attrib">
       <memberdef kind="variable" id="struct_manifest_1_1_manifest_job_1a1a0284d6cda25e5439fb8b658bece55a" prot="public" static="no" mutable="no">
         <type><ref refid="class_manifest" kindref="compound">Manifest</ref> &amp;</type>
@@ -11,73 +11,131 @@
         <name>owner</name>
         <qualifiedname>Manifest::ManifestJob::owner</qualifiedname>
         <briefdescription>
-<para>The manifest that owns the reading. The job signals it when it ends. </para>
+<para>Owning <computeroutput><ref refid="class_manifest" kindref="compound">Manifest</ref></computeroutput> instance receiving completion notifications. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Manifest.h" line="76" column="18" bodyfile="Source/Manifest.h" bodystart="76" bodyend="-1"/>
+        <location file="Manifest.h" line="84" column="18" bodyfile="Manifest.h" bodystart="84" bodyend="-1"/>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1a43c6b81ea297473ae93a0991348dd222" compoundref="_manifest_8cpp" startline="139" endline="145">ManifestJob</referencedby>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="147" endline="173">runJob</referencedby>
       </memberdef>
-      <memberdef kind="variable" id="struct_manifest_1_1_manifest_job_1a0571d5bac7b172344ab1cf9842e66375" prot="public" static="no" mutable="no">
-        <type>juce::String</type>
-        <definition>juce::String Manifest::ManifestJob::manifestPath</definition>
+      <memberdef kind="variable" id="struct_manifest_1_1_manifest_job_1ab270d61f31aef39158f340e61a1d9445" prot="public" static="no" mutable="no">
+        <type><ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
+        <definition>jam::String Manifest::ManifestJob::manifestPath</definition>
         <argsstring></argsstring>
         <name>manifestPath</name>
         <qualifiedname>Manifest::ManifestJob::manifestPath</qualifiedname>
         <briefdescription>
-<para>The path of the manifest, copied from the model on the calling thread. </para>
+<para>Path to the manifest file or directory being loaded. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Manifest.h" line="77" column="22" bodyfile="Source/Manifest.h" bodystart="77" bodyend="-1"/>
+        <location file="Manifest.h" line="87" column="21" bodyfile="Manifest.h" bodystart="87" bodyend="-1"/>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1a43c6b81ea297473ae93a0991348dd222" compoundref="_manifest_8cpp" startline="139" endline="145">ManifestJob</referencedby>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="147" endline="173">runJob</referencedby>
       </memberdef>
-      <memberdef kind="variable" id="struct_manifest_1_1_manifest_job_1a7f1ba1868dd257f50fd1f21cbc55bfad" prot="public" static="no" mutable="no">
-        <type>juce::String</type>
-        <definition>juce::String Manifest::ManifestJob::toolchainArgument</definition>
+      <memberdef kind="variable" id="struct_manifest_1_1_manifest_job_1a1595e9e0efd4b626132ad6ebe8be51ba" prot="public" static="no" mutable="no">
+        <type><ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
+        <definition>jam::String Manifest::ManifestJob::toolchainArgument</definition>
         <argsstring></argsstring>
         <name>toolchainArgument</name>
         <qualifiedname>Manifest::ManifestJob::toolchainArgument</qualifiedname>
         <briefdescription>
-<para>The toolchain argument, copied from the model on the calling thread. </para>
+<para>Requested toolchain argument before auto-selection fallback. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Manifest.h" line="78" column="22" bodyfile="Source/Manifest.h" bodystart="78" bodyend="-1"/>
+        <location file="Manifest.h" line="90" column="21" bodyfile="Manifest.h" bodystart="90" bodyend="-1"/>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1a43c6b81ea297473ae93a0991348dd222" compoundref="_manifest_8cpp" startline="139" endline="145">ManifestJob</referencedby>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="147" endline="173">runJob</referencedby>
       </memberdef>
-      <memberdef kind="variable" id="struct_manifest_1_1_manifest_job_1a19823cc653c8988c2d64e082f66b8d00" prot="public" static="no" mutable="no">
-        <type>juce::ValueTree</type>
-        <definition>juce::ValueTree Manifest::ManifestJob::toolchain</definition>
+      <memberdef kind="variable" id="struct_manifest_1_1_manifest_job_1a14966f3438e727536cc6d5fcd65ddbd2" prot="public" static="no" mutable="no">
+        <type>std::unique_ptr&lt; <ref refid="structjam_1_1MarkdownDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::MarkdownDocument</ref> &gt;</type>
+        <definition>std::unique_ptr&lt;jam::MarkdownDocument&gt; Manifest::ManifestJob::manifest</definition>
         <argsstring></argsstring>
-        <name>toolchain</name>
-        <qualifiedname>Manifest::ManifestJob::toolchain</qualifiedname>
+        <name>manifest</name>
+        <qualifiedname>Manifest::ManifestJob::manifest</qualifiedname>
         <briefdescription>
-<para>The toolchain child that the job builds. It holds the message property when validation fails. </para>
+<para>Parsed Markdown manifest document, or null for directory manifests / parse failures. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Manifest.h" line="79" column="25" bodyfile="Source/Manifest.h" bodystart="79" bodyend="-1"/>
+        <location file="Manifest.h" line="93" column="25" bodyfile="Manifest.h" bodystart="93" bodyend="-1"/>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="147" endline="173">runJob</referencedby>
       </memberdef>
-      <memberdef kind="variable" id="struct_manifest_1_1_manifest_job_1a7295046c03cee21bfa8f3e3671d83e7d" prot="public" static="no" mutable="no">
-        <type>juce::ValueTree</type>
-        <definition>juce::ValueTree Manifest::ManifestJob::roots</definition>
+      <memberdef kind="variable" id="struct_manifest_1_1_manifest_job_1a735e4d251ca63ebcee1bedcc10630282" prot="public" static="no" mutable="no">
+        <type><ref refid="classjam_1_1Result" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref></type>
+        <definition>jam::Result Manifest::ManifestJob::validationResult</definition>
         <argsstring></argsstring>
-        <name>roots</name>
-        <qualifiedname>Manifest::ManifestJob::roots</qualifiedname>
+        <name>validationResult</name>
+        <qualifiedname>Manifest::ManifestJob::validationResult</qualifiedname>
+        <initializer>{ <ref refid="classjam_1_1Result_1ab24d9a3daa51c4f5e81edc6f3bd39f99" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result::ok</ref>() }</initializer>
         <briefdescription>
-<para>The roots child that the job builds. </para>
+<para>Outcome of <computeroutput><ref refid="struct_validator" kindref="compound">Validator</ref></computeroutput> checks on the parsed manifest. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Manifest.h" line="80" column="25" bodyfile="Source/Manifest.h" bodystart="80" bodyend="-1"/>
+        <location file="Manifest.h" line="96" column="21" bodyfile="Manifest.h" bodystart="96" bodyend="96"/>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="147" endline="173">runJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_manifest_1_1_manifest_job_1a54b2800b8d6d972dca711d90438d2d6f" prot="public" static="no" mutable="no">
+        <type><ref refid="classjam_1_1Result" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref></type>
+        <definition>jam::Result Manifest::ManifestJob::buildResult</definition>
+        <argsstring></argsstring>
+        <name>buildResult</name>
+        <qualifiedname>Manifest::ManifestJob::buildResult</qualifiedname>
+        <initializer>{ <ref refid="classjam_1_1Result_1ab24d9a3daa51c4f5e81edc6f3bd39f99" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result::ok</ref>() }</initializer>
+        <briefdescription>
+<para>Outcome of <computeroutput><ref refid="struct_validator_1a134bd899f00c700c5246c5180a86a48c" kindref="member">Validator::isValidBuild</ref></computeroutput> on the selected toolchain lane. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Manifest.h" line="99" column="21" bodyfile="Manifest.h" bodystart="99" bodyend="99"/>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="147" endline="173">runJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_manifest_1_1_manifest_job_1a4c53b1b045cc58fc841c3b8a25a4569e" prot="public" static="no" mutable="no">
+        <type><ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
+        <definition>jam::String Manifest::ManifestJob::selectedArgument</definition>
+        <argsstring></argsstring>
+        <name>selectedArgument</name>
+        <qualifiedname>Manifest::ManifestJob::selectedArgument</qualifiedname>
+        <briefdescription>
+<para>Resolved toolchain argument (explicit or auto-selected lane). </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Manifest.h" line="102" column="21" bodyfile="Manifest.h" bodystart="102" bodyend="-1"/>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="147" endline="173">runJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_manifest_1_1_manifest_job_1a208f0f2f0922ca8db1eb838ee5596a0c" prot="public" static="no" mutable="no">
+        <type><ref refid="classjam_1_1Strings" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Strings</ref></type>
+        <definition>jam::Strings Manifest::ManifestJob::buildFiles</definition>
+        <argsstring></argsstring>
+        <name>buildFiles</name>
+        <qualifiedname>Manifest::ManifestJob::buildFiles</qualifiedname>
+        <briefdescription>
+<para>Build files of every <computeroutput>cmake</computeroutput> lane in the toolchain tables. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Manifest.h" line="105" column="22" bodyfile="Manifest.h" bodystart="105" bodyend="-1"/>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="147" endline="173">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_manifest_1_1_manifest_job_1a1818ea4fcfcb75b29616551771be5212" prot="public" static="no" mutable="no">
         <type>int</type>
@@ -85,31 +143,16 @@
         <argsstring></argsstring>
         <name>timeout</name>
         <qualifiedname>Manifest::ManifestJob::timeout</qualifiedname>
-        <initializer>{ 0 }</initializer>
+        <initializer>{ <ref refid="class_l_i_n_g_model_1a98c415ab589e5c16c6e98d1a8f0859a5" kindref="member">LINGModel::defaultTimeoutMs</ref> }</initializer>
         <briefdescription>
-<para>The timeout in milliseconds, from the daemon table, or the default timeout. </para>
+<para>Resolved daemon idle shutdown timeout in milliseconds. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Manifest.h" line="81" column="13" bodyfile="Source/Manifest.h" bodystart="81" bodyend="81"/>
-      </memberdef>
-      <memberdef kind="variable" id="struct_manifest_1_1_manifest_job_1ae83eacb310c8a0b2a2d5a65a3c52acaf" prot="public" static="no" mutable="no">
-        <type>int</type>
-        <definition>int Manifest::ManifestJob::threads</definition>
-        <argsstring></argsstring>
-        <name>threads</name>
-        <qualifiedname>Manifest::ManifestJob::threads</qualifiedname>
-        <initializer>{ <ref refid="class_l_i_n_g_model_1a373e082ce14e4d57cec117b1277e40bf" kindref="member">LINGModel::getDefaultThreads</ref>() }</initializer>
-        <briefdescription>
-<para>The worker thread count from the daemon table, or <ref refid="class_l_i_n_g_model_1a373e082ce14e4d57cec117b1277e40bf" kindref="member">LINGModel::getDefaultThreads()</ref>. </para>
-        </briefdescription>
-        <detaileddescription>
-        </detaileddescription>
-        <inbodydescription>
-        </inbodydescription>
-        <location file="Source/Manifest.h" line="82" column="13" bodyfile="Source/Manifest.h" bodystart="82" bodyend="82"/>
+        <location file="Manifest.h" line="108" column="13" bodyfile="Manifest.h" bodystart="108" bodyend="108"/>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="147" endline="173">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_manifest_1_1_manifest_job_1a09988318360084f70bcdbaa9ff5afb4e" prot="public" static="no" mutable="no">
         <type>int</type>
@@ -119,13 +162,31 @@
         <qualifiedname>Manifest::ManifestJob::coalesce</qualifiedname>
         <initializer>{ <ref refid="class_l_i_n_g_model_1a674f52534ba5188acf86da725adb3077" kindref="member">LINGModel::defaultCoalesceMs</ref> }</initializer>
         <briefdescription>
-<para>The watcher coalescing window in milliseconds from the daemon table, or <ref refid="class_l_i_n_g_model_1a674f52534ba5188acf86da725adb3077" kindref="member">LINGModel::defaultCoalesceMs</ref>. </para>
+<para>Resolved file-watcher coalesce interval in milliseconds. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Manifest.h" line="84" column="13" bodyfile="Source/Manifest.h" bodystart="84" bodyend="84"/>
+        <location file="Manifest.h" line="111" column="13" bodyfile="Manifest.h" bodystart="111" bodyend="111"/>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="147" endline="173">runJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_manifest_1_1_manifest_job_1acc68e85334dafb930ce44ad1b2751ce3" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool Manifest::ManifestJob::isDirectoryManifest</definition>
+        <argsstring></argsstring>
+        <name>isDirectoryManifest</name>
+        <qualifiedname>Manifest::ManifestJob::isDirectoryManifest</qualifiedname>
+        <initializer>{ false }</initializer>
+        <briefdescription>
+<para><computeroutput>true</computeroutput> when <computeroutput><ref refid="struct_manifest_1_1_manifest_job_1ab270d61f31aef39158f340e61a1d9445" kindref="member">manifestPath</ref></computeroutput> refers to a directory rather than a Markdown manifest file. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Manifest.h" line="114" column="14" bodyfile="Manifest.h" bodystart="114" bodyend="114"/>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="147" endline="173">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_manifest_1_1_manifest_job_1a2e16dcc79759f990a812ce41d85ab39a" prot="public" static="no" mutable="no">
         <type>std::atomic&lt; bool &gt;</type>
@@ -135,20 +196,20 @@
         <qualifiedname>Manifest::ManifestJob::isFinished</qualifiedname>
         <initializer>{ false }</initializer>
         <briefdescription>
-<para>Set to true when runJob ends. The message thread reads it with acquire order. </para>
+<para>Set to <computeroutput>true</computeroutput> once <computeroutput><ref refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" kindref="member">runJob()</ref></computeroutput> completes and results are ready for <computeroutput><ref refid="class_manifest_1ac7e3db5a39e355c96bc6b06290dda872" kindref="member">handleAsyncUpdate()</ref></computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Manifest.h" line="85" column="21" bodyfile="Source/Manifest.h" bodystart="85" bodyend="85"/>
+        <location file="Manifest.h" line="117" column="21" bodyfile="Manifest.h" bodystart="117" bodyend="117"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
-      <memberdef kind="function" id="struct_manifest_1_1_manifest_job_1a9c3cb49aa964690620daa1887c2f586f" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="struct_manifest_1_1_manifest_job_1a43c6b81ea297473ae93a0991348dd222" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type></type>
         <definition>Manifest::ManifestJob::ManifestJob</definition>
-        <argsstring>(Manifest &amp;ownerToUse, const juce::String &amp;manifestPathToUse, const juce::String &amp;toolchainArgumentToUse)</argsstring>
+        <argsstring>(Manifest &amp;ownerToUse, std::string_view manifestPathToUse, std::string_view toolchainArgumentToUse)</argsstring>
         <name>ManifestJob</name>
         <qualifiedname>Manifest::ManifestJob::ManifestJob</qualifiedname>
         <param>
@@ -156,15 +217,15 @@
           <declname>ownerToUse</declname>
         </param>
         <param>
-          <type>const juce::String &amp;</type>
+          <type>std::string_view</type>
           <declname>manifestPathToUse</declname>
         </param>
         <param>
-          <type>const juce::String &amp;</type>
+          <type>std::string_view</type>
           <declname>toolchainArgumentToUse</declname>
         </param>
         <briefdescription>
-<para>Creates a reading of one manifest. </para>
+<para>Captures the owning <computeroutput><ref refid="class_manifest" kindref="compound">Manifest</ref></computeroutput>, manifest path, and requested toolchain argument. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -172,7 +233,7 @@
 <parametername>ownerToUse</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The manifest that owns the reading. </para>
+<para>Owning <computeroutput><ref refid="class_manifest" kindref="compound">Manifest</ref></computeroutput> notified via <computeroutput><ref refid="classjam_1_1AsyncUpdater_1a7a5a720be4cc17d34eb511d2c5da71e5" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">triggerAsyncUpdate()</ref></computeroutput> upon completion. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -180,7 +241,7 @@
 <parametername>manifestPathToUse</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The path of the manifest. </para>
+<para>Filesystem path to the manifest file or project directory. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -188,7 +249,7 @@
 <parametername>toolchainArgumentToUse</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The toolchain argument. </para>
+<para>Requested toolchain argument, or empty for newest built lane / <computeroutput>debugLane</computeroutput> fallback. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -196,83 +257,800 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Manifest.h" line="67" column="9"/>
+        <location file="Manifest.h" line="74" column="9" bodyfile="Manifest.cpp" bodystart="139" bodyend="145"/>
+        <references refid="class_manifest_1a16ddfc76a23f8dae673d0a8f08e41ef1" compoundref="_manifest_8cpp" startline="4" endline="8">Manifest::Manifest</references>
+        <references refid="struct_manifest_1_1_manifest_job_1ab270d61f31aef39158f340e61a1d9445" compoundref="_manifest_8h" startline="87">manifestPath</references>
+        <references refid="struct_manifest_1_1_manifest_job_1a1a0284d6cda25e5439fb8b658bece55a" compoundref="_manifest_8h" startline="84">owner</references>
+        <references refid="classjam_1_1ThreadPoolJob_1ac50c3a9e3b65faaa925856f8cef7733c">jam::ThreadPoolJob::ThreadPoolJob</references>
+        <references refid="struct_manifest_1_1_manifest_job_1a1595e9e0efd4b626132ad6ebe8be51ba" compoundref="_manifest_8h" startline="90">toolchainArgument</references>
       </memberdef>
-      <memberdef kind="function" id="struct_manifest_1_1_manifest_job_1aeae789c1375af1865730fe097718b018" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>JobStatus</type>
-        <definition>JobStatus Manifest::ManifestJob::runJob</definition>
+      <memberdef kind="function" id="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type><ref refid="classjam_1_1ThreadPoolJob_1a40cb1126144dcdc4c73edc4cf0b7dc46" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">JobStatus</ref></type>
+        <definition>jam::ThreadPoolJob::JobStatus Manifest::ManifestJob::runJob</definition>
         <argsstring>() override</argsstring>
         <name>runJob</name>
         <qualifiedname>Manifest::ManifestJob::runJob</qualifiedname>
+        <reimplements refid="classjam_1_1ThreadPoolJob_1ad560d7729a21da54f064927db92af93e">runJob</reimplements>
         <briefdescription>
-<para>Parses, validates, and reads the manifest. Runs on a pool thread. </para>
+<para>Parses and validates the manifest, resolves daemon settings and toolchain build readiness, and triggers an async update. </para>
         </briefdescription>
         <detaileddescription>
-<para><simplesect kind="return"><para>jobHasFinished, which the pool reads as the end of the job. </para>
+<para><simplesect kind="return"><para><computeroutput>JobStatus::jobHasFinished</computeroutput> when processing completes. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Manifest.h" line="74" column="19"/>
+        <location file="Manifest.h" line="81" column="19" bodyfile="Manifest.cpp" bodystart="147" bodyend="173"/>
+        <references refid="struct_manifest_1_1_manifest_job_1a208f0f2f0922ca8db1eb838ee5596a0c" compoundref="_manifest_8h" startline="105">buildFiles</references>
+        <references refid="struct_manifest_1_1_manifest_job_1a54b2800b8d6d972dca711d90438d2d6f" compoundref="_manifest_8h" startline="99" endline="99">buildResult</references>
+        <references refid="namespace_id_1a57b99ddc518202612767cddd6275b4c8" compoundref="_generated_8cpp" startline="38" endline="38">Id::coalesce</references>
+        <references refid="struct_manifest_1_1_manifest_job_1a09988318360084f70bcdbaa9ff5afb4e" compoundref="_manifest_8h" startline="111" endline="111">coalesce</references>
+        <references refid="class_l_i_n_g_model_1a674f52534ba5188acf86da725adb3077" compoundref="_l_i_n_g_model_8h" startline="80" endline="80">LINGModel::defaultCoalesceMs</references>
+        <references refid="class_l_i_n_g_model_1a98c415ab589e5c16c6e98d1a8f0859a5" compoundref="_l_i_n_g_model_8h" startline="65" endline="65">LINGModel::defaultTimeoutMs</references>
+        <references refid="class_manifest_1ae2ad7bb13f347326e0141fa5e99e2299" compoundref="_manifest_8cpp" startline="222" endline="229">Manifest::getDaemonValue</references>
+        <references refid="structjam_1_1File_1ae8d0ce57d7bb5f4be282d72842b748ef">jam::File::getFullPathName</references>
+        <references refid="_manifest_8cpp_1ab9562da98241dd6f1d77a4a507229085" compoundref="_manifest_8cpp" startline="72" endline="90">getLaneBuildFiles</references>
+        <references refid="class_l_i_n_g_model_1a17b9cb0005f4c3bbdafe4f898c13fc13" compoundref="_l_i_n_g_model_8cpp" startline="177" endline="180">LINGModel::getProjectDirectory</references>
+        <references refid="_manifest_8cpp_1a0b389b02f3b4e23bfbe2612030aa3b79" compoundref="_manifest_8cpp" startline="106" endline="132">getToolchainArgument</references>
+        <references refid="structjam_1_1File_1a47bb12ca0a8c507c50a80fe16b7ee700">jam::File::isDirectory</references>
+        <references refid="struct_manifest_1_1_manifest_job_1acc68e85334dafb930ce44ad1b2751ce3" compoundref="_manifest_8h" startline="114" endline="114">isDirectoryManifest</references>
+        <references refid="structjam_1_1Document_1_1Validator_1a4c865b9cd143d7a8e65fec2b6fa07d5d">jam::Document::Validator::isValid</references>
+        <references refid="structjam_1_1MarkdownDocument_1a15e7f9f99665941059da57e16fd8fda2">jam::MarkdownDocument::isValid</references>
+        <references refid="struct_validator_1a134bd899f00c700c5246c5180a86a48c" compoundref="_validator_8cpp" startline="210" endline="228">Validator::isValidBuild</references>
+        <references refid="structjam_1_1File_1a73119464171b20d6169a5f6ecc602169">jam::File::loadFileAsString</references>
+        <references refid="struct_manifest_1_1_manifest_job_1a14966f3438e727536cc6d5fcd65ddbd2" compoundref="_manifest_8h" startline="93">manifest</references>
+        <references refid="struct_manifest_1_1_manifest_job_1ab270d61f31aef39158f340e61a1d9445" compoundref="_manifest_8h" startline="87">manifestPath</references>
+        <references refid="struct_manifest_1_1_manifest_job_1a1a0284d6cda25e5439fb8b658bece55a" compoundref="_manifest_8h" startline="84">owner</references>
+        <references refid="structjam_1_1Document_1a367d65133f164cf9421ff0c3ddf2bbf6">jam::Document::parse</references>
+        <references refid="struct_manifest_1_1_manifest_job_1a4c53b1b045cc58fc841c3b8a25a4569e" compoundref="_manifest_8h" startline="102">selectedArgument</references>
+        <references refid="classjam_1_1ThreadPoolJobs_1a17e79a2e7689511383796a9ad41edac1">jam::ThreadPoolJobs&lt; typename JobType &gt;::setFinished</references>
+        <references refid="namespace_id_1a6bee14fbea0b10e3353b59897cc5ee0b" compoundref="_generated_8cpp" startline="131" endline="131">Id::timeout</references>
+        <references refid="struct_manifest_1_1_manifest_job_1a1818ea4fcfcb75b29616551771be5212" compoundref="_manifest_8h" startline="108" endline="108">timeout</references>
+        <references refid="struct_manifest_1_1_manifest_job_1a1595e9e0efd4b626132ad6ebe8be51ba" compoundref="_manifest_8h" startline="90">toolchainArgument</references>
+        <references refid="struct_manifest_1_1_manifest_job_1a735e4d251ca63ebcee1bedcc10630282" compoundref="_manifest_8h" startline="96" endline="96">validationResult</references>
       </memberdef>
     </sectiondef>
     <briefdescription>
-<para>One reading of the manifest, run on the pool. It holds the results until the message thread applies them. </para>
+<para>Pool job that parses and validates a manifest file (or directory) off the message thread. </para>
     </briefdescription>
     <detaileddescription>
-<para>The job parses and validates the manifest. A valid manifest gives the toolchain child, the roots child, and the timeout and threads values from the daemon table. A failed validation gives an empty toolchain child carrying the message property, the project roots, and the default timeout and thread count. </para>
     </detaileddescription>
     <inheritancegraph>
       <node id="1">
         <label>Manifest::ManifestJob</label>
+        <link refid="struct_manifest_1_1_manifest_job"/>
         <childnode refid="2" relation="public-inheritance">
         </childnode>
       </node>
       <node id="2">
-        <label>juce::ThreadPoolJob</label>
+        <label>jam::ThreadPoolJob</label>
+        <link refid="classjam_1_1ThreadPoolJob" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
     </inheritancegraph>
     <collaborationgraph>
-      <node id="3">
+      <node id="11">
+        <label>LINGModel</label>
+        <link refid="class_l_i_n_g_model"/>
+        <childnode refid="12" relation="public-inheritance">
+        </childnode>
+        <childnode refid="36" relation="private-inheritance">
+        </childnode>
+        <childnode refid="37" relation="usage">
+          <edgelabel>propertiesListener</edgelabel>
+        </childnode>
+        <childnode refid="38" relation="usage">
+          <edgelabel>watcher</edgelabel>
+        </childnode>
+      </node>
+      <node id="37">
+        <label>LINGModel::PropertiesListener</label>
+        <link refid="struct_l_i_n_g_model_1_1_properties_listener"/>
+        <childnode refid="8" relation="public-inheritance">
+        </childnode>
+        <childnode refid="11" relation="usage">
+          <edgelabel>owner</edgelabel>
+        </childnode>
+      </node>
+      <node id="7">
         <label>Manifest</label>
         <link refid="class_manifest"/>
-        <childnode refid="4" relation="private-inheritance">
+        <childnode refid="8" relation="private-inheritance">
         </childnode>
-        <childnode refid="5" relation="private-inheritance">
+        <childnode refid="9" relation="public-inheritance">
+        </childnode>
+        <childnode refid="11" relation="usage">
+          <edgelabel>model</edgelabel>
+        </childnode>
+        <childnode refid="46" relation="usage">
+          <edgelabel>manifestJobs</edgelabel>
+        </childnode>
+        <childnode refid="50" relation="usage">
+          <edgelabel>pool</edgelabel>
         </childnode>
       </node>
       <node id="1">
         <label>Manifest::ManifestJob</label>
+        <link refid="struct_manifest_1_1_manifest_job"/>
         <childnode refid="2" relation="public-inheritance">
         </childnode>
-        <childnode refid="3" relation="usage">
+        <childnode refid="7" relation="usage">
           <edgelabel>owner</edgelabel>
         </childnode>
+        <childnode refid="3" relation="usage">
+          <edgelabel>manifestPath</edgelabel>
+          <edgelabel>selectedArgument</edgelabel>
+          <edgelabel>toolchainArgument</edgelabel>
+        </childnode>
+        <childnode refid="55" relation="usage">
+          <edgelabel>manifest</edgelabel>
+        </childnode>
+        <childnode refid="78" relation="usage">
+          <edgelabel>buildResult</edgelabel>
+          <edgelabel>validationResult</edgelabel>
+        </childnode>
+        <childnode refid="79" relation="usage">
+          <edgelabel>buildFiles</edgelabel>
+        </childnode>
+        <childnode refid="6" relation="usage">
+          <edgelabel>isFinished</edgelabel>
+        </childnode>
       </node>
-      <node id="5">
-        <label>juce::AsyncUpdater</label>
+      <node id="33">
+        <label>jam::Array&lt; Bucket &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="43">
+        <label>jam::Array&lt; ListenerClass * &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="81">
+        <label>jam::Array&lt; char &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="49">
+        <label>jam::Array&lt; int &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="59">
+        <label>jam::Array&lt; jam::Document::Element * &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="76">
+        <label>jam::Array&lt; jam::Document::Token &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="52">
+        <label>jam::Array&lt; jam::ThreadPool::QueuedJob &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="53">
+        <label>jam::Array&lt; jam::ThreadPoolJob * &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="82">
+        <label>jam::Array&lt; jam::Union&lt; int32_t, int32_t &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="64">
+        <label>jam::Array&lt; size_t &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="68">
+        <label>jam::Array&lt; std::tuple&lt; size_t, int, int &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="48">
+        <label>jam::Array&lt; std::unique_ptr&lt; JobType &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="45">
+        <label>jam::Array&lt; std::unique_ptr&lt; ObjectClass &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="58">
+        <label>jam::Array&lt; std::unique_ptr&lt; jam::MemoryArena &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="9">
+        <label>jam::AsyncUpdater</label>
+        <link refid="classjam_1_1AsyncUpdater" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="6" relation="usage">
+          <edgelabel>pending</edgelabel>
+          <edgelabel>queued</edgelabel>
+        </childnode>
+        <childnode refid="9" relation="usage">
+          <edgelabel>firstQueuedUpdater</edgelabel>
+          <edgelabel>nextUpdater</edgelabel>
+        </childnode>
+        <childnode refid="10" relation="usage">
+          <edgelabel>lastTriggeredUpdater</edgelabel>
+        </childnode>
+      </node>
+      <node id="39">
+        <label>jam::CriticalSection</label>
+        <link refid="classjam_1_1CriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="40" relation="usage">
+          <edgelabel>mutex</edgelabel>
+        </childnode>
+      </node>
+      <node id="57">
+        <label>jam::Document</label>
+        <link refid="structjam_1_1Document" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="58" relation="usage">
+          <edgelabel>elementArenas</edgelabel>
+        </childnode>
+        <childnode refid="59" relation="usage">
+          <edgelabel>elements</edgelabel>
+        </childnode>
+        <childnode refid="60" relation="usage">
+          <edgelabel>elementIndex</edgelabel>
+        </childnode>
+        <childnode refid="61" relation="usage">
+          <edgelabel>arena</edgelabel>
+        </childnode>
+        <childnode refid="62" relation="usage">
+          <edgelabel>source</edgelabel>
+        </childnode>
+        <childnode refid="64" relation="usage">
+          <edgelabel>lineOffsets</edgelabel>
+        </childnode>
+        <childnode refid="65" relation="usage">
+          <edgelabel>root</edgelabel>
+        </childnode>
+        <childnode refid="68" relation="usage">
+          <edgelabel>nameTokens</edgelabel>
+        </childnode>
+      </node>
+      <node id="66">
+        <label>jam::Document::Attributes&lt; Value &gt;</label>
+        <link refid="classjam_1_1Document_1_1Attributes" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="67" relation="usage">
+          <edgelabel>values</edgelabel>
+        </childnode>
+      </node>
+      <node id="65">
+        <label>jam::Document::Element</label>
+        <link refid="structjam_1_1Document_1_1Element" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="22" relation="usage">
+          <edgelabel>id</edgelabel>
+        </childnode>
+        <childnode refid="65" relation="usage">
+          <edgelabel>firstChild</edgelabel>
+          <edgelabel>lastChild</edgelabel>
+          <edgelabel>nextSibling</edgelabel>
+          <edgelabel>parent</edgelabel>
+          <edgelabel>previousSibling</edgelabel>
+        </childnode>
+        <childnode refid="66" relation="usage">
+          <edgelabel>properties</edgelabel>
+        </childnode>
+      </node>
+      <node id="34">
+        <label>jam::DummyCriticalSection</label>
+        <link refid="classjam_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="38">
+        <label>jam::FileWatcher</label>
+        <link refid="classjam_1_1FileWatcher" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="9" relation="private-inheritance">
+        </childnode>
+        <childnode refid="13" relation="private-inheritance">
+        </childnode>
+        <childnode refid="39" relation="usage">
+          <edgelabel>pendingLock</edgelabel>
+        </childnode>
+        <childnode refid="41" relation="usage">
+          <edgelabel>pendingEvents</edgelabel>
+        </childnode>
+        <childnode refid="42" relation="usage">
+          <edgelabel>listeners</edgelabel>
+        </childnode>
+        <childnode refid="44" relation="usage">
+          <edgelabel>sources</edgelabel>
+        </childnode>
+      </node>
+      <node id="36">
+        <label>jam::FileWatcher::Listener</label>
+        <link refid="classjam_1_1FileWatcher_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="35">
+        <label>jam::FixedSizeFunction&lt; Function::pointerCapacity, void()&gt;</label>
+        <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="30">
+        <label>jam::FixedSizeFunction&lt; attachmentCallbackCapacity, void(const PropertyValue &amp;)&gt;</label>
+        <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="47">
+        <label>jam::HashMap&lt; int, std::unique_ptr&lt; JobType &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="60">
+        <label>jam::HashMap&lt; jam::Document::ElementKey, jam::Document::Element *, jam::Document::ElementKey::Hash &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="41">
+        <label>jam::HashMap&lt; jam::File, Event &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="67">
+        <label>jam::HashMap&lt; jam::Identifier, ValueType &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="32">
+        <label>jam::HashMap&lt; jam::Identifier, jam::HashMap&lt; jam::Identifier, int &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="77">
+        <label>jam::HashMap&lt; jam::String, jam::String &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="84">
+        <label>jam::HashMap&lt; jam::Union&lt; int32_t, int32_t &gt;, int, jam::Strings::CaseFoldHash, jam::Strings::CaseFoldEqual &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="83">
+        <label>jam::HashMap&lt; jam::Union&lt; int32_t, int32_t &gt;, int, jam::Strings::TransparentHash, jam::Strings::TransparentEqual &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="22">
+        <label>jam::Identifier</label>
+        <link refid="classjam_1_1Identifier" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="22" relation="usage">
+          <edgelabel>null</edgelabel>
+        </childnode>
+        <childnode refid="3" relation="usage">
+          <edgelabel>entry</edgelabel>
+        </childnode>
+      </node>
+      <node id="42">
+        <label>jam::ListenerList&lt; jam::FileWatcher::Listener &gt;</label>
+        <link refid="classjam_1_1ListenerList" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="43" relation="usage">
+          <edgelabel>listeners</edgelabel>
+        </childnode>
+      </node>
+      <node id="56">
+        <label>jam::MarkdownDocument</label>
+        <link refid="structjam_1_1MarkdownDocument" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="57" relation="public-inheritance">
+        </childnode>
+        <childnode refid="69" relation="usage">
+          <edgelabel>blockTag</edgelabel>
+        </childnode>
+        <childnode refid="71" relation="usage">
+          <edgelabel>headingTag</edgelabel>
+        </childnode>
+        <childnode refid="72" relation="usage">
+          <edgelabel>openBlock</edgelabel>
+        </childnode>
+        <childnode refid="73" relation="usage">
+          <edgelabel>emphasisType</edgelabel>
+        </childnode>
+        <childnode refid="74" relation="usage">
+          <edgelabel>htmlType1Tag</edgelabel>
+        </childnode>
+        <childnode refid="75" relation="usage">
+          <edgelabel>htmlBlockTag</edgelabel>
+        </childnode>
+        <childnode refid="76" relation="usage">
+          <edgelabel>tokens</edgelabel>
+        </childnode>
+        <childnode refid="77" relation="usage">
+          <edgelabel>referenceDestinations</edgelabel>
+          <edgelabel>referenceTitles</edgelabel>
+        </childnode>
+      </node>
+      <node id="12">
+        <label>jam::Model</label>
+        <link refid="classjam_1_1Model" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="8" relation="private-inheritance">
+        </childnode>
+        <childnode refid="9" relation="private-inheritance">
+        </childnode>
+        <childnode refid="13" relation="private-inheritance">
+        </childnode>
+        <childnode refid="16" relation="usage">
+          <edgelabel>properties</edgelabel>
+        </childnode>
+        <childnode refid="18" relation="usage">
+          <edgelabel>parameters</edgelabel>
+        </childnode>
+      </node>
+      <node id="18">
+        <label>jam::Model::ModelParameters</label>
+        <link refid="classjam_1_1Model_1_1ModelParameters" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="19" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="44">
+        <label>jam::Owner&lt; Source &gt;</label>
+        <link refid="classjam_1_1Owner" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="45" relation="usage">
+          <edgelabel>entries</edgelabel>
+        </childnode>
+      </node>
+      <node id="54">
+        <label>jam::Owner&lt; jam::ThreadPool::Worker &gt;</label>
+        <link refid="classjam_1_1Owner" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="45" relation="usage">
+          <edgelabel>entries</edgelabel>
+        </childnode>
+      </node>
+      <node id="19">
+        <label>jam::Parameters</label>
+        <link refid="classjam_1_1Parameters" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="20" relation="usage">
+          <edgelabel>slots</edgelabel>
+        </childnode>
+        <childnode refid="31" relation="usage">
+          <edgelabel>processorDirty</edgelabel>
+          <edgelabel>treeDirty</edgelabel>
+        </childnode>
+        <childnode refid="32" relation="usage">
+          <edgelabel>slotIndexMap</edgelabel>
+        </childnode>
+        <childnode refid="35" relation="usage">
+          <edgelabel>onDirty</edgelabel>
+        </childnode>
+      </node>
+      <node id="29">
+        <label>jam::Parameters::Attachment</label>
+        <link refid="classjam_1_1Parameters_1_1Attachment" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="9" relation="private-inheritance">
+        </childnode>
+        <childnode refid="19" relation="usage">
+          <edgelabel>parameters</edgelabel>
+        </childnode>
+        <childnode refid="30" relation="usage">
+          <edgelabel>onChange</edgelabel>
+        </childnode>
+      </node>
+      <node id="21">
+        <label>jam::Parameters::Slot</label>
+        <link refid="structjam_1_1Parameters_1_1Slot" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="22" relation="usage">
+          <edgelabel>group</edgelabel>
+          <edgelabel>id</edgelabel>
+        </childnode>
+        <childnode refid="23" relation="usage">
+          <edgelabel>rawValue</edgelabel>
+        </childnode>
+        <childnode refid="24" relation="usage">
+          <edgelabel>textRing</edgelabel>
+        </childnode>
+        <childnode refid="26" relation="usage">
+          <edgelabel>writeCursor</edgelabel>
+        </childnode>
+        <childnode refid="27" relation="usage">
+          <edgelabel>attachments</edgelabel>
+        </childnode>
+      </node>
+      <node id="16">
+        <label>jam::Properties</label>
+        <link refid="classjam_1_1Properties" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="17" relation="usage">
+          <edgelabel>object</edgelabel>
+        </childnode>
+      </node>
+      <node id="8">
+        <label>jam::Properties::Listener</label>
+        <link refid="classjam_1_1Properties_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="78">
+        <label>jam::Result</label>
+        <link refid="classjam_1_1Result" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>errorMessage</edgelabel>
+        </childnode>
+      </node>
+      <node id="69">
+        <label>jam::SharedInstance&lt; map::BlockTag &gt;</label>
+        <link refid="classjam_1_1SharedInstance" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="70" relation="usage">
+          <edgelabel>object</edgelabel>
+        </childnode>
+      </node>
+      <node id="73">
+        <label>jam::SharedInstance&lt; map::EmphasisType &gt;</label>
+        <link refid="classjam_1_1SharedInstance" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="70" relation="usage">
+          <edgelabel>object</edgelabel>
+        </childnode>
+      </node>
+      <node id="71">
+        <label>jam::SharedInstance&lt; map::HeadingTag &gt;</label>
+        <link refid="classjam_1_1SharedInstance" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="70" relation="usage">
+          <edgelabel>object</edgelabel>
+        </childnode>
+      </node>
+      <node id="75">
+        <label>jam::SharedInstance&lt; map::HtmlBlockTag &gt;</label>
+        <link refid="classjam_1_1SharedInstance" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="70" relation="usage">
+          <edgelabel>object</edgelabel>
+        </childnode>
+      </node>
+      <node id="74">
+        <label>jam::SharedInstance&lt; map::HtmlType1Tag &gt;</label>
+        <link refid="classjam_1_1SharedInstance" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="70" relation="usage">
+          <edgelabel>object</edgelabel>
+        </childnode>
+      </node>
+      <node id="72">
+        <label>jam::SharedInstance&lt; map::OpenBlock &gt;</label>
+        <link refid="classjam_1_1SharedInstance" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="70" relation="usage">
+          <edgelabel>object</edgelabel>
+        </childnode>
+      </node>
+      <node id="17">
+        <label>jam::SharedObject&lt; Data &gt;</label>
+        <link refid="classjam_1_1SharedObject" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="3">
+        <label>jam::String</label>
+        <link refid="classjam_1_1String" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="4" relation="usage">
+          <edgelabel>storage</edgelabel>
+        </childnode>
+      </node>
+      <node id="79">
+        <label>jam::Strings</label>
+        <link refid="classjam_1_1Strings" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="80" relation="usage">
+          <edgelabel>arena</edgelabel>
+        </childnode>
+        <childnode refid="82" relation="usage">
+          <edgelabel>spans</edgelabel>
+        </childnode>
+        <childnode refid="83" relation="usage">
+          <edgelabel>exactPositions</edgelabel>
+        </childnode>
+        <childnode refid="84" relation="usage">
+          <edgelabel>foldedPositions</edgelabel>
+        </childnode>
+      </node>
+      <node id="50">
+        <label>jam::ThreadPool</label>
+        <link refid="classjam_1_1ThreadPool" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="51" relation="usage">
+          <edgelabel>mutex</edgelabel>
+        </childnode>
+        <childnode refid="52" relation="usage">
+          <edgelabel>pendingJobs</edgelabel>
+        </childnode>
+        <childnode refid="53" relation="usage">
+          <edgelabel>activeJobs</edgelabel>
+        </childnode>
+        <childnode refid="54" relation="usage">
+          <edgelabel>workers</edgelabel>
+        </childnode>
       </node>
       <node id="2">
-        <label>juce::ThreadPoolJob</label>
+        <label>jam::ThreadPoolJob</label>
+        <link refid="classjam_1_1ThreadPoolJob" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>name</edgelabel>
+        </childnode>
+        <childnode refid="6" relation="usage">
+          <edgelabel>exitRequested</edgelabel>
+          <edgelabel>running</edgelabel>
+        </childnode>
+      </node>
+      <node id="46">
+        <label>jam::ThreadPoolJobs&lt; Manifest::ManifestJob &gt;</label>
+        <link refid="classjam_1_1ThreadPoolJobs" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="47" relation="usage">
+          <edgelabel>jobs</edgelabel>
+          <edgelabel>nextJobs</edgelabel>
+          <edgelabel>pendingJobs</edgelabel>
+        </childnode>
+        <childnode refid="48" relation="usage">
+          <edgelabel>finishingJobs</edgelabel>
+        </childnode>
+        <childnode refid="49" relation="usage">
+          <edgelabel>pendingRows</edgelabel>
+        </childnode>
+      </node>
+      <node id="13">
+        <label>jam::Timer</label>
+        <link refid="classjam_1_1Timer" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="14" relation="usage">
+          <edgelabel>nextTimerKey</edgelabel>
+        </childnode>
+        <childnode refid="15" relation="usage">
+          <edgelabel>timerThreadInstancePointer</edgelabel>
+        </childnode>
+      </node>
+      <node id="20">
+        <label>std::array&lt; jam::Parameters::Slot, maxParameters &gt;</label>
+        <childnode refid="21" relation="usage">
+          <edgelabel>elements</edgelabel>
+        </childnode>
+      </node>
+      <node id="27">
+        <label>std::array&lt; std::atomic&lt; jam::Parameters::Attachment * &gt;, maxAttachmentsPerSlot &gt;</label>
+        <childnode refid="28" relation="usage">
+          <edgelabel>elements</edgelabel>
+        </childnode>
+      </node>
+      <node id="31">
+        <label>std::array&lt; std::atomic&lt; uint64_t &gt;, 2 &gt;</label>
+        <childnode refid="14" relation="usage">
+          <edgelabel>elements</edgelabel>
+        </childnode>
+      </node>
+      <node id="15">
+        <label>std::atomic&lt; TimerThread * &gt;</label>
+      </node>
+      <node id="6">
+        <label>std::atomic&lt; bool &gt;</label>
+      </node>
+      <node id="25">
+        <label>std::atomic&lt; char &gt;</label>
+      </node>
+      <node id="23">
+        <label>std::atomic&lt; int64_t &gt;</label>
+      </node>
+      <node id="10">
+        <label>std::atomic&lt; jam::AsyncUpdater * &gt;</label>
+        <childnode refid="9" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="28">
+        <label>std::atomic&lt; jam::Parameters::Attachment * &gt;</label>
+        <childnode refid="29" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="26">
+        <label>std::atomic&lt; uint32_t &gt;</label>
+      </node>
+      <node id="14">
+        <label>std::atomic&lt; uint64_t &gt;</label>
+      </node>
+      <node id="5">
+        <label>std::basic_string&lt; Char &gt;</label>
+      </node>
+      <node id="63">
+        <label>std::basic_string_view&lt; Char &gt;</label>
+      </node>
+      <node id="51">
+        <label>std::mutex</label>
+      </node>
+      <node id="40">
+        <label>std::recursive_mutex</label>
+      </node>
+      <node id="70">
+        <label>std::shared_ptr&lt; ObjectType &gt;</label>
       </node>
       <node id="4">
-        <label>juce::ValueTree::Listener</label>
+        <label>std::string</label>
+        <childnode refid="5" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="62">
+        <label>std::string_view</label>
+        <childnode refid="63" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="80">
+        <label>std::unique_ptr&lt; jam::Array&lt; char &gt; &gt;</label>
+        <childnode refid="81" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="55">
+        <label>std::unique_ptr&lt; jam::MarkdownDocument &gt;</label>
+        <childnode refid="56" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="61">
+        <label>std::unique_ptr&lt; jam::String &gt;</label>
+        <childnode refid="3" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="24">
+        <label>std::unique_ptr&lt; std::atomic&lt; char &gt;[]&gt;</label>
+        <childnode refid="25" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
       </node>
     </collaborationgraph>
-    <location file="Source/Manifest.h" line="58" column="5" bodyfile="Source/Manifest.h" bodystart="59" bodyend="86"/>
+    <location file="Manifest.h" line="65" column="5" bodyfile="Manifest.h" bodystart="66" bodyend="118"/>
     <listofallmembers>
+      <member refid="struct_manifest_1_1_manifest_job_1a208f0f2f0922ca8db1eb838ee5596a0c" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>buildFiles</name></member>
+      <member refid="struct_manifest_1_1_manifest_job_1a54b2800b8d6d972dca711d90438d2d6f" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>buildResult</name></member>
       <member refid="struct_manifest_1_1_manifest_job_1a09988318360084f70bcdbaa9ff5afb4e" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>coalesce</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a378bd03c344ad2ba405fddd456102449" prot="private" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>exitRequested</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a531641b3473007e072937fb96883f919" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>getCurrentThreadPoolJob</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a5ca0c7c590ddb8ee2848274b4176e0e9" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>getJobName</name></member>
+      <member refid="struct_manifest_1_1_manifest_job_1acc68e85334dafb930ce44ad1b2751ce3" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>isDirectoryManifest</name></member>
       <member refid="struct_manifest_1_1_manifest_job_1a2e16dcc79759f990a812ce41d85ab39a" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>isFinished</name></member>
-      <member refid="struct_manifest_1_1_manifest_job_1a9c3cb49aa964690620daa1887c2f586f" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>ManifestJob</name></member>
-      <member refid="struct_manifest_1_1_manifest_job_1a0571d5bac7b172344ab1cf9842e66375" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>manifestPath</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1aabb4a4e88a5b4e46c7093ee6705d4bc5" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>isRunning</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a40cb1126144dcdc4c73edc4cf0b7dc46" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>JobStatus</name></member>
+      <member refid="struct_manifest_1_1_manifest_job_1a14966f3438e727536cc6d5fcd65ddbd2" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>manifest</name></member>
+      <member refid="struct_manifest_1_1_manifest_job_1a43c6b81ea297473ae93a0991348dd222" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>ManifestJob</name></member>
+      <member refid="struct_manifest_1_1_manifest_job_1ab270d61f31aef39158f340e61a1d9445" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>manifestPath</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a9be7f200407a286c46d99e04e6222ba2" prot="private" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>name</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a5211e77a00b66a2b8d03e53f7dc865ac" prot="public" virt="virtual"><scope>Manifest::ManifestJob</scope><name>onExitSignaled</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a05236912c3442e864236b77a6b21cfe2" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>operator=</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ad978f905653af23ea4c9671ebac33008" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>operator=</name></member>
       <member refid="struct_manifest_1_1_manifest_job_1a1a0284d6cda25e5439fb8b658bece55a" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>owner</name></member>
-      <member refid="struct_manifest_1_1_manifest_job_1a7295046c03cee21bfa8f3e3671d83e7d" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>roots</name></member>
-      <member refid="struct_manifest_1_1_manifest_job_1aeae789c1375af1865730fe097718b018" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>runJob</name></member>
-      <member refid="struct_manifest_1_1_manifest_job_1ae83eacb310c8a0b2a2d5a65a3c52acaf" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>threads</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a31a81ffc36973bf21f0978b11dc1add2" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>resetJobShouldExit</name></member>
+      <member refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" prot="public" virt="virtual"><scope>Manifest::ManifestJob</scope><name>runJob</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a87669334bbf45ab3477823f1451e3568" prot="private" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>running</name></member>
+      <member refid="struct_manifest_1_1_manifest_job_1a4c53b1b045cc58fc841c3b8a25a4569e" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>selectedArgument</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a1ac7c18a13a4939aca469fa2789a354f" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>setJobName</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ad718aa61133588e70d663a143c52916f" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>setRunning</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a594227a32bbb43a5c20200e1b9d1861c" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>shouldExit</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a7110a6bb21651982ddf32054d0c878c1" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>signalJobShouldExit</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ac50c3a9e3b65faaa925856f8cef7733c" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>ThreadPoolJob</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ad65336770eee2ac6a714fc704c0e27d5" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>ThreadPoolJob</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a1a10843e07795f187452b0c350613dcd" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>ThreadPoolJob</name></member>
       <member refid="struct_manifest_1_1_manifest_job_1a1818ea4fcfcb75b29616551771be5212" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>timeout</name></member>
-      <member refid="struct_manifest_1_1_manifest_job_1a19823cc653c8988c2d64e082f66b8d00" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>toolchain</name></member>
-      <member refid="struct_manifest_1_1_manifest_job_1a7f1ba1868dd257f50fd1f21cbc55bfad" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>toolchainArgument</name></member>
+      <member refid="struct_manifest_1_1_manifest_job_1a1595e9e0efd4b626132ad6ebe8be51ba" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>toolchainArgument</name></member>
+      <member refid="struct_manifest_1_1_manifest_job_1a735e4d251ca63ebcee1bedcc10630282" prot="public" virt="non-virtual"><scope>Manifest::ManifestJob</scope><name>validationResult</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ab67b34f923aadbbb2b72bd8141138206" prot="public" virt="virtual"><scope>Manifest::ManifestJob</scope><name>~ThreadPoolJob</name></member>
     </listofallmembers>
   </compounddef>
 </doxygen>

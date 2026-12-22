@@ -1,49 +1,59 @@
 #include "Client.h"
+#include "Server.h"
 
-static void sendTree (juce::InterprocessConnection& connection, const juce::ValueTree& tree)
+jam::MemoryBlock Client::getMessageData (const jam::Properties& tree)
 {
-    juce::MemoryBlock data;
-    juce::MemoryOutputStream stream { data, false };
+    jam::MemoryBlock data;
+    jam::MemoryOutputStream stream { data, false };
 
     tree.writeToStream (stream);
     stream.flush();
-    connection.sendMessage (data);
+    return data;
 }
 
-Client::Client (LINGModel& newModel, const juce::File& newManifestFile, std::string_view newToolchainArgument)
-    : juce::InterprocessConnection (true)
-    , manifestFile (newManifestFile)
-    , model (newModel)
-    , toolchainArgument (newToolchainArgument)
+static void sendTree (jam::InterprocessConnection& connection, const jam::Properties& tree)
+{
+    [[maybe_unused]] const auto isSent { connection.sendMessage (Client::getMessageData (tree)) };
+    EXPECT (isSent);
+}
+
+Client::Client (LINGModel& newModel, const jam::File& newManifestFile, std::string_view newToolchainArgument)
+    : jam::InterprocessConnection {}
+    , manifestFile { newManifestFile }
+    , model { newModel }
+    , toolchainArgument { newToolchainArgument }
 {
     const auto portDirectory { Server::getPortFile().getParentDirectory() };
 
-    portDirectory.createDirectory();
+    [[maybe_unused]] const auto isCreated { portDirectory.createDirectory() };
+    EXPECT (isCreated.wasOk());
     watcher.addFolder (portDirectory);
     watcher.coalesceEvents (LINGModel::coalesceMs);
     watcher.addListener (this);
-    model.state.getChildWithName (jam::Identifier::toType (Id::connections).toJuceIdentifier()).appendChild (state, nullptr);
+    state.addListener (this);
+    model.getProperties().getChildWithName (jam::Identifier::toType (Id::connections)).appendChild (state);
 }
 
 Client::~Client()
 {
+    state.removeListener (this);
     watcher.removeListener (this);
-    state.getParent().removeChild (state, nullptr);
+    state.getParent().removeChild (state);
 }
 
 void Client::start()
 {
     if (not connectToDaemon())
     {
-        const jam::String executablePath { juce::File::getSpecialLocation (juce::File::currentExecutableFile).getFullPathName() };
+        const jam::String executablePath { jam::File::getSpecialLocation (jam::File::SpecialLocationType::currentExecutableFile).getFullPathName() };
         const jam::String daemonArgument { Id::daemon.toString() };
         const jam::Strings daemonArguments { executablePath, daemonArgument };
 
         if (not jam::ChildProcess::startDetached (daemonArguments))
         {
-            model.setMessage (text::Diagnostics::failDaemonStart);
-            juce::JUCEApplicationBase::getInstance()->setApplicationReturnValue (EXIT_FAILURE);
-            juce::JUCEApplicationBase::quit();
+            model.setValue (jam::Identifier::toType (Id::overlay), Id::message, jam::PropertyValue { jam::String { text::Diagnostics::failDaemonStart } });
+            jam::ApplicationBase::getInstance()->setApplicationReturnValue (EXIT_FAILURE);
+            jam::ApplicationBase::quit();
         }
     }
 }
@@ -53,7 +63,7 @@ bool Client::connectToDaemon()
     static constexpr int connectTimeoutMs { 200 };
 
     const auto port { Server::getPortFile().loadFileAsString().getIntValue() };
-    const auto isConnected { connectToSocket (juce::IPAddress::local().toString(), port, connectTimeoutMs) };
+    const auto isConnected { connectToSocket (jam::IPAddress::local().toString(), port, connectTimeoutMs) };
 
     if (isConnected)
         watcher.removeListener (this);
@@ -61,23 +71,43 @@ bool Client::connectToDaemon()
     return isConnected;
 }
 
-void Client::fileChanged (const juce::File& file, jam::File::Watcher::Event)
+void Client::fileChanged (const jam::File& file, jam::FileWatcher::Event)
 {
     const auto portFile { Server::getPortFile() };
 
-    if (file == portFile)
+    if (file.getFileName().compare (portFile.getFileName()) == 0)
     {
-        state.setProperty (Id::port.toJuceIdentifier(), portFile.loadFileAsString().getIntValue(), nullptr);
-
         [[maybe_unused]] const auto isConnected { connectToDaemon() };
+    }
+}
+
+void Client::childAdded (jam::Properties& parentTree, jam::Properties& childWhichHasBeenAdded)
+{
+    if (parentTree == requests)
+    {
+        if (isConnected())
+            sendRequest (childWhichHasBeenAdded);
+        else if (hasNoPort())
+            onNoPort (childWhichHasBeenAdded);
+    }
+}
+
+void Client::propertyChanged (jam::Properties& tree, const jam::Identifier& property)
+{
+    if (tree == state and property == Id::port and hasNoPort())
+    {
+        while (requests.getNumChildren() > 0)
+        {
+            onNoPort (requests.getChild (0));
+        }
     }
 }
 
 void Client::connectionLost()
 {
-    model.setMessage (text::Diagnostics::failDaemonLost);
-    juce::JUCEApplicationBase::getInstance()->setApplicationReturnValue (EXIT_FAILURE);
-    juce::JUCEApplicationBase::quit();
+    model.setValue (jam::Identifier::toType (Id::overlay), Id::message, jam::PropertyValue { jam::String { text::Diagnostics::failDaemonLost } });
+    jam::ApplicationBase::getInstance()->setApplicationReturnValue (EXIT_FAILURE);
+    jam::ApplicationBase::quit();
 }
 
 void Client::reconnect()
@@ -88,10 +118,10 @@ void Client::reconnect()
 
 void Client::connectionMade()
 {
-    juce::ValueTree connection { jam::Identifier::toType (Id::connection).toJuceIdentifier() };
+    jam::Properties connection { jam::Identifier::toType (Id::connection) };
 
-    connection.setProperty (Id::manifest.toJuceIdentifier(), manifestFile.getFullPathName(), nullptr);
-    connection.setProperty (Id::toolchainArgument.toJuceIdentifier(), toolchainArgument.toJuceString(), nullptr);
+    connection.setProperty (Id::manifest, manifestFile.getFullPathName());
+    connection.setProperty (Id::toolchainArgument, toolchainArgument);
     sendTree (*this, connection);
 
     while (requests.getNumChildren() > 0)
@@ -102,10 +132,15 @@ void Client::connectionMade()
     }
 }
 
-void Client::sendRequest (const juce::ValueTree& row)
+void Client::sendRequest (const jam::Properties& row)
 {
     sendTree (*this, row);
-    requests.removeChild (row, nullptr);
+    requests.removeChild (row);
+}
+
+void Client::onNoPort (const jam::Properties& row)
+{
+    requests.removeChild (row);
 }
 
 void Client::setMessage (const jam::JsonDocument& document, const jam::Document::Element& root)
@@ -114,13 +149,18 @@ void Client::setMessage (const jam::JsonDocument& document, const jam::Document:
 
     if (method.compare (lsp::Method::showMessage) == 0)
     {
-        const auto& params { *document.getChildByToken (root, document.get (root, lsp::Member::params)) };
+        const auto& params { *document.getChildByToken (root, lsp::Member::params) };
 
         model.setMessage (document.getString (document.get (params, lsp::Member::message)));
     }
-    else if (method.compare (Server::noPortMethod) == 0)
+    else if (method.compare (lsp::Method::noPort) == 0)
     {
-        disconnect (waitForDisconnect, juce::InterprocessConnection::Notify::no);
-        state.setProperty (Id::port.toJuceIdentifier(), Server::noPort, nullptr);
+        disconnect (waitForDisconnect, jam::InterprocessConnection::Notify::no);
+        state.setProperty (Id::port, Server::noPort);
     }
+}
+
+bool Client::hasNoPort() const
+{
+    return jam::PropertyConvert::toInt (state.getProperty (Id::port)) == Server::noPort;
 }

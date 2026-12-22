@@ -114,6 +114,54 @@
 <!-- The entry format is in /log (commands/log.md). It is the only source. -->
 <!-- Sprint entries go here, written by PRIMARY agents -->
 
+## Sprint 27: JUCE-free cutover of ling, declared MCP guidance, and a faster index than the JUCE build ✅
+
+**Date:** 2026-12-22
+**Duration:** not measured (2026-12-21 to 2026-12-22, several sessions)
+
+### Agents Participated
+- Primary: CONDUCTOR (agy, Claude Code) — executed `PLAN-ling-juce-free.md` Parts A to F, validated each step, resolved both adversary audits, wrote the doxygen text by hand on ARCHITECT's direction, and ran the conformance test.
+- Adversary: ORACLE — two independent code audits: `F1` to `F122` and `F1` to `F120`.
+- Subagents: `@Engineer` (implementation and audit fixes), `@Auditor` (the slices of the closure audit), Housekeeper (git evidence), Instrumentalist (builds, `scout`, `whatdbg`).
+
+### Files Modified (249 in `ling`)
+- `Source/*.{h,cpp}`, `Source/languages/*`, `help/HelpFrames.cpp` — moved from JUCE to JAM. `Source/Language.cpp` is new.
+- `Source/Processor.cpp:1264-1349` — new index order: shared precompiled headers first, then parse jobs, then the other units.
+- `Source/Index.cpp:69-663`, `Source/Index.h` — workers load the symbol documents of a warm start. A stored hash guards each swap file.
+- `Source/Relay.cpp:81-351`, `Source/Client.cpp`, `Source/Server.cpp` — each request gets an answer, also when the daemon stops or the project has no units. Each error text appears one time.
+- `language/cLang/cast/language.cast:3101-6224` — keeps the libclang file contents for one unit, and uses one index action for one pass.
+- `language/core/*` — `jam_core` only. `language/core/Source/JuceHeader.h` is deleted.
+- `Source/HELP.md`, `cast/tools.cast` (new), `Source/tools.json` — `HELP.md` is the one source of the MCP guidance.
+- `project-info.md`, `cast/*`, `CMakeLists.txt`, `Source/generated/*` — zero JUCE build tables, the `## root` table, `@module-path`, and a `doxygen` lane.
+- `docs/xml/*` — regenerated with zero warnings.
+- `test/`, `benchmark/` (gitignored) — the Bun TypeScript suite replaces the Lua scripts. `scout` manifests compare `ling` with the JUCE build.
+- `jam`: `jam_Thread.*`, `jam_ThreadPool.*`, `jam_CodecDeflate.*`, `cast/jam.cast`, `modules.md` — native thread stack size, a faster inflate and CRC-32, and shared `doxygen` and `bundle` blocks. `jam` commit `0e07d4861` holds them.
+- `caroline`, `cast`, `saw`, `tit`, `whatdbg`, `scout`, `end`, `ggwp`, `stamp`: `project-info.md` and `cast/cmake.cast` — `CAST_MODULE_PATH` and the `## root` table.
+
+### Alignment Check
+- [x] BLESSED principles followed
+- [x] NAMES.md adhered
+- [x] MANIFESTO.md principles applied
+
+### Problems Solved
+- **The first JUCE-free build was slower than the JUCE build.** libclang read the same system headers again for each lookup, the warm start loaded the documents one after the other, inflate was slow, and the index order starved the parse jobs. All four are corrected. `scout` medians against the JUCE build: `jam` cold 17.42 s against 23.28 s, `jam` warm 0.97 s against 1.47 s, `cast` cold 10.58 s against 11.10 s, `cast` warm 0.50 s against 0.58 s.
+- **The index depended on the thread schedule.** One libclang index action lived across units. Each pass now has its own action.
+- **Requests without an answer.** A lost daemon, a project with no units and a full input buffer now give an error.
+- **Adversary audits.** All 120 findings of the closure audit are resolved.
+- **Verification.** `--no-sign`, `--debug`, `--profile`, `--schema` and `--doxygen` build with no error and no warning. The suite gives 44 pass, 0 fail on Release and on Debug. Parity with the JUCE build passes on `jam` and `cast`.
+
+### State for Continuation
+- Gates G7 and G8 of `PLAN-ling-juce-free.md:262` are open: the signed install waits for ARCHITECT's word. `~/.local/bin/ling` is still the JUCE build.
+- No Windows build ran.
+- The sprint changes in `cast`, `scout`, `end` and `jam/TODO-jam-clean-room-juce.md` are not committed. Those trees also hold files of other work: `cast/Source/IconFileWriter.cpp`, `scout/RFC-mcp-usage-guidance.md`, `end/Source/end/ENDModel.cpp`, `end/PLAN-end-juce-free.md`, `jam/jam_gui_basics/widgets/jam_TextEditor.cpp`. Read `git-status` of each one first.
+- The candidate `.symbols` files of `user_modules` are 2 % smaller than those of the JUCE build. The cause is not proved. ARCHITECT stopped work on that index.
+- After G7: MACHINIST shortens `LING_SEARCH_GATE` and `LING_READ_GATE` in `~/.carol/claude/hooks/saw-gate.mjs` (PLAN:298).
+
+### Debts Paid
+- None
+
+### Debts Deferred
+- None
 ## Sprint 26: Instantaneous syntactic indexing buffer, atomic semantic promotion, and 1-call impact ✅
 
 **Date:** 2026-12-02
@@ -242,48 +290,6 @@
 
 ### Problems Solved
 - `goToDefinition` returned empty results on repeated references inside the same function or constructor initializer (`Source/Client.cpp:14:15` `: juce::InterprocessConnection (true)` and `Source/Client.cpp:23:30` `LINGModel::coalesceMs`) because `IndexOptionFlags::suppressRedundantReferences` (`CXIndexOpt_SuppressRedundantRefs`) dropped them. Removed the flag at `language/cLang/language.cast:415`, rebuilt `/Users/jreng/.local/bin/ling` via `benchmark/mcp.md` (`exitCode 0`, `epoch` `6.01 s`), and verified both positions return their definitions (`juce_InterprocessConnection.h:64` and `Source/LINGModel.h:13`).
-
-### State for Continuation
-- None — sprint fully closed, nothing open.
-
-### Debts Paid
-- None
-
-### Debts Deferred
-- None
-
-## Sprint 22: Demand-driven indexing, resource confinement, shared daemon, and cold-build efficiency ✅
-
-**Date:** 2026-11-27
-**Duration:** 08:30
-
-### Agents Participated
-- Primary: COUNSELOR — planned Parts 1–4, validated each step against CONTRACT, diagnosed cold-build bottlenecks and runtime defects via `scout` and `whatdbg`, validated all 7 `@Auditor` DCF fixes and the post-audit Doxygen pass.
-- Subagents: `@Pathfinder` (codebase discovery, `scout` profiling and MCP accuracy runs, Doxygen pass across 13 headers), `@Engineer` (Parts 1–4 implementation, 7 audit fixes, cold-build optimizations, `addOwnedContainers` cycle fix, `setIndexed` hang fix), `@Auditor` (single sprint-end contract sweep).
-
-### Files Modified (37 source/config files + regenerated `docs/xml/` + plan/RFC)
-- `Source/SymbolDocument.h`, `Source/SymbolDocument.cpp` — bumped binary format to v2, sorted `SymbolRecord` at creation, added `getHash()`.
-- `Source/Index.h`, `Source/Index.cpp` — removed `Index::records`, added lifetime-stable `unitPathIndex` keying, incremental `removeDocuments()`, `UnitOwners` with `roots` and local-directory ownership pass, bounded LRU document cache (`maxCachedDocuments = 64`) with `DocumentScope`.
-- `Source/LINGModel.h`, `Source/LINGModel.cpp` — added `getDefaultThreads()`, `defaultCoalesceMs`, binary-hash `getDaemonName()`, `isWithinRoots()`, and shared `.swap` paths inside roots.
-- `Source/Manifest.h`, `Source/Manifest.cpp` — added configurable `coalesce` in `## daemon` and updated default thread count.
-- `Source/Processor.h`, `Source/Processor.cpp` — added demand-driven `requestUnit()`/`requestAllUnits()`, non-destructive background rebuilds, shared `ThreadPool` injection, burst normal-priority worker pool, root-scoped `UnitsJob`, and `hasIndex()` check in `setIndexed (int)`.
-- `Source/Query.h`, `Source/Query.cpp` — added `appendHoverDefinition()` fallback for external SDK definitions and `DocumentScope` pinning.
-- `Source/Server.h`, `Source/Server.cpp` — implemented multi-workspace `Server::Workspace` registry sharing one `ThreadPool` with per-workspace idle eviction.
-- `Source/Client.h`, `Source/Client.cpp`, `Source/Connection.h`, `Source/Connection.cpp`, `Source/Operation.h`, `Source/Operation.cpp`, `Source/Relay.h`, `Source/Relay.cpp`, `Source/ToolClient.h`, `Source/ToolClient.cpp`, `Source/ToolRelay.h`, `Source/ToolRelay.cpp` — routed clients to the binary-hashed shared daemon and sent workspace manifest metadata on attach.
-- `Source/Main.cpp`, `Source/Validator.cpp`, `Source/HELP.md`, `cast/identifiers.md`, `cast/text.md`, `Source/generated/*` — updated daemon lock, CLI/profiler startup, `Id::coalesce`, help text, and `runDaemon` Doxygen block.
-- `language/cLang/language.cast`, `language/cLang/construction.md` — pruned foreign callbacks/outlines/macros/completions, added lazy `addForeignBaseCompletions()`, fixed `addOwnedContainers()` include-cycle loop, removed `indexImplicitTemplateInstantiations`, added `suppressRedundantReferences`, and set `LIBCLANG_NOTHREADS=1`.
-- `PLAN-demand-driven-indexing-and-efficiency.md` — marked Steps 1.1–5.2 complete.
-
-### Alignment Check
-- [x] BLESSED principles followed
-- [x] NAMES.md adhered
-- [x] MANIFESTO.md principles applied
-
-### Problems Solved
-- Cold index build exceeded 9 minutes on `end` due to unrooted JUCE headers returning `isForeign == false`, eager foreign completions, `Nexus.cpp` stealing module headers, and `indexImplicitTemplateInstantiations` taking 50.7% CPU. Fixed root containment in `UnitOwners::isForeign`, added local-directory header ownership, pruned foreign callbacks with lazy base completions, tuned `indexOptions`, and scaled worker pool to `max(2, cpus - 2)`. Verified cold build dropped to `34.08 s` (>16x faster), warm build dropped to `1.34 s` (`-90.0%` vs `13.36 s` baseline), and `.symbols` disk size dropped >10x.
-- `IndexContext::addOwnedContainers()` looped infinitely on cyclic includes (`whatdbg` trace on PID `61569`). Guarded traversal with `not ownedContainers.contains (includers.at (current))` (`language/cLang/language.cast:3219`).
-- Failed `ParseJob` on `hasIndex() == false` files (such as `Source/tools.json`) left `files[Id::isIndexed]` permanently `false`, hanging `scope == Id::files` requests. Fixed `Processor::setIndexed (int)` (`Source/Processor.cpp:446-456`); verified `--debug` failed-toolchain probe exits `0` in `3 s`.
-- Resolved all 7 `@Auditor` DCF findings and completed the post-audit Doxygen pass across all 13 modified headers and `Source/Main.cpp:406-413`.
 
 ### State for Continuation
 - None — sprint fully closed, nothing open.

@@ -4,21 +4,21 @@
 static constexpr std::string_view caseUri { "urn:jam:suite:case" };
 static constexpr std::string_view tests { "tests" };
 
-juce::Result SchemaSuite::run (const juce::File& folder)
+jam::Result SchemaSuite::run (const jam::File& folder)
 {
     static constexpr std::string_view failed { " failed" };
 
-    auto files (folder.findChildFiles (juce::File::findFiles, false, "*.json"));
+    auto files (folder.findChildFiles (jam::File::TypesOfFileToFind::findFiles, false, jam::String { static_cast<char> (Chars::asterisk) } + Id::jsonExtension));
     files.sort();
     int numFailures { 0 };
 
-    for (const juce::File& file : files)
+    for (const jam::File& file : files)
     {
         const jam::String fileText { file.loadFileAsString() };
         const auto suite { jam::JsonDocument::read (fileText) };
-        jassert (suite != nullptr);
-        const auto [casesParent, cases] { jam::JsonPointer::get (*suite, *suite->getRoot(), suite->getValue(), getPointer ({}, tests)) };
-        const jam::Document::Element& casesElement { *suite->getChildByToken (*casesParent, *cases) };
+        EXPECT (suite != nullptr);
+        const jam::Document::Element& rootElement { *suite->getChildByToken (*suite->getRoot(), suite->getValue()) };
+        const jam::Document::Element& casesElement { *suite->getChildByToken (rootElement, tests) };
         const jam::Document::Tokens& caseTokens { *casesElement.get<jam::Document::Tokens> (Id::tokens) };
 
         for (int caseIndex { 0 }; caseIndex < caseTokens.size(); ++caseIndex)
@@ -26,11 +26,11 @@ juce::Result SchemaSuite::run (const juce::File& folder)
             const jam::Document::Element& testCase { *suite->getChildByToken (casesElement, caseTokens.at (caseIndex)) };
 
             if (isApplicable (*suite, testCase))
-                numFailures += runCase (jam::String { file.getFileName() }, fileText, caseIndex);
+                numFailures += runCase (file.getFileName(), fileText, caseIndex);
         }
     }
 
-    return numFailures == 0 ? juce::Result::ok() : juce::Result::fail ((jam::String { numFailures } + failed).toJuceString());
+    return numFailures == 0 ? jam::Result::ok() : jam::Result::fail (jam::String { numFailures } + failed);
 }
 
 int SchemaSuite::runCase (std::string_view fileName, std::string_view fileText, int caseIndex)
@@ -45,10 +45,9 @@ int SchemaSuite::runCase (std::string_view fileName, std::string_view fileText, 
     const auto [caseParent, caseToken] { jam::JsonPointer::get (document, *document.getRoot(), document.getValue(), casePointer) };
     const jam::Document::Element& testCase { *document.getChildByToken (*caseParent, *caseToken) };
 
-    if (document.contains (testCase, externalSchemas))
+    if (const auto* externalElement { document.getChildByToken (testCase, externalSchemas) }; externalElement != nullptr)
     {
-        const auto& externalToken { document.get (testCase, externalSchemas) };
-        const jam::Document::Tokens& keyTokens { *document.getChildByToken (testCase, externalToken)->get<jam::Document::Tokens> (Id::tokens) };
+        const jam::Document::Tokens& keyTokens { *externalElement->get<jam::Document::Tokens> (Id::tokens) };
 
         for (int keyIndex { 0 }; keyIndex < keyTokens.size(); keyIndex += jam::JsonDocument::numMemberTokens)
         {
@@ -65,26 +64,25 @@ int SchemaSuite::runCase (std::string_view fileName, std::string_view fileText, 
 
 int SchemaSuite::runTests (const jam::JsonSchema& schemas, const jam::JsonDocument& document, std::string_view fileName, const jam::Document::Element& caseParent, const jam::Document::Token& caseToken)
 {
-    static constexpr std::string_view data { "data" };
     static constexpr std::string_view valid { "valid" };
-    static constexpr std::string_view description { "description" };
 
-    const auto [testsParent, testsToken] { jam::JsonPointer::get (document, caseParent, caseToken, getPointer ({}, tests)) };
-    const jam::Document::Element& testsElement { *document.getChildByToken (*testsParent, *testsToken) };
+    const jam::Document::Element& testCase { *document.getChildByToken (caseParent, caseToken) };
+    const jam::Document::Element& testsElement { *document.getChildByToken (testCase, tests) };
     const jam::Document::Tokens& testTokens { *testsElement.get<jam::Document::Tokens> (Id::tokens) };
-    const auto [caseDescriptionParent, caseDescriptionToken] { jam::JsonPointer::get (document, caseParent, caseToken, getPointer ({}, description)) };
+    const jam::Document::Token& caseDescriptionToken { document.get (testCase, Id::description) };
     int numFailures { 0 };
 
     for (int testIndex { 0 }; testIndex < testTokens.size(); ++testIndex)
     {
-        const auto [dataParent, dataToken] { jam::JsonPointer::get (document, testsElement, testTokens.at (testIndex), getPointer ({}, data)) };
-        const auto [validParent, validToken] { jam::JsonPointer::get (document, testsElement, testTokens.at (testIndex), getPointer ({}, valid)) };
-        const auto [testDescriptionParent, testDescriptionToken] { jam::JsonPointer::get (document, testsElement, testTokens.at (testIndex), getPointer ({}, description)) };
-        const juce::Result result { schemas.isValid (document, *dataParent, *dataToken, caseUri) };
+        const jam::Document::Element& testElement { *document.getChildByToken (testsElement, testTokens.at (testIndex)) };
+        const jam::Document::Token& dataToken { document.get (testElement, Id::data) };
+        const jam::Document::Token& validToken { document.get (testElement, valid) };
+        const jam::Document::Token& testDescriptionToken { document.get (testElement, Id::description) };
+        const jam::Result result { schemas.isValid (document, testElement, dataToken, caseUri) };
 
-        if (result.wasOk() != document.getBoolean (*validToken))
+        if (result.wasOk() != document.getBoolean (validToken))
         {
-            printFailure (fileName, document, *caseDescriptionToken, *testDescriptionToken);
+            printFailure (fileName, document, caseDescriptionToken, testDescriptionToken);
             ++numFailures;
         }
     }
@@ -94,16 +92,15 @@ int SchemaSuite::runTests (const jam::JsonSchema& schemas, const jam::JsonDocume
 
 void SchemaSuite::printFailure (std::string_view fileName, const jam::JsonDocument& document, const jam::Document::Token& caseDescription, const jam::Document::Token& testDescription)
 {
-    static constexpr std::string_view lineSeparator { ": " };
-
     jam::String rows;
     rows.append (fileName);
-    rows.append (lineSeparator);
+    rows.append (Id::diagnosticSeparator);
     rows.append (document.getString (caseDescription));
-    rows.append (lineSeparator);
+    rows.append (Id::diagnosticSeparator);
     rows.append (document.getString (testDescription));
     jam::Codec::Utf8::appendEncoded (rows, Chars::newline);
-    fwrite (rows.data(), sizeof (char), rows.size(), stdout);
+    [[maybe_unused]] const auto written { fwrite (rows.data(), sizeof (char), rows.size(), stdout) };
+    EXPECT (written == rows.size());
 }
 
 jam::String SchemaSuite::getPointer (std::string_view parentPointer, std::string_view member)
@@ -117,10 +114,9 @@ bool SchemaSuite::isApplicable (const jam::JsonDocument& suite, const jam::Docum
     static constexpr std::string_view compatibility { "compatibility" };
     static constexpr std::string_view tags { "tags" };
 
-    if (suite.contains (testCase, tags))
+    if (const auto* tagsElement { suite.getChildByToken (testCase, tags) }; tagsElement != nullptr)
     {
-        const auto& tagsToken { suite.get (testCase, tags) };
-        const jam::Document::Tokens& tagTokens { *suite.getChildByToken (testCase, tagsToken)->get<jam::Document::Tokens> (Id::tokens) };
+        const jam::Document::Tokens& tagTokens { *tagsElement->get<jam::Document::Tokens> (Id::tokens) };
 
         for (int tagIndex { 0 }; tagIndex < tagTokens.size(); ++tagIndex)
         {
@@ -142,14 +138,16 @@ bool SchemaSuite::isApplicable (const jam::JsonDocument& suite, const jam::Docum
 bool SchemaSuite::isCompatible (std::string_view constraints)
 {
     static constexpr int versionUnderTest { 2020 };
-    static constexpr std::string_view atMost { "<=" };
-    static constexpr std::string_view exactly { "=" };
+    static constexpr std::array<char, 2> atMostChars { static_cast<char> (Chars::lessThan), static_cast<char> (Chars::equals) };
+    static constexpr std::string_view atMost { atMostChars.data(), atMostChars.size() };
+    static constexpr char exactlyChar { static_cast<char> (Chars::equals) };
+    static constexpr std::string_view exactly { &exactlyChar, 1 };
 
     bool isCompatibleVersion { true };
 
     for (size_t start { 0 }; start <= constraints.size();)
     {
-        const size_t end { jam::Math::min (constraints.find (static_cast<char> (Chars::comma), start), constraints.size()) };
+        const size_t end { jam::Utilities::findMinimum (constraints.find (static_cast<char> (Chars::comma), start), constraints.size()) };
         const std::string_view constraint { constraints.substr (start, end - start) };
         const bool isAtMost { constraint.compare (0, atMost.size(), atMost) == 0 };
         const bool isExactly { not isAtMost and constraint.compare (0, exactly.size(), exactly) == 0 };

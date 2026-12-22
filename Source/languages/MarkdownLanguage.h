@@ -1,14 +1,24 @@
 /**
  * @file MarkdownLanguage.h
- * @brief Built-in Markdown language parser and symbol document reader.
+ * @brief The language of markdown files.
  */
 #pragma once
-#include <JuceHeader.h>
+#include <jam.h>
 #include "../BuiltInLanguage.h"
 
 /**
  * @class MarkdownLanguage
- * @brief Built-in language implementation for Markdown source files.
+ * @brief Gives the headings of a markdown file, and follows a link to a heading in the same or another file.
+ *
+ * A heading is a declaration, and a link is a reference. `map::MarkdownElements` states this, and
+ * `map::DocumentTokenType` states the color of each token.
+ *
+ * @code{.cpp}
+ * const MarkdownLanguage markdown { "md" };
+ * const auto [document, symbols] { markdown.parse (text, path) };
+ * @endcode
+ *
+ * @see BuiltInLanguage
  */
 class MarkdownLanguage : public BuiltInLanguage<map::MarkdownElements, map::DocumentTokenType>
 {
@@ -16,37 +26,36 @@ public:
     using BuiltInLanguage<map::MarkdownElements, map::DocumentTokenType>::BuiltInLanguage;
 
     /**
-     * @brief Parses Markdown text into a document tree and symbol document.
-     * @param text  Source text to parse.
-     * @param path  File path of the source document.
-     * @return Parsed document and symbol document pair.
+     * @brief Parses a markdown file and collects its symbols.
+     *
+     * @param text  Text of the file, in UTF-8.
+     * @param path  Full path of the file.
+     * @return Syntax tree and symbols, or two `nullptr` when the text cannot be parsed.
      */
-    std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> parse (std::string_view text, const jam::String& path) const override;
+    std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> parse (std::string_view text, std::string_view path) const override;
 
     /**
-     * @brief Restores a Markdown document from serialized storage.
-     * @param text    Original source text.
-     * @param stored  Serialized document bytes.
-     * @return Restored document.
+     * @brief Builds the syntax tree from a swap file.
+     *
+     * @param text    Text of the file, in UTF-8. The tree points into it.
+     * @param stored  Bytes of the swap file.
+     * @return The syntax tree, or `nullptr` when the bytes are not valid.
      */
     std::unique_ptr<jam::Document> read (std::string_view text, std::string_view stored) const override;
+
 protected:
     /**
-     * @brief Computes the 64-bit symbol identifier for a Markdown token or link target.
+     * @brief Gives a link the symbol number of its target heading.
      *
-     * Markdown links separate a target file and an anchor with the hash character.
-     * Reference tokens split @p name at that separator and pass the resolved file
-     * and anchor to getSymbolHash(). An empty target keeps @p file, and a non-empty
-     * target resolves from the parent directory of @p file. Non-reference tokens
-     * delegate to BuiltInLanguage::getSymbol().
+     * @param file  File that holds the token.
+     * @param name  Text of a heading, or target of a link.
+     * @param role  Roles of the token.
+     * @return Symbol number.
      *
-     * @param file  Markdown file that contains the token.
-     * @param name  Token text or link destination.
-     * @param role  Bitmask of jam::LanguageRole flags for the token slot.
-     * @return 64-bit symbol identifier for the token or link target.
+     * @see BuiltInLanguage::getLinkSymbol()
      */
-    juce::int64 getSymbol (const juce::File& file, std::string_view name, int role) const override;
+    int64_t getSymbol (const jam::File& file, std::string_view name, int role) const override;
 
 private:
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MarkdownLanguage)
+    JAM_DECLARE_NON_COPYABLE (MarkdownLanguage)
 };

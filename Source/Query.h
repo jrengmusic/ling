@@ -1,252 +1,304 @@
+/**
+ * @file Query.h
+ * @brief The answers of ling: one function for each command.
+ */
 #pragma once
 #include "Index.h"
 
 /**
  * @class Query
- * @brief Answers the request rows of the model from an Index, and writes the JSON result of each row.
+ * @brief Answers a request from an index that exists already.
  *
- * Each lookup reads the documents and the symbol maps of a const Index in place.
- * The lookup stores its JSON as the result of the row, and it keeps no result.
- * Query holds only the working memory of the fuzzy finder.
+ * `Processor` decides when the index is ready for a request, and `Query` gives the answer. This separation keeps each
+ * lookup simple: it starts no job, and it waits for nothing.
+ *
+ * All commands have the same signature, so `Processor` calls them through one table. The request row carries everything:
+ * the arguments, the folder of the client in `Id::directory` and the position encoding of the client. The function
+ * writes the complete JSON-RPC message to `Id::result` of the same row.
+ *
+ * The JSON is built one time, from the documents in place. A project can have thousands of references to one name, so a
+ * lookup writes each result at once. Only `workspaceSymbol()` collects its results first, because it sorts them.
+ *
+ * An empty answer is not an error. A position with no name gives an empty array or `null`, as LSP requires.
+ *
+ * Lines and columns count from 1 in a request, and from 0 in an answer. The columns are in the encoding of the client.
+ *
+ * @code{.cpp}
+ * if (Query::isValidRequest (request))
+ *     query.goToDefinition (request, index);
+ * else
+ *     Query::setError (request, lsp::ErrorCodes::InvalidParams);
+ * @endcode
+ *
+ * @see Processor, Index
  */
 class Query
 {
 public:
-    /** @brief Creates a query. The only state that it holds is the fuzzy finder slab. */
+    /** @brief Creates a query. One object answers all requests of a processor. */
     Query() = default;
 
     /**
-     * @brief Writes the declarations of the element at the position of a request.
+     * @brief Answers where a name comes from: each declaration of it, in all files.
      *
-     * @param request  The request row. Its arguments give the file and the position.
-     * @param index  The index that holds the documents and the symbol maps.
+     * A header of the system is often not in the index as a file of its own. The hover entry still gives the place of the
+     * definition, so the answer uses it when the index has no declaration.
+     *
+     * @param request  Request row with a file and a position.
+     * @param index    Index of the project.
      */
-    void goToDefinition (juce::ValueTree& request, const Index& index) const;
+    void goToDefinition (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes each declaration of the element at the position of a request, and the references to each declaration.
+     * @brief Answers where a name is used. The declarations are part of the answer.
      *
-     * @param request  The request row. Its arguments give the file and the position.
-     * @param index  The index that holds the documents and the symbol maps.
+     * @param request  Request row with a file and a position.
+     * @param index    Index of the project.
      */
-    void findReferences (juce::ValueTree& request, const Index& index) const;
+    void findReferences (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes DocumentHighlight entries for all occurrences of the symbol at the request position within its file.
+     * @brief Answers where a name occurs in its own file, so that an editor can mark each place.
      *
-     * @param request  The request row. Its arguments give the file and the position.
-     * @param index    The index that holds the documents and the symbol maps.
+     * An editor asks this for each move of the cursor. The answer therefore reads the occurrences of one file only.
+     *
+     * @param request  Request row with a file and a position.
+     * @param index    Index of the project.
      */
-    void documentHighlight (juce::ValueTree& request, const Index& index) const;
+    void documentHighlight (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes a WorkspaceEdit replacing every occurrence of the symbol at the request position with Id::newName.
+     * @brief Answers with the edits that give a symbol a new name in all files.
      *
-     * Writes JSON null when the symbol has neither declarations nor references.
+     * ling changes no file. The answer is a `WorkspaceEdit`, and the client applies it. The answer is `null` when the
+     * position has no symbol.
      *
-     * @param request  The request row. Its arguments give the file and position, and Id::newName gives the replacement text.
-     * @param index    The index that holds the documents and the symbol maps.
+     * The processor holds this request until the index is complete, because a use that is not in the index would keep the
+     * old name.
+     *
+     * @param request  Request row with a file and a position. `Id::newName` gives the new name.
+     * @param index    Index of the project.
      */
-    void rename (juce::ValueTree& request, const Index& index) const;
+    void rename (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes definition (or declaration) name locations for the type symbols of the element at the request position.
+     * @brief Answers where the type of a variable, a parameter or a function result is defined.
      *
-     * @param request  The request row. Its arguments give the file and the position.
-     * @param index    The index that holds the documents and the symbol maps.
+     * A type can have many forward declarations and one definition. The answer is the definition, or the first
+     * declaration when the index has no definition.
+     *
+     * @param request  Request row with a file and a position.
+     * @param index    Index of the project.
      */
-    void typeDefinition (juce::ValueTree& request, const Index& index) const;
+    void typeDefinition (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes quick-fix CodeAction edits for compiler fix-its overlapping the request range.
+     * @brief Answers with the corrections that the compiler proposes in a range.
      *
-     * @param request  The request row. Its arguments give the file and start/end range coordinates.
-     * @param index    The index that holds the documents and the symbol maps.
+     * @param request  Request row with a file, a start position and an end position.
+     * @param index    Index of the project.
      */
-    void codeAction (juce::ValueTree& request, const Index& index) const;
+    void codeAction (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes an LSP Hover object for the first symbol record at the request position carrying a hover entry.
+     * @brief Answers what a name is: its signature and the text of its definition.
      *
-     * Combines the SymbolDocument hover string with the definition span text read
-     * from the definition document when present, paired with the name-token range.
-     * Writes JSON null when no hover record matches.
+     * The signature comes from the compiler. The definition is read from its file, so the index does not hold a second
+     * copy of the source. The answer is `null` when the name has no signature.
      *
-     * @param request  The request row. Its arguments give the file and the position.
-     * @param index    The index that holds the documents and the symbol maps.
+     * @param request  Request row with a file and a position.
+     * @param index    Index of the project.
      */
-    void hover (juce::ValueTree& request, const Index& index) const;
+    void hover (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes the symbols of the file in a request, as a hierarchical DocumentSymbol tree.
+     * @brief Answers with the outline of a file: each declaration, and in it the declarations that it contains.
      *
-     * Builds the tree from SymbolDocument::OutlineEntry records using each entry's
-     * parent index.
-     *
-     * @param request  The request row. Its single argument is the file.
-     * @param index    The index that holds the documents and the symbol maps.
+     * @param request  Request row with a file.
+     * @param index    Index of the project.
      */
-    void documentSymbol (juce::ValueTree& request, const Index& index) const;
+    void documentSymbol (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes the URI string of the counterpart file for the file in a request, or JSON null when none exists.
+     * @brief Answers with the other file of a pair, such as the source file of a header.
      *
-     * @param request  The request row. Its single argument is the file.
-     * @param index    The index that holds the documents and the symbol maps.
+     * The answer is the URI of the file, or `null` when there is none.
+     *
+     * @param request  Request row with a file.
+     * @param index    Index of the project.
      */
-    void switchSourceHeader (juce::ValueTree& request, const Index& index) const;
+    void switchSourceHeader (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes all InlayHint entries recorded in SymbolDocument for the file in a request.
+     * @brief Answers with the text that an editor shows between the code, such as the type behind an `auto`.
      *
-     * @param request  The request row. Its single argument is the file.
-     * @param index    The index that holds the documents and the symbol maps.
+     * @param request  Request row with a file.
+     * @param index    Index of the project.
      */
-    void inlayHint (juce::ValueTree& request, const Index& index) const;
+    void inlayHint (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes delta-encoded LSP SemanticTokens for the full document in a request, or JSON null when not stored.
+     * @brief Answers with the color class of each token in a file.
      *
-     * @param request  The request row. Its single argument is the file.
-     * @param index    The index that holds the documents and the symbol maps.
+     * A use of a name gets the class of its declaration, so a parameter has one color in the complete function. The
+     * grammar alone cannot give that. LSP asks for each position as a difference from the token before it.
+     *
+     * The answer is `null` when ling does not hold the file.
+     *
+     * @param request  Request row with a file.
+     * @param index    Index of the project.
      */
-    void semanticTokens (juce::ValueTree& request, const Index& index) const;
+    void semanticTokens (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes delta-encoded LSP SemanticTokens covering the byte range of a request, or JSON null when not stored.
+     * @brief Gives the answer of `semanticTokens()` for a part of a file.
      *
-     * @param request  The request row. Its arguments give the file and start/end range coordinates.
-     * @param index    The index that holds the documents and the symbol maps.
+     * An editor asks for the lines that it shows first, so that a large file has its colors at once.
+     *
+     * @param request  Request row with a file, a start position and an end position.
+     * @param index    Index of the project.
      */
-    void semanticTokensRange (juce::ValueTree& request, const Index& index) const;
+    void semanticTokensRange (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes an LSP SelectionRange parent chain from the token or innermost element at the request position.
+     * @brief Answers with the steps of a selection that grows: the token, the element around it, and so on to the file.
      *
-     * @param request  The request row. Its arguments give the file, line, and column.
-     * @param index    The index that holds the documents and the symbol maps.
+     * @param request  Request row with a file and a position.
+     * @param index    Index of the project.
      */
-    void selectionRange (juce::ValueTree& request, const Index& index) const;
+    void selectionRange (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes the Range of the enclosing named text object (function, class, loop, or conditional) at the request position.
+     * @brief Answers with the range of the function, class, loop or conditional around a position.
      *
-     * Selects either the full element span or its inner body range according to Id::scope,
-     * writing JSON null when no matching element encloses the position.
+     * This is an addition to LSP. A modal editor uses it for a command such as "delete the function". `Id::type` names
+     * the object. `Id::scope` is `inner` for the body only, and each other value gives the complete object. The answer is
+     * `null` when no such object is around the position.
      *
-     * @param request  The request row. Its arguments give the position, and Id::type and Id::scope select the target.
-     * @param index    The index that holds the documents and the symbol maps.
+     * @param request  Request row with a file and a position, `Id::type` and `Id::scope`.
+     * @param index    Index of the project.
      */
-    void textObject (juce::ValueTree& request, const Index& index) const;
+    void textObject (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes an array of LSP Diagnostic objects recorded in SymbolDocument for the file in a request.
+     * @brief Answers with the errors and the warnings of the compiler in a file.
      *
-     * @param request  The request row. Its single argument is the file.
-     * @param index    The index that holds the documents and the symbol maps.
+     * @param request  Request row with a file.
+     * @param index    Index of the project.
      */
-    void diagnostics (juce::ValueTree& request, const Index& index) const;
+    void diagnostics (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes an LSP textDocument/publishDiagnostics JSON-RPC notification for the file in a request.
+     * @brief Writes the errors and the warnings of a file as a notification.
      *
-     * @param request  The request row. Its single argument is the file.
-     * @param index    The index that holds the documents and the symbol maps.
+     * An editor does not ask for diagnostics. The server sends them when they change, so the message has a method and no
+     * id.
+     *
+     * @param request  Request row with a file.
+     * @param index    Index of the project.
      */
-    void publishDiagnostics (juce::ValueTree& request, const Index& index) const;
+    void publishDiagnostics (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes the declarations whose last name matches the fuzzy query of a request.
+     * @brief Answers with the declarations whose name is similar to a text, the best match first.
      *
-     * @param request  The request row. Its single argument is the query.
-     * @param index    The index that holds the documents and the symbol maps.
+     * Use it when only a name is known, and not a position. Each other command needs a position, so this is the first
+     * step of most searches. The query `procBuf` finds `processBuffer`.
+     *
+     * @param request  Request row with the text to find.
+     * @param index    Index of the project.
      */
-    void workspaceSymbol (juce::ValueTree& request, const Index& index) const;
+    void workspaceSymbol (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes the completions of the name that ends before the position of a request, as a JSON array.
+     * @brief Answers with the names that can complete a name before the cursor.
      *
-     * The position is the cursor after the typed name, so the lookup reads the
-     * byte before it. No stored document, no element, or no matching completion entry
-     * gives an empty array. The lookup reads the stored documents and starts no parse.
+     * The cursor is after the last typed character, so the lookup reads the character before it. Only the names of the
+     * correct scope are in the answer: the members of the object before a dot, the names of the scope before `::`, or
+     * the names of all scopes around the position.
      *
-     * @param request  The request row. Its arguments give the file, the line, and the column.
-     * @param index    The index that holds the documents and the symbol maps.
+     * @param request  Request row with a file and the position of the cursor.
+     * @param index    Index of the project.
      */
-    void completion (juce::ValueTree& request, const Index& index) const;
+    void completion (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes the implementations of the declarations at the position of a request.
+     * @brief Answers with the classes that derive from a class, or with the members that have the same name in them.
      *
-     * @param request  The request row. Its arguments give the file and the position.
-     * @param index  The index that holds the documents and the symbol maps.
+     * The answer includes the classes that derive indirectly.
+     *
+     * @param request  Request row with a file and a position.
+     * @param index    Index of the project.
      */
-    void goToImplementation (juce::ValueTree& request, const Index& index) const;
+    void goToImplementation (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes the function declarations at the position of a request, as the start of a call hierarchy.
+     * @brief Answers with the function at a position, as the start of a call hierarchy.
      *
-     * @param request  The request row. Its arguments give the file and the position.
-     * @param index  The index that holds the documents and the symbol maps.
+     * LSP splits a call hierarchy into steps. The client sends an item of this answer back in `incomingCalls()` and in
+     * `outgoingCalls()`.
+     *
+     * @param request  Request row with a file and a position.
+     * @param index    Index of the project.
      */
-    void prepareCallHierarchy (juce::ValueTree& request, const Index& index) const;
+    void prepareCallHierarchy (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes the parents of the call elements that refer to the function at the position of a request.
+     * @brief Answers with the callers of a function, and with the place of each call in them.
      *
-     * @param request  The request row. Its arguments give the file and the position.
-     * @param index  The index that holds the documents and the symbol maps.
+     * @param request  Request row with a file and a position.
+     * @param index    Index of the project.
      */
-    void incomingCalls (juce::ValueTree& request, const Index& index) const;
+    void incomingCalls (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes the declarations that the calls inside the function at the position of a request refer to.
+     * @brief Answers with the functions that a function calls, and with the place of each call.
      *
-     * The walk visits each element under the function declaration. Each call
-     * element gives the declarations with its symbol.
-     *
-     * @param request  The request row. Its arguments give the file and the position.
-     * @param index  The index that holds the documents and the symbol maps.
+     * @param request  Request row with a file and a position.
+     * @param index    Index of the project.
      */
-    void outgoingCalls (juce::ValueTree& request, const Index& index) const;
+    void outgoingCalls (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Writes the 2-hop transitive impact set (callers and referencing declarations) for the symbol at the request position, with provenance tier.
+     * @brief Answers with the declarations that a change of a symbol can break.
      *
-     * @param request  The request row. Its arguments give the file and the position.
-     * @param index    The index that holds the documents and the symbol maps.
+     * Use it before a change. `findReferences()` gives each place of use. This answer gives the declarations that contain
+     * those places, and then the declarations that use them. It stops after two steps and 64 declarations, because a
+     * longer list says only that everything depends on everything.
+     *
+     * The member `tier` is `semantic` when the index is complete, and `syntactic` when only the parse is ready. Trust a
+     * short `syntactic` list less, because uses can be missing.
+     *
+     * @param request  Request row with a file and a position.
+     * @param index    Index of the project.
      */
-    void impact (juce::ValueTree& request, const Index& index) const;
+    void impact (jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Returns the index in paths of the file that a request names.
+     * @brief Returns the number of the file that a request names.
      *
-     * The file argument resolves against the folder of the client. The request
-     * stores that folder in its directory, because this process can run in a
-     * different folder.
-     *
-     * @param request  The request row. Its directory and its file argument give the path.
-     * @return The index of the path in paths, or -1 when the path is not stored.
-     * @param index  The index that holds the documents and the symbol maps.
+     * @param request  Request row with a file.
+     * @param index    Index of the project.
+     * @return Index in `Index::paths`, or -1 when ling does not hold the file.
      */
-    int getPathIndex (const juce::ValueTree& request, const Index& index) const;
+    int getPathIndex (const jam::Properties& request, const Index& index) const;
 
     /**
-     * @brief Returns the file that a request names, resolved against the folder that the request stores.
+     * @brief Returns the file that a request names.
      *
-     * This process can run in a different folder from the client, so the request
-     * holds the folder of the client in its directory.
+     * A user types a relative path in the folder of the client. The daemon runs in a different folder, so the request
+     * carries the folder of the client.
      *
-     * @param request  The request row. Its directory and its file argument give the file.
-     * @return The file named by the file argument, under the directory of the request.
+     * @param request  Request row with a file.
+     * @return File in the folder `Id::directory`, or the file itself when the path is absolute.
      */
-    static juce::File getFile (const juce::ValueTree& request);
+    static jam::File getFile (const jam::Properties& request);
 
     /**
-     * @brief Appends the `"jsonrpc":"2.0"` member pair to a JSON object buffer.
+     * @brief Writes the protocol version, which is the first member of each JSON-RPC message.
      *
-     * @tparam Buffer  String or MemoryBlock buffer accepted by jam::JsonWriter.
-     * @param json     Target JSON object members buffer.
+     * @tparam Buffer  `jam::String` or `jam::MemoryBlock`.
+     * @param json     Members of the message.
      */
     template <typename Buffer>
     static void appendJsonRpc (Buffer& json)
@@ -256,46 +308,69 @@ public:
     }
 
     /**
-     * @brief Writes a JSON-RPC error response onto @p request Id::result, with the command name of @p request as the message.
+     * @brief Writes the protocol version and the method, which start each request and each notification.
      *
-     * The response id is the Id::id of @p request, or null when the request has none.
-     *
-     * @param request  The request row receiving Id::result.
-     * @param code     JSON-RPC error code from lsp::ErrorCodes.
+     * @tparam Buffer  `jam::String` or `jam::MemoryBlock`.
+     * @param json     Members of the message.
+     * @param method   Method name from `lsp::Method`.
      */
-    static void setError (juce::ValueTree& request, int code);
+    template <typename Buffer>
+    static void appendJsonRpc (Buffer& json, std::string_view method)
+    {
+        appendJsonRpc (json);
+        jam::JsonWriter::appendKey (json, lsp::Member::method);
+        jam::JsonWriter::appendString (json, method);
+    }
 
     /**
-     * @brief Writes a JSON-RPC error response onto @p request Id::result, with @p messageText as the message.
+     * @brief Answers a request with an error that has the name of its command as the message.
      *
-     * The response id is the Id::id of @p request, or null when the request has none.
-     *
-     * @param request      The request row receiving Id::result.
-     * @param code         JSON-RPC error code from lsp::ErrorCodes.
-     * @param messageText  The error message text.
+     * @param request  Request row that gets the answer.
+     * @param code     Number from `lsp::ErrorCodes`.
      */
-    static void setError (juce::ValueTree& request, int code, std::string_view messageText);
+    static void setError (jam::Properties& request, int code);
 
     /**
-     * @brief Serializes a JSON-RPC response object with @p appendValue as `result` onto @p request Id::result.
+     * @brief Answers a request with an error.
      *
-     * @tparam Function     Callable taking (juce::MemoryBlock& message).
-     * @param request       The request row providing optional Id::id (null when absent) and receiving Id::result.
-     * @param appendValue   Callable writing the JSON value of the `result` member.
+     * A client waits for an answer to each id. Send an error and not silence, or the client waits for ever. A request
+     * with no id gets the id `null`.
+     *
+     * @param request      Request row that gets the answer.
+     * @param code         Number from `lsp::ErrorCodes`.
+     * @param messageText  Message for the user.
+     */
+    static void setError (jam::Properties& request, int code, std::string_view messageText);
+
+    /**
+     * @brief Answers a request with a result.
+     *
+     * The callable writes the value directly into the message, so a large result is not built first and copied then.
+     *
+     * @code{.cpp}
+     * Query::setResult (request, [] (jam::MemoryBlock& message)
+     * {
+     *     jam::JsonWriter::appendNull (message);
+     * });
+     * @endcode
+     *
+     * @tparam Function    Callable with the signature `void (jam::MemoryBlock&)`.
+     * @param request      Request row that gets the answer.
+     * @param appendValue  Writes the JSON value of the member `result`.
      */
     template <typename Function>
-    static void setResult (juce::ValueTree& request, const Function& appendValue)
+    static void setResult (jam::Properties& request, const Function& appendValue)
     {
-        juce::MemoryBlock json;
+        jam::MemoryBlock json;
 
-        jam::JsonWriter::appendObject (json, [&request, &appendValue] (juce::MemoryBlock& message)
+        jam::JsonWriter::appendObject (json, [&request, &appendValue] (jam::MemoryBlock& message)
         {
             appendJsonRpc (message);
 
             jam::JsonWriter::appendKey (message, lsp::Member::id);
 
-            if (request.hasProperty (Id::id.toJuceIdentifier()))
-                jam::String::appendBytes (message, jam::String { request[Id::id.toJuceIdentifier()].toString() });
+            if (request.hasProperty (Id::id))
+                jam::String::appendBytes (message, jam::PropertyConvert::toString (request.getProperty (Id::id)));
             else
                 jam::JsonWriter::appendNull (message);
 
@@ -303,30 +378,32 @@ public:
             appendValue (message);
         });
 
-        request.setProperty (Id::result.toJuceIdentifier(), juce::var (std::move (json)), nullptr);
+        request.setProperty (Id::result, std::make_shared<const jam::MemoryBlock> (std::move (json)));
     }
 
     /**
-     * @brief Validates that @p request has a known command shape and matching positive position/range arguments.
+     * @brief Tells whether a request has a known command and the arguments of that command.
      *
-     * @param request  The request row to validate before dispatch.
-     * @return @c true when the command and its argument count and bounds are valid.
+     * Call it before a command of this class. The commands read their arguments with no further test.
+     *
+     * @param request  Request row.
+     * @return `true` when the number of arguments is correct, and each line and each column is 1 or more.
      */
-    static bool isValidRequest (const juce::ValueTree& request);
+    static bool isValidRequest (const jam::Properties& request);
 
     /**
-     * @brief Returns the command word of @p request as an identifier.
+     * @brief Returns the command of a request in the form that the tables use as a key.
      *
-     * @param request  The request row that holds Id::command.
-     * @return The command identifier, or an empty identifier when the request has no command.
+     * @param request  Request row.
+     * @return Command, or an empty identifier when the request has none.
      */
-    static jam::Identifier getCommand (const juce::ValueTree& request);
+    static jam::Identifier getCommand (const jam::Properties& request);
 
     /**
-     * @brief Returns the parameter shape identifier (position, range, file, or query) for @p operation.
+     * @brief Returns the arguments that a command needs.
      *
-     * @param operation  Operation identifier looked up in map::Parameters.
-     * @return Shape identifier, or null identifier when @p operation is unknown.
+     * @param operation  Command.
+     * @return `Id::position`, `Id::range`, `Id::file` or `Id::query`. An empty identifier when the command is unknown.
      */
     static jam::Identifier getArgumentShape (const jam::Identifier& operation);
 
@@ -338,14 +415,6 @@ private:
     static constexpr int endLineIndex { 3 };///< Index of the 1-based end line argument in range requests.
     static constexpr int endColumnIndex { 4 };///< Index of the 1-based end column argument in range requests.
 
-    /**
-     * @brief Returns the index of the last token in @p element's Id::nameTokens array.
-     *
-     * @param element  Document element carrying Id::nameTokens.
-     * @return Last name-token index.
-     */
-    static int getLastTokenIndex (const jam::Document::Element& element);
-
     /** @brief Whether the fuzzy patterns that the lookups parse normalize diacritics. */
     static constexpr bool shouldNormalize { true };
 
@@ -356,9 +425,9 @@ private:
      *
      * @param file   Source or header file whose counterpart is sought.
      * @param index  The index that holds the language map, paths, and stem rows.
-     * @return Matching counterpart file, or an empty juce::File when none is indexed.
+     * @return Matching counterpart file, or an empty jam::File when none is indexed.
      */
-    static juce::File getCounterpart (const juce::File& file, const Index& index);
+    static jam::File getCounterpart (const jam::File& file, const Index& index);
 
     /**
      * @brief Calls @p function for each SymbolRecord covering @p tokenIndex of @p element, preferring exact name matches.
@@ -380,7 +449,7 @@ private:
             const auto start { document.getByteOffset (static_cast<uint32_t> (record.line), static_cast<uint32_t> (record.column)) };
             const auto length { static_cast<size_t> (record.nameLength) };
 
-            return document.getView (jam::Document::Token (start, start + length)).compare (text) == 0;
+            return document.getView (jam::Document::Token { start, start + length }).compare (text) == 0;
         } };
         bool hasNamedRecord { false };
 
@@ -405,7 +474,7 @@ private:
      * @param index      The index that holds the documents and the symbol maps.
      */
     template <typename Function>
-    void applyToSymbolDeclarations (juce::int64 symbol, const Function& function, const Index& index) const
+    void applyToSymbolDeclarations (int64_t symbol, const Function& function, const Index& index) const
     {
         if (const auto entry { index.declarations.find (symbol) }; entry != index.declarations.end())
         {
@@ -434,7 +503,7 @@ private:
     template <typename Function>
     void applyToDeclarations (int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Function& function, const Index& index) const
     {
-        jam::HashSet<juce::int64> seenSymbols;
+        jam::HashSet<int64_t> seenSymbols;
 
         applyToSymbols (pathIndex, document, element, tokenIndex, [this, &function, &index, &seenSymbols] (const SymbolDocument::SymbolRecord& record)
         {
@@ -452,7 +521,7 @@ private:
      * Inspects a preceding qualifier token, the receiver before a member access, or
      * enclosing declaration ancestors plus the global root SymbolDocument::noSymbol.
      *
-     * @tparam Function   Callable taking (juce::int64 scopeSymbol).
+     * @tparam Function   Callable taking (int64_t scopeSymbol).
      * @param pathIndex   Path index of @p document in @p index.
      * @param document    Parsed document containing @p element.
      * @param element     Element at the completion position.
@@ -508,7 +577,7 @@ private:
      * @param index      The index that holds the documents and the symbol maps.
      */
     template <typename Function>
-    void applyToSymbolOccurrences (juce::int64 symbol, const Function& function, const Index& index) const
+    void applyToSymbolOccurrences (int64_t symbol, const Function& function, const Index& index) const
     {
         applyToSymbolDeclarations (symbol, function, index);
         applyToReferences (symbol, function, index);
@@ -524,9 +593,9 @@ private:
      * @param index      The index that holds the documents and the symbol maps.
      */
     template <typename Function>
-    void applyToSymbolOccurrences (juce::int64 symbol, int pathIndex, const Function& function, const Index& index) const
+    void applyToSymbolOccurrences (int64_t symbol, int pathIndex, const Function& function, const Index& index) const
     {
-        const auto applyToOccurrenceMap { [symbol, pathIndex, &function, &index] (const jam::HashMap<juce::int64, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& occurrences)
+        const auto applyToOccurrenceMap { [symbol, pathIndex, &function, &index] (const jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& occurrences)
         {
             if (const auto entry { occurrences.find (symbol) }; entry != occurrences.end())
             {
@@ -552,7 +621,7 @@ private:
      * @param index      The index that holds the documents and the symbol maps.
      */
     template <typename Function>
-    void applyToReferences (juce::int64 symbol, const Function& function, const Index& index) const
+    void applyToReferences (int64_t symbol, const Function& function, const Index& index) const
     {
         if (const auto entry { index.references.find (symbol) }; entry != index.references.end())
         {
@@ -574,9 +643,9 @@ private:
      * @param index      The index that holds the documents and symbol bindings.
      */
     template <typename Function>
-    static void applyToSymbolFile (const juce::File& file, const Function& function, const Index& index)
+    static void applyToSymbolFile (const jam::File& file, const Function& function, const Index& index)
     {
-        const auto pathIndex { index.paths.indexOf (jam::Strings::getView (file.getFullPathName()), false, 0) };
+        const auto pathIndex { index.paths.indexOf (file.getFullPathName()) };
 
         if (const auto entry { index.symbolFiles.find (pathIndex) }; entry != index.symbolFiles.end())
         {
@@ -599,11 +668,12 @@ private:
      * @param columnOffset   Byte-column adjustment added before element lookup (completion passes -1).
      */
     template <typename Function>
-    void applyToPosition (juce::ValueTree& request, const Function& function, const Index& index, std::string_view encoding, int columnOffset = 0) const
+    void applyToPosition (jam::Properties& request, const Function& function, const Index& index, std::string_view encoding, int columnOffset = 0) const
     {
-        const auto& arguments { *request[Id::arguments.toJuceIdentifier()].getArray() };
-        const int line { arguments[lineIndex] };
-        const int column { arguments[columnIndex] };
+        const auto argumentsValue { request.getProperty (Id::arguments) };
+        const auto& arguments { std::get<jam::Strings> (argumentsValue) };
+        const int line { arguments.at (lineIndex).getIntValue() };
+        const int column { arguments.at (columnIndex).getIntValue() };
         const auto pathIndex { getPathIndex (request, index) };
 
         if (const auto* document { index.getOrCreateDocument (pathIndex) }; document != nullptr)
@@ -621,12 +691,12 @@ private:
     /**
      * @brief Resolves the file named by @p request and passes it to @p function.
      *
-     * @tparam Function  Callable taking (const juce::File&).
+     * @tparam Function  Callable taking (const jam::File&).
      * @param request    The request row whose directory and file argument identify the file.
      * @param function   Callable invoked with the resolved file.
      */
     template <typename Function>
-    void applyToFile (const juce::ValueTree& request, const Function& function) const
+    void applyToFile (const jam::Properties& request, const Function& function) const
     {
         function (getFile (request));
     }
@@ -634,19 +704,19 @@ private:
     /**
      * @brief Writes a document-scoped JSON-RPC result onto @p request, or JSON null when the document is absent.
      *
-     * @tparam Function  Callable taking (juce::MemoryBlock& message, int pathIndex, const jam::Document&, std::string_view encoding).
+     * @tparam Function  Callable taking (jam::MemoryBlock& message, int pathIndex, const jam::Document&, std::string_view encoding).
      * @param request    The request row receiving Id::result.
      * @param index      The index that holds the documents and path table.
      * @param function   Callable writing the JSON result value when the document exists.
      */
     template <typename Function>
-    void applyToDocument (juce::ValueTree& request, const Index& index, const Function& function) const
+    void applyToDocument (jam::Properties& request, const Index& index, const Function& function) const
     {
-        const auto& encodingText { request[Id::positionEncoding.toJuceIdentifier()].toString() };
-        const auto encoding { jam::Strings::getView (encodingText) };
+        const auto encodingText { jam::PropertyConvert::toString (request.getProperty (Id::positionEncoding)) };
+        const std::string_view encoding { encodingText };
         const auto pathIndex { getPathIndex (request, index) };
 
-        setResult (request, [&index, pathIndex, encoding, &function] (juce::MemoryBlock& message)
+        setResult (request, [&index, pathIndex, encoding, &function] (jam::MemoryBlock& message)
         {
             if (const auto* document { index.getOrCreateDocument (pathIndex) }; document != nullptr)
                 function (message, pathIndex, *document, encoding);
@@ -661,19 +731,19 @@ private:
      * Reads Id::positionEncoding from @p request and passes it along with the array
      * entries buffer to @p function, storing the serialized response via setResult().
      *
-     * @tparam Function  Callable taking (juce::MemoryBlock& entries, std::string_view encoding).
+     * @tparam Function  Callable taking (jam::MemoryBlock& entries, std::string_view encoding).
      * @param request    The request row receiving Id::result.
      * @param function   Callable appending comma-separated JSON array elements into entries.
      */
     template <typename Function>
-    void applyToArrayResult (juce::ValueTree& request, const Function& function) const
+    void applyToArrayResult (jam::Properties& request, const Function& function) const
     {
-        const auto& encodingText { request[Id::positionEncoding.toJuceIdentifier()].toString() };
-        const auto encoding { jam::Strings::getView (encodingText) };
+        const auto encodingText { jam::PropertyConvert::toString (request.getProperty (Id::positionEncoding)) };
+        const std::string_view encoding { encodingText };
 
-        setResult (request, [encoding, &function] (juce::MemoryBlock& message)
+        setResult (request, [encoding, &function] (jam::MemoryBlock& message)
         {
-            jam::JsonWriter::appendArray (message, [encoding, &function] (juce::MemoryBlock& entries)
+            jam::JsonWriter::appendArray (message, [encoding, &function] (jam::MemoryBlock& entries)
             {
                 function (entries, encoding);
             });
@@ -692,7 +762,7 @@ private:
      * @param encoding   Negotiated LSP position encoding (UTF-8 or UTF-16).
      */
     template <typename Function>
-    void applyToFunctions (juce::ValueTree& request, const Function& function, const Index& index, std::string_view encoding) const
+    void applyToFunctions (jam::Properties& request, const Function& function, const Index& index, std::string_view encoding) const
     {
         applyToPosition (request, [this, &function, &index] (int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex)
         {
@@ -723,7 +793,7 @@ private:
         {
             if (index.hasRole (*document, declaration, jam::LanguageRole::classToken))
             {
-                index.applyToRecords (pathIndex, *document, declaration, getLastTokenIndex (declaration), [this, &function, &index] (const SymbolDocument::SymbolRecord& record)
+                index.applyToRecords (pathIndex, *document, declaration, Language::getLastTokenIndex (declaration), [this, &function, &index] (const SymbolDocument::SymbolRecord& record)
                 {
                     applyToDerived (record.symbol, function, index);
                 });
@@ -732,7 +802,7 @@ private:
             {
                 const auto memberName { document->getView (declaration.get<jam::Document::Tokens> (Id::nameTokens)->last()) };
 
-                index.applyToRecords (pathIndex, *document, *declaration.parent, getLastTokenIndex (*declaration.parent), [this, &function, &index, memberName] (const SymbolDocument::SymbolRecord& record)
+                index.applyToRecords (pathIndex, *document, *declaration.parent, Language::getLastTokenIndex (*declaration.parent), [this, &function, &index, memberName] (const SymbolDocument::SymbolRecord& record)
                 {
                     applyToDerived (record.symbol, [this, &function, &index, memberName] (int derivedIndex, const jam::Document& derivedDocument, const jam::Document::Element& derived, int)
                     {
@@ -740,7 +810,7 @@ private:
                         {
                             if (index.hasRole (derivedDocument, *child, jam::LanguageRole::declaration)
                                 and derivedDocument.getView (child->get<jam::Document::Tokens> (Id::nameTokens)->last()).compare (memberName) == 0)
-                                applyToDeclarations (derivedIndex, derivedDocument, *child, getLastTokenIndex (*child), function, index);
+                                applyToDeclarations (derivedIndex, derivedDocument, *child, Language::getLastTokenIndex (*child), function, index);
                         }
                     }, index);
                 });
@@ -757,9 +827,9 @@ private:
      * @param index      The index that holds the documents and the symbol maps.
      */
     template <typename Function>
-    void applyToDerived (juce::int64 symbol, const Function& function, const Index& index) const
+    void applyToDerived (int64_t symbol, const Function& function, const Index& index) const
     {
-        jam::HashSet<juce::int64> knownSymbols;
+        jam::HashSet<int64_t> knownSymbols;
 
         knownSymbols.insert (symbol);
         applyToDerivedFrom (symbol, function, knownSymbols, index);
@@ -775,7 +845,7 @@ private:
      * @param index         The index that holds the documents and the symbol maps.
      */
     template <typename Function>
-    void applyToDerivedFrom (juce::int64 symbol, const Function& function, jam::HashSet<juce::int64>& knownSymbols, const Index& index) const
+    void applyToDerivedFrom (int64_t symbol, const Function& function, jam::HashSet<int64_t>& knownSymbols, const Index& index) const
     {
         if (const auto entry { index.references.find (symbol) }; entry != index.references.end())
         {
@@ -785,13 +855,13 @@ private:
             {
                 if ((record.role & jam::LanguageRole::base) != 0)
                 {
-                    index.applyToRecords (referenceIndex, referenceDocument, *reference.parent, getLastTokenIndex (*reference.parent), [this, &function, &index, &knownSymbols, referenceIndex, &referenceDocument, &reference] (const SymbolDocument::SymbolRecord& derivedRecord)
+                    index.applyToRecords (referenceIndex, referenceDocument, *reference.parent, Language::getLastTokenIndex (*reference.parent), [this, &function, &index, &knownSymbols, referenceIndex, &referenceDocument, &reference] (const SymbolDocument::SymbolRecord& derivedRecord)
                     {
                         const auto derivedSymbol { derivedRecord.symbol };
 
                         if (auto [knownEntry, isAdded] { knownSymbols.insert (derivedSymbol) }; isAdded)
                         {
-                            function (referenceIndex, referenceDocument, *reference.parent, getLastTokenIndex (*reference.parent));
+                            function (referenceIndex, referenceDocument, *reference.parent, Language::getLastTokenIndex (*reference.parent));
                             applyToDerivedFrom (derivedSymbol, function, knownSymbols, index);
                         }
                     });
@@ -832,7 +902,7 @@ private:
      * @param symbol  64-bit symbol identifier.
      * @return Const reference to the matching Occurrences array or a shared empty array.
      */
-    static const Occurrences& getOccurrences (const jam::HashMap<juce::int64, Occurrences>& map, juce::int64 symbol);
+    static const Occurrences& getOccurrences (const jam::HashMap<int64_t, Occurrences>& map, int64_t symbol);
 
     /**
      * @brief Extracts the path index from an Occurrence pair.
@@ -861,7 +931,7 @@ private:
      * @param newName     Replacement identifier text.
      * @param encoding    Negotiated LSP position encoding.
      */
-    static void appendOccurrenceEdit (juce::MemoryBlock& edits, const Index& index, const Occurrence& occurrence, std::string_view newName, std::string_view encoding);
+    static void appendOccurrenceEdit (jam::MemoryBlock& edits, const Index& index, const Occurrence& occurrence, std::string_view newName, std::string_view encoding);
 
     /**
      * @brief Resolves a call-site @p occurrence to its AST call element and name-token index.
@@ -904,7 +974,7 @@ private:
      * @param index       The index holding references and documents.
      * @param encoding    Negotiated LSP position encoding.
      */
-    void appendImpact (juce::MemoryBlock& entries, int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index, std::string_view encoding) const;
+    void appendImpact (jam::MemoryBlock& entries, int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index, std::string_view encoding) const;
 
     /**
      * @brief Groups incoming call references to @p symbol by contiguous caller runs and appends CallHierarchyIncomingCall entries.
@@ -914,7 +984,7 @@ private:
      * @param index     The index holding references and documents.
      * @param encoding  Negotiated LSP position encoding.
      */
-    static void appendIncomingRuns (juce::MemoryBlock& entries, juce::int64 symbol, const Index& index, std::string_view encoding);
+    static void appendIncomingRuns (jam::MemoryBlock& entries, int64_t symbol, const Index& index, std::string_view encoding);
 
     /**
      * @brief Appends one CallHierarchyIncomingCall object for a contiguous run of calls inside @p caller.
@@ -927,7 +997,7 @@ private:
      * @param encoding    Negotiated LSP position encoding.
      * @return Index in @p references immediately after the run.
      */
-    static int appendIncomingRun (juce::MemoryBlock& entries, const Index& index, const Occurrences& references, int runStart, const jam::Document::Element& caller, std::string_view encoding);
+    static int appendIncomingRun (jam::MemoryBlock& entries, const Index& index, const Occurrences& references, int runStart, const jam::Document::Element& caller, std::string_view encoding);
 
     /**
      * @brief Appends LSP Range objects for consecutive call references belonging to @p caller starting at @p runStart.
@@ -941,7 +1011,7 @@ private:
      * @param encoding    Negotiated LSP position encoding.
      * @return First index after @p caller's run, or @p references.size().
      */
-    static int appendCallRanges (juce::MemoryBlock& ranges, const Index& index, const Occurrences& references, int runStart, const jam::Document::Element& caller, const jam::Document& document, std::string_view encoding);
+    static int appendCallRanges (jam::MemoryBlock& ranges, const Index& index, const Occurrences& references, int runStart, const jam::Document::Element& caller, const jam::Document& document, std::string_view encoding);
 
     /**
      * @brief Appends sibling DocumentSymbol entries whose outline parent equals @p parentIndex.
@@ -954,7 +1024,7 @@ private:
      * @param encoding      Negotiated LSP position encoding.
      * @return Next outline slot index after all siblings and their subtrees.
      */
-    static int appendOutlines (juce::MemoryBlock& json, const jam::Document& document, SymbolDocument::Span<SymbolDocument::OutlineEntry> outlines, int parentIndex, int outlineIndex, std::string_view encoding);
+    static int appendOutlines (jam::MemoryBlock& json, const jam::Document& document, jam::Span<const SymbolDocument::OutlineEntry> outlines, int parentIndex, int outlineIndex, std::string_view encoding);
 
     /**
      * @brief Appends the DocumentSymbol fields and recursive children array for @p outlineIndex.
@@ -966,7 +1036,7 @@ private:
      * @param encoding      Negotiated LSP position encoding.
      * @return Next outline slot index after this entry's subtree.
      */
-    static int appendOutline (juce::MemoryBlock& json, const jam::Document& document, SymbolDocument::Span<SymbolDocument::OutlineEntry> outlines, int outlineIndex, std::string_view encoding);
+    static int appendOutline (jam::MemoryBlock& json, const jam::Document& document, jam::Span<const SymbolDocument::OutlineEntry> outlines, int outlineIndex, std::string_view encoding);
 
     /**
      * @brief Reads the request range arguments and appends matching fix-it CodeAction objects for @p file.
@@ -977,7 +1047,7 @@ private:
      * @param arguments  Request arguments holding 1-based start and end line/column coordinates.
      * @param encoding   Negotiated LSP position encoding.
      */
-    static void appendFileCodeActions (juce::MemoryBlock& json, const juce::File& file, const Index& index, const juce::Array<juce::var>& arguments, std::string_view encoding);
+    static void appendFileCodeActions (jam::MemoryBlock& json, const jam::File& file, const Index& index, const jam::Strings& arguments, std::string_view encoding);
 
     /**
      * @brief Appends quick-fix CodeAction objects for fix-its overlapping the byte span [@p rangeStart, @p rangeEnd].
@@ -991,7 +1061,7 @@ private:
      * @param rangeEnd        End byte offset of the requested range.
      * @param encoding        Negotiated LSP position encoding.
      */
-    static void appendFixItActions (juce::MemoryBlock& json, const juce::File& file, const jam::Document& document, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& symbolFile, size_t rangeStart, size_t rangeEnd, std::string_view encoding);
+    static void appendFixItActions (jam::MemoryBlock& json, const jam::File& file, const jam::Document& document, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& symbolFile, size_t rangeStart, size_t rangeEnd, std::string_view encoding);
 
     /**
      * @brief Appends one QuickFix CodeAction object replacing @p range in @p file with @p newText.
@@ -1003,7 +1073,7 @@ private:
      * @param newText   Replacement text string.
      * @param encoding  Negotiated LSP position encoding.
      */
-    static void appendCodeAction (juce::MemoryBlock& json, const juce::File& file, const jam::Document& document, const jam::Document::Token& range, std::string_view newText, std::string_view encoding);
+    static void appendCodeAction (jam::MemoryBlock& json, const jam::File& file, const jam::Document& document, const jam::Document::Token& range, std::string_view newText, std::string_view encoding);
 
     /**
      * @brief Appends CompletionItem entries in @p scopeSymbol whose labels fuzzy-match @p pattern.
@@ -1014,7 +1084,7 @@ private:
      * @param language     Language backend mapping completion item kinds.
      * @param index        The index holding completion tables and SymbolDocuments.
      */
-    void appendScopeCompletions (juce::MemoryBlock& json, juce::int64 scopeSymbol, const jam::Fuzzy::Pattern& pattern, const Language& language, const Index& index) const;
+    void appendScopeCompletions (jam::MemoryBlock& json, int64_t scopeSymbol, const jam::Fuzzy::Pattern& pattern, const Language& language, const Index& index) const;
 
     /**
      * @brief Appends one LSP CompletionItem object for @p completion.
@@ -1024,7 +1094,7 @@ private:
      * @param completion      Completion record to serialize.
      * @param language        Language backend mapping @p completion.type to LSP CompletionItemKind.
      */
-    static void appendCompletionItem (juce::MemoryBlock& json, const SymbolDocument& symbolDocument, const SymbolDocument::CompletionRecord& completion, const Language& language);
+    static void appendCompletionItem (jam::MemoryBlock& json, const SymbolDocument& symbolDocument, const SymbolDocument::CompletionRecord& completion, const Language& language);
 
     /**
      * @brief Returns the declaration's token type for semantic highlighting of a reference, or @p element's own type.
@@ -1048,7 +1118,7 @@ private:
      * @param startOffset  Start byte offset (inclusive).
      * @param endOffset    End byte offset (exclusive).
      */
-    void appendSemanticTokens (juce::MemoryBlock& json, int pathIndex, const Index& index, std::string_view encoding, size_t startOffset, size_t endOffset) const;
+    void appendSemanticTokens (jam::MemoryBlock& json, int pathIndex, const Index& index, std::string_view encoding, size_t startOffset, size_t endOffset) const;
 
     /**
      * @brief Splits a multi-line token span [@p startOffset, @p endOffset) into single-line LSP semantic token tuples.
@@ -1063,7 +1133,7 @@ private:
      * @param encoding        Negotiated LSP position encoding.
      * @return Byte offset of the last emitted segment, becoming the next @p previousOffset.
      */
-    static size_t appendTokenLines (juce::MemoryBlock& json, const jam::Document& document, size_t previousOffset, size_t startOffset, size_t endOffset, int type, int modifiers, std::string_view encoding);
+    static size_t appendTokenLines (jam::MemoryBlock& json, const jam::Document& document, size_t previousOffset, size_t startOffset, size_t endOffset, int type, int modifiers, std::string_view encoding);
 
     /**
      * @brief Appends one 5-integer delta-encoded LSP semantic token tuple (`deltaLine`, `deltaStart`, `length`, `type`, `modifiers`).
@@ -1077,7 +1147,7 @@ private:
      * @param modifiers       Semantic token modifier bitmask in Legend::getModifiers().
      * @param encoding        Negotiated LSP position encoding.
      */
-    static void appendSegment (juce::MemoryBlock& json, const jam::Document& document, size_t previousOffset, size_t startOffset, size_t endOffset, int type, int modifiers, std::string_view encoding);
+    static void appendSegment (jam::MemoryBlock& json, const jam::Document& document, size_t previousOffset, size_t startOffset, size_t endOffset, int type, int modifiers, std::string_view encoding);
 
     /**
      * @brief Converts a 1-based (@p line, @p column) position in @p encoding to a byte offset clamped at source size.
@@ -1098,7 +1168,7 @@ private:
      * @param delimiters  Number of surrounding delimiter bytes to expand outward, or 0 to trim whitespace.
      * @return Inner byte range, or empty when body length is zero.
      */
-    static juce::Range<size_t> getInnerRange (const jam::Document& document, const jam::Document::Element& element, int delimiters);
+    static jam::Range<size_t> getInnerRange (const jam::Document& document, const jam::Document::Element& element, int delimiters);
 
     /**
      * @brief Returns the full source byte span [start, end) from @p element's Id::range token.
@@ -1106,7 +1176,7 @@ private:
      * @param element  Document element carrying Id::range.
      * @return Byte range of @p element.
      */
-    static juce::Range<size_t> getElementSpan (const jam::Document::Element& element);
+    static jam::Range<size_t> getElementSpan (const jam::Document::Element& element);
 
     /**
      * @brief Finds the direct child of @p element whose span contains byte @p offset.
@@ -1143,7 +1213,7 @@ private:
      * @param role      Bitmask of jam::LanguageRole flags to match.
      * @return Deepest matching element, or nullptr when none matches.
      */
-    static const jam::Document::Element* getRoleElement (const jam::Document::Element& element, size_t offset,const Language& language, int role);
+    static const jam::Document::Element* getRoleElement (const jam::Document::Element& element, size_t offset, const Language& language, int role);
 
     /**
      * @brief Appends an LSP SelectionRange object for @p element and recursively links its outer parent chain.
@@ -1153,7 +1223,7 @@ private:
      * @param element   Current selection level element.
      * @param encoding  Negotiated LSP position encoding.
      */
-    static void appendSelectionChain (juce::MemoryBlock& json, const jam::Document& document, const jam::Document::Element& element, std::string_view encoding);
+    static void appendSelectionChain (jam::MemoryBlock& json, const jam::Document& document, const jam::Document::Element& element, std::string_view encoding);
 
     /**
      * @brief Appends a SelectionRange entry at @p offset, starting at token level when narrower than the innermost element.
@@ -1163,7 +1233,7 @@ private:
      * @param offset    Target byte offset.
      * @param encoding  Negotiated LSP position encoding.
      */
-    static void appendSelectionRanges (juce::MemoryBlock& json, const jam::Document& document, size_t offset, std::string_view encoding);
+    static void appendSelectionRanges (jam::MemoryBlock& json, const jam::Document& document, size_t offset, std::string_view encoding);
 
     /**
      * @brief Resolves the inner or outer byte range for text object @p typeName (`function`, `class`, `loop`, `conditional`) at @p offset.
@@ -1175,33 +1245,30 @@ private:
      * @param offset     Target byte offset.
      * @return Resolved byte range, or empty when @p typeName is unknown or unmatched.
      */
-    static juce::Range<size_t> getTextObjectRange (const jam::Document& document, const Language& language, std::string_view typeName, const jam::Identifier& scopeName, size_t offset);
+    static jam::Range<size_t> getTextObjectRange (const jam::Document& document, const Language& language, std::string_view typeName, const jam::Identifier& scopeName, size_t offset);
 
     /**
      * @brief Serializes a JSON-RPC notification object for @p method onto @p request Id::result.
      *
-     * @tparam Function      Callable taking (juce::MemoryBlock& message).
+     * @tparam Function      Callable taking (jam::MemoryBlock& message).
      * @param request        The request row receiving Id::result.
      * @param method         LSP notification method name.
      * @param appendParams   Callable writing the JSON value of the `params` member.
      */
     template <typename Function>
-    void setNotification (juce::ValueTree& request, std::string_view method, const Function& appendParams) const
+    void setNotification (jam::Properties& request, std::string_view method, const Function& appendParams) const
     {
-        juce::MemoryBlock json;
+        jam::MemoryBlock json;
 
-        jam::JsonWriter::appendObject (json, [method, &appendParams] (juce::MemoryBlock& message)
+        jam::JsonWriter::appendObject (json, [method, &appendParams] (jam::MemoryBlock& message)
         {
-            appendJsonRpc (message);
-
-            jam::JsonWriter::appendKey (message, lsp::Member::method);
-            jam::JsonWriter::appendString (message, method);
+            appendJsonRpc (message, method);
 
             jam::JsonWriter::appendKey (message, lsp::Member::params);
             appendParams (message);
         });
 
-        request.setProperty (Id::result.toJuceIdentifier(), juce::var (std::move (json)), nullptr);
+        request.setProperty (Id::result, std::make_shared<const jam::MemoryBlock> (std::move (json)));
     }
 
     /**
@@ -1212,7 +1279,7 @@ private:
      * @param offset    Byte offset in @p document.
      * @param encoding  Negotiated LSP position encoding.
      */
-    static void appendPosition (juce::MemoryBlock& json, const jam::Document& document, size_t offset, std::string_view encoding);
+    static void appendPosition (jam::MemoryBlock& json, const jam::Document& document, size_t offset, std::string_view encoding);
 
     /**
      * @brief Appends an LSP Position object (`line`, `character`) from 0-based coordinates.
@@ -1221,7 +1288,7 @@ private:
      * @param line       0-based line number.
      * @param character  0-based character offset in the negotiated encoding.
      */
-    static void appendPosition (juce::MemoryBlock& json, int line, int character);
+    static void appendPosition (jam::MemoryBlock& json, int line, int character);
 
     /**
      * @brief Appends an LSP Range object (`start`, `end`) for byte span [@p startOffset, @p endOffset).
@@ -1232,7 +1299,7 @@ private:
      * @param endOffset    End byte offset.
      * @param encoding     Negotiated LSP position encoding.
      */
-    static void appendRange (juce::MemoryBlock& json, const jam::Document& document, size_t startOffset, size_t endOffset, std::string_view encoding);
+    static void appendRange (jam::MemoryBlock& json, const jam::Document& document, size_t startOffset, size_t endOffset, std::string_view encoding);
 
     /**
      * @brief Appends a quoted `file://` URI string for @p file.
@@ -1240,7 +1307,7 @@ private:
      * @param json  JSON buffer receiving the URI string.
      * @param file  Local file whose URI is written.
      */
-    static void appendUri (juce::MemoryBlock& json, const juce::File& file);
+    static void appendUri (jam::MemoryBlock& json, const jam::File& file);
 
     /**
      * @brief Appends LSP Diagnostic objects from SymbolDocument for @p file into @p json.
@@ -1250,7 +1317,7 @@ private:
      * @param index     The index holding symbol files and documents.
      * @param encoding  Negotiated LSP position encoding.
      */
-    static void appendDiagnostics (juce::MemoryBlock& json, const juce::File& file, const Index& index, std::string_view encoding);
+    static void appendDiagnostics (jam::MemoryBlock& json, const jam::File& file, const Index& index, std::string_view encoding);
 
     /**
      * @brief Appends an LSP Location object (`uri`, `range`) for @p token in @p path.
@@ -1261,7 +1328,7 @@ private:
      * @param token     Source token span.
      * @param encoding  Negotiated LSP position encoding.
      */
-    static void appendLocation (juce::MemoryBlock& json, std::string_view path, const jam::Document& document, const jam::Document::Token& token, std::string_view encoding);
+    static void appendLocation (jam::MemoryBlock& json, std::string_view path, const jam::Document& document, const jam::Document::Token& token, std::string_view encoding);
 
     /**
      * @brief Appends an LSP Location for the @p tokenIndex name token of @p element.
@@ -1273,7 +1340,7 @@ private:
      * @param tokenIndex  Index inside @p element's Id::nameTokens.
      * @param encoding    Negotiated LSP position encoding.
      */
-    static void appendNameLocation (juce::MemoryBlock& json, std::string_view path, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, std::string_view encoding);
+    static void appendNameLocation (jam::MemoryBlock& json, std::string_view path, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, std::string_view encoding);
 
     /**
      * @brief Appends a fallback LSP Location from the symbol's HoverEntry definition span when no indexed declaration exists.
@@ -1285,7 +1352,7 @@ private:
      * @param tokenIndex  Index inside @p element's Id::nameTokens.
      * @param index       Index holding symbol files and SymbolDocument hover entries.
      */
-    void appendHoverDefinition (juce::MemoryBlock& entries, int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index) const;
+    void appendHoverDefinition (jam::MemoryBlock& entries, int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index) const;
 
     /**
      * @brief Appends an LSP CallHierarchyItem object (`name`, `type`, `uri`, `range`, `selectionRange`).
@@ -1298,7 +1365,23 @@ private:
      * @param index       The index providing symbol type classification.
      * @param encoding    Negotiated LSP position encoding.
      */
-    static void appendItem (juce::MemoryBlock& json, std::string_view path, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index, std::string_view encoding);
+    static void appendItem (jam::MemoryBlock& json, std::string_view path, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index, std::string_view encoding);
+    /**
+     * @brief Populates the JSON object members for a single symbol item.
+     *
+     * Looks up `element.get<jam::Document::Tokens>(Id::nameTokens)->at(tokenIndex)` and writes
+     * five JSON object members into `members`: `name`, `type` (from `index.getSymbolType()`),
+     * `uri`, `range`, and `selectionRange`. Called by `appendItem()`.
+     *
+     * @param members     JSON object member buffer receiving the item fields.
+     * @param path        Canonical file path containing `element`.
+     * @param document    Parsed `jam::Document` owning `element`.
+     * @param element     Document element representing the symbol.
+     * @param tokenIndex  Index inside `element`'s `Id::nameTokens`.
+     * @param index       Index providing symbol type classification.
+     * @param encoding    Negotiated LSP position encoding.
+     */
+    static void appendItemMembers (jam::MemoryBlock& members, std::string_view path, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index, std::string_view encoding);
 
     /**
      * @brief Appends an LSP DocumentHighlight object (`range`, `type`) for @p token.
@@ -1308,7 +1391,7 @@ private:
      * @param token     Highlighted name token.
      * @param encoding  Negotiated LSP position encoding.
      */
-    static void appendHighlight (juce::MemoryBlock& json, const jam::Document& document, const jam::Document::Token& token, std::string_view encoding);
+    static void appendHighlight (jam::MemoryBlock& json, const jam::Document& document, const jam::Document::Token& token, std::string_view encoding);
 
     /**
      * @brief Appends an LSP TextEdit object (`range`, `newText`) replacing @p token.
@@ -1319,7 +1402,7 @@ private:
      * @param newName   Replacement text.
      * @param encoding  Negotiated LSP position encoding.
      */
-    static void appendTextEdit (juce::MemoryBlock& json, const jam::Document& document, const jam::Document::Token& token, std::string_view newName, std::string_view encoding);
+    static void appendTextEdit (jam::MemoryBlock& json, const jam::Document& document, const jam::Document::Token& token, std::string_view newName, std::string_view encoding);
 
     /**
      * @brief Appends an LSP WorkspaceEdit object wrapping per-file edit changes.
@@ -1331,7 +1414,7 @@ private:
      * @param newName       Replacement identifier text.
      * @param encoding      Negotiated LSP position encoding.
      */
-    static void appendWorkspaceEdit (juce::MemoryBlock& json, const Index& index, const Occurrences& declarations, const Occurrences& references, std::string_view newName, std::string_view encoding);
+    static void appendWorkspaceEdit (jam::MemoryBlock& json, const Index& index, const Occurrences& declarations, const Occurrences& references, std::string_view newName, std::string_view encoding);
 
     /**
      * @brief Merges sorted @p declarations and @p references by file URI into WorkspaceEdit `changes` entries.
@@ -1343,7 +1426,7 @@ private:
      * @param newName       Replacement identifier text.
      * @param encoding      Negotiated LSP position encoding.
      */
-    static void appendChanges (juce::MemoryBlock& json, const Index& index, const Occurrences& declarations, const Occurrences& references, std::string_view newName, std::string_view encoding);
+    static void appendChanges (jam::MemoryBlock& json, const Index& index, const Occurrences& declarations, const Occurrences& references, std::string_view newName, std::string_view encoding);
 
     /**
      * @brief Returns the declarations whose last name matches a fuzzy pattern, with their scores.
@@ -1373,11 +1456,10 @@ private:
     /**
      * @brief The working memory of the fuzzy finder.
      *
-     * The working memory of the fuzzy finder. The lookups that score names are
-     * const, so the slab is mutable. Each lookup runs inline in the listener that
-     * receives its request row.
+     * One match needs a large table. The query keeps the table, so a search over all names allocates it one time. It is
+     * `mutable` because it holds no result, and it is safe because all requests run on the message thread.
      */
     mutable jam::Fuzzy::Slab slab;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (Query)
+    JAM_DECLARE_NON_COPYABLE (Query)
 };

@@ -2,30 +2,37 @@
 <doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
   <compounddef id="struct_validator" kind="struct" language="C++" prot="public">
     <compoundname>Validator</compoundname>
-    <basecompoundref prot="public" virt="non-virtual">jam::MarkdownValidator</basecompoundref>
+    <basecompoundref refid="structjam_1_1MarkdownValidator" prot="public" virt="non-virtual">jam::MarkdownValidator</basecompoundref>
     <includes refid="_validator_8h" local="no">Validator.h</includes>
     <sectiondef kind="public-static-func">
-      <memberdef kind="function" id="struct_validator_1a82ddef08578106a1affad462c75064ea" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="struct_validator_1af387720572933d5519b0597814433c17" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
-        <definition>static void Validator::addRules</definition>
+        <definition>void Validator::addRules</definition>
         <argsstring>(Rules &amp;rules)</argsstring>
         <name>addRules</name>
         <qualifiedname>Validator::addRules</qualifiedname>
         <param>
-          <type>Rules &amp;</type>
+          <type><ref refid="structjam_1_1Document_1_1Validator_1aa11d09ff96a0a5ea8eb8f4fe5adbc0dc" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Rules</ref> &amp;</type>
           <declname>rules</declname>
         </param>
         <briefdescription>
-<para>Adds all manifest validation rules to <computeroutput>rules</computeroutput>. </para>
+<para>Adds the rules of a ling manifest to the rules of a markdown document. </para>
         </briefdescription>
         <detaileddescription>
-<para>Validates markdown structure, <computeroutput>@alias</computeroutput> references against the index table, required pattern-table columns and non-empty cells, toolchain columns and <computeroutput>ninja</computeroutput> <computeroutput>-C</computeroutput> flags, and positive canonical decimal integers for daemon <computeroutput>timeout</computeroutput>, <computeroutput>threads</computeroutput>, and <computeroutput>coalesce</computeroutput>.</para>
+<para><itemizedlist>
+<listitem><para><computeroutput>Id::index</computeroutput>: each <computeroutput>@alias</computeroutput> in a value or path column has a row in the index table.</para>
+</listitem><listitem><para><computeroutput><ref refid="namespace_id_1ac67aee490c0cf8ac8df585dc7797610f" kindref="member">Id::sourceGlob</ref></computeroutput>: the root, source glob, layout glob and binary tables have their columns, and no required cell is empty.</para>
+</listitem><listitem><para><computeroutput><ref refid="namespace_id_1a0c1ddc5f0266bd4ae819701ebf721995" kindref="member">Id::toolchain</ref></computeroutput>: the table has the command and flag columns, and each ninja row states its folder with <computeroutput>-C</computeroutput>.</para>
+</listitem><listitem><para><computeroutput><ref refid="namespace_id_1ae2b644a9b1b9bb25f4c190d73802c5da" kindref="member">Id::daemon</ref></computeroutput>: the timeout and the coalesce time are whole numbers greater than zero.</para>
+</listitem></itemizedlist>
+</para>
+<para>A table that is not in the manifest has no failure, because each table is optional.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>rules</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>The rule set that receives the entries. </para>
+<para>Rule set that receives the rules. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -33,32 +40,56 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Validator.h" line="23" column="17"/>
+        <location file="Validator.h" line="43" column="17" bodyfile="Validator.cpp" bodystart="123" bodyend="194"/>
+        <references refid="structjam_1_1Function_1_1Map_1a00db11c115633978d6894657b19aa50a">jam::Function::Map&lt; typename KeyType, size_t capacity, typename... Signatures &gt;::add</references>
+        <references refid="classjam_1_1Strings_1a8e3e40b8d0f62af3dae581459534e0f0">jam::Strings::add</references>
+        <references refid="_validator_8cpp_1a2a06f0bbb6cde1adf5bbec51241e4919" compoundref="_validator_8cpp" startline="14" endline="30">addAliasFailures</references>
+        <references refid="_validator_8cpp_1a9e3f0402c6d8ea445e1d0cc6c7c8cd7b" compoundref="_validator_8cpp" startline="32" endline="50">addColumnFailures</references>
+        <references refid="structjam_1_1MarkdownValidator_1ab0e2a87f75380c88eaa06ceba755e901">jam::MarkdownValidator::addRules</references>
+        <references refid="_validator_8cpp_1af2364ccd32bbf2c2fc30e1b878035548" compoundref="_validator_8cpp" startline="66" endline="81">addToolchainFailures</references>
+        <references refid="namespace_id_1a0e2ac1057e39d8a18d5781b4f88a6347" compoundref="_generated_8cpp" startline="30" endline="30">Id::binary</references>
+        <references refid="namespace_id_1aacf751ce93692c471920c29de23669b9" compoundref="_generated_8cpp" startline="37" endline="37">Id::cmake</references>
+        <references refid="namespace_id_1a57b99ddc518202612767cddd6275b4c8" compoundref="_generated_8cpp" startline="38" endline="38">Id::coalesce</references>
+        <references refid="classjam_1_1String_1aeef68f09efe3db06572f701c91030275">jam::String::compare</references>
+        <references refid="namespace_id_1ae2b644a9b1b9bb25f4c190d73802c5da" compoundref="_generated_8cpp" startline="46" endline="46">Id::daemon</references>
+        <references refid="namespace_id_1a4b1b9540d1e5a9740e1ee25c5f91d389" compoundref="_generated_8cpp" startline="54" endline="54">Id::extension</references>
+        <references refid="structtext_1_1_diagnostics_1aa4a893a7163f256dc1b26707675c3b77" compoundref="_text_8h" startline="44" endline="44">text::Diagnostics::failDaemonCoalesce</references>
+        <references refid="structtext_1_1_diagnostics_1a204d1ed64e1ddb8a0febcd742369a763" compoundref="_text_8h" startline="43" endline="43">text::Diagnostics::failDaemonTimeout</references>
+        <references refid="structjam_1_1Document_1_1Validator_1ae312aa89a14c722610cb75ac4732f6e2">jam::Document::Validator::getFailures</references>
+        <references refid="structjam_1_1MarkdownValidator_1a37c40935069c27e93f7a2ceec28f1039">jam::MarkdownValidator::getLocation</references>
+        <references refid="namespace_id_1a17c46db2796793483547c47dd10cfc33" compoundref="_generated_8cpp" startline="81" endline="81">Id::layoutGlob</references>
+        <references refid="namespace_id_1ac67aee490c0cf8ac8df585dc7797610f" compoundref="_generated_8cpp" startline="121" endline="121">Id::sourceGlob</references>
+        <references refid="namespace_id_1a6bee14fbea0b10e3353b59897cc5ee0b" compoundref="_generated_8cpp" startline="131" endline="131">Id::timeout</references>
+        <references refid="namespace_id_1a0c1ddc5f0266bd4ae819701ebf721995" compoundref="_generated_8cpp" startline="132" endline="132">Id::toolchain</references>
+        <referencedby refid="struct_validator_1a394659562ffe86296738ed5a5b14f80f" compoundref="_validator_8cpp" startline="196" endline="208">getRules</referencedby>
       </memberdef>
-      <memberdef kind="function" id="struct_validator_1a83b6df2f457399400febcb8d3bacb65d" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::String</type>
-        <definition>static juce::String Validator::getFlagValue</definition>
-        <argsstring>(const juce::String &amp;flags, const juce::String &amp;flagName)</argsstring>
+      <memberdef kind="function" id="struct_validator_1a052d8b774da199f8e014701b5dd97700" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
+        <definition>jam::String Validator::getFlagValue</definition>
+        <argsstring>(std::string_view flags, std::string_view flagName)</argsstring>
         <name>getFlagValue</name>
         <qualifiedname>Validator::getFlagValue</qualifiedname>
         <param>
-          <type>const juce::String &amp;</type>
+          <type>std::string_view</type>
           <declname>flags</declname>
         </param>
         <param>
-          <type>const juce::String &amp;</type>
+          <type>std::string_view</type>
           <declname>flagName</declname>
         </param>
         <briefdescription>
-<para>Extracts the argument token immediately following <computeroutput>flagName</computeroutput> in <computeroutput>flags</computeroutput>. </para>
+<para>Returns the value of one flag in the command of a toolchain row. </para>
         </briefdescription>
         <detaileddescription>
+<para>ling runs no build. It reads the command of the user only to find the build folder.</para>
+<para><programlisting filename=".cpp"><codeline><highlight class="normal"><ref refid="struct_validator_1a052d8b774da199f8e014701b5dd97700" kindref="member">Validator::getFlagValue</ref><sp/>(</highlight><highlight class="stringliteral">&quot;-S<sp/>.<sp/>-B<sp/>Builds/Debug<sp/>-G<sp/>Ninja&quot;</highlight><highlight class="normal">,<sp/></highlight><highlight class="stringliteral">&quot;-B&quot;</highlight><highlight class="normal">);<sp/></highlight><highlight class="comment">//<sp/>&quot;Builds/Debug&quot;</highlight></codeline>
+</programlisting></para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>flags</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Shell-quoted command flag string. </para>
+<para>Arguments of the command, with shell quotes. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -66,50 +97,55 @@
 <parametername>flagName</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Flag token to locate (such as <computeroutput>-B</computeroutput> or <computeroutput>-C</computeroutput>). </para>
+<para>Flag to find. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>The following argument value, or an empty string when <computeroutput>flagName</computeroutput> is absent. </para>
+<simplesect kind="return"><para>The argument after the flag, or an empty string when the flag is absent. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Validator.h" line="39" column="25"/>
+        <location file="Validator.h" line="65" column="24" bodyfile="Validator.cpp" bodystart="3" bodyend="12"/>
+        <references refid="classjam_1_1ChildProcess_1a65b273807f8478293c55710c46557054">jam::ChildProcess::getArguments</references>
+        <referencedby refid="_validator_8cpp_1a60b32269d57af31c50f37f5c476bbea6" compoundref="_validator_8cpp" startline="52" endline="64">addToolchainRowFailures</referencedby>
+        <referencedby refid="_manifest_8cpp_1af3dc4cb18d9ef3cb0154d68ae0277c40" compoundref="_manifest_8cpp" startline="59" endline="70">getLaneBuildDirectory</referencedby>
+        <referencedby refid="_validator_8cpp_1a1d6fc0bc9bc375d3b98232b62d86777b" compoundref="_validator_8cpp" startline="93" endline="121">isValidRowBuild</referencedby>
       </memberdef>
-      <memberdef kind="function" id="struct_validator_1a0e08a4ab2e46dff2ffbb82f53fdb0e94" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>juce::Result</type>
-        <definition>static juce::Result Validator::isValidBuild</definition>
-        <argsstring>(const jam::MarkdownDocument &amp;manifest, const juce::File &amp;project, const juce::String &amp;toolchainArgument, const juce::String &amp;selectedLane)</argsstring>
+      <memberdef kind="function" id="struct_validator_1a134bd899f00c700c5246c5180a86a48c" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="classjam_1_1Result" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref></type>
+        <definition>jam::Result Validator::isValidBuild</definition>
+        <argsstring>(const jam::MarkdownDocument &amp;manifest, const jam::File &amp;project, std::string_view toolchainArgument, std::string_view selectedLane)</argsstring>
         <name>isValidBuild</name>
         <qualifiedname>Validator::isValidBuild</qualifiedname>
         <param>
-          <type>const jam::MarkdownDocument &amp;</type>
+          <type>const <ref refid="structjam_1_1MarkdownDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::MarkdownDocument</ref> &amp;</type>
           <declname>manifest</declname>
         </param>
         <param>
-          <type>const juce::File &amp;</type>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
           <declname>project</declname>
         </param>
         <param>
-          <type>const juce::String &amp;</type>
+          <type>std::string_view</type>
           <declname>toolchainArgument</declname>
         </param>
         <param>
-          <type>const juce::String &amp;</type>
+          <type>std::string_view</type>
           <declname>selectedLane</declname>
         </param>
         <briefdescription>
-<para>Validates explicit toolchain lane declaration and build readiness (compile_commands.json and .ninja_deps) for <computeroutput>selectedLane</computeroutput>. </para>
+<para>Tells whether a lane has the build files that the index needs. </para>
         </briefdescription>
         <detaileddescription>
+<para>The compiler flags of each unit come from <computeroutput>compile_commands.json</computeroutput>, and its headers from <computeroutput>.ninja_deps</computeroutput>. Both exist only after a build. The check gives the user a plain message in place of an empty index.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>manifest</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Parsed manifest markdown document. </para>
+<para><ref refid="class_manifest" kindref="compound">Manifest</ref> without failures. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -117,7 +153,7 @@
 <parametername>project</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Project root directory used to resolve relative build folders. </para>
+<para>Folder that the relative build folders start from. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -125,7 +161,7 @@
 <parametername>toolchainArgument</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Explicit <ndash/>&lt;word&gt; argument passed by the client, or empty for automatic lane selection. </para>
+<para>Argument that the client gave. Empty when ling selected the lane. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -133,44 +169,65 @@
 <parametername>selectedLane</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Effective lane selected for indexing. </para>
+<para>Lane to test. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>juce::Result::ok() when the lane is declared and built, or a plain-language failure. </para>
+<simplesect kind="return"><para>Success, or the cause: a lane that the manifest does not declare, a lane without a build, or a compiler database that is not JSON. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Validator.h" line="50" column="25"/>
+        <location file="Validator.h" line="80" column="24" bodyfile="Validator.cpp" bodystart="210" bodyend="228"/>
+        <references refid="namespace_id_1ae5737028a14a44f77fa06ae0aabd4907" compoundref="_generated_8cpp" startline="28" endline="28">Id::argument</references>
+        <references refid="classjam_1_1String_1aeef68f09efe3db06572f701c91030275">jam::String::compare</references>
+        <references refid="classjam_1_1Result_1ae432358f84824201bdff78fc8b205590">jam::Result::fail</references>
+        <references refid="structtext_1_1_diagnostics_1a15f1fdeea830a67020306e9b3e5073ea" compoundref="_text_8h" startline="36" endline="36">text::Diagnostics::failToolchainArgument</references>
+        <references refid="structjam_1_1MarkdownDocument_1ae0e1ecae86b43cd8ffa7be4594f50150">jam::MarkdownDocument::getTableRows</references>
+        <references refid="structjam_1_1MarkdownDocument_1a5f9310fc70231c79f9573fb7f9a67ed4">jam::MarkdownDocument::getTables</references>
+        <references refid="structjam_1_1MarkdownDocument_1a38222a4362378179d85257f7dba9121a">jam::MarkdownDocument::getTableValue</references>
+        <references refid="_validator_8cpp_1aaa07348b4b8ad620988d1c7d362f40fc" compoundref="_validator_8cpp" startline="83" endline="91">hasSelectedLane</references>
+        <references refid="_validator_8cpp_1a1d6fc0bc9bc375d3b98232b62d86777b" compoundref="_validator_8cpp" startline="93" endline="121">isValidRowBuild</references>
+        <references refid="classjam_1_1Result_1ab24d9a3daa51c4f5e81edc6f3bd39f99">jam::Result::ok</references>
+        <references refid="namespace_id_1a0c1ddc5f0266bd4ae819701ebf721995" compoundref="_generated_8cpp" startline="132" endline="132">Id::toolchain</references>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="147" endline="173">Manifest::ManifestJob::runJob</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
-      <memberdef kind="function" id="struct_validator_1a47d1cf7d8afc1390de29eb9a6208522f" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
-        <type>const Rules &amp;</type>
-        <definition>const Rules &amp; Validator::getRules</definition>
+      <memberdef kind="function" id="struct_validator_1a394659562ffe86296738ed5a5b14f80f" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
+        <type>const <ref refid="structjam_1_1Document_1_1Validator_1aa11d09ff96a0a5ea8eb8f4fe5adbc0dc" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Rules</ref> &amp;</type>
+        <definition>const Validator::Rules &amp; Validator::getRules</definition>
         <argsstring>() const override</argsstring>
         <name>getRules</name>
         <qualifiedname>Validator::getRules</qualifiedname>
+        <reimplements refid="structjam_1_1MarkdownValidator_1a70a7c6bd60076b93d48059fe52c80c1e">getRules</reimplements>
         <briefdescription>
-<para>Returns the rule set, built once on first use. </para>
+<para>Returns the rules, which the first call builds. </para>
         </briefdescription>
         <detaileddescription>
-<para><simplesect kind="return"><para>The rule set of the manifest validator. </para>
+<para><simplesect kind="return"><para>Rule set that all validators share. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Source/Validator.h" line="30" column="17"/>
+        <location file="Validator.h" line="50" column="17" bodyfile="Validator.cpp" bodystart="196" bodyend="208"/>
+        <references refid="struct_validator_1af387720572933d5519b0597814433c17" compoundref="_validator_8cpp" startline="123" endline="194">addRules</references>
       </memberdef>
     </sectiondef>
     <briefdescription>
-<para>The validator of a LING manifest: markdown, index aliases, pattern tables, toolchain rules, daemon settings, and build readiness. </para>
+<para>Finds the errors of a manifest one time, so that no reader has to test a cell. </para>
     </briefdescription>
     <detaileddescription>
-<para>Enforces all manifest and build-lane contracts once at the boundary so downstream consumers can trust validated state without defensive checks. </para>
+<para><computeroutput><ref refid="class_manifest" kindref="compound">Manifest</ref></computeroutput> runs the validator before it reads a table. After a result without an error, each alias has a value, each required column exists and is not empty, and each daemon number is positive. The code after it reads the cells with no test.</para>
+<para>Each failure names the table, the row and the column, so the user can go to the cell. The result of a rule holds all its failures and not only the first one.</para>
+<para><programlisting filename=".cpp"><codeline><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>manifest<sp/>{<sp/><ref refid="structjam_1_1Document_1a367d65133f164cf9421ff0c3ddf2bbf6" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::MarkdownDocument::parse</ref><sp/>(text,<sp/>file.getFullPathName())<sp/>};</highlight></codeline>
+<codeline><highlight class="normal"></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/><ref refid="namespace_id_1a857123a4ebc1323926e5881b03834837" kindref="member">result</ref><sp/>{<sp/>Validator<sp/>{}.isValid<sp/>(*manifest)<sp/>};</highlight></codeline>
+<codeline><highlight class="normal"></highlight></codeline>
+<codeline><highlight class="normal"></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(<ref refid="namespace_id_1a857123a4ebc1323926e5881b03834837" kindref="member">result</ref>.failed())</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/>model.setMessage<sp/>(<ref refid="namespace_id_1a857123a4ebc1323926e5881b03834837" kindref="member">result</ref>.getErrorMessage());</highlight></codeline>
+</programlisting> </para>
     </detaileddescription>
     <inheritancegraph>
       <node id="1">
@@ -179,8 +236,15 @@
         <childnode refid="2" relation="public-inheritance">
         </childnode>
       </node>
+      <node id="3">
+        <label>jam::Document::Validator</label>
+        <link refid="structjam_1_1Document_1_1Validator" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
       <node id="2">
         <label>jam::MarkdownValidator</label>
+        <link refid="structjam_1_1MarkdownValidator" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="3" relation="public-inheritance">
+        </childnode>
       </node>
     </inheritancegraph>
     <collaborationgraph>
@@ -190,16 +254,31 @@
         <childnode refid="2" relation="public-inheritance">
         </childnode>
       </node>
+      <node id="3">
+        <label>jam::Document::Validator</label>
+        <link refid="structjam_1_1Document_1_1Validator" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
       <node id="2">
         <label>jam::MarkdownValidator</label>
+        <link refid="structjam_1_1MarkdownValidator" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="3" relation="public-inheritance">
+        </childnode>
       </node>
     </collaborationgraph>
-    <location file="Source/Validator.h" line="12" column="1" bodyfile="Source/Validator.h" bodystart="13" bodyend="51"/>
+    <location file="Validator.h" line="28" column="1" bodyfile="Validator.h" bodystart="29" bodyend="81"/>
     <listofallmembers>
-      <member refid="struct_validator_1a82ddef08578106a1affad462c75064ea" prot="public" virt="non-virtual"><scope>Validator</scope><name>addRules</name></member>
-      <member refid="struct_validator_1a83b6df2f457399400febcb8d3bacb65d" prot="public" virt="non-virtual"><scope>Validator</scope><name>getFlagValue</name></member>
-      <member refid="struct_validator_1a47d1cf7d8afc1390de29eb9a6208522f" prot="public" virt="non-virtual"><scope>Validator</scope><name>getRules</name></member>
-      <member refid="struct_validator_1a0e08a4ab2e46dff2ffbb82f53fdb0e94" prot="public" virt="non-virtual"><scope>Validator</scope><name>isValidBuild</name></member>
+      <member refid="struct_validator_1af387720572933d5519b0597814433c17" prot="public" virt="non-virtual"><scope>Validator</scope><name>addRules</name></member>
+      <member refid="structjam_1_1MarkdownValidator_1a0e7abdd303fef1bf9ffb1c07338a0997" prot="public" virt="non-virtual"><scope>Validator</scope><name>Element</name></member>
+      <member refid="structjam_1_1MarkdownValidator_1aaf5a3d2b7390996c9ef0043ad07660b0" prot="public" virt="non-virtual"><scope>Validator</scope><name>forEachCell</name></member>
+      <member refid="structjam_1_1Document_1_1Validator_1ae312aa89a14c722610cb75ac4732f6e2" prot="public" virt="non-virtual"><scope>Validator</scope><name>getFailures</name></member>
+      <member refid="struct_validator_1a052d8b774da199f8e014701b5dd97700" prot="public" virt="non-virtual"><scope>Validator</scope><name>getFlagValue</name></member>
+      <member refid="structjam_1_1MarkdownValidator_1a37c40935069c27e93f7a2ceec28f1039" prot="public" virt="non-virtual"><scope>Validator</scope><name>getLocation</name></member>
+      <member refid="struct_validator_1a394659562ffe86296738ed5a5b14f80f" prot="public" virt="virtual"><scope>Validator</scope><name>getRules</name></member>
+      <member refid="structjam_1_1Document_1_1Validator_1a4c865b9cd143d7a8e65fec2b6fa07d5d" prot="public" virt="non-virtual"><scope>Validator</scope><name>isValid</name></member>
+      <member refid="structjam_1_1Document_1_1Validator_1a4efee8a2f73b2e7532886f2a2fe50b15" prot="public" virt="non-virtual"><scope>Validator</scope><name>isValid</name></member>
+      <member refid="struct_validator_1a134bd899f00c700c5246c5180a86a48c" prot="public" virt="non-virtual"><scope>Validator</scope><name>isValidBuild</name></member>
+      <member refid="structjam_1_1Document_1_1Validator_1aa11d09ff96a0a5ea8eb8f4fe5adbc0dc" prot="public" virt="non-virtual"><scope>Validator</scope><name>Rules</name></member>
+      <member refid="structjam_1_1Document_1_1Validator_1a030f3f652455b0cd156ed8ca131fe79b" prot="public" virt="virtual"><scope>Validator</scope><name>~Validator</name></member>
     </listofallmembers>
   </compounddef>
 </doxygen>

@@ -14,7 +14,7 @@
                          FOR YOUR EYES ONLY, DO NOT EDIT
 ********************************************************************************/
 
-#include <JuceHeader.h>
+#include <jam.h>
 #include "Generated.h"
 
 namespace Id
@@ -40,6 +40,7 @@ namespace Id
     const jam::Identifier column               { "column" };
     const jam::Identifier completion           { "completion" };
     const jam::Identifier completions          { "completions" };
+    const jam::Identifier conditional          { "conditional" };
     const jam::Identifier connection           { "connection" };
     const jam::Identifier connections          { "connections" };
     const jam::Identifier daemon               { "daemon" };
@@ -57,6 +58,7 @@ namespace Id
     const jam::Identifier findReferences       { "findReferences" };
     const jam::Identifier fixIts               { "fixIts" };
     const jam::Identifier flag                 { "flag" };
+    const jam::Identifier function             { "function" };
     const jam::Identifier getFiles             { "getFiles" };
     const jam::Identifier goToDefinition       { "goToDefinition" };
     const jam::Identifier goToImplementation   { "goToImplementation" };
@@ -68,17 +70,17 @@ namespace Id
     const jam::Identifier initialized          { "initialized" };
     const jam::Identifier inlayHint            { "inlayHint" };
     const jam::Identifier inlayHints           { "inlayHints" };
+    const jam::Identifier inner                { "inner" };
     const jam::Identifier isIndexed            { "isIndexed" };
     const jam::Identifier isInitialized        { "isInitialized" };
     const jam::Identifier isParsed             { "isParsed" };
     const jam::Identifier isRequested          { "isRequested" };
     const jam::Identifier isShutDown           { "isShutDown" };
     const jam::Identifier jobCount             { "jobCount" };
-    const jam::Identifier jucePath             { "jucePath" };
-    const jam::Identifier juceVersion          { "juceVersion" };
     const jam::Identifier language             { "language" };
     const jam::Identifier layoutGlob           { "layout_glob" };
     const jam::Identifier ling                 { "ling" };
+    const jam::Identifier loop                 { "loop" };
     const jam::Identifier mcp                  { "mcp" };
     const jam::Identifier module               { "module" };
     const jam::Identifier nameLength           { "nameLength" };
@@ -88,7 +90,6 @@ namespace Id
     const jam::Identifier output               { "output" };
     const jam::Identifier paddingLeft          { "paddingLeft" };
     const jam::Identifier paddingRight         { "paddingRight" };
-    const jam::Identifier patch                { "patch" };
     const jam::Identifier pendingJobCount      { "pendingJobCount" };
     const jam::Identifier port                 { "port" };
     const jam::Identifier positionEncoding     { "positionEncoding" };
@@ -120,22 +121,18 @@ namespace Id
     const jam::Identifier sourceGlob           { "source_glob" };
     const jam::Identifier stdioClient          { "stdio_client" };
     const jam::Identifier streams              { "streams" };
-    const jam::Identifier submodule            { "submodule" };
     const jam::Identifier suite                { "suite" };
-    const jam::Identifier swap                 { "swap" };
     const jam::Identifier switchSourceHeader   { "switchSourceHeader" };
     const jam::Identifier symbol               { "symbol" };
     const jam::Identifier symbols              { "symbols" };
     const jam::Identifier syntactic            { "syntactic" };
     const jam::Identifier textObject           { "textObject" };
-    const jam::Identifier threads              { "threads" };
     const jam::Identifier tier                 { "tier" };
     const jam::Identifier timeout              { "timeout" };
     const jam::Identifier toolchain            { "toolchain" };
     const jam::Identifier toolchainArgument    { "toolchainArgument" };
     const jam::Identifier typeDefinition       { "typeDefinition" };
     const jam::Identifier typeSymbols          { "typeSymbols" };
-    const jam::Identifier userModule           { "@user-module" };
     const jam::Identifier workspaceSymbol      { "workspaceSymbol" };
 
 /**______________________________END OF NAMESPACE______________________________*/
@@ -148,8 +145,6 @@ namespace files
 
 const jam::Identifier archiveExtension        { "zip" };
 const jam::Identifier buildLog                { ".ninja_log" };
-const jam::Identifier castJuceCache           { ".cache/cast/juce" };
-const jam::Identifier castJuceLocalCache      { "cast/juce" };
 const jam::Identifier compilerManifest        { "compile_commands.json" };
 const jam::Identifier core                    { "core.md" };
 const jam::Identifier debugLane               { "debug" };
@@ -161,6 +156,7 @@ const jam::Identifier ninjaCommand            { "ninja" };
 const jam::Identifier language                { "language" };
 const jam::Identifier languageConstruction    { "construction.md" };
 const jam::Identifier languageCore            { "core" };
+const jam::Identifier languageEntry           { "ling_get_language" };
 const jam::Identifier languageInterface       { "jam_LanguageInterface.h" };
 const jam::Identifier languageLibrary         { "build/liblanguage.dylib" };
 const jam::Identifier languageLibraryWindows  { "build/language.dll" };
@@ -178,8 +174,6 @@ const jam::Identifier lsp                     { "lsp.md" };
 const jam::Identifier screenErase             { "erase.frame" };
 const jam::Identifier sourceDirectoryVariable { "${CMAKE_CURRENT_SOURCE_DIR}" };
 const jam::Identifier syntaxTree              { "syntax_tree.md" };
-const jam::Identifier userModulePathVariable  { "${CAST_USER_MODULE_PATH}" };
-const jam::Identifier userModulesInfo         { "user-modules-info.md" };
 
 /**______________________________END OF NAMESPACE______________________________*/
 }// namespace files

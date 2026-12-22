@@ -1,63 +1,60 @@
 #include "Server.h"
 
-Server::Workspace::Workspace (Server& newOwner, std::string_view newKey, const juce::File& manifestFile, std::string_view toolchainArgument)
-    : owner (newOwner),
-      key (newKey),
-      message (*model.getParameter<jam::ParameterText> (jam::Identifier::toType (Id::overlay), Id::message),
-               [this] (const juce::var& text)
-               {
-                   const jam::String messageText { text.toString() };
-                   juce::MemoryBlock json;
-
-                   jam::JsonWriter::appendObject (json, [&messageText] (juce::MemoryBlock& notification)
-                   {
-                       Query::appendJsonRpc (notification);
-
-                       jam::JsonWriter::appendKey (notification, lsp::Member::method);
-                       jam::JsonWriter::appendString (notification, lsp::Method::showMessage);
-
-                       jam::JsonWriter::appendKey (notification, lsp::Member::params);
-                       jam::JsonWriter::appendObject (notification, [&messageText] (juce::MemoryBlock& params)
-                       {
-                           jam::JsonWriter::appendKey (params, lsp::Member::messageType);
-                           jam::String::appendDecimal (params, lsp::MessageType::Error);
-
-                           jam::JsonWriter::appendKey (params, lsp::Member::message);
-                           jam::JsonWriter::appendString (params, messageText, juce::JSON::Encoding::utf8);
-                       });
-                   });
-
-                   owner.broadcast (state, json);
-               }),
-      progress (*model.getParameter<jam::Parameter<int>> (jam::Identifier::toType (Id::overlay), Id::pendingJobCount),
-                [this] (const juce::var& pendingValue)
+Server::Workspace::Workspace (Server& newOwner, std::string_view newKey, const jam::File& manifestFile, std::string_view toolchainArgument)
+    : owner { newOwner }
+    , key { newKey }
+    , message { model.getParameters(), jam::Identifier::toType (Id::overlay), Id::message,
+                [this] (const jam::PropertyValue& text)
                 {
-                    const auto pendingJobs { static_cast<int> (pendingValue) };
-                    const auto totalJobs { model.getParameter<jam::Parameter<int>> (jam::Identifier::toType (Id::overlay), Id::jobCount)->getValue() };
-                    const auto progressType { pendingJobs == 0 ? lsp::WorkDoneProgressKind::End : pendingJobs == totalJobs ? lsp::WorkDoneProgressKind::Begin : lsp::WorkDoneProgressKind::Report };
+                    const jam::String messageText { jam::PropertyConvert::toString (text) };
+                    jam::MemoryBlock json;
 
-                    owner.broadcast (state, getProgress (progressType, pendingJobs, totalJobs));
-                })
+                    jam::JsonWriter::appendObject (json, [&messageText] (jam::MemoryBlock& notification)
+                    {
+                        Query::appendJsonRpc (notification, lsp::Method::showMessage);
+
+                        jam::JsonWriter::appendKey (notification, lsp::Member::params);
+                        jam::JsonWriter::appendObject (notification, [&messageText] (jam::MemoryBlock& params)
+                        {
+                            jam::JsonWriter::appendKey (params, lsp::Member::messageType);
+                            jam::String::appendDecimal (params, lsp::MessageType::Error);
+
+                            jam::JsonWriter::appendKey (params, lsp::Member::message);
+                            jam::JsonWriter::appendString (params, messageText, jam::JsonWriter::Encoding::utf8);
+                        });
+                    });
+
+                    owner.broadcast (state, json);
+                } }
+    , progress { model.getParameters(), jam::Identifier::toType (Id::overlay), Id::pendingJobCount,
+                 [this] (const jam::PropertyValue& pendingValue)
+                 {
+                     const auto pendingJobs { jam::PropertyConvert::toInt (pendingValue) };
+                     const auto totalJobs { model.getParameters().load<int> (jam::Identifier::toType (Id::overlay), Id::jobCount) };
+                     const auto progressType { pendingJobs == 0 ? lsp::WorkDoneProgressKind::End : pendingJobs == totalJobs ? lsp::WorkDoneProgressKind::Begin : lsp::WorkDoneProgressKind::Report };
+
+                     owner.broadcast (state, getProgress (progressType, pendingJobs, totalJobs));
+                 } }
 {
-    model.addListener (this);
-    model.state.setProperty (Id::toolchainArgument.toJuceIdentifier(), jam::String { toolchainArgument }.toJuceString(), nullptr);
-    model.state.setProperty (Id::manifest.toJuceIdentifier(), manifestFile.getFullPathName(), nullptr);
+    model.getProperties().addListener (this);
+    model.getProperties().setProperty (Id::toolchainArgument, jam::String { toolchainArgument });
+    model.getProperties().setProperty (Id::manifest, manifestFile.getFullPathName());
 }
 
 Server::Workspace::~Workspace()
 {
-    model.removeListener (this);
+    model.getProperties().removeListener (this);
 }
 
-bool Server::Workspace::hasConnection (const juce::ValueTree& connectionState) const
+bool Server::Workspace::hasConnection (const jam::Properties& connectionState) const
 {
     return connectionState.getParent() == state;
 }
 
-void Server::Workspace::addConnection (Connection& connection, juce::ValueTree& connectionState)
+void Server::Workspace::addConnection (Connection& connection, jam::Properties& connectionState)
 {
     stopTimer();
-    state.appendChild (connectionState, nullptr);
+    state.appendChild (connectionState);
 
     if (hasEmptyFiles())
     {
@@ -65,39 +62,38 @@ void Server::Workspace::addConnection (Connection& connection, juce::ValueTree& 
     }
     else
     {
-        const auto pendingJobs { model.getParameter<jam::Parameter<int>> (jam::Identifier::toType (Id::overlay), Id::pendingJobCount)->getValue() };
-        const auto totalJobs { model.getParameter<jam::Parameter<int>> (jam::Identifier::toType (Id::overlay), Id::jobCount)->getValue() };
+        const auto pendingJobs { model.getParameters().load<int> (jam::Identifier::toType (Id::overlay), Id::pendingJobCount) };
+        const auto totalJobs { model.getParameters().load<int> (jam::Identifier::toType (Id::overlay), Id::jobCount) };
 
         if (pendingJobs > 0)
             connection.sendMessage (getProgress (lsp::WorkDoneProgressKind::Begin, pendingJobs, totalJobs));
     }
 }
 
-void Server::Workspace::removeConnection (juce::ValueTree& connectionState)
+void Server::Workspace::removeConnection (jam::Properties& connectionState)
 {
-    if (connectionState.getParent() == state)
-        state.removeChild (connectionState, nullptr);
+    state.removeChild (connectionState);
 
     if (state.getNumChildren() == 0)
-        startTimer (model.state[Id::timeout.toJuceIdentifier()]);
+        startTimer (jam::PropertyConvert::toInt (model.getProperties().getProperty (Id::timeout)));
 }
 
 bool Server::Workspace::hasEmptyFiles() const
 {
-    const auto files { model.state.getChildWithName (jam::Identifier::toType (Id::files).toJuceIdentifier()) };
+    const auto files { model.getProperties().getChildWithName (jam::Identifier::toType (Id::files)) };
 
-    return files.isValid() and files.hasProperty (Id::buildFiles.toJuceIdentifier()) and files.getNumChildren() == 0 and not files.hasProperty (Id::message.toJuceIdentifier());
+    return files.isValid() and files.hasProperty (Id::buildFiles) and files.getNumChildren() == 0 and not files.hasProperty (Id::message);
 }
 
-void Server::Workspace::valueTreeChildAdded (juce::ValueTree& parentTree, juce::ValueTree& childWhichHasBeenAdded)
+void Server::Workspace::childAdded (jam::Properties& parentTree, jam::Properties& childWhichHasBeenAdded)
 {
-    if (parentTree == model.state and childWhichHasBeenAdded.hasType (jam::Identifier::toType (Id::files).toJuceIdentifier()))
+    if (parentTree == model.getProperties() and childWhichHasBeenAdded.hasType (jam::Identifier::toType (Id::files)))
     {
-        if (childWhichHasBeenAdded.getNumChildren() == 0 and not childWhichHasBeenAdded.hasProperty (Id::message.toJuceIdentifier()))
+        if (hasEmptyFiles())
             owner.broadcast (state, getNoPortNotification());
 
         if (state.getNumChildren() == 0)
-            startTimer (model.state[Id::timeout.toJuceIdentifier()]);
+            startTimer (jam::PropertyConvert::toInt (model.getProperties().getProperty (Id::timeout)));
     }
 }
 
@@ -110,7 +106,7 @@ void Server::Workspace::timerCallback()
 
 Server::Server()
 {
-    watcher.addFolder (juce::File::getSpecialLocation (juce::File::currentExecutableFile).getParentDirectory());
+    watcher.addFolder (jam::File::getSpecialLocation (jam::File::SpecialLocationType::currentExecutableFile).getParentDirectory());
     watcher.coalesceEvents (LINGModel::coalesceMs);
     watcher.addListener (this);
 }
@@ -123,40 +119,42 @@ Server::~Server()
 
 void Server::start()
 {
-    [[maybe_unused]] const auto isListening { beginWaitingForSocket (anyPort, juce::IPAddress::local().toString()) };
-    jassert (isListening);
+    [[maybe_unused]] const auto isListening { beginWaitingForSocket (anyPort, jam::IPAddress::local().toString()) };
+    EXPECT (isListening);
 
     const auto portFile { getPortFile() };
 
-    portFile.getParentDirectory().createDirectory();
-    portFile.replaceWithText (juce::String (getBoundPort()));
+    [[maybe_unused]] const auto isCreated { portFile.getParentDirectory().createDirectory() };
+    EXPECT (isCreated.wasOk());
+    [[maybe_unused]] const auto isWritten { portFile.replaceWithText (jam::String { getBoundPort() }) };
+    EXPECT (isWritten.wasOk());
     startTimer (LINGModel::defaultTimeoutMs);
 }
 
-juce::File Server::getPortFile()
+jam::File Server::getPortFile()
 {
-    return LINGModel::getCacheDirectory().getChildFile (jam::String::toFileName (LINGModel::getDaemonName(), files::lingPort).toJuceString());
+    return LINGModel::getCacheDirectory().getChildFile (jam::String::toFileName (LINGModel::getDaemonName(), files::lingPort));
 }
 
-juce::InterprocessConnection* Server::createConnectionObject()
+jam::InterprocessConnection* Server::createConnectionObject()
 {
     const auto connection { std::make_shared<std::unique_ptr<Connection>> (std::make_unique<Connection> (
         connections,
-        [this] (Connection& clientConnection, juce::ValueTree& connectionState, const juce::File& manifestFile, std::string_view toolchainArgument)
+        [this] (Connection& clientConnection, jam::Properties& connectionState, const jam::File& manifestFile, std::string_view toolchainArgument)
         {
             attachConnection (clientConnection, connectionState, manifestFile, toolchainArgument);
         },
-        [this] (Connection&, juce::ValueTree& connectionState)
+        [this] (jam::Properties& connectionState)
         {
             detachConnection (connectionState);
         })) };
     auto* object { connection->get() };
 
-    juce::MessageManager::callAsync ([this, connection] { connections.add (std::move (*connection)); });
+    jam::MessageManager::callAsync ([this, connection] { connections.add (std::move (*connection)); });
     return object;
 }
 
-void Server::attachConnection (Connection& connection, juce::ValueTree& connectionState, const juce::File& manifestFile, std::string_view toolchainArgument)
+void Server::attachConnection (Connection& connection, jam::Properties& connectionState, const jam::File& manifestFile, std::string_view toolchainArgument)
 {
     stopTimer();
 
@@ -170,7 +168,7 @@ void Server::attachConnection (Connection& connection, juce::ValueTree& connecti
     workspace->addConnection (connection, connectionState);
 }
 
-void Server::detachConnection (juce::ValueTree& connectionState)
+void Server::detachConnection (jam::Properties& connectionState)
 {
     for (const auto& [workspaceKey, workspace] : workspaces)
     {
@@ -195,7 +193,7 @@ void Server::removeWorkspace (const jam::String& key)
     }
 }
 
-void Server::broadcast (const juce::ValueTree& workspaceConnections, const juce::MemoryBlock& message)
+void Server::broadcast (const jam::Properties& workspaceConnections, const jam::MemoryBlock& message)
 {
     for (const auto& connection : connections)
         if (connection->isIn (workspaceConnections))
@@ -206,42 +204,43 @@ void Server::timerCallback()
 {
     stop();
 
-    [[maybe_unused]] const auto isDeleted { getPortFile().deleteFile() };
+    if (const auto portFile { getPortFile() }; portFile.existsAsFile())
+    {
+        [[maybe_unused]] const auto isDeleted { portFile.deleteFile() };
+        EXPECT (isDeleted);
+    }
 
     stopTimer();
-    juce::JUCEApplicationBase::quit();
+    jam::ApplicationBase::quit();
 }
 
-void Server::fileChanged (const juce::File& file, jam::File::Watcher::Event)
+void Server::fileChanged (const jam::File& file, jam::FileWatcher::Event)
 {
-    if (file == juce::File::getSpecialLocation (juce::File::currentExecutableFile))
+    if (file == jam::File::getSpecialLocation (jam::File::SpecialLocationType::currentExecutableFile))
         timerCallback();
 }
 
-juce::MemoryBlock Server::getNoPortNotification()
+jam::MemoryBlock Server::getNoPortNotification()
 {
-    juce::MemoryBlock json;
+    jam::MemoryBlock json;
 
-    jam::JsonWriter::appendObject (json, [] (juce::MemoryBlock& notification)
+    jam::JsonWriter::appendObject (json, [] (jam::MemoryBlock& notification)
     {
-        Query::appendJsonRpc (notification);
-
-        jam::JsonWriter::appendKey (notification, lsp::Member::method);
-        jam::JsonWriter::appendString (notification, noPortMethod);
+        Query::appendJsonRpc (notification, lsp::Method::noPort);
     });
 
     return json;
 }
 
-juce::MemoryBlock Server::getProgress (std::string_view progressType, int pendingJobs, int totalJobs)
+jam::MemoryBlock Server::getProgress (std::string_view progressType, int pendingJobs, int totalJobs)
 {
     static constexpr int percentageScale { 100 };
 
     static const auto progressValues ([]
     {
-        jam::Function::Map<std::string_view, jam::Function::pointerCapacity, void (juce::MemoryBlock&, int, int)> progressValues;
+        jam::Function::Map<std::string_view, jam::Function::pointerCapacity, void (jam::MemoryBlock&, int, int)> progressValues;
 
-        progressValues.add (lsp::WorkDoneProgressKind::Begin, [] (const std::string_view&, juce::MemoryBlock& value, int doneJobs, int totalJobs)
+        progressValues.add (lsp::WorkDoneProgressKind::Begin, [] (const std::string_view&, jam::MemoryBlock& value, int doneJobs, int totalJobs)
         {
             jam::JsonWriter::appendKey (value, lsp::Member::title);
             jam::JsonWriter::appendString (value, text::Progress::progressTitle);
@@ -250,7 +249,7 @@ juce::MemoryBlock Server::getProgress (std::string_view progressType, int pendin
             jam::String::appendDecimal (value, doneJobs * percentageScale / totalJobs);
         });
 
-        progressValues.add (lsp::WorkDoneProgressKind::Report, [] (const std::string_view&, juce::MemoryBlock& value, int doneJobs, int totalJobs)
+        progressValues.add (lsp::WorkDoneProgressKind::Report, [] (const std::string_view&, jam::MemoryBlock& value, int doneJobs, int totalJobs)
         {
             jam::JsonWriter::appendKey (value, lsp::Member::percentage);
             jam::String::appendDecimal (value, doneJobs * percentageScale / totalJobs);
@@ -259,29 +258,26 @@ juce::MemoryBlock Server::getProgress (std::string_view progressType, int pendin
             jam::JsonWriter::appendString (value, jam::String { doneJobs } + text::Progress::progressSeparator + jam::String { totalJobs });
         });
 
-        progressValues.add (lsp::WorkDoneProgressKind::End, [] (const std::string_view&, juce::MemoryBlock&, int, int) {});
+        progressValues.add (lsp::WorkDoneProgressKind::End, [] (const std::string_view&, jam::MemoryBlock&, int, int) {});
 
         return progressValues;
     }());
 
     const auto doneJobs { totalJobs - pendingJobs };
-    juce::MemoryBlock json;
+    jam::MemoryBlock json;
 
-    jam::JsonWriter::appendObject (json, [&progressType, doneJobs, totalJobs] (juce::MemoryBlock& notification)
+    jam::JsonWriter::appendObject (json, [&progressType, doneJobs, totalJobs] (jam::MemoryBlock& notification)
     {
-        Query::appendJsonRpc (notification);
-
-        jam::JsonWriter::appendKey (notification, lsp::Member::method);
-        jam::JsonWriter::appendString (notification, lsp::Method::progress);
+        Query::appendJsonRpc (notification, lsp::Method::progress);
 
         jam::JsonWriter::appendKey (notification, lsp::Member::params);
-        jam::JsonWriter::appendObject (notification, [&progressType, doneJobs, totalJobs] (juce::MemoryBlock& params)
+        jam::JsonWriter::appendObject (notification, [&progressType, doneJobs, totalJobs] (jam::MemoryBlock& params)
         {
             jam::JsonWriter::appendKey (params, lsp::Member::token);
             jam::JsonWriter::appendString (params, text::Progress::progressToken);
 
             jam::JsonWriter::appendKey (params, lsp::Member::value);
-            jam::JsonWriter::appendObject (params, [&progressType, doneJobs, totalJobs] (juce::MemoryBlock& value)
+            jam::JsonWriter::appendObject (params, [&progressType, doneJobs, totalJobs] (jam::MemoryBlock& value)
             {
                 jam::JsonWriter::appendKey (value, lsp::Member::type);
                 jam::JsonWriter::appendString (value, progressType);

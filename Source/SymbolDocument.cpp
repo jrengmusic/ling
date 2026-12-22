@@ -89,7 +89,7 @@ static void sortOutlineEntries (jam::Array<SymbolDocument::OutlineEntry>& outlin
         addPending (outlineIndex, sorted.size() - 1);
     }
 
-    jassert (sorted.size() == outlines.size());
+    EXPECT (sorted.size() == outlines.size());
     outlines = std::move (sorted);
 }
 
@@ -130,8 +130,10 @@ void SymbolDocument::Builder::addSymbol (int fileIndex, int64_t symbol, int32_t 
 {
     const auto typeSymbolsStart { static_cast<uint32_t> (typeSymbols.size()) };
 
-    for (int typeIndex { 0 }; typeIndex < typeCount; ++typeIndex)
-        typeSymbols.add (static_cast<int64_t> (newTypeSymbols[typeIndex]));
+    const jam::Span<const unsigned long long> typeSymbolSpan { newTypeSymbols, static_cast<size_t> (typeCount) };
+
+    for (const auto typeSymbol : typeSymbolSpan)
+        typeSymbols.add (static_cast<int64_t> (typeSymbol));
 
     SymbolRecord record {};
 
@@ -290,7 +292,7 @@ std::string_view SymbolDocument::Builder::getString (uint32_t offset, uint32_t l
     return std::string_view { stringPool.data() + offset, length };
 }
 
-juce::MemoryBlock SymbolDocument::Builder::serialize (juce::int64 hash, juce::int64 languageHash, int family, Tier tier) const
+jam::MemoryBlock SymbolDocument::Builder::serialize (int64_t hash, int64_t languageHash, int family, Tier tier) const
 {
     Header header {};
     const std::string_view versionView { ProjectInfo::versionString };
@@ -350,7 +352,7 @@ juce::MemoryBlock SymbolDocument::Builder::serialize (juce::int64 hash, juce::in
     header.stringPoolSize = static_cast<uint64_t> (stringPool.size() + versionView.size());
     header.totalBytes = header.stringPoolOffset + header.stringPoolSize;
 
-    juce::MemoryBlock bytes { static_cast<size_t> (header.totalBytes), true };
+    jam::MemoryBlock bytes { static_cast<size_t> (header.totalBytes), true };
     auto* destination { static_cast<uint8_t*> (bytes.getData()) };
 
     std::memcpy (destination, &header, sizeof (Header));
@@ -425,10 +427,10 @@ juce::MemoryBlock SymbolDocument::Builder::serialize (juce::int64 hash, juce::in
     return bytes;
 }
 
-juce::Result SymbolDocument::Builder::writeSwapFile (const juce::File& swapFile, juce::int64 hash, juce::int64 languageHash, int family, Tier tier) const
+jam::Result SymbolDocument::Builder::writeSwapFile (const jam::File& swapFile, int64_t hash, int64_t languageHash, int family, Tier tier) const
 {
-    const auto bytes { serialize (hash, languageHash, family, tier) };
-    juce::FileOutputStream stream { swapFile };
+    const auto bytes (serialize (hash, languageHash, family, tier));
+    jam::FileOutputStream stream { swapFile };
 
     if (stream.openedOk())
     {
@@ -439,29 +441,27 @@ juce::Result SymbolDocument::Builder::writeSwapFile (const juce::File& swapFile,
     const auto status { stream.getStatus() };
 
     return status.wasOk() ? status
-                          : juce::Result::fail ((jam::String { text::Diagnostics::failSwapWrite } + Id::diagnosticSeparator + swapFile.getFullPathName().toRawUTF8() + Id::diagnosticSeparator + status.getErrorMessage().toRawUTF8()).toJuceString());
+                          : jam::Result::fail (jam::String { text::Diagnostics::failSwapWrite } + Id::diagnosticSeparator + swapFile.getFullPathName() + Id::diagnosticSeparator + status.getErrorMessage());
 }
 
-std::unique_ptr<SymbolDocument> SymbolDocument::Builder::buildInMemory (juce::int64 hash, juce::int64 languageHash, int family, Tier tier) const
+std::unique_ptr<SymbolDocument> SymbolDocument::Builder::buildInMemory (int64_t hash, int64_t languageHash, int family, Tier tier) const
 {
     return std::make_unique<SymbolDocument> (Access {}, serialize (hash, languageHash, family, tier));
 }
 
-SymbolDocument::SymbolDocument (Access, std::unique_ptr<juce::MemoryMappedFile> mappedFile)
-    : mapped (std::move (mappedFile)),
-      base (static_cast<const uint8_t*> (mapped->getData())),
-      byteSize (mapped->getSize())
+SymbolDocument::SymbolDocument (Access, std::unique_ptr<jam::MemoryMappedFile> mappedFile)
+    : mapped { std::move (mappedFile) },
+      base { static_cast<const uint8_t*> (mapped->getData()) }
 {
 }
 
-SymbolDocument::SymbolDocument (Access, juce::MemoryBlock ownedBlock)
-    : owned (std::move (ownedBlock)),
-      base (static_cast<const uint8_t*> (owned.getData())),
-      byteSize (owned.getSize())
+SymbolDocument::SymbolDocument (Access, jam::MemoryBlock ownedBlock)
+    : owned { std::move (ownedBlock) },
+      base { static_cast<const uint8_t*> (owned.getData()) }
 {
 }
 
-bool SymbolDocument::isValidBuffer (const uint8_t* data, size_t size, juce::int64 hash, juce::int64 languageHash, int family) noexcept
+bool SymbolDocument::isValidBuffer (const uint8_t* data, size_t size, int64_t hash, int64_t languageHash, int family) noexcept
 {
     if (data == nullptr or size < sizeof (Header))
         return false;
@@ -496,18 +496,20 @@ bool SymbolDocument::isValidBuffer (const uint8_t* data, size_t size, juce::int6
     if (not isRangeValid (header.versionOffset, header.versionLength, header.stringPoolSize))
         return false;
 
+    // The mapped file is raw bytes. The section checks above prove the bounds and the alignment of each table,
+    // and the static_asserts at the top of this file prove that each record is trivially copyable.
     const std::string_view storedVersion { reinterpret_cast<const char*> (data + header.stringPoolOffset + header.versionOffset), header.versionLength };
 
     if (storedVersion.compare (ProjectInfo::versionString) != 0)
         return false;
 
-    const Span<FileEntry> files { reinterpret_cast<const FileEntry*> (data + header.filesOffset), header.filesCount };
-    const Span<SymbolRecord> symbols { reinterpret_cast<const SymbolRecord*> (data + header.symbolsOffset), header.symbolsCount };
-    const Span<CompletionRecord> completions { reinterpret_cast<const CompletionRecord*> (data + header.completionsOffset), header.completionsCount };
-    const Span<HoverEntry> hovers { reinterpret_cast<const HoverEntry*> (data + header.hoversOffset), header.hoversCount };
-    const Span<InlayHintEntry> inlayHints { reinterpret_cast<const InlayHintEntry*> (data + header.inlayHintsOffset), header.inlayHintsCount };
-    const Span<DiagnosticEntry> diagnostics { reinterpret_cast<const DiagnosticEntry*> (data + header.diagnosticsOffset), header.diagnosticsCount };
-    const Span<FixItEntry> fixIts { reinterpret_cast<const FixItEntry*> (data + header.fixItsOffset), header.fixItsCount };
+    const jam::Span<const FileEntry> files { reinterpret_cast<const FileEntry*> (data + header.filesOffset), static_cast<size_t> (header.filesCount) };
+    const jam::Span<const SymbolRecord> symbols { reinterpret_cast<const SymbolRecord*> (data + header.symbolsOffset), static_cast<size_t> (header.symbolsCount) };
+    const jam::Span<const CompletionRecord> completions { reinterpret_cast<const CompletionRecord*> (data + header.completionsOffset), static_cast<size_t> (header.completionsCount) };
+    const jam::Span<const HoverEntry> hovers { reinterpret_cast<const HoverEntry*> (data + header.hoversOffset), static_cast<size_t> (header.hoversCount) };
+    const jam::Span<const InlayHintEntry> inlayHints { reinterpret_cast<const InlayHintEntry*> (data + header.inlayHintsOffset), static_cast<size_t> (header.inlayHintsCount) };
+    const jam::Span<const DiagnosticEntry> diagnostics { reinterpret_cast<const DiagnosticEntry*> (data + header.diagnosticsOffset), static_cast<size_t> (header.diagnosticsCount) };
+    const jam::Span<const FixItEntry> fixIts { reinterpret_cast<const FixItEntry*> (data + header.fixItsOffset), static_cast<size_t> (header.fixItsCount) };
 
     for (const auto& file : files)
     {
@@ -558,9 +560,9 @@ bool SymbolDocument::isValidBuffer (const uint8_t* data, size_t size, juce::int6
     return true;
 }
 
-std::unique_ptr<SymbolDocument> SymbolDocument::open (const juce::File& swapFile, juce::int64 hash, juce::int64 languageHash, int family)
+std::unique_ptr<SymbolDocument> SymbolDocument::open (const jam::File& swapFile, int64_t hash, int64_t languageHash, int family)
 {
-    auto mapped { std::make_unique<juce::MemoryMappedFile> (swapFile, juce::MemoryMappedFile::readOnly) };
+    auto mapped { std::make_unique<jam::MemoryMappedFile> (swapFile, jam::MemoryMappedFile::AccessMode::readOnly) };
 
     if (mapped->getData() != nullptr
         and isValidBuffer (static_cast<const uint8_t*> (mapped->getData()), mapped->getSize(), hash, languageHash, family))
@@ -576,7 +578,7 @@ SymbolDocument::Header SymbolDocument::getHeader() const noexcept
     return header;
 }
 
-juce::int64 SymbolDocument::getHash() const noexcept
+int64_t SymbolDocument::getHash() const noexcept
 {
     return getHeader().hash;
 }
@@ -586,67 +588,67 @@ SymbolDocument::Tier SymbolDocument::getTier() const noexcept
     return static_cast<Tier> (getHeader().tier);
 }
 
-SymbolDocument::Span<SymbolDocument::FileEntry> SymbolDocument::getFiles() const noexcept
+jam::Span<const SymbolDocument::FileEntry> SymbolDocument::getFiles() const noexcept
 {
     const auto header { getHeader() };
 
-    return { getTable<FileEntry> (header.filesOffset), header.filesCount };
+    return { getTable<FileEntry> (header.filesOffset), static_cast<size_t> (header.filesCount) };
 }
 
-SymbolDocument::Span<SymbolDocument::SymbolRecord> SymbolDocument::getSymbols (const FileEntry& file) const noexcept
+jam::Span<const SymbolDocument::SymbolRecord> SymbolDocument::getSymbols (const FileEntry& file) const noexcept
 {
     const auto header { getHeader() };
 
-    return { getTable<SymbolRecord> (header.symbolsOffset) + file.symbolsStart, file.symbolsCount };
+    return { getTable<SymbolRecord> (header.symbolsOffset) + file.symbolsStart, static_cast<size_t> (file.symbolsCount) };
 }
 
-SymbolDocument::Span<int64_t> SymbolDocument::getTypeSymbols (const SymbolRecord& record) const noexcept
+jam::Span<const int64_t> SymbolDocument::getTypeSymbols (const SymbolRecord& record) const noexcept
 {
     const auto header { getHeader() };
 
-    return { getTable<int64_t> (header.typeSymbolsOffset) + record.typeSymbolsStart, record.typeSymbolsCount };
+    return { getTable<int64_t> (header.typeSymbolsOffset) + record.typeSymbolsStart, static_cast<size_t> (record.typeSymbolsCount) };
 }
 
-SymbolDocument::Span<SymbolDocument::CompletionRecord> SymbolDocument::getCompletions (const FileEntry& file) const noexcept
+jam::Span<const SymbolDocument::CompletionRecord> SymbolDocument::getCompletions (const FileEntry& file) const noexcept
 {
     const auto header { getHeader() };
 
-    return { getTable<CompletionRecord> (header.completionsOffset) + file.completionsStart, file.completionsCount };
+    return { getTable<CompletionRecord> (header.completionsOffset) + file.completionsStart, static_cast<size_t> (file.completionsCount) };
 }
 
-SymbolDocument::Span<SymbolDocument::HoverEntry> SymbolDocument::getHovers (const FileEntry& file) const noexcept
+jam::Span<const SymbolDocument::HoverEntry> SymbolDocument::getHovers (const FileEntry& file) const noexcept
 {
     const auto header { getHeader() };
 
-    return { getTable<HoverEntry> (header.hoversOffset) + file.hoversStart, file.hoversCount };
+    return { getTable<HoverEntry> (header.hoversOffset) + file.hoversStart, static_cast<size_t> (file.hoversCount) };
 }
 
-SymbolDocument::Span<SymbolDocument::InlayHintEntry> SymbolDocument::getInlayHints (const FileEntry& file) const noexcept
+jam::Span<const SymbolDocument::InlayHintEntry> SymbolDocument::getInlayHints (const FileEntry& file) const noexcept
 {
     const auto header { getHeader() };
 
-    return { getTable<InlayHintEntry> (header.inlayHintsOffset) + file.inlayHintsStart, file.inlayHintsCount };
+    return { getTable<InlayHintEntry> (header.inlayHintsOffset) + file.inlayHintsStart, static_cast<size_t> (file.inlayHintsCount) };
 }
 
-SymbolDocument::Span<SymbolDocument::DiagnosticEntry> SymbolDocument::getDiagnostics (const FileEntry& file) const noexcept
+jam::Span<const SymbolDocument::DiagnosticEntry> SymbolDocument::getDiagnostics (const FileEntry& file) const noexcept
 {
     const auto header { getHeader() };
 
-    return { getTable<DiagnosticEntry> (header.diagnosticsOffset) + file.diagnosticsStart, file.diagnosticsCount };
+    return { getTable<DiagnosticEntry> (header.diagnosticsOffset) + file.diagnosticsStart, static_cast<size_t> (file.diagnosticsCount) };
 }
 
-SymbolDocument::Span<SymbolDocument::OutlineEntry> SymbolDocument::getOutlines (const FileEntry& file) const noexcept
+jam::Span<const SymbolDocument::OutlineEntry> SymbolDocument::getOutlines (const FileEntry& file) const noexcept
 {
     const auto header { getHeader() };
 
-    return { getTable<OutlineEntry> (header.outlinesOffset) + file.outlinesStart, file.outlinesCount };
+    return { getTable<OutlineEntry> (header.outlinesOffset) + file.outlinesStart, static_cast<size_t> (file.outlinesCount) };
 }
 
-SymbolDocument::Span<SymbolDocument::FixItEntry> SymbolDocument::getFixIts (const FileEntry& file) const noexcept
+jam::Span<const SymbolDocument::FixItEntry> SymbolDocument::getFixIts (const FileEntry& file) const noexcept
 {
     const auto header { getHeader() };
 
-    return { getTable<FixItEntry> (header.fixItsOffset) + file.fixItsStart, file.fixItsCount };
+    return { getTable<FixItEntry> (header.fixItsOffset) + file.fixItsStart, static_cast<size_t> (file.fixItsCount) };
 }
 
 std::string_view SymbolDocument::getString (uint32_t offset, uint32_t length) const noexcept
