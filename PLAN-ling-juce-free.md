@@ -8,6 +8,31 @@
 
 This plan detaches `ling` and its carried language libraries from JUCE across Parts A through F. It removes hardcoded framework names from `ling` via the `## root` manifest table (`R25`) and drops `user` from framework folder names across `dev/`. Part F folds in `RFC-mcp-usage-guidance.md` so `ling --mcp` declares server `instructions` and tool-trigger descriptions while remaining lazy loaded.
 
+## Status (2026-12-22)
+
+This section gives the state of the work. The steps below stay as ARCHITECT locked them.
+
+| Part / Gate | State | Evidence |
+|---|---|---|
+| Parts A, B, C | Done on macOS | `carol/SPRINT-LOG.md` Sprint 27, commit `74fd354` |
+| Part D (Step 36.1a) | Done on macOS. `cast` is not committed | `git-status` of `cast` |
+| Part E (Step 36.1b) | Done. `scout` and `end` are not committed | `git-status` of `scout` and `end` |
+| Part F (Step 36.2) | Done on macOS | `Source/HELP.md`, `cast/tools.cast`, `Source/tools.json` |
+| G1 | Done | Two recordings of the JUCE build are identical |
+| G3 | Done. `cast/` keeps the `CAST_` variables that the locked rename uses (`CAST_MODULE_PATH`) | `cast/cmake.cast` |
+| G4 | Done | Debug: 44 pass, 0 fail. Parity passes. `--profile` builds clean |
+| G5 | Done. ARCHITECT accepted the runtime: "as long it's stable, reliable for AGENTS to explore according to protocol, acceptable for now". Later runtime work is iteration | Sprint 27 |
+| G6 | Done | Release: 44 pass, 0 fail, with no banner stripping |
+| G7 | Done. ARCHITECT installed the signed Release | `ling 0.0.1 (74fd354)`, SHA-256 `28fcbf05e36d741b04545467d1e44a8cf5768eaeb4a96bed029ac32f35a930a9` |
+| G8 | Done for the installed binary: 44 pass, 0 fail, and parity passes. A live MCP session gives correct answers. Open: the `caroline` daemon and older sessions run the old build until they restart | `~/.local/bin/ling` |
+| Windows | Open: no build ran | — |
+
+Differences from the locked steps:
+
+1. Parts D, E and F ran before Gate G8. The steps place them after it.
+2. The sprint added work that no step names. The first JUCE-free build was slower than the JUCE build, so `jam_CodecDeflate`, the index order in `Processor`, the document load in `Index`, and the file cache of the C++ library changed.
+3. `kuassa/user_modules` was test data only. The KANJUT sync stays in Stage 13. ARCHITECT stopped more index runs on it. Its last parity run passed before the final Release build.
+4. The sprint shares `jam` with the `eve` session (Stage 8). `jam` `0e07d4861` holds the work of both.
 ## Stage Metadata and Grand Scheme Reconciliation
 
 ### 1. Origin
