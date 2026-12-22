@@ -153,7 +153,7 @@
 ### State for Continuation
 - All gates of `PLAN-ling-juce-free.md` are done on macOS. ARCHITECT installed the signed Release `ling 0.0.1 (74fd354)`. The suite gives 44 pass, 0 fail on the installed binary. The `caroline` daemon and older sessions use the old `ling` until they restart.
 - No Windows build ran.
-- The sprint changes in `cast`, `scout`, `end` and `jam/TODO-jam-clean-room-juce.md` are not committed. Those trees also hold files of other work: `cast/Source/IconFileWriter.cpp`, `scout/RFC-mcp-usage-guidance.md`, `end/Source/end/ENDModel.cpp`, `end/PLAN-end-juce-free.md`, `jam/jam_gui_basics/widgets/jam_TextEditor.cpp`. Read `git-status` of each one first.
+- The Stage 6 update of `jam/TODO-jam-clean-room-juce.md` is not committed, because the `jam` tree holds live edits of the `eve` session. The next commit of that session takes it.
 - The candidate `.symbols` files of `user_modules` are 2 % smaller than those of the JUCE build. The cause is not proved. ARCHITECT stopped work on that index.
 - Next: MACHINIST shortens `LING_SEARCH_GATE` and `LING_READ_GATE` in `~/.carol/claude/hooks/saw-gate.mjs` (PLAN Step 36.2).
 

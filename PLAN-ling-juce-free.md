@@ -15,8 +15,8 @@ This section gives the state of the work. The steps below stay as ARCHITECT lock
 | Part / Gate | State | Evidence |
 |---|---|---|
 | Parts A, B, C | Done on macOS | `carol/SPRINT-LOG.md` Sprint 27, commit `74fd354` |
-| Part D (Step 36.1a) | Done on macOS. `cast` is not committed | `git-status` of `cast` |
-| Part E (Step 36.1b) | Done. `scout` and `end` are not committed | `git-status` of `scout` and `end` |
+| Part D (Step 36.1a) | Done on macOS | `cast` commit `7901f4e` |
+| Part E (Step 36.1b) | Done | `scout` commit `3c61f89`, `end` commit `43c22ff` |
 | Part F (Step 36.2) | Done on macOS | `Source/HELP.md`, `cast/tools.cast`, `Source/tools.json` |
 | G1 | Done | Two recordings of the JUCE build are identical |
 | G3 | Done. `cast/` keeps the `CAST_` variables that the locked rename uses (`CAST_MODULE_PATH`) | `cast/cmake.cast` |
