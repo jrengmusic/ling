@@ -20,17 +20,20 @@
  *
  * The data of one file has two tiers. The parse gives a syntactic document at once: names and outline, from the text
  * alone. The compiler front end later gives a semantic document of a whole unit: types, overloads and uses in other
- * files. A semantic document replaces a syntactic one, and never the reverse. An answer thus improves with time but
- * does not get worse.
+ * files. A semantic document replaces a syntactic one, and never the reverse, so the data of one file does not get worse.
+ * This is not true for a list over many files. The parse and the compiler give different numbers to one symbol, so while
+ * only some units are semantic, a list can lose the uses that it had before. `Processor` therefore holds back a question
+ * about symbols in that time.
  *
  * A syntax tree is large, and most files are not read again after the index. The index keeps only the hash of each
  * source file, and reads a tree from its swap file when a query needs it. At most `maxCachedDocuments` trees from the
  * disk stay in memory.
  *
- * `Processor` writes the index and `Query` reads it, both on the message thread.
+ * `Processor` writes the index and `Query` reads it, both on the message thread. A worker only runs a `DocumentJob` or
+ * reads the shared `UnitOwners`.
  *
  * @code{.cpp}
- * const Index::DocumentScope documentScope { index };
+ * const Index::DocumentScope documentScope { index, pool };
  *
  * if (const auto entry { index.references.find (symbol) }; entry != index.references.end())
  * {
@@ -67,9 +70,10 @@ public:
          * @brief Gives a path to a unit when no unit has it. The first owner stays.
          *
          * @param path     Full path of the file.
+         * @param fileRow  Row of the file in the `files` tree.
          * @param unitRow  Row of the unit in the `files` tree.
          */
-        void addIfAbsent (std::string_view path, int unitRow);
+        void addIfAbsent (std::string_view path, int fileRow, int unitRow);
         /**
          * @brief Returns the unit that owns a file.
          *
@@ -91,6 +95,13 @@ public:
 
         /** @brief Maps the full path of a file to the row of its unit. */
         jam::HashMap<jam::String, int> rows;
+        /**
+         * @brief Maps the row of a unit to the rows of the files that it owns.
+         *
+         * It is the reverse of `rows`. The stamp of a unit holds the paths of these files, because a unit that gets one
+         * more header must be indexed again, although its own text and command did not change.
+         */
+        jam::HashMap<int, jam::Array<int>> files;
         /** @brief Root folders of the project. A file outside them, with no owner, is a system header. */
         jam::Array<jam::File> roots;
     };
@@ -102,8 +113,11 @@ public:
      * A query that reads many files would otherwise drop the first tree while it reads the last one. Create one scope
      * before the first call to `getOrCreateDocument()`, and use no element after its end. Scopes can nest.
      *
+     * The outer scope removes the trees over the limit at its end. It gives them to a worker, because the destruction of
+     * some hundred large trees takes longer than most answers, and the message thread must serve the next request.
+     *
      * @code{.cpp}
-     * const Index::DocumentScope documentScope { index };
+     * const Index::DocumentScope documentScope { index, pool };
      *
      * const auto [element, tokenIndex] { index.getElement (occurrence) };
      * // element stays valid until the end of the block
@@ -115,12 +129,15 @@ public:
          * @brief Stops the removal of trees from memory.
          *
          * @param indexToUse  Index that the query reads.
+         * @param poolToUse   Worker pool that destroys the removed trees. It must outlive the scope.
          */
-        explicit DocumentScope (const Index& indexToUse);
-        /** @brief Permits the removal again, and removes the trees over the limit when this is the outer scope. */
+        DocumentScope (const Index& indexToUse, jam::ThreadPool& poolToUse);
+        /** @brief Permits the removal again. The outer scope gives the trees over the limit to a worker. */
         ~DocumentScope();
         /** @brief Index that the scope protects. */
         const Index& index;
+        /** @brief Worker pool that destroys the removed trees. */
+        jam::ThreadPool& pool;
         JAM_DECLARE_NON_COPYABLE (DocumentScope)
     };
 
@@ -191,10 +208,24 @@ public:
     void addSourceHash (std::string_view path, int64_t sourceHash);
 
     /**
+     * @brief Records that a swap file is current, and keeps the tree that the parse already made.
+     *
+     * Use it in place of `addSourceHash()` when a waiting request reads all trees, such as a symbol search. That request
+     * would otherwise read again from the disk what a worker had in memory a moment before. The tree counts for
+     * `maxCachedDocuments`, so the end of the next outer `DocumentScope` can remove it.
+     *
+     * @param path        Full path of the file.
+     * @param document    Syntax tree. It must not be `nullptr`.
+     * @param sourceHash  Hash of the bytes on the disk.
+     */
+    void addCachedDocument (std::string_view path, std::unique_ptr<jam::Document> document, int64_t sourceHash);
+
+    /**
      * @brief Returns the syntax tree of a file, and reads it from the swap file when it is not in memory.
      *
      * The function is `const`, because the set of trees in memory is not part of the answer. A file that changed on the
-     * disk after the last parse gives `nullptr`, because the stored positions do not match its text.
+     * disk after the last parse gives `nullptr`, because the stored positions do not match its text. Inside one
+     * `DocumentScope`, a read that failed is not tried again.
      *
      * @param pathIndex  Index of the path in `paths`.
      * @return The tree, or `nullptr`. It stays valid until the next call, or until the end of the outer `DocumentScope`.
@@ -210,7 +241,7 @@ public:
      * Call it only inside a `DocumentScope`. Without one, the trees over the limit would leave memory before the search.
      *
      * @code{.cpp}
-     * const Index::DocumentScope documentScope { index };
+     * const Index::DocumentScope documentScope { index, pool };
      *
      * index.addCachedDocuments (pool);
      * query.workspaceSymbol (request, index);
@@ -219,6 +250,18 @@ public:
      * @param pool  Worker pool for the reads.
      */
     void addCachedDocuments (jam::ThreadPool& pool) const;
+    /**
+     * @brief Reads the syntax tree of each file that names one symbol, on all workers at the same time.
+     *
+     * A rename needs the tree of each place, and a common symbol is in hundreds of files. Use this overload when the
+     * question is about one symbol, because it reads no other file.
+     *
+     * Call it only inside a `DocumentScope`.
+     *
+     * @param pool    Worker pool for the reads.
+     * @param symbol  Key in `declarations` and `references`. A symbol with no entry reads nothing.
+     */
+    void addCachedDocuments (jam::ThreadPool& pool, int64_t symbol) const;
 
     /**
      * @brief Adds the symbols of one unit to the tables.
@@ -269,34 +312,12 @@ public:
     void addUnitRows (const jam::Properties& files);
 
     /**
-     * @brief Returns the named element at a position of the text.
-     *
-     * An element can have more than one name token, such as a qualified name, so the result also tells which one.
-     *
-     * @param document  Syntax tree of the file.
-     * @param line      Line, from 1.
-     * @param column    Byte column, from 1. Convert an editor column with `getByteColumn()` first.
-     * @return Element and index of its name token, or `{ nullptr, -1 }`.
-     */
-    static std::pair<const jam::Document::Element*, int>
-    getElement (const jam::Document& document, int line, int column);
-
-    /**
      * @brief Returns the named element of an entry of `declarations` or `references`.
      *
      * @param occurrence  Path index and record.
      * @return Element and index of its name token, or `{ nullptr, -1 }` when the tree is not available.
      */
     std::pair<const jam::Document::Element*, int> getElement (const std::pair<int, const SymbolDocument::SymbolRecord*>& occurrence) const;
-
-    /**
-     * @brief Tells whether a record comes before another one in the same file.
-     *
-     * @param record       First record.
-     * @param otherRecord  Second record.
-     * @return `true` when the position of `record` is lower.
-     */
-    static bool isRecordBefore (const SymbolDocument::SymbolRecord& record, const SymbolDocument::SymbolRecord& otherRecord);
 
     /**
      * @brief Tells whether a place comes before another one, by the path and then by the position.
@@ -310,33 +331,6 @@ public:
      * @return `true` when the first place is lower.
      */
     bool isOccurrenceBefore (int leftPathIndex, const SymbolDocument::SymbolRecord& left, int rightPathIndex, const SymbolDocument::SymbolRecord& right) const;
-
-    /**
-     * @brief Returns the part of a list of places that is in one file.
-     *
-     * The lists are sorted by path, so a binary search finds the part. For a file with no place, the range is empty and
-     * starts where the file belongs, so the result is also the position for an insertion.
-     *
-     * @tparam Record      Record type: a symbol or a completion.
-     * @param occurrences  Sorted list of places.
-     * @param pathIndex    Path of the file.
-     * @return Range of indices in `occurrences`.
-     */
-    template<typename Record>
-    jam::Range<int> getPathRange (const jam::Array<std::pair<int, const Record*>>& occurrences, int pathIndex) const
-    {
-        const auto isPathBefore { [this] (const std::pair<int, const Record*>& left, const std::pair<int, const Record*>& right)
-        {
-            const auto& [leftPathIndex, leftRecord] { left };
-            const auto& [rightPathIndex, rightRecord] { right };
-
-            return paths.getView (leftPathIndex).compare (paths.getView (rightPathIndex)) < 0;
-        } };
-        const std::pair<int, const Record*> probe { pathIndex, nullptr };
-        const auto [first, last] { std::equal_range (occurrences.begin(), occurrences.end(), probe, isPathBefore) };
-
-        return { static_cast<int> (std::distance (occurrences.begin(), first)), static_cast<int> (std::distance (occurrences.begin(), last)) };
-    }
 
     /**
      * @brief Returns the symbols that cover a file.
@@ -369,9 +363,36 @@ public:
                              std::string_view encoding);
 
     /**
+     * @brief Returns the length of a text in the units of the editor.
+     *
+     * Use it for a text that is a name or a part of one line, with no position in a document.
+     *
+     * @param text      Text in UTF-8.
+     * @param encoding  Name from `lsp::PositionEncodingType`.
+     * @return Length in units of `encoding`.
+     */
+    static int getCharacter (std::string_view text, std::string_view encoding);
+
+    /**
+     * @brief Converts a byte column to a column for the editor, in a text that has no syntax tree.
+     *
+     * The compiler can name a position in a file outside the project, such as a system header. ling holds no tree and thus no
+     * line table of that file. A line after the end of the text gives 0.
+     *
+     * @param source    Complete text of the file, with the bytes that the compiler counted.
+     * @param line      Line, from 1.
+     * @param column    Byte column, from 1.
+     * @param encoding  Name from `lsp::PositionEncodingType`.
+     * @return Column, from 0, in units of `encoding`.
+     */
+    static int getCharacter (std::string_view source, int line, int column, std::string_view encoding);
+
+    /**
      * @brief Converts a column from the editor to a byte column.
      *
-     * It is the reverse of `getCharacter()`. A column after the end of the line gives the end of the text.
+     * It is the reverse of `getCharacter()`. An editor can send a position that is older than the text. A column after the
+     * end of its line gives the end of that line, so it never names a symbol of the next line. A line after the end of the
+     * text gives `column` without a change, because no record is there.
      *
      * @param document  Syntax tree of the file.
      * @param line      Line, from 1.
@@ -404,6 +425,24 @@ public:
      * @return `false` also when the language is not loaded.
      */
     bool hasIndex (int family) const;
+    /**
+     * @brief Tells whether the compiler gave the symbols of a unit.
+     *
+     * @param unitPathIndex  Path index of the unit.
+     * @return `false` when the unit has no symbols, or only the symbols of its parse.
+     */
+    bool hasSemanticSymbols (int unitPathIndex) const;
+    /**
+     * @brief Tells whether each file that a unit owns still has semantic symbols.
+     *
+     * A header can lose its symbols while the unit keeps its stamp, for example after an edit and its reversal. The unit
+     * then looks current, but it must be indexed again.
+     *
+     * @param unitRow        Row of the unit in the `files` tree.
+     * @param unitPathIndex  Path index of the unit. The unit must have a symbol document.
+     * @return `true` when no owned file misses its symbols.
+     */
+    bool hasSymbolFiles (int unitRow, int unitPathIndex) const;
 
     /**
      * @brief Returns the symbol type that the editor shows for an element.
@@ -413,6 +452,54 @@ public:
      * @return Value from `lsp::SymbolType`.
      */
     int getSymbolType (const jam::Document& document, const jam::Document::Element& element) const;
+
+    /**
+     * @brief Returns the records that start in a range of one line.
+     *
+     * The records of a file are sorted by position, so two binary searches find them and nothing is copied.
+     *
+     * @param pathIndex  Path of the file.
+     * @param line       Line, from 1.
+     * @param column     Byte column of the start, from 1.
+     * @param length     Length of the range in bytes.
+     * @return Records in the order of their positions. The span is valid until the symbols of the unit change.
+     */
+    jam::Span<const SymbolDocument::SymbolRecord> getRecords (int pathIndex, int line, int column, int length) const;
+    /**
+     * @brief Returns the records that name an element, without the records inside its name.
+     *
+     * One token of the grammar can hold more than one name of the compiler. For example, the token of a qualified name
+     * also holds its class. A question about the element is a question about the record that covers the whole token. When
+     * no record covers it, the function returns all records in the token.
+     *
+     * @param pathIndex   Path of the file.
+     * @param document    Syntax tree of the file.
+     * @param element     Element that holds the name.
+     * @param tokenIndex  Index of the name token of the element.
+     * @return Records of the name, or an empty span when the file has no symbol there.
+     */
+    jam::Span<const SymbolDocument::SymbolRecord> getNameRecords (int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex) const;
+    /**
+     * @brief Returns the declaration whose text holds a place, such as the function that makes a call.
+     *
+     * The index job stores this relation, so the blast radius of a symbol needs no syntax tree.
+     *
+     * @param occurrence  Path index and record, from `declarations` or `references`.
+     * @return The declaration, or `nullptr` for a place outside each declaration. The index owns it.
+     */
+    const SymbolDocument::DeclarationEntry* getDeclaration (const std::pair<int, const SymbolDocument::SymbolRecord*>& occurrence) const;
+    /**
+     * @brief Tells whether the text of a declaration uses a symbol.
+     *
+     * Each declaration has a sorted list of the symbols that it uses. A binary search in it replaces a set of the
+     * declarations that a query has already seen.
+     *
+     * @param pathIndex    Path of the file with the declaration.
+     * @param declaration  Result of `getDeclaration()`.
+     * @param symbol       Symbol to look for.
+     * @return `true` when at least one use is in the declaration.
+     */
+    bool hasUse (int pathIndex, const SymbolDocument::DeclarationEntry& declaration, int64_t symbol) const;
 
     /**
      * @brief Calls a function for each symbol record on one name of the text.
@@ -442,28 +529,10 @@ public:
                          int tokenIndex,
                          const Function& function) const
     {
-        if (const auto stored { symbolFiles.find (pathIndex) }; stored != symbolFiles.end())
-        {
-            const auto& [storedPathIndex, unitFile] { *stored };
-            const auto& [unitPathIndex, file] { unitFile };
-            const auto fileSymbols { symbolDocuments.at (unitPathIndex)->getSymbols (*file) };
-            const auto& token { element.get<jam::Document::Tokens> (Id::nameTokens)->at (tokenIndex) };
-            const auto line { static_cast<int> (document.getLineNumber (token.offset())) };
-            const auto column { static_cast<int> (document.getColumnNumber (token.offset())) };
-            const auto endColumn { column + static_cast<int> (document.getView (token).size()) };
-            const auto recordPosition { [] (const SymbolDocument::SymbolRecord& record)
-            {
-                return std::make_pair (record.line, record.column);
-            } };
-            const auto firstRecord { std::lower_bound (fileSymbols.begin(), fileSymbols.end(), std::make_pair (line, column),
-                [&recordPosition] (const SymbolDocument::SymbolRecord& record, const std::pair<int, int>& position)
-                {
-                    return recordPosition (record) < position;
-                }) };
+        const auto& token { element.get<jam::Document::Tokens> (Id::nameTokens)->at (tokenIndex) };
 
-            for (auto record { firstRecord }; record != fileSymbols.end() and recordPosition (*record) < std::make_pair (line, endColumn); ++record)
-                function (*record);
-        }
+        for (const auto& record : getRecords (pathIndex, static_cast<int> (document.getLineNumber (token.offset())), static_cast<int> (document.getColumnNumber (token.offset())), static_cast<int> (token.length())))
+            function (record);
     }
 
     /**
@@ -486,7 +555,7 @@ public:
             const auto& [pathIndex, record] { *occurrence };
 
             if (const auto* document { getOrCreateDocument (pathIndex) }; document != nullptr)
-                if (const auto [element, tokenIndex] { getElement (*document, record->line, record->column) }; element != nullptr)
+                if (const auto [element, tokenIndex] { Language::getElement (*document, record->line, record->column) }; element != nullptr)
                     function (pathIndex, *document, *element, tokenIndex, *record);
         }
     }
@@ -600,9 +669,6 @@ public:
     /** @brief Every path that the index has seen. The position of a path never changes, so all tables use it as the key. */
     jam::Strings paths;
 
-    /** @brief Path indices in the order of the path bytes, for reports that do not depend on the jobs. */
-    jam::Array<int> pathOrder;
-
     /** @brief Hash of the current text of each parsed file, by path index. */
     jam::HashMap<int, int64_t> sourceHashes;
 
@@ -641,6 +707,13 @@ public:
     jam::HashMap<jam::String, jam::Array<int>> stemRows;
 
     /**
+     * @brief For each row of the `files` tree, the rows of the units that use the file. A unit uses its own source file.
+     *
+     * An edit of a header makes some units stale. This list finds them without a search in the dependencies of each unit.
+     */
+    jam::Array<jam::Array<int>> unitRows;
+
+    /**
      * @brief Reads a list of row indices from a property without a copy.
      *
      * A unit of a large project has thousands of dependencies, so the property holds them as one shared block.
@@ -656,68 +729,6 @@ public:
      * @return The indices, or an empty span when the property is not set.
      */
     static jam::Span<const int> getIntSpan (const jam::PropertyValue& value) noexcept;
-
-private:
-    /**
-     * @brief Tells whether bindings for @p unitPathIndex remain valid against @p files and @c unitOwners.
-     *
-     * @param unitPathIndex  Path index of the unit in @c paths.
-     * @param files          Current files child tree.
-     * @return @c true for a syntactic unit whose path is still in @c pathRows, or a semantic unit that keeps its arguments and still owns every bound file.
-     */
-    bool isUnitRetained (int unitPathIndex, const jam::Properties& files) const;
-
-    /** @brief Binds a single-file syntactic SymbolDocument without downgrading an existing semantic binding. */
-    void addSyntacticBindings (int unitPathIndex, std::unique_ptr<SymbolDocument> symbolDocument);
-
-    /** @brief Binds a semantic SymbolDocument to each owned file and erases the syntactic documents of other units that it replaces. */
-    void addSemanticBindings (int rowIndex, int unitPathIndex, std::unique_ptr<SymbolDocument> symbolDocument);
-
-    /** @brief Unregisters all symbolFiles and symbol tables contributed by unit @p unitPathIndex. */
-    void removeBindings (int unitPathIndex);
-
-    /** @brief Removes completions, declarations, and references registered for @p pathIndex. */
-    void removeSymbols (int pathIndex);
-    /**
-     * @brief Evicts stale cached symbol data for `pathIndex` when its stored source hash differs from `sourceHash`.
-     *
-     * Looks up `pathIndex` in `sourceHashes`; if found with a different hash and present in
-     * `symbolFiles`, calls `removeSymbols(pathIndex)` and erases `pathIndex` from `symbolFiles`.
-     *
-     * @param pathIndex   File path table index to check.
-     * @param sourceHash  Current content hash of the source file.
-     */
-    void removeSymbolFile (int pathIndex, int64_t sourceHash);
-
-    /** @brief Removes all occurrences for @p pathIndex from @p symbols under @p symbol. */
-    void removeOccurrences (jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& symbols,
-                            int64_t symbol,
-                            int pathIndex);
-
-    /** @brief Removes completion records contributed by @p file at @p pathIndex from completions. */
-    void removeCompletions (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file);
-
-    /** @brief Registers all completion records of @p file at @p pathIndex into completions. */
-    void addCompletions (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file);
-
-    /** @brief Populates completions, declarations, and references from @p file at @p pathIndex. */
-    void addSymbols (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file);
-
-    /** @brief Inserts per-symbol @p blocks for @p pathIndex into @p symbols in path byte order. */
-    void addOccurrences (jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& symbols,
-                         int pathIndex,
-                         const jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& blocks);
-
-    /**
-     * @brief Returns the index of @p path in paths, inserting it into paths and pathOrder when absent.
-     *
-     * Nothing removes entries from paths, so each pathIndex stays valid for the
-     * lifetime of the Index.
-     *
-     * @param path  Source path string.
-     * @return Stable pathIndex in paths.
-     */
-    int getOrCreatePathIndex (std::string_view path);
 
     /**
      * @struct DocumentJob
@@ -772,19 +783,155 @@ private:
      * @return The job, or `nullptr` when the file has no row or no loaded language.
      */
     std::unique_ptr<DocumentJob> getDocumentJob (int pathIndex, int64_t storedHash) const;
-    /** @brief Removes a file from the list of trees that can leave memory. */
-    void removeCachedDocument (int pathIndex) const;
-    /** @brief Takes the tree of a finished job into memory, and reports its failure to the user. */
+
+private:
+    /**
+     * @brief Tells whether a record comes before another one in the same file.
+     *
+     * @param record       First record.
+     * @param otherRecord  Second record.
+     * @return `true` when the position of `record` is lower.
+     */
+    static bool isRecordBefore (const SymbolDocument::SymbolRecord& record, const SymbolDocument::SymbolRecord& otherRecord);
+
+    /**
+     * @brief Returns the part of a list of places that is in one file.
+     *
+     * The lists are sorted by path, so a binary search finds the part. For a file with no place, the range is empty and
+     * starts where the file belongs, so the result is also the position for an insertion.
+     *
+     * @tparam Record      Record type: a symbol or a completion.
+     * @param occurrences  Sorted list of places.
+     * @param pathIndex    Path of the file.
+     * @return Range of indices in `occurrences`.
+     */
+    template<typename Record>
+    jam::Range<int> getPathRange (const jam::Array<std::pair<int, const Record*>>& occurrences, int pathIndex) const
+    {
+        const auto isPathBefore { [this] (const std::pair<int, const Record*>& left, const std::pair<int, const Record*>& right)
+        {
+            const auto& [leftPathIndex, leftRecord] { left };
+            const auto& [rightPathIndex, rightRecord] { right };
+
+            return paths.getView (leftPathIndex).compare (paths.getView (rightPathIndex)) < 0;
+        } };
+        const std::pair<int, const Record*> probe { pathIndex, nullptr };
+        const auto [first, last] { std::equal_range (occurrences.begin(), occurrences.end(), probe, isPathBefore) };
+
+        return { static_cast<int> (std::distance (occurrences.begin(), first)), static_cast<int> (std::distance (occurrences.begin(), last)) };
+    }
+
+    /** @brief Path indices in the order of the path bytes, for reports that do not depend on the jobs. */
+    jam::Array<int> pathOrder;
+
+    /**
+     * @brief Tells whether the symbols of a unit are still correct for a new `files` tree.
+     *
+     * The owner of a header can change with the tree. A unit that lost a header would leave the symbols of that header in
+     * two places, so the unit goes away and is indexed again.
+     *
+     * @param unitPathIndex  Path index of the unit in `paths`.
+     * @param files          New `files` tree.
+     * @return `true` for a syntactic unit whose path is in `pathRows`, and for a semantic unit that keeps its command and each of its files.
+     */
+    bool isUnitRetained (int unitPathIndex, const jam::Properties& files) const;
+
+    /** @brief Adds the symbols of a parse. It has no effect when the compiler gave the symbols of the file, because they know more. */
+    void addSyntacticBindings (int unitPathIndex, std::unique_ptr<SymbolDocument> symbolDocument);
+
+    /** @brief Adds the symbols of the compiler for each file that the unit owns, and removes the syntactic documents that they replace. */
+    void addSemanticBindings (int rowIndex, int unitPathIndex, std::unique_ptr<SymbolDocument> symbolDocument);
+
+    /** @brief Removes each pointer into the symbols of a unit. Call it before the symbol document goes away. */
+    void removeBindings (int unitPathIndex);
+
+    /** @brief Removes the entries of one file from `completions`, `declarations` and `references`. `symbolFiles` must contain the file. */
+    void removeSymbols (int pathIndex);
+    /**
+     * @brief Removes the symbols of a file when its text changed.
+     *
+     * The positions of the old symbols point into the old text. An answer from them would name the wrong place, so the file
+     * has no symbols until its parse or its unit gives new ones.
+     *
+     * @param pathIndex   Path of the file.
+     * @param sourceHash  Hash of the new text. An equal hash changes nothing.
+     */
+    void removeSymbolFile (int pathIndex, int64_t sourceHash);
+
+    /** @brief Removes the places of one symbol in one file from `declarations` or `references`, and the symbol after its last place. */
+    void removeOccurrences (jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& symbols,
+                            int64_t symbol,
+                            int pathIndex);
+
+    /** @brief Removes the completions that one file gave. It is the reverse of `addCompletions()`. */
+    void removeCompletions (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file);
+
+    /** @brief Adds the completions of one file. It inserts one block for each scope, so a scope with many files is searched one time. */
+    void addCompletions (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file);
+
+    /** @brief Adds all records of one file to the three tables. Call `removeSymbols()` first when the file has symbols. */
+    void addSymbols (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file);
+
+    /** @brief Inserts the places of one file, one block for each symbol, so that each list stays sorted by path. */
+    void addOccurrences (jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& symbols,
+                         int pathIndex,
+                         const jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& blocks);
+
+    /**
+     * @brief Returns the index of a path, and gives the path an index when it is new.
+     *
+     * No path is ever removed. An index is thus valid for the life of the object, and each table can use it as a key.
+     *
+     * @param path  Full path of the file.
+     * @return Index in `paths`.
+     */
+    int getOrCreatePathIndex (std::string_view path);
+
+    /**
+     * @brief Runs the reads on the pool, and takes each result on the calling thread.
+     *
+     * The loop starts with the last job. When the pool did not start it, `removeJob()` takes it back and the caller runs
+     * it. The caller thus works from the end while the workers work from the start, and it never only waits.
+     *
+     * @param pool  Worker pool for the reads.
+     * @param jobs  Reads to run. Each one is complete when the function returns.
+     */
+    void runDocumentJobs (jam::ThreadPool& pool, const jam::Array<std::unique_ptr<DocumentJob>>& jobs) const;
+
+    /**
+     * @brief Takes the tree of a finished job into memory. A failure goes to `failedDocuments`, and its text to the user.
+     *
+     * A failure also removes the time of the file from its row. The next request then sees a stale file and parses it again,
+     * so a damaged swap file repairs itself.
+     */
     void addCachedDocument (DocumentJob& job) const;
-    /** @brief Removes the trees over `maxCachedDocuments`, the one with the oldest use first. Has no effect inside a `DocumentScope`. */
-    void evictCachedDocuments() const;
+    /** @brief Keeps a tree that the disk also has, and marks it as used now. */
+    void addCachedDocument (int pathIndex, std::unique_ptr<jam::Document> document) const;
+    /**
+     * @brief Removes the trees over `maxCachedDocuments`, the one with the oldest use first.
+     *
+     * It returns the trees and does not destroy them, so the caller selects the thread that pays for the destruction.
+     * It also makes `failedDocuments` empty, so the next request reads a failed tree again.
+     *
+     * @return Removed trees. The list is empty inside a `DocumentScope`.
+     */
+    jam::Array<std::unique_ptr<jam::Document>> evictCachedDocuments() const;
 
     /** @brief Number of trees from the disk that stay in memory between two requests. */
     static constexpr int maxCachedDocuments { 64 };
     /** @brief Syntax trees in memory, by path index: each open buffer, and the files of the last queries. */
     mutable jam::HashMap<int, std::unique_ptr<jam::Document>> documents;
-    /** @brief Trees from the disk, the oldest use first. An open buffer is not in the list. */
-    mutable jam::Array<int> cachedDocuments;
+    /** @brief Trees from the disk, by path index, with the number of the last use. An open buffer is not in the map. */
+    mutable jam::HashMap<int, int64_t> cachedDocuments;
+    /**
+     * @brief Path indices of the trees that the present request could not read.
+     *
+     * A query asks for the tree of one file again for each record in it. Without this set, a file that cannot be read costs
+     * one read for each record. `evictCachedDocuments()` makes the set empty, so the next request reads the file again.
+     */
+    mutable jam::HashSet<int> failedDocuments;
+    /** @brief Number of the last use of a tree. A larger number is a later use, so no list needs a new order after a use. */
+    mutable int64_t numDocumentUses { 0 };
     /** @brief Number of open `DocumentScope` objects. */
     mutable int evictionLockDepth { 0 };
 

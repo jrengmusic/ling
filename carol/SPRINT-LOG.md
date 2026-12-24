@@ -114,6 +114,85 @@
 <!-- The entry format is in /log (commands/log.md). It is the only source. -->
 <!-- Sprint entries go here, written by PRIMARY agents -->
 
+## Sprint 28: No silent gap between syntactic and semantic answers, and `impact` from the index alone ✅
+
+**Date:** 2026-12-25
+**Duration:** not measured (2026-12-24 to 2026-12-25, several sessions)
+
+### Agents Participated
+- Primary: CONDUCTOR (Claude Code) — wrote and executed the plan of this sprint (12 steps), validated each step, resolved the audit, measured the result, and wrote the doxygen text.
+- Subagents: `@Engineer` (`cLang`, `Query`, `Index`, `Processor`, `jam`, tests), `@Auditor` (two plan reviews and six code slices, A to F), Instrumentalist (builds and `scout`), Housekeeper (module discovery and git evidence).
+
+### Files Modified (51 in `ling`, without `docs/`)
+- `Source/Processor.h`, `Source/Processor.cpp` — `isRequestReady` lets a request that reads symbols wait for the index when a compiler unit in its scope is already semantic. `addParseJobs (request)` and `isFileStale` compare the time of each file at the request. `isOutside` finds a request for a file that is not in the project. The index job writes the declaration around each use. `Id::isRequested` has one rule for its end.
+- `Source/SymbolDocument.h`, `Source/SymbolDocument.cpp` — new `DeclarationEntry` table and new `uses` table. `SymbolRecord` names its declaration. Format version 4. `isValidBuffer` checks each position.
+- `Source/Index.h`, `Source/Index.cpp` — `getRecords`, `getNameRecords`, `getDeclaration`, `hasUse`, `hasSemanticSymbols`, `hasSymbolFiles`, `unitRows`, `failedDocuments`, and `getCharacter` for a text without a tree. A number for each tree gives the use order.
+- `Source/Query.h`, `Source/Query.cpp` — `impact` reads only the index, and answers `{tier, affected, total}`. An MCP array answer is `{tier, result}`. `rename` gives an error when the tree of one file cannot be read.
+- `Source/Language.h`, `Source/Language.cpp`, `Source/LibraryLanguage.*`, `Source/BuiltInLanguage.h`, `Source/languages/HtmlLanguage.*`, `Source/languages/MarkdownLanguage.*` — one rule for the declaration around a use, and one shared `getSymbols` and `getParsed`. The declarations that the compiler skips come from the parse.
+- `Source/LINGModel.*`, `Source/Server.*`, `Source/Main.cpp`, `Source/Manifest.cpp`, `Source/Client.*`, `Source/Operation.*`, `Source/ToolRelay.cpp` — `LINGModel::getTree`, `LINGModel::getExecutableHash`, `Client::setMessage (text)`, the MCP mark on a request row, and the connection of a running relay to the daemon of a new build.
+- `language/cLang/cast/language.cast`, `language/cLang/cast/construction.md`, `language/cLang/cast/spell.md`, `language/cLang/Source/language.cpp` — in a folder with no manifest, `cLang` finds the units of each module: the module source, each source that it does not include, and the `.c` sources. It reads the `searchpaths` of a module, and the declaration block `BEGIN_JAM_MODULE_DECLARATION`. Each unit gets all files that it includes. The compiler and the SDK path are searched at the same time.
+- `cast/readiness.md`, `cast/identifiers.md`, `cast/text.md`, `project-info.md`, `CMakeLists.txt`, `Source/generated/*`, `Source/tools.json`, `language/core/CMakeLists.txt`, `language/page/project-info.md`, `language/page/CMakeLists.txt` — the scope of each word, new identifiers and messages, the module tables, and the generated output.
+- `Source/HELP.md`, `README.md`, `CLAUDE.md` — state the present behavior.
+- `docs/xml/*`, `docs/tagfile.xml` — regenerated.
+- `PLAN-ling-juce-free.md`, `mcp-samples.md` — deleted. The plan is complete on macOS.
+- `test/`, `benchmark/` (gitignored) — a case for each defect and for each audit correction, and seven `scout` pairs against `d6e251a`.
+- `caroline`: `Source/lanes/explore.md`, `Source/outputs.md` — the project explorer reads the answer shape `{tier, result}`.
+- `jam`: `jam_Socket_posix.cpp`, `jam_Socket_windows.cpp`, `jam_StreamingSocket.*`, `jam_InterprocessTransport.*`, `jam_InterprocessConnection.cpp`, `jam_ThreadPoolJobs.h` — `disconnect` ends the wait of its reader thread with a socket shutdown, and only unfinished jobs count against the number of threads. ARCHITECT gave these files to the `jam` session, which owns and commits them.
+
+### Alignment Check
+- [x] BLESSED principles followed
+- [x] NAMES.md adhered
+- [x] MANIFESTO.md principles applied
+
+### Problems Solved
+- **An answer mixed two tiers with no mark.** After an edit, `findReferences` gave 1 of 43 places and stated nothing. A request that reads symbols now waits for the index of its scope. While no unit in the scope is semantic, it still answers from the parse.
+- **A syntactic array looked like a complete one.** Each MCP array answer now states its tier.
+- **`impact` did not state what it left out.** The answer now has `total`. `affected` holds the first 64 declarations.
+- **`impact` with a total was 24 % slower than `d6e251a`.** The query read the tree of each file only to find the declaration around a use. The index now stores this one time, when the symbols are created.
+- **Lost and wrong index jobs.** Two requests at one time, moved unit rows, an undone edit and a header edit in a buffer could leave a request without an answer or a file without symbols. Tests G-01 to G-12.
+- **A relay did not answer after an install.** `ling --mcp` and `ling <manifest>` kept the hash of their own build and looked for the port file of that build. The client now takes the name from the executable on the disk at each connection attempt (`LINGModel::getExecutableHash`). Test G-25. A relay of a build before this one needs one restart after the install. Later installs do not need it.
+- **A definition in another `.cpp` was absent.** `goToDefinition`, `typeDefinition`, `prepareCallHierarchy` and `outgoingCalls` looked only at the file and its includes. Their scope is now the project (`cast/readiness.md`), as for `findReferences`. They wait for the complete index, and one failed unit gives them error `-32803`. Test G-31.
+- **An answer came from the old text until the watcher reported the edit.** The daemon now compares the time of each file in the scope when the request arrives, and parses a changed file before it answers. The unit list still follows the build files through the watcher, because a build writes them in steps. Test G-20.
+- **A damaged saved tree gave the same error until the next edit.** The failed read now removes the time of the file from its row, so the next request parses the file again. Test G-30.
+- **A request for a file outside the project waited for the complete index and gave an empty answer.** The command line and MCP now get error `-32803` with `<path>: file outside the project` at once. An editor gets one message when it opens the file. Test G-32.
+- **The column of a definition outside the project was a byte column.** `Index::getCharacter (source, line, column, encoding)` counts it from the text of the file in the encoding of the client. Test G-33.
+- **A folder with no manifest had gaps.** Files that a module includes had symbols but no tree and no owner, so `rename` left out their edits with no message. Sources that the module source does not include had no unit. `jam` has 62 units of 45 modules now, and 13 before. Tests G-24, G-26 and G-27.
+- **A compiled file lost the declarations that the compiler does not report.** The text in an `#if` region that no command selects, and the entries of a linkage block, now come from the parse. Test G-29.
+- **Post-code audit.** Slices A to F gave 94 findings, 9 of them High. Each one is resolved. The corrections that change behavior:
+  - The stamp of a unit holds the hash of its language library and the paths of the files that it owns, so a new owner of a header indexes it again (G-16).
+  - A column after the end of a line names nothing (G-17). `isValidBuffer` rejects a damaged symbol file (V-10, V-11).
+  - The words that read no compiler symbol answer also when a unit cannot index (G-19).
+  - A glob row with an extension in upper case reports its files, and they stop no request (G-23).
+  - `SymbolDocument::Builder` joins the records of one symbol at one name into one record.
+  - `switchSourceHeader` gives `null` when the counterpart is not in the project, and ignores the case of the extension.
+  - A command that gets an error reply prints its message on stderr (W-03).
+  - `cLang` ends an outline entry in the file of its name.
+  - `Processor::addDocument` reads `Index::unitRows` in place of a search over all units. The workers destroy the trees, and not the message thread. `rename` reads its trees on the workers.
+- **Times, median, `d6e251a` against the last tree:**
+
+| Benchmark | `d6e251a` | Last tree |
+|---|---|---|
+| `jam-impact`, 20 calls | 4,898 ms | 640 ms |
+| `jam-impact-narrow`, 20 calls | 4,827 ms | 488 ms |
+| `jam-warm` | 837 ms | 802 ms |
+| `cast-warm` | 498 ms | 277 ms |
+| `user-modules-warm` | 384 ms | 357 ms |
+| `cast-cold` | 9,630 ms | 9,563 ms |
+| `jam-cold` | 16,328 ms for 13 units | 29,910 ms for 62 units |
+
+- **Two costs, both measured.** The time check costs 6 ms for each project request on `jam`. The complete index of `jam` takes 0.48 s for each unit against 1.26 s before, but it has 49 more units, so the first complete index takes longer. The daemon uses 4.6 to 5.0 GB on `jam`, and 3.6 GB with fewer units.
+- **Verification.** Build 22 (`--no-sign`) is clean, with no error and no warning. The suite gives 83 pass and 0 fail on it. ARCHITECT built and installed `ling` build 14 and `caroline` on 2026-12-24, and the project explorer of `caroline` gives a correct answer through it.
+- **Facts for later sessions.** `jam_gui_basics` is in `## help modules`, because only the help renderer draws with it. `jam_style` and `jam_graphics` stay in `## modules`, because `Index::getDecodedText` uses `jam::AnsiDocument`. A new parse for a finished row must come after `parseJobs.removeJob`, because `setJob` can put it in the place of the finished job (`Processor::handleAsyncUpdate`).
+
+### State for Continuation
+- None — sprint fully closed, nothing open.
+
+### Debts Paid
+- None
+
+### Debts Deferred
+- None
+
 ## Sprint 27: JUCE-free cutover of ling, declared MCP guidance, and a faster index than the JUCE build ✅
 
 **Date:** 2026-12-22
@@ -261,35 +340,6 @@
 
 ### Problems Solved
 - **Missing `.symbols` swap parent directory (`-32803: swap file not written: ...: No such file or directory`):** Commit `def7b81` moved `files::lingSwap` to `<swap>/<relative>` while `files::lingSymbols` stayed under `<swap>/<projectName>/<relative>`. `Processor::addJob` created the parent directory for `.swap` only, so `.symbols` writes failed deterministically for any new `<projectName>` hash or subdirectory. Added `LINGModel::getOrCreateSwapFile` on the path owner (`LINGModel`'s existing `get` / `getOrCreate` family) and switched both write callers to it. Verified `~/.local/bin/ling` (built 2026-11-29 05:59) creates `tit/.cache/ling/f511b7292c3b0a4a/Source/{Main,TITView}.cpp.symbols`, and verified cold deletion of `.cache/ling/d66d8864576bde42` followed by `ling documentSymbol project-info.md Source/Client.cpp` exits 0 and writes `.cache/ling/d66d8864576bde42/Source/Client.cpp.symbols` (1,209,185 bytes). Doxygen check on `Source/LINGModel.h` produces zero warnings for `getOrCreateSwapFile`.
-
-### State for Continuation
-- None — sprint fully closed, nothing open.
-
-### Debts Paid
-- None
-
-### Debts Deferred
-- None
-
-## Sprint 23: Restore repeated-reference goToDefinition by removing suppressRedundantReferences ✅
-
-**Date:** 2026-11-27
-**Duration:** 00:15
-
-### Agents Participated
-- Primary: COUNSELOR — reproduced `goToDefinition` failures on `Client.cpp:14:15` and `Client.cpp:23:30`, traced the root cause to `IndexOptionFlags::suppressRedundantReferences`, validated the fix, and logged Sprint 23.
-- Subagents: `@Pathfinder` (Neovim LSP config inspection, CLI probes, `benchmark/mcp.md` rebuild and verification, git status collection), `@Engineer` (`language/cLang/language.cast:415` fix).
-
-### Files Modified (1 total)
-- `language/cLang/language.cast:415` — removed `IndexOptionFlags::suppressRedundantReferences` from `indexOptions` while keeping `indexImplicitTemplateInstantiations` removed so `libclang` emits every reference inside a lexical scope.
-
-### Alignment Check
-- [x] BLESSED principles followed
-- [x] NAMES.md adhered
-- [x] MANIFESTO.md principles applied
-
-### Problems Solved
-- `goToDefinition` returned empty results on repeated references inside the same function or constructor initializer (`Source/Client.cpp:14:15` `: juce::InterprocessConnection (true)` and `Source/Client.cpp:23:30` `LINGModel::coalesceMs`) because `IndexOptionFlags::suppressRedundantReferences` (`CXIndexOpt_SuppressRedundantRefs`) dropped them. Removed the flag at `language/cLang/language.cast:415`, rebuilt `/Users/jreng/.local/bin/ling` via `benchmark/mcp.md` (`exitCode 0`, `epoch` `6.01 s`), and verified both positions return their definitions (`juce_InterprocessConnection.h:64` and `Source/LINGModel.h:13`).
 
 ### State for Continuation
 - None — sprint fully closed, nothing open.

@@ -342,7 +342,7 @@
         <inbodydescription>
         </inbodydescription>
         <location file="Main.cpp" line="28" column="13" bodyfile="Main.cpp" bodystart="28" bodyend="37"/>
-        <references refid="namespacemap_1af9f46d7284f199e8e8600949129008b2" compoundref="_generated_8cpp" startline="185" endline="199">map::banner</references>
+        <references refid="namespacemap_1af9f46d7284f199e8e8600949129008b2" compoundref="_generated_8cpp" startline="188" endline="202">map::banner</references>
         <references refid="_main_8cpp_1a2c040b6a8eba42513dfa5b2a261f442d" compoundref="_main_8cpp" startline="28" endline="37">printBanner</references>
         <references refid="_main_8cpp_1a40790d1cc0b1de69064862dcd0f48070" compoundref="_main_8cpp" startline="19" endline="23">writeBytes</references>
         <referencedby refid="_main_8cpp_1a2c040b6a8eba42513dfa5b2a261f442d" compoundref="_main_8cpp" startline="28" endline="37">printBanner</referencedby>
@@ -500,7 +500,7 @@
         <location file="Main.cpp" line="107" column="13" bodyfile="Main.cpp" bodystart="107" bodyend="117"/>
         <references refid="structjam_1_1Codec_1_1Utf8_1afe3e6c129b8bd5270b985fbe4c953f5b">jam::Codec::Utf8::appendEncoded</references>
         <references refid="classjam_1_1String_1a4e7c830ede2d319b15fa423f89a1ef99">jam::String::data</references>
-        <references refid="namespacefiles_1a899937a2ccfaf5d7738a6a7ed5b0921d" compoundref="_generated_8cpp" startline="167" endline="167">files::lingHelp</references>
+        <references refid="namespacefiles_1a899937a2ccfaf5d7738a6a7ed5b0921d" compoundref="_generated_8cpp" startline="170" endline="170">files::lingHelp</references>
         <references refid="_main_8cpp_1a2c040b6a8eba42513dfa5b2a261f442d" compoundref="_main_8cpp" startline="28" endline="37">printBanner</references>
         <references refid="_main_8cpp_1a7f683cefdf7f675f09e36661ce8df7cc" compoundref="_main_8cpp" startline="107" endline="117">printBannerAndHelp</references>
         <references refid="classjam_1_1String_1a167109b0e2c0bffd8195ab65f889b5f9">jam::String::size</references>
@@ -531,7 +531,7 @@
         <location file="Main.cpp" line="158" column="18" bodyfile="Main.cpp" bodystart="158" bodyend="174"/>
         <references refid="structjam_1_1File_1ae8015ac2c4f0875de1595c7218fa4155">jam::File::getCurrentWorkingDirectory</references>
         <references refid="structjam_1_1File_1aed755f95ab52f8e3cb0516e224fa0849">jam::File::getLinkedTarget</references>
-        <references refid="class_l_i_n_g_model_1a018cb145de467065df8179f1f6af1bbc" compoundref="_l_i_n_g_model_8cpp" startline="182" endline="194">LINGModel::getManifestFile</references>
+        <references refid="class_l_i_n_g_model_1a018cb145de467065df8179f1f6af1bbc" compoundref="_l_i_n_g_model_8cpp" startline="184" endline="196">LINGModel::getManifestFile</references>
         <referencedby refid="_main_8cpp_1a1ebe78636f0fa10c524178045b8bfcbe" compoundref="_main_8cpp" startline="176" endline="184">getExistingManifestFile</referencedby>
       </memberdef>
       <memberdef kind="function" id="_main_8cpp_1a1ebe78636f0fa10c524178045b8bfcbe" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
@@ -938,7 +938,7 @@
 <codeline lineno="421"><highlight class="normal"></highlight></codeline>
 <codeline lineno="429" refid="class_application_1a1b0a672ad6d5fdfb790abbc5f7cd2205" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_application_1a1b0a672ad6d5fdfb790abbc5f7cd2205" kindref="member">runDaemon</ref><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="structjam_1_1ArgumentList" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::ArgumentList</ref>&amp;)</highlight></codeline>
 <codeline lineno="430"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight></codeline>
-<codeline lineno="431"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="class_application_1a2596790a2b2b0724563591e6bc7fe442" kindref="member">lock</ref><sp/>=<sp/>std::make_unique&lt;jam::InterProcessLock&gt;<sp/>(<ref refid="class_l_i_n_g_model_1aa1a022f93ba9d6509d1b4ff1358d8e02" kindref="member">LINGModel::getDaemonName</ref>());</highlight></codeline>
+<codeline lineno="431"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="class_application_1a2596790a2b2b0724563591e6bc7fe442" kindref="member">lock</ref><sp/>=<sp/>std::make_unique&lt;jam::InterProcessLock&gt;<sp/>(<ref refid="class_l_i_n_g_model_1a300a621867731cd7fbcd5290f71ac063" kindref="member">LINGModel::getDaemonName</ref><sp/>(<ref refid="class_l_i_n_g_model_1a34bae73d28d3750d923f907361a3dd42" kindref="member">LINGModel::getBuildHash</ref>()));</highlight></codeline>
 <codeline lineno="432"><highlight class="normal"></highlight></codeline>
 <codeline lineno="433"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(<ref refid="class_application_1a2596790a2b2b0724563591e6bc7fe442" kindref="member">lock</ref>-&gt;enter<sp/>(0))</highlight></codeline>
 <codeline lineno="434"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>{</highlight></codeline>

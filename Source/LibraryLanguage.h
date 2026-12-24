@@ -144,15 +144,6 @@ public:
      */
     jam::Strings getCounterparts (std::string_view extension) const override;
 
-    /**
-     * @brief Collects the symbols that the names in the text give.
-     *
-     * @param document  Tree from this language.
-     * @param path      Full path of the file.
-     * @return Symbols of the tier `syntactic`.
-     */
-    std::unique_ptr<SymbolDocument> getSymbols (const jam::Document& document, std::string_view path) const override;
-
 private:
     /**
      * @enum SyntacticGroup
@@ -178,12 +169,14 @@ private:
      *
      * The scopes of a qualified name are references. Only the last part has the role of the element.
      *
-     * @param builder    Receives the records.
-     * @param fileIndex  File in `builder`.
-     * @param document   Tree of the file.
-     * @param element    Element. One without a name or without a role gives no record.
+     * @param builder             Receives the records.
+     * @param fileIndex           File in `builder`.
+     * @param document            Tree of the file.
+     * @param element             Element. One without a name or without a role gives no record.
+     * @param path                Full path of the file. Not used, because these symbol numbers depend only on the name.
+     * @param declarationIndices  Entry number of each declaration, for `getDeclarationIndex()`.
      */
-    void addRecords (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, const jam::Document::Element& element) const;
+    void addRecords (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, const jam::Document::Element& element, std::string_view path, const jam::HashMap<const jam::Document::Element*, int>& declarationIndices) const override;
 
     /**
      * @brief Emits a syntactic outline entry for `element` into `builder`.

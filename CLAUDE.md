@@ -34,4 +34,4 @@
 
 **Build**
 
-- Built via `cast cast/spell.md`. Lanes and their commands are in the two `## toolchain` tables of `project-info.md`.
+- Built via `cast cast/spell.md`. Lanes and their commands are in the `## toolchain` table of `project-info.md`. The `profile` and `schema` lanes are in the `## toolchain` table of `profile-info.md`.

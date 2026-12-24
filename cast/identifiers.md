@@ -66,6 +66,7 @@
 | ling                 | `ling`                 |             |
 | loop                 | `loop`                 |             |
 | mcp                  | `mcp`                  |             |
+| modificationTime     | `modificationTime`     |             |
 | module               | `module`               |             |
 | nameLength           | `nameLength`           |             |
 | newName              | `newName`              |             |
@@ -106,6 +107,7 @@
 | stdioClient          | `stdio_client`         |             |
 | streams              | `streams`              |             |
 | suite                | `suite`                |             |
+| swap                 | `swap`                 |             |
 | switchSourceHeader   | `switchSourceHeader`   |             |
 | symbol               | `symbol`               |             |
 | symbols              | `symbols`              |             |
@@ -115,6 +117,7 @@
 | timeout              | `timeout`              |             |
 | toolchain            | `toolchain`            |             |
 | toolchainArgument    | `toolchainArgument`    |             |
+| total                | `total`                |             |
 | typeDefinition       | `typeDefinition`       |             |
 | typeSymbols          | `typeSymbols`          |             |
 | workspaceSymbol      | `workspaceSymbol`      |             |

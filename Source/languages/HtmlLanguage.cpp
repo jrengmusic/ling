@@ -10,7 +10,7 @@ std::unique_ptr<jam::Document> HtmlLanguage::read (std::string_view text, std::s
     return jam::HtmlDocument::read (text, stored);
 }
 
-int64_t HtmlLanguage::getSymbol (const jam::File& file, std::string_view name, int role) const
+int64_t HtmlLanguage::getSymbol (std::string_view path, std::string_view name, int role) const
 {
-    return getLinkSymbol (file, name, role);
+    return getLinkSymbol (path, name, role);
 }

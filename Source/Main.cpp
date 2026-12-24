@@ -422,13 +422,13 @@ private:
     /**
      * @brief Starts the daemon server when no other daemon holds the lock.
      *
-     * @c LINGModel::getDaemonName(). It tries to acquire the lock without waiting.
-     * When it acquires the lock, it creates and starts @c Server. Otherwise, it quits
-     * the application.
+     * The lock has the name of this build, so the old daemon of another build does not stop the start.
+     * A second daemon of the same build does not wait for the lock. It quits, because each client uses
+     * the first one.
      */
     void runDaemon (const jam::ArgumentList&)
     {
-        lock = std::make_unique<jam::InterProcessLock> (LINGModel::getDaemonName());
+        lock = std::make_unique<jam::InterProcessLock> (LINGModel::getDaemonName (LINGModel::getBuildHash()));
 
         if (lock->enter (0))
         {
@@ -444,11 +444,11 @@ private:
     /**
      * @brief Starts a client that sends one request to the daemon of the manifest.
      *
-     * The request is a JSON array. Its first word is the flag argument as typed, its second word is the
-     * working folder, and its other words are the arguments after the manifest and the toolchain argument.
+     * The request row holds the operation word, the working folder, the position encoding, and the arguments after the
+     * manifest and the toolchain argument. The daemon reads relative paths from that working folder.
      * The client starts a daemon when no daemon answers, and it prints the reply.
      *
-     * @param arguments  The command line arguments. Index postFlagArgIndex names the manifest.
+     * @param arguments  The command line arguments. Index manifestIndex names the manifest.
      */
     void runOperation (const jam::ArgumentList& arguments)
     {

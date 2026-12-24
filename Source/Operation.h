@@ -55,6 +55,9 @@ private:
      * client disconnects with `Notify::no`, because the end of this connection is not a lost daemon. After
      * `hasNoPort()` the null result is already printed, so a late reply has no effect and a script reads one line.
      *
+     * The text of an error reply also goes to `setMessage()`, and the process then returns `EXIT_FAILURE`. A person sees the
+     * reason, and a script sees the exit code.
+     *
      * @param reply  JSON-RPC message of the daemon.
      */
     void messageReceived (const jam::MemoryBlock& reply) override;

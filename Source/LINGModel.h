@@ -92,23 +92,37 @@ public:
     static jam::String getProjectName (const jam::File& manifest, std::string_view toolchainArgument);
 
     /**
-     * @brief Returns the hash of the running executable.
+     * @brief Returns the hash of the build that runs in this process.
      *
-     * It changes with each build. It names the daemon, and it is the version of the built-in languages in each swap
-     * file. The first call reads the whole executable, and later calls return the same value.
+     * It names the daemon, and it is the version of the built-in languages in each swap file. The first call reads the
+     * whole executable, and later calls return the same value, so an install cannot rename a daemon that runs.
      *
-     * @return Hash of the bytes of the executable.
+     * @return Hash of the bytes of the executable at the first call.
      */
     static uint64_t getBuildHash();
     /**
-     * @brief Returns the name of the daemon of this build, for its lock and its port file.
+     * @brief Returns the hash of the executable that is on the disk now.
      *
-     * A client must not talk to a daemon of another build, because the message format can differ. The hash in the
-     * name lets two builds run at the same time.
+     * It differs from `getBuildHash()` after an install. A client that outlives the install must find the daemon of the
+     * new build, because the client starts its daemon from this file. Each call reads the whole executable.
      *
-     * @return Hexadecimal text of `getBuildHash()`.
+     * @return Hash of the bytes of the executable.
      */
-    static jam::String getDaemonName();
+    static uint64_t getExecutableHash();
+    /**
+     * @brief Returns the name of the daemon of one build, for its lock and its port file.
+     *
+     * The hash in the name lets the daemon of a new build start while the old one still stops.
+     *
+     * @code{.cpp}
+     * LINGModel::getDaemonName (LINGModel::getBuildHash());      // the daemon names itself
+     * LINGModel::getDaemonName (LINGModel::getExecutableHash()); // a client finds the installed build
+     * @endcode
+     *
+     * @param buildHash  Hash of the build.
+     * @return Hexadecimal text of the hash.
+     */
+    static jam::String getDaemonName (uint64_t buildHash);
 
     /**
      * @brief Returns the folder for the files that ling can build again: indexes, languages and port files.
@@ -194,6 +208,22 @@ public:
      * @return The manifest, or an empty file when no folder holds one.
      */
     static jam::File getManifestFile (const jam::File& folder, std::string_view fileName);
+
+    /**
+     * @brief Returns a tree of the model by its name, such as `Id::files` or `Id::roots`.
+     *
+     * The result refers to the state of the model and is not a copy. A child that a caller appends to it is a child of the
+     * model.
+     *
+     * @code{.cpp}
+     * for (const auto& row : model.getTree (Id::files))
+     *     addPath (row.getProperty (Id::path));
+     * @endcode
+     *
+     * @param name  Name of the tree.
+     * @return The tree, or an invalid tree when the model has none with this name.
+     */
+    jam::Properties getTree (const jam::Identifier& name) const;
 
     /**
      * @brief Returns the path of a swap file for a source file.

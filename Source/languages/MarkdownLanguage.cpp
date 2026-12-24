@@ -10,7 +10,7 @@ std::unique_ptr<jam::Document> MarkdownLanguage::read (std::string_view text, st
     return jam::MarkdownDocument::read (text, stored);
 }
 
-int64_t MarkdownLanguage::getSymbol (const jam::File& file, std::string_view name, int role) const
+int64_t MarkdownLanguage::getSymbol (std::string_view path, std::string_view name, int role) const
 {
-    return getLinkSymbol (file, name, role);
+    return getLinkSymbol (path, name, role);
 }

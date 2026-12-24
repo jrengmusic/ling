@@ -162,8 +162,8 @@
         </inbodydescription>
         <location file="ToolClient.h" line="44" column="10" bodyfile="ToolClient.cpp" bodystart="11" bodyend="14"/>
         <references refid="classjam_1_1Properties_1a482730f72fb2aaba4fdbaecff69f458a">jam::Properties::appendChild</references>
-        <references refid="class_client_1a933a79a702fbd729a957e5f3bb05c4bd" compoundref="_client_8h" startline="222" endline="222">Client::requests</references>
-        <referencedby refid="class_tool_relay_1a7c19b75db8967a4f785bf8d53d8b4b9b" compoundref="_tool_relay_8cpp" startline="60" endline="70">ToolRelay::addRequest</referencedby>
+        <references refid="class_client_1a933a79a702fbd729a957e5f3bb05c4bd" compoundref="_client_8h" startline="236" endline="236">Client::requests</references>
+        <referencedby refid="class_tool_relay_1a7c19b75db8967a4f785bf8d53d8b4b9b" compoundref="_tool_relay_8cpp" startline="60" endline="71">ToolRelay::addRequest</referencedby>
         <referencedby refid="class_tool_client_1adbaed0f0f989e68a81f666b92576289e">~ToolClient</referencedby>
       </memberdef>
     </sectiondef>
@@ -202,7 +202,7 @@
         <references refid="structlsp_1_1_member_1a86a3bddd064a1d2541fc6b07256eb505" compoundref="_lsp_8h" startline="95" endline="95">lsp::Member::error</references>
         <references refid="classjam_1_1MemoryBlock_1a43187f225bbed1b0ee9577bf1cc7409e">jam::MemoryBlock::getData</references>
         <references refid="classjam_1_1MemoryBlock_1a233c48bacfa78d3faf8c221ec7d0c828">jam::MemoryBlock::getSize</references>
-        <references refid="class_client_1a02c9b37369068c3ea4ff21e30c07d9d5" compoundref="_client_8cpp" startline="163" endline="166">Client::hasNoPort</references>
+        <references refid="class_client_1a02c9b37369068c3ea4ff21e30c07d9d5" compoundref="_client_8cpp" startline="166" endline="169">Client::hasNoPort</references>
         <references refid="structlsp_1_1_member_1a7d93bc5b332cdf72fc94c5c7272b7cca" compoundref="_lsp_8h" startline="94" endline="94">lsp::Member::id</references>
         <references refid="structlsp_1_1_member_1aa9dc40ea8adab90b093e8f650a57954e" compoundref="_lsp_8h" startline="81" endline="81">lsp::Member::message</references>
         <references refid="structlsp_1_1_member_1a8413533706e5a2170bfed01445d08bca" compoundref="_lsp_8h" startline="90" endline="90">lsp::Member::method</references>
@@ -213,7 +213,7 @@
         <references refid="classjam_1_1ModelContextServer_1ad23758ef9309c22156c377eaf96fbe4c">jam::ModelContextServer::sendResponse</references>
         <references refid="classjam_1_1ModelContextServer_1a5bb35663307563cc10548cc2ad66f775">jam::ModelContextServer::sendToolError</references>
         <references refid="class_tool_client_1a2f91257b3679252c9ab171bc25ebf869" compoundref="_tool_client_8h" startline="93">server</references>
-        <references refid="class_client_1ad054cdf5ac65b2e2c7e54e463940266f" compoundref="_client_8cpp" startline="146" endline="161">Client::setMessage</references>
+        <references refid="class_client_1ad054cdf5ac65b2e2c7e54e463940266f" compoundref="_client_8cpp" startline="149" endline="164">Client::setMessage</references>
         <referencedby refid="class_tool_client_1adbaed0f0f989e68a81f666b92576289e">~ToolClient</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_tool_client_1a60d25e2fe9e7843cf389e5aadc72500b" prot="private" static="no" const="no" explicit="no" inline="no" virt="virtual">
@@ -232,9 +232,9 @@
         <inbodydescription>
         </inbodydescription>
         <location file="ToolClient.h" line="64" column="10" bodyfile="ToolClient.cpp" bodystart="53" bodyend="60"/>
-        <references refid="structtext_1_1_diagnostics_1a88ef151e729b90b683e17b37f0ca0083" compoundref="_text_8h" startline="42" endline="42">text::Diagnostics::failDaemonLost</references>
+        <references refid="structtext_1_1_diagnostics_1a88ef151e729b90b683e17b37f0ca0083" compoundref="_text_8h" startline="43" endline="43">text::Diagnostics::failDaemonLost</references>
         <references refid="class_tool_client_1ac2ad4dec51be4d43d349a1f49f847580" compoundref="_tool_client_8h" startline="96">pendingRequests</references>
-        <references refid="class_client_1aa3759179dee94d73b3ae2dd78e0adcdf" compoundref="_client_8cpp" startline="113" endline="117">Client::reconnect</references>
+        <references refid="class_client_1aa3759179dee94d73b3ae2dd78e0adcdf" compoundref="_client_8cpp" startline="111" endline="115">Client::reconnect</references>
         <references refid="classjam_1_1ModelContextServer_1a5bb35663307563cc10548cc2ad66f775">jam::ModelContextServer::sendToolError</references>
         <references refid="class_tool_client_1a2f91257b3679252c9ab171bc25ebf869" compoundref="_tool_client_8h" startline="93">server</references>
         <referencedby refid="class_tool_client_1adbaed0f0f989e68a81f666b92576289e">~ToolClient</referencedby>
@@ -272,8 +272,8 @@
         <references refid="classjam_1_1Properties_1a920518c5f58177700936f66941097e0f">jam::Properties::hasProperty</references>
         <references refid="classjam_1_1Properties_1a550442a68dc8ce71e86f51e69e64df41">jam::Properties::hasType</references>
         <references refid="class_tool_client_1ac2ad4dec51be4d43d349a1f49f847580" compoundref="_tool_client_8h" startline="96">pendingRequests</references>
-        <references refid="namespace_id_1a073a8d017d6039f04ec4eb9fb639c1b1" compoundref="_generated_8cpp" startline="105" endline="105">Id::request</references>
-        <references refid="class_client_1aa69fe3e5f6336ed0ecbd87419114f323" compoundref="_client_8cpp" startline="135" endline="139">Client::sendRequest</references>
+        <references refid="namespace_id_1a073a8d017d6039f04ec4eb9fb639c1b1" compoundref="_generated_8cpp" startline="106" endline="106">Id::request</references>
+        <references refid="class_client_1aa69fe3e5f6336ed0ecbd87419114f323" compoundref="_client_8cpp" startline="133" endline="137">Client::sendRequest</references>
         <references refid="namespacejam_1_1PropertyConvert_1a12114cddf02ac961ec61511249b5b155">jam::PropertyConvert::toString</references>
         <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
         <referencedby refid="class_tool_client_1adbaed0f0f989e68a81f666b92576289e">~ToolClient</referencedby>
@@ -312,8 +312,8 @@
         <references refid="classjam_1_1Properties_1a920518c5f58177700936f66941097e0f">jam::Properties::hasProperty</references>
         <references refid="classjam_1_1Properties_1a550442a68dc8ce71e86f51e69e64df41">jam::Properties::hasType</references>
         <references refid="classjam_1_1Properties_1a46faee2b2acfac83ba7ffdea9fcba414">jam::Properties::removeChild</references>
-        <references refid="namespace_id_1a073a8d017d6039f04ec4eb9fb639c1b1" compoundref="_generated_8cpp" startline="105" endline="105">Id::request</references>
-        <references refid="class_client_1a933a79a702fbd729a957e5f3bb05c4bd" compoundref="_client_8h" startline="222" endline="222">Client::requests</references>
+        <references refid="namespace_id_1a073a8d017d6039f04ec4eb9fb639c1b1" compoundref="_generated_8cpp" startline="106" endline="106">Id::request</references>
+        <references refid="class_client_1a933a79a702fbd729a957e5f3bb05c4bd" compoundref="_client_8h" startline="236" endline="236">Client::requests</references>
         <references refid="class_tool_client_1aca5d5ad9199cfcad80ffd650145ae91a" compoundref="_tool_client_8cpp" startline="78" endline="84">sendNoDaemonError</references>
         <references refid="namespacejam_1_1PropertyConvert_1a12114cddf02ac961ec61511249b5b155">jam::PropertyConvert::toString</references>
         <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
@@ -349,9 +349,9 @@
         </inbodydescription>
         <location file="ToolClient.h" line="90" column="10" bodyfile="ToolClient.cpp" bodystart="78" bodyend="84"/>
         <references refid="classjam_1_1String_1a5bd9ccd43c9161f2c72f3b91d5161c11">jam::String::append</references>
-        <references refid="structtext_1_1_diagnostics_1a5d307f29e65661f3e1813f3657057216" compoundref="_text_8h" startline="52" endline="52">text::Diagnostics::failNoDaemon</references>
+        <references refid="structtext_1_1_diagnostics_1a5d307f29e65661f3e1813f3657057216" compoundref="_text_8h" startline="54" endline="54">text::Diagnostics::failNoDaemon</references>
         <references refid="structjam_1_1File_1ae8d0ce57d7bb5f4be282d72842b748ef">jam::File::getFullPathName</references>
-        <references refid="class_client_1ad35aa5fc7740bd2abeac86e1bebb5998" compoundref="_client_8h" startline="205">Client::manifestFile</references>
+        <references refid="class_client_1ad35aa5fc7740bd2abeac86e1bebb5998" compoundref="_client_8h" startline="219">Client::manifestFile</references>
         <references refid="classjam_1_1ModelContextServer_1a5bb35663307563cc10548cc2ad66f775">jam::ModelContextServer::sendToolError</references>
         <references refid="class_tool_client_1a2f91257b3679252c9ab171bc25ebf869" compoundref="_tool_client_8h" startline="93">server</references>
         <referencedby refid="class_tool_client_1afeb785e8e4a2011228162cb188d3f12c" compoundref="_tool_client_8cpp" startline="16" endline="51">messageReceived</referencedby>
@@ -463,7 +463,7 @@
         <childnode refid="56" relation="usage">
           <edgelabel>server</edgelabel>
         </childnode>
-        <childnode refid="107" relation="usage">
+        <childnode refid="105" relation="usage">
           <edgelabel>pendingRequests</edgelabel>
         </childnode>
       </node>
@@ -491,7 +491,7 @@
         <childnode refid="21" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="92">
+      <node id="91">
         <label>jam::Array&lt; jam::Document::Token &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="21" relation="public-inheritance">
@@ -515,7 +515,7 @@
         <childnode refid="21" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="91">
+      <node id="92">
         <label>jam::Array&lt; std::pair&lt; jam::Document::Element *, int &gt; &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="21" relation="public-inheritance">
@@ -730,7 +730,7 @@
         <childnode refid="72" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="107">
+      <node id="105">
         <label>jam::HashMap&lt; Key, void, HashFn, KeyEqual, Bucket, false &gt;&lt; jam::String &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
@@ -874,10 +874,10 @@
           <edgelabel>failedRule</edgelabel>
         </childnode>
         <childnode refid="91" relation="usage">
-          <edgelabel>containers</edgelabel>
+          <edgelabel>pending</edgelabel>
         </childnode>
         <childnode refid="92" relation="usage">
-          <edgelabel>pending</edgelabel>
+          <edgelabel>containers</edgelabel>
         </childnode>
         <childnode refid="93" relation="usage">
           <edgelabel>failurePath</edgelabel>
@@ -1100,13 +1100,9 @@
           <edgelabel>input</edgelabel>
           <edgelabel>output</edgelabel>
         </childnode>
-        <childnode refid="105" relation="usage">
-          <edgelabel>reader</edgelabel>
+        <childnode refid="11" relation="usage">
+          <edgelabel>native</edgelabel>
         </childnode>
-      </node>
-      <node id="106">
-        <label>jam::StdioServer::Native</label>
-        <link refid="structjam_1_1StdioServer_1_1Native" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
       <node id="10">
         <label>jam::StreamingSocket</label>
@@ -1267,12 +1263,6 @@
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
-      <node id="105">
-        <label>std::unique_ptr&lt; jam::StdioServer::Native &gt;</label>
-        <childnode refid="106" relation="usage">
-          <edgelabel>ptr</edgelabel>
-        </childnode>
-      </node>
       <node id="9">
         <label>std::unique_ptr&lt; jam::StreamingSocket &gt;</label>
         <childnode refid="10" relation="usage">
@@ -1358,6 +1348,7 @@
       <member refid="class_tool_client_1afc08c04cf1faa7633775a1fd0c9efe3d" prot="private" virt="virtual"><scope>ToolClient</scope><name>sendRequest</name></member>
       <member refid="class_tool_client_1a2f91257b3679252c9ab171bc25ebf869" prot="private" virt="non-virtual"><scope>ToolClient</scope><name>server</name></member>
       <member refid="class_client_1ad054cdf5ac65b2e2c7e54e463940266f" prot="protected" virt="non-virtual"><scope>ToolClient</scope><name>setMessage</name></member>
+      <member refid="class_client_1ae35a6dc868bd74e985de953ef083951d" prot="protected" virt="non-virtual"><scope>ToolClient</scope><name>setMessage</name></member>
       <member refid="classjam_1_1AsyncUpdater_1a253cbc5b04ea18a5666910d97a767366" prot="private" virt="non-virtual"><scope>ToolClient</scope><name>setQueueOrder</name></member>
       <member refid="class_client_1a742373e08a80d993d2651b6fff76f5b9" prot="public" virt="non-virtual"><scope>ToolClient</scope><name>start</name></member>
       <member refid="class_client_1a48cb7e6b5329dc19ae376150514d91db" prot="protected" virt="non-virtual"><scope>ToolClient</scope><name>state</name></member>

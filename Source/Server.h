@@ -18,8 +18,8 @@
  * Without a daemon, each run of ling would build its own index, and three open editors would hold three copies. The daemon
  * holds one index for each project, and a client is only a connection to it.
  *
- * It is one process for each build of ling. The port file has the hash of the executable in its name, so a client finds
- * only a daemon of its own build. `Client` starts the daemon when it finds none.
+ * It is one process for each build of ling. The port file has the hash of the build in its name, so a client finds the
+ * daemon of the installed build and never an old one. `Client` starts the daemon when it finds none.
  *
  * The daemon ends itself in two cases, so a user never has to stop it:
  * - No client is connected for the timeout. Each project has its own timer, and the last one ends the daemon.
@@ -28,7 +28,7 @@
  * It listens only on the local address, because it gives the text of the source files to every client.
  *
  * @code{.cpp}
- * lock = std::make_unique<jam::InterProcessLock> (LINGModel::getDaemonName());
+ * lock = std::make_unique<jam::InterProcessLock> (LINGModel::getDaemonName (LINGModel::getBuildHash()));
  *
  * if (lock->enter (0)) // another process with this lock is already the daemon
  * {
@@ -57,11 +57,15 @@ public:
      */
     void start();
     /**
-     * @brief Returns the file that tells a client where the daemon of this build listens.
+     * @brief Returns the file that tells a client where the daemon of one build listens.
      *
+     * The daemon passes `LINGModel::getBuildHash()`, because it runs that build. A client passes
+     * `LINGModel::getExecutableHash()`, because an install can replace the build during its life.
+     *
+     * @param buildHash  Hash of the build.
      * @return File in the cache folder. It exists only while a daemon runs, or after one stopped by an error.
      */
-    static jam::File getPortFile();
+    static jam::File getPortFile (uint64_t buildHash);
 
     /** @brief Port value for a project that the daemon does not serve, because it has no source files. */
     static constexpr int noPort { -1 };

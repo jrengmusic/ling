@@ -165,13 +165,14 @@ public:
     /**
      * @brief Collects the symbols of a syntax tree.
      *
-     * `parse()` calls it for a new tree. Call it for a tree from `read()`, because a swap file holds no symbols.
+     * `parse()` calls it for a new tree. Call it for a tree from `read()`, because a swap file holds no symbols. The tier
+     * of the result is `syntactic` when the language also has an index step, and `semantic` when it does not.
      *
      * @param document  Tree from this language.
      * @param path      Full path of the file.
      * @return Symbols of the file.
      */
-    virtual std::unique_ptr<SymbolDocument> getSymbols (const jam::Document& document, std::string_view path) const = 0;
+    std::unique_ptr<SymbolDocument> getSymbols (const jam::Document& document, std::string_view path) const;
 
     /**
      * @brief Returns the index of the name itself in a qualified name.
@@ -183,11 +184,57 @@ public:
      */
     static int getLastTokenIndex (const jam::Document::Element& element);
 
+    /**
+     * @brief Finds the name at a position. A record of the index gives only a position, and the tree gives the rest.
+     *
+     * @param document  Tree of the file.
+     * @param line      Line, from 1. It can be after the end of the text.
+     * @param column    Byte column, from 1.
+     * @return Element and index in its `Id::nameTokens`, or `{ nullptr, -1 }` when no name is there.
+     */
+    static std::pair<const jam::Document::Element*, int> getElement (const jam::Document& document, int line, int column);
+
+    /**
+     * @brief Finds the name of a record.
+     *
+     * The compiler starts the name of a destructor at the `~`, and the grammar starts the token after it. When no token is at
+     * the start of the record, the function uses the last byte of the name, which both of them have.
+     *
+     * @param document  Tree of the file.
+     * @param record    Record of the same text.
+     * @return Element and index in its `Id::nameTokens`, or `{ nullptr, -1 }` when no name is there.
+     */
+    static std::pair<const jam::Document::Element*, int> getElement (const jam::Document& document, const SymbolDocument::SymbolRecord& record);
+
+    /**
+     * @brief Connects the records of the compiler to the declarations of the syntax tree, and adds what the compiler skipped.
+     *
+     * A compiler library reports where a name is, and not in which declaration. The tree of the file knows that. The tree
+     * also holds the text that no compiler command reads. Refer to `addSyntacticSymbols()`. Call the function for each file
+     * of a unit after `SymbolDocument::Builder::sortAndDeduplicate()`, and before the write.
+     *
+     * @param builder    Holds the records, and receives the declarations and their uses.
+     * @param fileIndex  File in `builder`.
+     * @param document   Tree of the same text that the compiler read.
+     * @param path       Full path of the file.
+     */
+    void addDeclarations (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, std::string_view path) const;
+
 protected:
+    /**
+     * @brief Adds the symbols to a new tree. Call it at the end of `parse()`.
+     *
+     * @param document  Tree from the parser, or `nullptr`.
+     * @param path      Full path of the file.
+     * @return Tree and symbols, or two `nullptr`.
+     */
+    std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> getParsed (std::unique_ptr<jam::Document> document, std::string_view path) const;
+
     /**
      * @brief Adds the outline of a file.
      *
-     * Gives each declaration its number first, so that `addOutline()` can name a parent.
+     * Gives each declaration its number first, so that `addOutline()` can name a parent. The outline that the compiler
+     * already gave stays, and a new entry can have one of its entries as the parent.
      *
      * @param builder       Receives the entries.
      * @param fileIndex     File in `builder`.
@@ -197,13 +244,83 @@ protected:
     void addOutlines (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, const jam::Array<const jam::Document::Element*>& declarations) const;
 
     /**
+     * @brief Adds the declarations that the compiler did not report, with all names in them.
+     *
+     * A compiler skips the text in an `#if` region that no command selects, and the body of a macro that no unit uses. A
+     * search for a name in that text would give no result, and the user would conclude that the name does not exist.
+     *
+     * A declaration is added in one of these cases:
+     * - No declaration is around it.
+     * - The nearest declaration around it is itself added.
+     * - The compiler reported the nearest declaration around it, and the name is in the body of that declaration.
+     *
+     * The last case excludes a parameter of a prototype. The compiler read that parameter and gives no record for it.
+     *
+     * @param builder             Holds the records of the compiler, in order, and receives the new ones.
+     * @param fileIndex           File in `builder`.
+     * @param document            Tree of the file.
+     * @param path                Full path of the file.
+     * @param declarationIndices  Result of `addDeclarationEntries()`.
+     */
+    void addSyntacticSymbols (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, std::string_view path, const jam::HashMap<const jam::Document::Element*, int>& declarationIndices) const;
+
+    /**
+     * @brief Finds the nearest declaration around an element.
+     *
+     * @param element             Element that needs a parent.
+     * @param declarationIndices  Declarations of the file.
+     * @return The declaration, or `nullptr` for an element outside each declaration.
+     */
+    static const jam::Document::Element* getParentDeclaration (const jam::Document::Element& element, const jam::HashMap<const jam::Document::Element*, int>& declarationIndices);
+
+    /**
      * @brief Finds the declaration that contains an element.
      *
      * @param element             Element that needs a parent.
-     * @param declarationIndices  Outline number of each declaration.
-     * @return Number of the nearest declaration around the element, or `SymbolDocument::noParent`.
+     * @param declarationIndices  Number of each declaration, in the outline or in the declaration table.
+     * @return Number of the nearest declaration around the element, or `SymbolDocument::noParent`. `SymbolDocument::noDeclaration` has the same value.
      */
     static int getParentIndex (const jam::Document::Element& element, const jam::HashMap<const jam::Document::Element*, int>& declarationIndices);
+
+    /**
+     * @brief Adds an entry for each declaration of a file that has a name.
+     *
+     * Call it before the records get their declaration, because `getDeclarationIndex()` looks up each one in the result.
+     *
+     * @param builder    Receives the entries.
+     * @param fileIndex  File in `builder`.
+     * @param document   Tree of the file.
+     * @return Entry number of each declaration, for `getDeclarationIndex()`.
+     */
+    jam::HashMap<const jam::Document::Element*, int> addDeclarationEntries (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document) const;
+
+    /**
+     * @brief Returns the declaration that a record belongs to.
+     *
+     * A declaration belongs to its own entry. A use belongs to the nearest declaration around it. All languages and both
+     * sources of records use this one rule.
+     *
+     * @param element             Element that holds the name.
+     * @param tokenIndex          Index of the name in `Id::nameTokens`.
+     * @param role                Roles of the record.
+     * @param declarationIndices  Result of `addDeclarationEntries()`.
+     * @return Entry number, or `SymbolDocument::noDeclaration` when the record has none.
+     */
+    static int getDeclarationIndex (const jam::Document::Element& element, int tokenIndex, int role, const jam::HashMap<const jam::Document::Element*, int>& declarationIndices);
+
+    /**
+     * @brief Adds the records of one element. The language selects the names, the roles and the symbol numbers.
+     *
+     * `getSymbols()` calls it for each element of the tree. An element without a role adds nothing.
+     *
+     * @param builder             Receives the records.
+     * @param fileIndex           File in `builder`.
+     * @param document            Tree of the file.
+     * @param element             Element of the tree.
+     * @param path                Full path of the file, for a language whose symbol numbers depend on it.
+     * @param declarationIndices  Entry number of each declaration, for `getDeclarationIndex()`.
+     */
+    virtual void addRecords (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, const jam::Document::Element& element, std::string_view path, const jam::HashMap<const jam::Document::Element*, int>& declarationIndices) const = 0;
 
     /**
      * @brief Adds the outline entry of one declaration. The language selects the name and the range.

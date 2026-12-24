@@ -47,14 +47,14 @@ protected:
     /**
      * @brief Gives a link the symbol number of its target heading.
      *
-     * @param file  File that holds the token.
+     * @param path  Full path of the file that holds the token.
      * @param name  Text of a heading, or target of a link.
      * @param role  Roles of the token.
      * @return Symbol number.
      *
      * @see BuiltInLanguage::getLinkSymbol()
      */
-    int64_t getSymbol (const jam::File& file, std::string_view name, int role) const override;
+    int64_t getSymbol (std::string_view path, std::string_view name, int role) const override;
 
 private:
     JAM_DECLARE_NON_COPYABLE (MarkdownLanguage)

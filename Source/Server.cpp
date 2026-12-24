@@ -80,7 +80,7 @@ void Server::Workspace::removeConnection (jam::Properties& connectionState)
 
 bool Server::Workspace::hasEmptyFiles() const
 {
-    const auto files { model.getProperties().getChildWithName (jam::Identifier::toType (Id::files)) };
+    const auto files { model.getTree (Id::files) };
 
     return files.isValid() and files.hasProperty (Id::buildFiles) and files.getNumChildren() == 0 and not files.hasProperty (Id::message);
 }
@@ -122,7 +122,7 @@ void Server::start()
     [[maybe_unused]] const auto isListening { beginWaitingForSocket (anyPort, jam::IPAddress::local().toString()) };
     EXPECT (isListening);
 
-    const auto portFile { getPortFile() };
+    const auto portFile { getPortFile (LINGModel::getBuildHash()) };
 
     [[maybe_unused]] const auto isCreated { portFile.getParentDirectory().createDirectory() };
     EXPECT (isCreated.wasOk());
@@ -131,9 +131,9 @@ void Server::start()
     startTimer (LINGModel::defaultTimeoutMs);
 }
 
-jam::File Server::getPortFile()
+jam::File Server::getPortFile (uint64_t buildHash)
 {
-    return LINGModel::getCacheDirectory().getChildFile (jam::String::toFileName (LINGModel::getDaemonName(), files::lingPort));
+    return LINGModel::getCacheDirectory().getChildFile (jam::String::toFileName (LINGModel::getDaemonName (buildHash), files::lingPort));
 }
 
 jam::InterprocessConnection* Server::createConnectionObject()
@@ -204,7 +204,7 @@ void Server::timerCallback()
 {
     stop();
 
-    if (const auto portFile { getPortFile() }; portFile.existsAsFile())
+    if (const auto portFile { getPortFile (LINGModel::getBuildHash()) }; portFile.existsAsFile())
     {
         [[maybe_unused]] const auto isDeleted { portFile.deleteFile() };
         EXPECT (isDeleted);

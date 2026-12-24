@@ -12,7 +12,8 @@
  * `Processor` decides when the index is ready for a request, and `Query` gives the answer. This separation keeps each
  * lookup simple: it starts no job, and it waits for nothing.
  *
- * All commands have the same signature, so `Processor` calls them through one table. The request row carries everything:
+ * Each command takes the request row and the index, so `Processor` calls them through one table. Only `rename()` also
+ * takes the worker pool, because it can need the trees of very many files. The request row carries everything:
  * the arguments, the folder of the client in `Id::directory` and the position encoding of the client. The function
  * writes the complete JSON-RPC message to `Id::result` of the same row.
  *
@@ -74,12 +75,14 @@ public:
      * position has no symbol.
      *
      * The processor holds this request until the index is complete, because a use that is not in the index would keep the
-     * old name.
+     * old name. For the same reason the answer is an error, and no edit, when ling cannot read the tree of one of the files.
+     * The error names the file.
      *
      * @param request  Request row with a file and a position. `Id::newName` gives the new name.
      * @param index    Index of the project.
+     * @param pool     Workers that load the trees of all files with the name at the same time.
      */
-    void rename (jam::Properties& request, const Index& index) const;
+    void rename (jam::Properties& request, const Index& index, jam::ThreadPool& pool) const;
 
     /**
      * @brief Answers where the type of a variable, a parameter or a function result is defined.
@@ -263,11 +266,14 @@ public:
      * @brief Answers with the declarations that a change of a symbol can break.
      *
      * Use it before a change. `findReferences()` gives each place of use. This answer gives the declarations that contain
-     * those places, and then the declarations that use them. It stops after two steps and 64 declarations, because a
-     * longer list says only that everything depends on everything.
+     * those places, with `depth` 1, and then the declarations that use them, with `depth` 2. It stops after two steps,
+     * because a longer list says only that everything depends on everything.
      *
-     * The member `tier` is `semantic` when the index is complete, and `syntactic` when only the parse is ready. Trust a
-     * short `syntactic` list less, because uses can be missing.
+     * The member `affected` holds at most 64 declarations. The member `total` counts all of them, so a caller sees that the
+     * list is not complete.
+     *
+     * The member `tier` is `semantic` when the index is complete for this request, and `syntactic` when only the parse is
+     * ready. Trust a short `syntactic` list less, because uses can be missing.
      *
      * @param request  Request row with a file and a position.
      * @param index    Index of the project.
@@ -323,6 +329,27 @@ public:
     }
 
     /**
+     * @brief Writes the protocol version and the id of a request, which start each answer.
+     *
+     * A request with no id gets the id `null`.
+     *
+     * @tparam Buffer  `jam::String` or `jam::MemoryBlock`.
+     * @param json     Members of the message.
+     * @param request  Request row that gets the answer.
+     */
+    template <typename Buffer>
+    static void appendJsonRpc (Buffer& json, const jam::Properties& request)
+    {
+        appendJsonRpc (json);
+        jam::JsonWriter::appendKey (json, lsp::Member::id);
+
+        if (request.hasProperty (Id::id))
+            jam::String::appendBytes (json, jam::PropertyConvert::toString (request.getProperty (Id::id)));
+        else
+            jam::JsonWriter::appendNull (json);
+    }
+
+    /**
      * @brief Answers a request with an error that has the name of its command as the message.
      *
      * @param request  Request row that gets the answer.
@@ -341,6 +368,16 @@ public:
      * @param messageText  Message for the user.
      */
     static void setError (jam::Properties& request, int code, std::string_view messageText);
+
+    /**
+     * @brief Answers a request with the error `ContentModified` for a file whose syntax tree cannot be read.
+     *
+     * Without a tree there is no name at a position. An empty answer would tell the user that the name has no use.
+     *
+     * @param request  Request row that gets the answer.
+     * @param path     Full path of the file. It is a part of the message.
+     */
+    static void setDocumentError (jam::Properties& request, std::string_view path);
 
     /**
      * @brief Answers a request with a result.
@@ -365,14 +402,7 @@ public:
 
         jam::JsonWriter::appendObject (json, [&request, &appendValue] (jam::MemoryBlock& message)
         {
-            appendJsonRpc (message);
-
-            jam::JsonWriter::appendKey (message, lsp::Member::id);
-
-            if (request.hasProperty (Id::id))
-                jam::String::appendBytes (message, jam::PropertyConvert::toString (request.getProperty (Id::id)));
-            else
-                jam::JsonWriter::appendNull (message);
+            appendJsonRpc (message, request);
 
             jam::JsonWriter::appendKey (message, lsp::Member::result);
             appendValue (message);
@@ -443,26 +473,8 @@ private:
     template <typename Function>
     void applyToSymbols (int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Function& function, const Index& index) const
     {
-        const auto text { document.getView (element.get<jam::Document::Tokens> (Id::nameTokens)->at (tokenIndex)) };
-        const auto isNamed { [&document, text] (const SymbolDocument::SymbolRecord& record)
-        {
-            const auto start { document.getByteOffset (static_cast<uint32_t> (record.line), static_cast<uint32_t> (record.column)) };
-            const auto length { static_cast<size_t> (record.nameLength) };
-
-            return document.getView (jam::Document::Token { start, start + length }).compare (text) == 0;
-        } };
-        bool hasNamedRecord { false };
-
-        index.applyToRecords (pathIndex, document, element, tokenIndex, [&hasNamedRecord, &isNamed] (const SymbolDocument::SymbolRecord& record)
-        {
-            hasNamedRecord = hasNamedRecord or isNamed (record);
-        });
-
-        index.applyToRecords (pathIndex, document, element, tokenIndex, [&function, &isNamed, hasNamedRecord] (const SymbolDocument::SymbolRecord& record)
-        {
-            if (not hasNamedRecord or isNamed (record))
-                function (record);
-        });
+        for (const auto& record : index.getNameRecords (pathIndex, document, element, tokenIndex))
+            function (record);
     }
 
     /**
@@ -476,15 +488,10 @@ private:
     template <typename Function>
     void applyToSymbolDeclarations (int64_t symbol, const Function& function, const Index& index) const
     {
-        if (const auto entry { index.declarations.find (symbol) }; entry != index.declarations.end())
+        index.applyToOccurrences (getOccurrences (index.declarations, symbol), [&function] (int declarationIndex, const jam::Document& declarationDocument, const jam::Document::Element& declaration, int declarationTokenIndex, const SymbolDocument::SymbolRecord&)
         {
-            const auto& [declarationSymbol, symbolDeclarations] { *entry };
-
-            index.applyToOccurrences (symbolDeclarations, [&function] (int declarationIndex, const jam::Document& declarationDocument, const jam::Document::Element& declaration, int declarationTokenIndex, const SymbolDocument::SymbolRecord&)
-            {
-                function (declarationIndex, declarationDocument, declaration, declarationTokenIndex);
-            });
-        }
+            function (declarationIndex, declarationDocument, declaration, declarationTokenIndex);
+        });
     }
 
     /**
@@ -507,9 +514,8 @@ private:
 
         applyToSymbols (pathIndex, document, element, tokenIndex, [this, &function, &index, &seenSymbols] (const SymbolDocument::SymbolRecord& record)
         {
-            if (not seenSymbols.contains (record.symbol))
+            if (const auto [seenEntry, isAdded] { seenSymbols.insert (record.symbol) }; isAdded)
             {
-                seenSymbols.insert (record.symbol);
                 applyToSymbolDeclarations (record.symbol, function, index);
             }
         }, index);
@@ -563,7 +569,7 @@ private:
                 for (const auto* ancestor { element.parent }; ancestor != nullptr and ancestor->parent != nullptr; ancestor = ancestor->parent)
                     if (index.hasRole (document, *ancestor, jam::LanguageRole::declaration))
                         for (int nameTokenIndex { 0 }; nameTokenIndex < ancestor->get<jam::Document::Tokens> (Id::nameTokens)->size(); ++nameTokenIndex)
-                            index.applyToRecords (pathIndex, document, *ancestor, nameTokenIndex, applyToScope);
+                            index.applyToRecords (pathIndex, document, *ancestor, nameTokenIndex, [&function] (const SymbolDocument::SymbolRecord& record) { function (record.symbol); });
             }
         }
     }
@@ -580,7 +586,11 @@ private:
     void applyToSymbolOccurrences (int64_t symbol, const Function& function, const Index& index) const
     {
         applyToSymbolDeclarations (symbol, function, index);
-        applyToReferences (symbol, function, index);
+
+        index.applyToOccurrences (getOccurrences (index.references, symbol), [&function] (int referenceIndex, const jam::Document& referenceDocument, const jam::Document::Element& reference, int referenceTokenIndex, const SymbolDocument::SymbolRecord&)
+        {
+            function (referenceIndex, referenceDocument, reference, referenceTokenIndex);
+        });
     }
 
     /**
@@ -595,43 +605,13 @@ private:
     template <typename Function>
     void applyToSymbolOccurrences (int64_t symbol, int pathIndex, const Function& function, const Index& index) const
     {
-        const auto applyToOccurrenceMap { [symbol, pathIndex, &function, &index] (const jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& occurrences)
+        const auto applyToName { [&function] (int occurrenceIndex, const jam::Document& occurrenceDocument, const jam::Document::Element& occurrence, int occurrenceTokenIndex, const SymbolDocument::SymbolRecord&)
         {
-            if (const auto entry { occurrences.find (symbol) }; entry != occurrences.end())
-            {
-                const auto& [occurrenceSymbol, symbolOccurrences] { *entry };
-
-                index.applyToOccurrences (symbolOccurrences, pathIndex, [&function] (int occurrenceIndex, const jam::Document& occurrenceDocument, const jam::Document::Element& occurrence, int occurrenceTokenIndex, const SymbolDocument::SymbolRecord&)
-                {
-                    function (occurrenceIndex, occurrenceDocument, occurrence, occurrenceTokenIndex);
-                });
-            }
+            function (occurrenceIndex, occurrenceDocument, occurrence, occurrenceTokenIndex);
         } };
 
-        applyToOccurrenceMap (index.declarations);
-        applyToOccurrenceMap (index.references);
-    }
-
-    /**
-     * @brief Calls @p function for each reference occurrence of @p symbol in index.references.
-     *
-     * @tparam Function  Callable taking (int pathIndex, const jam::Document&, const jam::Document::Element&, int tokenIndex).
-     * @param symbol     64-bit symbol identifier.
-     * @param function   Callable invoked for each reference occurrence.
-     * @param index      The index that holds the documents and the symbol maps.
-     */
-    template <typename Function>
-    void applyToReferences (int64_t symbol, const Function& function, const Index& index) const
-    {
-        if (const auto entry { index.references.find (symbol) }; entry != index.references.end())
-        {
-            const auto& [referenceSymbol, symbolReferences] { *entry };
-
-            index.applyToOccurrences (symbolReferences, [&function] (int referenceIndex, const jam::Document& referenceDocument, const jam::Document::Element& reference, int referenceTokenIndex, const SymbolDocument::SymbolRecord&)
-            {
-                function (referenceIndex, referenceDocument, reference, referenceTokenIndex);
-            });
-        }
+        index.applyToOccurrences (getOccurrences (index.declarations, symbol), pathIndex, applyToName);
+        index.applyToOccurrences (getOccurrences (index.references, symbol), pathIndex, applyToName);
     }
 
     /**
@@ -682,23 +662,10 @@ private:
 
             if (byteColumn > 0)
             {
-                if (const auto [element, tokenIndex] { Index::getElement (*document, line, byteColumn) }; element != nullptr)
+                if (const auto [element, tokenIndex] { Language::getElement (*document, line, byteColumn) }; element != nullptr)
                     function (pathIndex, *document, *element, tokenIndex);
             }
         }
-    }
-
-    /**
-     * @brief Resolves the file named by @p request and passes it to @p function.
-     *
-     * @tparam Function  Callable taking (const jam::File&).
-     * @param request    The request row whose directory and file argument identify the file.
-     * @param function   Callable invoked with the resolved file.
-     */
-    template <typename Function>
-    void applyToFile (const jam::Properties& request, const Function& function) const
-    {
-        function (getFile (request));
     }
 
     /**
@@ -726,10 +693,10 @@ private:
     }
 
     /**
-     * @brief Wraps @p function output in a JSON array and writes the JSON-RPC result onto @p request.
+     * @brief Answers a request with a JSON array.
      *
-     * Reads Id::positionEncoding from @p request and passes it along with the array
-     * entries buffer to @p function, storing the serialized response via setResult().
+     * An LSP client gets the array alone, as LSP requires. A request from the MCP server (`Id::mcp`) gets an object with the
+     * members `tier` and `result`, because a list from the parse alone looks the same as a complete one.
      *
      * @tparam Function  Callable taking (jam::MemoryBlock& entries, std::string_view encoding).
      * @param request    The request row receiving Id::result.
@@ -740,13 +707,31 @@ private:
     {
         const auto encodingText { jam::PropertyConvert::toString (request.getProperty (Id::positionEncoding)) };
         const std::string_view encoding { encodingText };
-
-        setResult (request, [encoding, &function] (jam::MemoryBlock& message)
+        const auto appendEntries { [encoding, &function] (jam::MemoryBlock& json)
         {
-            jam::JsonWriter::appendArray (message, [encoding, &function] (jam::MemoryBlock& entries)
+            jam::JsonWriter::appendArray (json, [encoding, &function] (jam::MemoryBlock& entries)
             {
                 function (entries, encoding);
             });
+        } };
+
+        setResult (request, [&request, &appendEntries] (jam::MemoryBlock& message)
+        {
+            if (request.hasProperty (Id::mcp))
+            {
+                jam::JsonWriter::appendObject (message, [&request, &appendEntries] (jam::MemoryBlock& members)
+                {
+                    jam::JsonWriter::appendKey (members, Id::tier);
+                    jam::JsonWriter::appendString (members, jam::PropertyConvert::toString (request.getProperty (Id::tier)));
+
+                    jam::JsonWriter::appendKey (members, Id::result);
+                    appendEntries (members);
+                });
+            }
+            else
+            {
+                appendEntries (message);
+            }
         });
     }
 
@@ -782,39 +767,37 @@ private:
      *
      * @tparam Function    Callable taking (int pathIndex, const jam::Document&, const jam::Document::Element&, int tokenIndex).
      * @param pathIndex    Path index of the document containing @p declaration.
+     * @param document     Parsed document containing @p declaration.
      * @param declaration  The declaration whose implementations are visited.
      * @param function     Callable invoked for each implementation declaration.
      * @param index        The index that holds the documents and the symbol maps.
      */
     template <typename Function>
-    void applyToImplementations (int pathIndex, const jam::Document::Element& declaration, const Function& function, const Index& index) const
+    void applyToImplementations (int pathIndex, const jam::Document& document, const jam::Document::Element& declaration, const Function& function, const Index& index) const
     {
-        if (const auto* document { index.getOrCreateDocument (pathIndex) }; document != nullptr)
+        if (index.hasRole (document, declaration, jam::LanguageRole::classToken))
         {
-            if (index.hasRole (*document, declaration, jam::LanguageRole::classToken))
+            index.applyToRecords (pathIndex, document, declaration, Language::getLastTokenIndex (declaration), [this, &function, &index] (const SymbolDocument::SymbolRecord& record)
             {
-                index.applyToRecords (pathIndex, *document, declaration, Language::getLastTokenIndex (declaration), [this, &function, &index] (const SymbolDocument::SymbolRecord& record)
-                {
-                    applyToDerived (record.symbol, function, index);
-                });
-            }
-            else if (declaration.parent != nullptr and declaration.parent != document->getRoot() and index.hasRole (*document, *declaration.parent, jam::LanguageRole::classToken))
-            {
-                const auto memberName { document->getView (declaration.get<jam::Document::Tokens> (Id::nameTokens)->last()) };
+                applyToDerived (record.symbol, function, index);
+            });
+        }
+        else if (declaration.parent != nullptr and declaration.parent != document.getRoot() and index.hasRole (document, *declaration.parent, jam::LanguageRole::classToken))
+        {
+            const auto memberName { document.getView (declaration.get<jam::Document::Tokens> (Id::nameTokens)->last()) };
 
-                index.applyToRecords (pathIndex, *document, *declaration.parent, Language::getLastTokenIndex (*declaration.parent), [this, &function, &index, memberName] (const SymbolDocument::SymbolRecord& record)
+            index.applyToRecords (pathIndex, document, *declaration.parent, Language::getLastTokenIndex (*declaration.parent), [this, &function, &index, memberName] (const SymbolDocument::SymbolRecord& record)
+            {
+                applyToDerived (record.symbol, [this, &function, &index, memberName] (int derivedIndex, const jam::Document& derivedDocument, const jam::Document::Element& derived, int)
                 {
-                    applyToDerived (record.symbol, [this, &function, &index, memberName] (int derivedIndex, const jam::Document& derivedDocument, const jam::Document::Element& derived, int)
+                    for (const auto* child : derived)
                     {
-                        for (const auto* child : derived)
-                        {
-                            if (index.hasRole (derivedDocument, *child, jam::LanguageRole::declaration)
-                                and derivedDocument.getView (child->get<jam::Document::Tokens> (Id::nameTokens)->last()).compare (memberName) == 0)
-                                applyToDeclarations (derivedIndex, derivedDocument, *child, Language::getLastTokenIndex (*child), function, index);
-                        }
-                    }, index);
-                });
-            }
+                        if (index.hasRole (derivedDocument, *child, jam::LanguageRole::declaration)
+                            and derivedDocument.getView (child->get<jam::Document::Tokens> (Id::nameTokens)->last()).compare (memberName) == 0)
+                            applyToDeclarations (derivedIndex, derivedDocument, *child, Language::getLastTokenIndex (*child), function, index);
+                    }
+                }, index);
+            });
         }
     }
 
@@ -847,27 +830,124 @@ private:
     template <typename Function>
     void applyToDerivedFrom (int64_t symbol, const Function& function, jam::HashSet<int64_t>& knownSymbols, const Index& index) const
     {
-        if (const auto entry { index.references.find (symbol) }; entry != index.references.end())
+        index.applyToOccurrences (getOccurrences (index.references, symbol), [this, &function, &index, &knownSymbols] (int referenceIndex, const jam::Document& referenceDocument, const jam::Document::Element& reference, int, const SymbolDocument::SymbolRecord& record)
         {
-            const auto& [referenceSymbol, symbolReferences] { *entry };
-
-            index.applyToOccurrences (symbolReferences, [this, &function, &index, &knownSymbols] (int referenceIndex, const jam::Document& referenceDocument, const jam::Document::Element& reference, int, const SymbolDocument::SymbolRecord& record)
+            if ((record.role & jam::LanguageRole::base) != 0)
             {
-                if ((record.role & jam::LanguageRole::base) != 0)
+                index.applyToRecords (referenceIndex, referenceDocument, *reference.parent, Language::getLastTokenIndex (*reference.parent), [this, &function, &index, &knownSymbols, referenceIndex, &referenceDocument, &reference] (const SymbolDocument::SymbolRecord& derivedRecord)
                 {
-                    index.applyToRecords (referenceIndex, referenceDocument, *reference.parent, Language::getLastTokenIndex (*reference.parent), [this, &function, &index, &knownSymbols, referenceIndex, &referenceDocument, &reference] (const SymbolDocument::SymbolRecord& derivedRecord)
-                    {
-                        const auto derivedSymbol { derivedRecord.symbol };
+                    const auto derivedSymbol { derivedRecord.symbol };
 
-                        if (auto [knownEntry, isAdded] { knownSymbols.insert (derivedSymbol) }; isAdded)
-                        {
-                            function (referenceIndex, referenceDocument, *reference.parent, Language::getLastTokenIndex (*reference.parent));
-                            applyToDerivedFrom (derivedSymbol, function, knownSymbols, index);
-                        }
-                    });
-                }
-            });
+                    if (auto [knownEntry, isAdded] { knownSymbols.insert (derivedSymbol) }; isAdded)
+                    {
+                        function (referenceIndex, referenceDocument, *reference.parent, Language::getLastTokenIndex (*reference.parent));
+                        applyToDerivedFrom (derivedSymbol, function, knownSymbols, index);
+                    }
+                });
+            }
+        });
+    }
+
+    /**
+     * @brief Calls a function for each declaration that uses one of the symbols. A declaration comes one time.
+     *
+     * A declaration can use two of the symbols. It then counts for the first one only. The uses in the index give this test,
+     * so the query keeps no list of the declarations that it has seen.
+     *
+     * @tparam Function  Callable with the signature `void (int pathIndex, const SymbolDocument::DeclarationEntry&)`.
+     * @param symbols    Records of the symbols.
+     * @param function   Receives each declaration.
+     * @param index      Index of the project.
+     */
+    template <typename Function>
+    void applyToUsers (jam::Span<const SymbolDocument::SymbolRecord> symbols, const Function& function, const Index& index) const
+    {
+        for (size_t symbolIndex { 0 }; symbolIndex < symbols.size(); ++symbolIndex)
+        {
+            for (const auto& occurrence : getOccurrences (index.references, symbols.at (symbolIndex).symbol))
+            {
+                const auto userIndex { getOccurrencePath (occurrence) };
+
+                if (const auto* user { index.getDeclaration (occurrence) }; user != nullptr and not isAffected (symbols.first (symbolIndex), userIndex, *user, index))
+                    function (userIndex, *user);
+            }
         }
+    }
+
+    /**
+     * @brief Calls a function for each declaration that uses an affected declaration, and that no other call gives.
+     *
+     * A declaration that uses one of the first symbols is already in the first step. A declaration that uses two affected
+     * declarations counts for the one with the smaller symbol number.
+     *
+     * @tparam Function  Callable with the signature `void (int pathIndex, const SymbolDocument::DeclarationEntry&)`.
+     * @param symbols    Records of the symbols of the first step.
+     * @param affected   Record of a declaration that uses one of `symbols`.
+     * @param function   Receives each declaration.
+     * @param index      Index of the project.
+     */
+    template <typename Function>
+    void applyToNextUsers (jam::Span<const SymbolDocument::SymbolRecord> symbols, const SymbolDocument::SymbolRecord& affected, const Function& function, const Index& index) const
+    {
+        applyToUsers (jam::Span<const SymbolDocument::SymbolRecord> { &affected, 1 }, [symbols, &affected, &function, &index] (int userIndex, const SymbolDocument::DeclarationEntry& user)
+        {
+            const auto uses { index.getSymbolDocument (userIndex).getUses (user) };
+
+            if (not isAffected (symbols, userIndex, user, index)
+                and std::none_of (uses.begin(), std::lower_bound (uses.begin(), uses.end(), affected.symbol), [symbols, &index] (int64_t symbol)
+                {
+                    return getAffectedDeclaration (symbols, symbol, index) != nullptr;
+                }))
+                function (userIndex, user);
+        }, index);
+    }
+
+    /**
+     * @brief Calls a function for each declaration that a change of the symbols can break, the nearest first.
+     *
+     * It reads only the index and no syntax tree, so the function can count more declarations than it writes.
+     *
+     * @code{.cpp}
+     * applyToAffected (symbols, [&total] (int pathIndex, const SymbolDocument::DeclarationEntry& declaration, int depth)
+     * {
+     *     ++total;
+     * }, index);
+     * @endcode
+     *
+     * @tparam Function  Callable with the signature `void (int pathIndex, const SymbolDocument::DeclarationEntry&, int depth)`.
+     * @param symbols    Records of the symbols at the position of the request.
+     * @param function   Receives each declaration. `depth` is 1 for a user of a symbol, and 2 for a user of that user.
+     * @param index      Index of the project.
+     */
+    template <typename Function>
+    void applyToAffected (jam::Span<const SymbolDocument::SymbolRecord> symbols, const Function& function, const Index& index) const
+    {
+        static constexpr int userDepth { 1 };
+        static constexpr int nextUserDepth { 2 };
+
+        applyToUsers (symbols, [&function] (int userIndex, const SymbolDocument::DeclarationEntry& user)
+        {
+            function (userIndex, user, userDepth);
+        }, index);
+
+        applyToUsers (symbols, [this, symbols, &function, &index] (int userIndex, const SymbolDocument::DeclarationEntry& user)
+        {
+            for (const auto& record : index.getRecords (userIndex, user.line, user.column, user.nameLength))
+            {
+                const bool isAsked { std::any_of (symbols.begin(), symbols.end(), [&record] (const SymbolDocument::SymbolRecord& symbol)
+                {
+                    return symbol.symbol == record.symbol;
+                }) };
+
+                if (not isAsked and (record.role & jam::LanguageRole::declaration) != 0 and getAffectedDeclaration (symbols, record.symbol, index) == &record)
+                {
+                    applyToNextUsers (symbols, record, [&function] (int nextUserIndex, const SymbolDocument::DeclarationEntry& nextUser)
+                    {
+                        function (nextUserIndex, nextUser, nextUserDepth);
+                    }, index);
+                }
+            }
+        }, index);
     }
 
     /**
@@ -913,6 +993,25 @@ private:
     static int getOccurrencePath (const Occurrence& occurrence);
 
     /**
+     * @brief Finds an occurrence in a file whose syntax tree cannot be read.
+     *
+     * `rename()` calls it before the first edit, because an answer with a part of the edits would break the code.
+     *
+     * @param occurrences  Occurrences of one symbol.
+     * @param index        Index of the project.
+     * @return First such occurrence, or `nullptr` when each file has a tree.
+     */
+    static const Occurrence* getMissingOccurrence (const Occurrences& occurrences, const Index& index);
+
+    /**
+     * @brief Finds the first record with a hover entry. One name can have more than one record, and not each has an entry.
+     *
+     * @param records  Records of one name.
+     * @return Record, or `nullptr` when none has an entry.
+     */
+    static const SymbolDocument::SymbolRecord* getHoverRecord (jam::Span<const SymbolDocument::SymbolRecord> records);
+
+    /**
      * @brief Orders two occurrences by ascending path byte order, then by (line, column).
      *
      * @param index  The index providing path comparison and ordering.
@@ -954,27 +1053,41 @@ private:
     static const jam::Document::Element* getCaller (const Index& index, const Occurrence& occurrence);
 
     /**
-     * @brief Walks upward from @p element to find the nearest enclosing declaration below document root.
+     * @brief Tells whether a declaration uses one of the symbols.
      *
-     * @param document  Parsed document owning @p element.
-     * @param element   Starting reference or call element.
-     * @param index     The index providing language roles.
-     * @return Nearest enclosing declaration element, or nullptr when none exists.
+     * @param symbols      Records of the symbols.
+     * @param pathIndex    File of the declaration.
+     * @param declaration  Declaration entry of that file.
+     * @param index        Index of the project.
+     * @return `true` when it uses at least one.
      */
-    static const jam::Document::Element* getEnclosingDeclaration (const jam::Document& document, const jam::Document::Element& element, const Index& index);
+    static bool isAffected (jam::Span<const SymbolDocument::SymbolRecord> symbols, int pathIndex, const SymbolDocument::DeclarationEntry& declaration, const Index& index);
 
     /**
-     * @brief Appends bounded 2-hop transitive affected declaration entries for the symbol at (@p element, @p tokenIndex).
+     * @brief Finds the first declaration of a symbol that uses one of the other symbols.
      *
-     * @param entries     JSON array buffer receiving affected item objects.
-     * @param pathIndex   Path index of @p document.
-     * @param document    Parsed document owning @p element.
-     * @param element     Target element at request position.
-     * @param tokenIndex  Name-token index inside @p element.
-     * @param index       The index holding references and documents.
-     * @param encoding    Negotiated LSP position encoding.
+     * A function has a declaration in a header and a definition in a source file, and both have one symbol. The first
+     * affected one stands for the symbol, so `applyToAffected()` follows its users one time.
+     *
+     * @param symbols  Records of the symbols that can change.
+     * @param symbol   Symbol number of the declaration.
+     * @param index    Index of the project.
+     * @return Record of the declaration, or `nullptr` when a change of `symbols` does not affect the symbol.
      */
-    void appendImpact (jam::MemoryBlock& entries, int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index, std::string_view encoding) const;
+    static const SymbolDocument::SymbolRecord* getAffectedDeclaration (jam::Span<const SymbolDocument::SymbolRecord> symbols, int64_t symbol, const Index& index);
+
+    /**
+     * @brief Writes one declaration of the answer of `impact()`.
+     *
+     * @param entries      Array that receives the entry.
+     * @param path         Full path of the file.
+     * @param document     Tree of the file.
+     * @param declaration  Declaration in the tree.
+     * @param depth        Number of steps from the symbol of the request.
+     * @param index        Index of the project.
+     * @param encoding     Position encoding of the client.
+     */
+    static void appendAffected (jam::MemoryBlock& entries, std::string_view path, const jam::Document& document, const jam::Document::Element& declaration, int depth, const Index& index, std::string_view encoding);
 
     /**
      * @brief Groups incoming call references to @p symbol by contiguous caller runs and appends CallHierarchyIncomingCall entries.
@@ -1113,12 +1226,13 @@ private:
      *
      * @param json         JSON object buffer receiving the `data` key and integer array.
      * @param pathIndex    Path index of the target document.
+     * @param document     Parsed document of that path.
      * @param index        The index holding documents and language backends.
      * @param encoding     Negotiated LSP position encoding.
      * @param startOffset  Start byte offset (inclusive).
      * @param endOffset    End byte offset (exclusive).
      */
-    void appendSemanticTokens (jam::MemoryBlock& json, int pathIndex, const Index& index, std::string_view encoding, size_t startOffset, size_t endOffset) const;
+    void appendSemanticTokens (jam::MemoryBlock& json, int pathIndex, const jam::Document& document, const Index& index, std::string_view encoding, size_t startOffset, size_t endOffset) const;
 
     /**
      * @brief Splits a multi-line token span [@p startOffset, @p endOffset) into single-line LSP semantic token tuples.
@@ -1159,6 +1273,17 @@ private:
      * @return Byte offset within @p document's source.
      */
     static size_t getOffset (const jam::Document& document, int line, int column, std::string_view encoding);
+
+    /**
+     * @brief Converts a position in the arguments of a request to a byte offset.
+     *
+     * @param document       Tree of the file.
+     * @param arguments      Arguments of the request.
+     * @param positionIndex  Index of the line argument, such as `lineIndex` or `endLineIndex`. The column follows it.
+     * @param encoding       Position encoding of the client.
+     * @return Offset in the text. A line after the end gives the size of the text.
+     */
+    static size_t getOffset (const jam::Document& document, const jam::Strings& arguments, int positionIndex, std::string_view encoding);
 
     /**
      * @brief Computes the inner byte range of @p element's Id::body token, trimming whitespace or delimiter bytes.
@@ -1345,14 +1470,18 @@ private:
     /**
      * @brief Appends a fallback LSP Location from the symbol's HoverEntry definition span when no indexed declaration exists.
      *
+     * The file of the definition can be outside the project and have no syntax tree. The function then reads its text, because
+     * the compiler counts bytes and the client can count UTF-16 units.
+     *
      * @param entries     JSON array buffer receiving the Location entry.
      * @param pathIndex   Path index of the queried file in @c index.paths.
      * @param document    Parsed document owning @p element.
      * @param element     Element carrying Id::nameTokens.
      * @param tokenIndex  Index inside @p element's Id::nameTokens.
      * @param index       Index holding symbol files and SymbolDocument hover entries.
+     * @param encoding    Negotiated LSP position encoding.
      */
-    void appendHoverDefinition (jam::MemoryBlock& entries, int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index) const;
+    void appendHoverDefinition (jam::MemoryBlock& entries, int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index, std::string_view encoding) const;
 
     /**
      * @brief Appends an LSP CallHierarchyItem object (`name`, `type`, `uri`, `range`, `selectionRange`).

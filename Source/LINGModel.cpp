@@ -99,22 +99,24 @@ jam::String LINGModel::getProjectName (const jam::File& manifest, std::string_vi
 
 uint64_t LINGModel::getBuildHash()
 {
-    static const auto buildHash { []
-    {
-        const jam::MemoryMappedFile executable { jam::File::getSpecialLocation (jam::File::SpecialLocationType::currentExecutableFile), jam::MemoryMappedFile::AccessMode::readOnly };
-
-        EXPECT (executable.getData() != nullptr);
-        return jam::Wyhash::hashBytes (executable.getData(), executable.getSize());
-    }() };
+    static const auto buildHash { getExecutableHash() };
 
     return buildHash;
 }
 
-jam::String LINGModel::getDaemonName()
+uint64_t LINGModel::getExecutableHash()
+{
+    const jam::MemoryMappedFile executable { jam::File::getSpecialLocation (jam::File::SpecialLocationType::currentExecutableFile), jam::MemoryMappedFile::AccessMode::readOnly };
+
+    EXPECT (executable.getData() != nullptr);
+    return jam::Wyhash::hashBytes (executable.getData(), executable.getSize());
+}
+
+jam::String LINGModel::getDaemonName (uint64_t buildHash)
 {
     jam::String name;
 
-    jam::Codec::Hex::appendEncoded (name, getBuildHash());
+    jam::Codec::Hex::appendEncoded (name, buildHash);
     return name;
 }
 
@@ -193,12 +195,17 @@ jam::File LINGModel::getManifestFile (const jam::File& folder, std::string_view 
     return candidate.existsAsFile() ? candidate.getLinkedTarget() : jam::File {};
 }
 
+jam::Properties LINGModel::getTree (const jam::Identifier& name) const
+{
+    return getProperties().getChildWithName (jam::Identifier::toType (name));
+}
+
 jam::File LINGModel::getSwapFile (const jam::File& file, std::string_view extension) const
 {
     jam::Properties row;
     int size { 0 };
 
-    for (const auto& root : getProperties().getChildWithName (jam::Identifier::toType (Id::roots)))
+    for (const auto& root : getTree (Id::roots))
     {
         const jam::String path { jam::PropertyConvert::toString (root.getProperty (Id::path)) };
 
@@ -250,7 +257,7 @@ bool LINGModel::isWithinRoots (const jam::Array<jam::File>& roots, const jam::Fi
 void LINGModel::fileChanged (const jam::File& file, jam::FileWatcher::Event)
 {
     const auto path { file.getFullPathName() };
-    const auto files { getProperties().getChildWithName (jam::Identifier::toType (Id::files)) };
+    const auto files { getTree (Id::files) };
     const auto languageFolder { file.getParentDirectory().getParentDirectory() };
     const auto folder { getLanguageLibrary (languageFolder) == file ? languageFolder : file.getParentDirectory() };
     auto languageRow { getProperties().getChildWithProperty (Id::path, folder.getFullPathName()) };

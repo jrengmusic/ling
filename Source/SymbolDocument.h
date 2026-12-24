@@ -39,6 +39,8 @@ public:
 
     /** @brief Parent index of an outline entry at the top level. */
     static constexpr int noParent { -1 };
+    /** @brief Declaration index of a record that names no declaration entry. */
+    static constexpr int noDeclaration { -1 };
 
     /**
      * @enum Tier
@@ -100,6 +102,12 @@ public:
         uint64_t fixItsOffset { 0 };///< Byte offset of the FixItEntry table.
         uint32_t fixItsCount { 0 };///< Total number of FixItEntry records.
         uint32_t fixItsPadding { 0 };///< Alignment padding for fixItsCount.
+        uint64_t declarationsOffset { 0 };///< Byte offset of the DeclarationEntry table.
+        uint32_t declarationsCount { 0 };///< Total number of DeclarationEntry records.
+        uint32_t declarationsPadding { 0 };///< Alignment padding for declarationsCount.
+        uint64_t usesOffset { 0 };///< Byte offset of the table with the symbols that the declarations use.
+        uint32_t usesCount { 0 };///< Total number of entries in the uses table.
+        uint32_t usesPadding { 0 };///< Alignment padding for usesCount.
         uint64_t stringPoolOffset { 0 };///< Byte offset of the UTF-8 string pool.
         uint64_t stringPoolSize { 0 };///< Total byte size of the string pool.
     };
@@ -128,6 +136,8 @@ public:
         uint32_t outlinesCount { 0 };///< Number of OutlineEntry records for this file.
         uint32_t fixItsStart { 0 };///< Start index in the FixItEntry table.
         uint32_t fixItsCount { 0 };///< Number of FixItEntry records for this file.
+        uint32_t declarationsStart { 0 };///< Start index in the DeclarationEntry table.
+        uint32_t declarationsCount { 0 };///< Number of DeclarationEntry records for this file.
     };
 
     /**
@@ -135,7 +145,11 @@ public:
      * @brief One place in the text that names a symbol: a declaration, a definition or a use.
      *
      * The records of a file are sorted by position. Two records can have the same position, when one name stands for two
-     * symbols.
+     * symbols. One symbol has at most one record at a position, and that record holds all its roles.
+     *
+     * `declaration` connects a use to the declaration around it, so a query about users reads no syntax tree. When a
+     * declaration uses a symbol many times, only the first use holds the index. A search over the uses of a symbol
+     * therefore finds each declaration one time.
      */
     struct SymbolRecord
     {
@@ -148,6 +162,8 @@ public:
         int32_t hover { 0 };///< Index into the file's HoverEntry slice, or jam::LanguageCallbacks::noHover.
         uint32_t typeSymbolsStart { 0 };///< Start index in the type-symbols table.
         uint32_t typeSymbolsCount { 0 };///< Number of associated type symbol identifiers.
+        int32_t declaration { noDeclaration };///< Index into the file's DeclarationEntry slice: the entry of a declaration itself, or the entry around a use. Can be noDeclaration.
+        uint32_t padding { 0 };///< Alignment padding to 8-byte record boundary.
     };
 
     /**
@@ -249,6 +265,24 @@ public:
     };
 
     /**
+     * @struct DeclarationEntry
+     * @brief A declaration of a file, and the symbols that it uses.
+     *
+     * `Query::impact()` asks which declarations use a symbol. This entry gives the answer from the index alone. The name is
+     * only a position, because the text and the syntax tree already hold the rest.
+     *
+     * The uses of an entry are sorted and have no duplicate, so `Index::hasUse()` finds one with a binary search.
+     */
+    struct DeclarationEntry
+    {
+        int32_t line { 0 };///< 1-based line of the name.
+        int32_t column { 0 };///< 1-based byte column of the name.
+        int32_t nameLength { 0 };///< Byte length of the name.
+        uint32_t usesStart { 0 };///< Start index in the uses table.
+        uint32_t usesCount { 0 };///< Number of different symbols that the declaration uses.
+    };
+
+    /**
      * @class Builder
      * @brief Collects the records of a unit in any order, and writes them as one document.
      *
@@ -257,15 +291,18 @@ public:
      *
      * Use it in this order:
      * 1. `getOrCreateFile()`, then the `add` functions.
-     * 2. `sortAndDeduplicate()`, one time, after the last record.
-     * 3. `writeSwapFile()` for a document on the disk, or `buildInMemory()`.
+     * 2. `sortAndDeduplicate()`, one time, after the last record of the front end.
+     * 3. `Language::addDeclarations()` for each file with a syntax tree. It can add records of its own, and then it puts that
+     *    file in order again. A parse adds its declarations in step 1, and then calls only `addUses()` here.
+     * 4. `writeSwapFile()` for a document on the disk, or `buildInMemory()`.
      *
      * @code{.cpp}
      * SymbolDocument::Builder builder;
      * const auto file { builder.getOrCreateFile (path) };
      *
-     * builder.addSymbol (file, symbol, 12, 5, 7, jam::LanguageRole::declaration, type, jam::LanguageCallbacks::noHover, nullptr, 0);
+     * builder.addSymbol (file, symbol, 12, 5, 7, jam::LanguageRole::declaration, type, jam::LanguageCallbacks::noHover, nullptr, 0, SymbolDocument::noDeclaration);
      * builder.sortAndDeduplicate();
+     * language.addDeclarations (builder, file, *document, path);
      *
      * const auto symbols { builder.buildInMemory (hash, languageHash, family) };
      * @endcode
@@ -294,8 +331,9 @@ public:
          * @param hover           Index from `addHover()` for the same file, or `jam::LanguageCallbacks::noHover`.
          * @param newTypeSymbols  Symbols of the types of this name, for "go to type definition". Can be `nullptr` when `typeCount` is 0.
          * @param typeCount       Number of entries in `newTypeSymbols`.
+         * @param declaration     Index from `addDeclaration()` for the same file, or `noDeclaration` when `setDeclaration()` gives it later.
          */
-        void addSymbol (int fileIndex, int64_t symbol, int32_t line, int32_t column, int32_t nameLength, int32_t role, int32_t type, int32_t hover, const unsigned long long* newTypeSymbols, int typeCount);
+        void addSymbol (int fileIndex, int64_t symbol, int32_t line, int32_t column, int32_t nameLength, int32_t role, int32_t type, int32_t hover, const unsigned long long* newTypeSymbols, int typeCount, int32_t declaration);
 
         /**
          * @brief Adds one hover text. Add it before the records that refer to it.
@@ -378,12 +416,112 @@ public:
         void addFixIt (int fileIndex, int32_t line, int32_t column, int32_t endLine, int32_t endColumn, std::string_view text);
 
         /**
-         * @brief Puts the records in the order that the readers expect. Call it one time, before the write.
+         * @brief Adds one declaration, which `addUses()` later connects to the symbols that it uses.
          *
-         * The symbols are sorted by position, for a binary search. The outline gets each parent before its children. A
-         * front end can visit one template more than one time, so equal inlay hints and equal fix-its are removed.
+         * @param fileIndex   File from `getOrCreateFile()`.
+         * @param line        Line of the name, from 1.
+         * @param column      Byte column of the name, from 1.
+         * @param nameLength  Length of the name in bytes.
+         * @return Index for the `declaration` argument of `addSymbol()` and for `setDeclaration()`.
+         */
+        int addDeclaration (int fileIndex, int32_t line, int32_t column, int32_t nameLength);
+
+        /**
+         * @brief Returns the records of a file, so that a language can find the declaration of each one.
+         *
+         * @param fileIndex  File from `getOrCreateFile()`.
+         * @return Records in their present order. The next `addSymbol()` or `sortAndDeduplicate()` makes the span invalid.
+         */
+        jam::Span<const SymbolRecord> getSymbols (int fileIndex) const;
+
+        /**
+         * @brief Tells whether a record names a position.
+         *
+         * `Language::addDeclarations()` uses it to find a declaration that only the text parser knows, such as one in a
+         * region that `#if` removes. A binary search finds the record, so call it after `sortAndDeduplicate()`.
+         *
+         * @param fileIndex  File from `getOrCreateFile()`.
+         * @param line       Line, from 1.
+         * @param column     Byte column, from 1.
+         * @return `true` when the name of a record holds the position.
+         */
+        bool hasSymbol (int fileIndex, int32_t line, int32_t column) const;
+
+        /**
+         * @brief Returns the outline of a file, so that a language can add an entry below one that the compiler gave.
+         *
+         * @param fileIndex  File from `getOrCreateFile()`.
+         * @return Entries in their present order. The next `addOutline()` or `sortAndDeduplicate()` makes the span invalid.
+         */
+        jam::Span<const OutlineEntry> getOutlines (int fileIndex) const;
+
+        /**
+         * @brief Gives a record its declaration.
+         *
+         * A compiler front end reports a record with no syntax tree, so the declaration comes later than the record. Call it
+         * after `sortAndDeduplicate()`, because the sort changes the index of a record.
+         *
+         * @param fileIndex         File from `getOrCreateFile()`.
+         * @param symbolIndex       Index in `getSymbols()`.
+         * @param declarationIndex  Index from `addDeclaration()` for the same file, or `noDeclaration`.
+         */
+        void setDeclaration (int fileIndex, int symbolIndex, int declarationIndex);
+
+        /**
+         * @brief Writes the list of used symbols for each declaration of a file.
+         *
+         * Call it one time for a file, after each record has its declaration and after `sortAndDeduplicate()`. When a
+         * declaration uses one symbol again, the record of the later use loses its declaration index. Refer to `SymbolRecord`.
+         *
+         * @param fileIndex  File from `getOrCreateFile()`.
+         */
+        void addUses (int fileIndex);
+
+        /**
+         * @brief Returns the number of files, for a loop over all file indices.
+         *
+         * @return Number of files.
+         */
+        int getNumFiles() const noexcept;
+
+        /**
+         * @brief Returns the path of a file.
+         *
+         * @param fileIndex  File from `getOrCreateFile()`.
+         * @return View of the path. The next function that adds a text makes it invalid.
+         */
+        std::string_view getPath (int fileIndex) const;
+
+        /**
+         * @brief Gives a file its full path.
+         *
+         * A compiler can report a path that is relative to its working folder. All other parts of ling use full paths, so the
+         * path is corrected here before the document is written.
+         *
+         * @param fileIndex  File from `getOrCreateFile()`.
+         * @param path       Full path. It must not point into the builder.
+         */
+        void setPath (int fileIndex, std::string_view path);
+
+        /**
+         * @brief Puts the records of all files in the order that the readers expect. Call it one time, after the last record of the front end.
+         *
+         * The symbols are sorted by position, for a binary search. The outline gets each parent before its children.
+         *
+         * A front end can visit one place more than one time. Records of one symbol at one position therefore become one
+         * record with the roles of all of them, and equal inlay hints and equal fix-its are removed.
          */
         void sortAndDeduplicate();
+
+        /**
+         * @brief Puts the records of one file in order again.
+         *
+         * `Language::addDeclarations()` adds records to a file that is already in order. Only that file needs a new sort, and
+         * a sort of the complete unit for each file would make the cost grow with the square of the number of files.
+         *
+         * @param fileIndex  File from `getOrCreateFile()`.
+         */
+        void sortAndDeduplicate (int fileIndex);
 
         /**
          * @brief Writes the document to a file, for `open()`.
@@ -400,9 +538,10 @@ public:
         jam::Result writeSwapFile (const jam::File& swapFile, int64_t hash, int64_t languageHash, int family, Tier tier = Tier::semantic) const;
 
         /**
-         * @brief Returns the document without a file, for the records of a parse.
+         * @brief Returns the document without a file, for records that the next start of ling must not read.
          *
-         * The syntax tree has its own swap file, and these records follow from the tree, so they need no second file.
+         * The records of a parse follow from the syntax tree, which has its own swap file, so they need no second file. A unit
+         * with a file that has no syntax tree is not complete. With no file on the disk, the next start indexes it again.
          *
          * @param hash          Hash of the inputs of the unit.
          * @param languageHash  Hash of the language library.
@@ -428,6 +567,7 @@ public:
             jam::Array<DiagnosticEntry> diagnostics;
             jam::Array<OutlineEntry> outlines;
             jam::Array<FixItEntry> fixIts;
+            jam::Array<DeclarationEntry> declarations;
         };
 
         /** @brief Appends `text` to the string pool and returns its `(offset, length)` pair. */
@@ -439,6 +579,7 @@ public:
 
         jam::Array<FileBuilder> files;
         jam::Array<int64_t> typeSymbols;
+        jam::Array<int64_t> uses;
         jam::String stringPool;
         jam::HashMap<jam::String, int> pathIndices;
     };
@@ -526,6 +667,22 @@ public:
     jam::Span<const FixItEntry> getFixIts (const FileEntry& file) const noexcept;
 
     /**
+     * @brief Returns the declarations of a file. `SymbolRecord::declaration` is an index in this span.
+     *
+     * @param file  Entry of this document.
+     * @return Declaration entries.
+     */
+    jam::Span<const DeclarationEntry> getDeclarations (const FileEntry& file) const noexcept;
+
+    /**
+     * @brief Returns the symbols that a declaration uses.
+     *
+     * @param declaration  Entry of this document.
+     * @return Symbol numbers, sorted and with no duplicate, for a binary search.
+     */
+    jam::Span<const int64_t> getUses (const DeclarationEntry& declaration) const noexcept;
+
+    /**
      * @brief Returns a text that a record refers to.
      *
      * @param offset  Offset from the record.
@@ -560,7 +717,7 @@ private:
     /** @brief First bytes of each symbol file: `LING` in ASCII. */
     static constexpr uint32_t fileMagic { 0x4c494e47 };
     /** @brief Version of the layout. Increase it with each change of a record, so that older files are not read. */
-    static constexpr uint32_t currentFormatVersion { 3 };
+    static constexpr uint32_t currentFormatVersion { 4 };
     /** @brief Alignment of each table, the largest alignment of a record. The reader can then use the records in place. */
     static constexpr uint64_t sectionAlignment { 8 };
 
@@ -596,25 +753,27 @@ private:
     static bool isValidBuffer (const uint8_t* data, size_t size, int64_t hash, int64_t languageHash, int family) noexcept;
 
     /**
-     * @brief Returns the header.
+     * @brief Returns the header in its place in the buffer, with no copy.
      *
-     * @return Copy of the first bytes of the buffer.
+     * @return Header. It stays valid as long as the document.
      */
-    Header getHeader() const noexcept;
+    const Header& getHeader() const noexcept;
 
     /**
-     * @brief Returns a table of the buffer.
+     * @brief Returns a part of a table in its place in the buffer, with no copy.
      *
      * @tparam Record  Record type of the table.
      * @param offset   Offset of the table from the header.
-     * @return First record.
+     * @param start    Index of the first record.
+     * @param count    Number of records.
+     * @return Records. They stay valid as long as the document.
      */
     template <typename Record>
-    const Record* getTable (uint64_t offset) const noexcept
+    jam::Span<const Record> getTable (uint64_t offset, uint32_t start, uint32_t count) const noexcept
     {
         // The buffer is raw bytes, so a cast is the only way to a record without a copy. The builder aligns each
         // table to sectionAlignment, and isValidBuffer() checks the alignment and the bounds of a mapped file.
-        return reinterpret_cast<const Record*> (base + offset);
+        return { reinterpret_cast<const Record*> (base + offset) + start, static_cast<size_t> (count) };
     }
 
     /** @brief Memory map, for a document from `open()`. */

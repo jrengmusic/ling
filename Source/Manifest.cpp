@@ -213,9 +213,9 @@ void Manifest::setToolchain (const jam::Properties& toolchain, const jam::Proper
     model.getProperties().setProperty (Id::timeout, timeout);
     model.getProperties().setProperty (Id::coalesce, coalesce);
 
-    model.getProperties().removeChild (model.getProperties().getChildWithName (jam::Identifier::toType (Id::roots)));
+    model.getProperties().removeChild (model.getTree (Id::roots));
     model.getProperties().appendChild (roots);
-    model.getProperties().removeChild (model.getProperties().getChildWithName (jam::Identifier::toType (Id::toolchain)));
+    model.getProperties().removeChild (model.getTree (Id::toolchain));
     model.getProperties().appendChild (toolchain);
 }
 

@@ -64,6 +64,7 @@ void ToolRelay::addRequest (std::string_view requestId, const jam::JsonDocument&
     request.setProperty (Id::command, command.toString());
     request.setProperty (Id::id, jam::String { requestId });
     request.setProperty (Id::positionEncoding, jam::String { lsp::PositionEncodingType::UTF16 });
+    request.setProperty (Id::mcp, true);
     request.setProperty (Id::directory, jam::File::getCurrentWorkingDirectory().getFullPathName());
     request.setProperty (Id::arguments, getRequestArguments (document, arguments, shape));
     getOrCreateClient (getManifestFile (request, shape)).addRequest (request);

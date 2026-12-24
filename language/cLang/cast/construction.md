@@ -370,10 +370,14 @@
 | toolchainFailed           | `no build found - build the project so ling can index it` |
 | moduleDeclarationBegin    | `BEGIN_JUCE_MODULE_DECLARATION`                           |
 | moduleDeclarationEnd      | `END_JUCE_MODULE_DECLARATION`                             |
+| jamModuleDeclarationBegin | `BEGIN_JAM_MODULE_DECLARATION`                            |
+| jamModuleDeclarationEnd   | `END_JAM_MODULE_DECLARATION`                              |
 | moduleIdField             | `ID:`                                                     |
 | moduleDependenciesField   | `dependencies:`                                           |
 | moduleStandardField       | `minimumCppStandard:`                                     |
+| moduleSearchPathsField    | `searchpaths:`                                            |
 | moduleAvailableDefine     | `-DJUCE_MODULE_AVAILABLE_`                                |
+| jamModuleAvailableDefine  | `-DJAM_MODULE_AVAILABLE_`                                 |
 | moduleAvailableValue      | `=1`                                                      |
 | defineFlag                | `-D`                                                      |
 | undefineFlag              | `-U`                                                      |
@@ -384,6 +388,9 @@
 | standardFlag              | `-std=c++`                                                |
 | includeDirectoryFlag      | `-I`                                                      |
 | headerExtension           | `.h`                                                      |
+| cExtension                | `.c`                                                      |
+| cLanguageFlag             | `-xc`                                                     |
+| cStandardFlag             | `-std=gnu11`                                              |
 | dependencySeparators      | `, `                                                      |
 
 ## toolchainValues
@@ -580,6 +587,14 @@
 | --------------- | ----- |
 | platformMac     | `mm`  |
 | platformWindows | `cpp` |
+
+## moduleSources
+
+| key   | value |
+| ----- | ----- |
+| `c`   | 1     |
+| `cc`  | 1     |
+| `cpp` | 1     |
 
 ## platformTargets
 

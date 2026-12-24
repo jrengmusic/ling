@@ -12,13 +12,13 @@
         <qualifiedname>Processor::IndexJob::outlineFieldCount</qualifiedname>
         <initializer>{ 8 }</initializer>
         <briefdescription>
-<para>Number of outline fields hashed into the outline deduplication key. </para>
+<para>Number of fields that make two outline entries equal. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="257" column="30" bodyfile="Processor.h" bodystart="257" bodyend="257"/>
+        <location file="Processor.h" line="431" column="30" bodyfile="Processor.h" bodystart="431" bodyend="431"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-attrib">
@@ -29,14 +29,15 @@
         <name>owner</name>
         <qualifiedname>Processor::IndexJob::owner</qualifiedname>
         <briefdescription>
+<para><ref refid="class_processor" kindref="compound">Processor</ref> that gets the result. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="264" column="19" bodyfile="Processor.h" bodystart="264" bodyend="-1"/>
-        <referencedby refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" compoundref="_processor_8cpp" startline="1052" endline="1071">runJob</referencedby>
+        <location file="Processor.h" line="438" column="19" bodyfile="Processor.h" bodystart="438" bodyend="-1"/>
+        <referencedby refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" compoundref="_processor_8cpp" startline="1132" endline="1153">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1a1c78bf0812e004a0290380644e65f50d" prot="public" static="no" mutable="no">
         <type>int</type>
@@ -46,15 +47,16 @@
         <qualifiedname>Processor::IndexJob::rowIndex</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
+<para>Row of the unit when the job started. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="265" column="13" bodyfile="Processor.h" bodystart="265" bodyend="265"/>
-        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1523" endline="1541">Processor::addBindings</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1ac90acd0c166bfd4dcefa9620de5686f9" compoundref="_processor_8cpp" startline="1108" endline="1111">isForeign</referencedby>
+        <location file="Processor.h" line="439" column="13" bodyfile="Processor.h" bodystart="439" bodyend="439"/>
+        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1714" endline="1729">Processor::addBindings</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ac90acd0c166bfd4dcefa9620de5686f9" compoundref="_processor_8cpp" startline="1243" endline="1246">isForeign</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1a503e340d52c5f6b0df07ac423e4b3891" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
@@ -63,15 +65,16 @@
         <name>path</name>
         <qualifiedname>Processor::IndexJob::path</qualifiedname>
         <briefdescription>
+<para>Full path of the source file. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="266" column="21" bodyfile="Processor.h" bodystart="266" bodyend="-1"/>
-        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1523" endline="1541">Processor::addBindings</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</referencedby>
+        <location file="Processor.h" line="440" column="21" bodyfile="Processor.h" bodystart="440" bodyend="-1"/>
+        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1714" endline="1729">Processor::addBindings</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1af82cf07d242da0add365236779098d13" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
@@ -80,14 +83,17 @@
         <name>directory</name>
         <qualifiedname>Processor::IndexJob::directory</qualifiedname>
         <briefdescription>
+<para>Working folder of the compiler. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="267" column="21" bodyfile="Processor.h" bodystart="267" bodyend="-1"/>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</referencedby>
+        <location file="Processor.h" line="441" column="21" bodyfile="Processor.h" bodystart="441" bodyend="-1"/>
+        <referencedby refid="struct_processor_1_1_index_job_1aa421c86af8d064b04040d8499be2eb63" compoundref="_processor_8cpp" startline="1201" endline="1226">addDeclarations</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ac90acd0c166bfd4dcefa9620de5686f9" compoundref="_processor_8cpp" startline="1243" endline="1246">isForeign</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1aad4053b38199eb456c28b0d6ad6ecc11" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; char &gt;</type>
@@ -96,14 +102,52 @@
         <name>arguments</name>
         <qualifiedname>Processor::IndexJob::arguments</qualifiedname>
         <briefdescription>
+<para>Block from <computeroutput><ref refid="class_processor_1a1c8c8b4a6648d979807d80f69be3f84d" kindref="member">getArguments()</ref></computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="268" column="20" bodyfile="Processor.h" bodystart="268" bodyend="-1"/>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</referencedby>
+        <location file="Processor.h" line="442" column="20" bodyfile="Processor.h" bodystart="442" bodyend="-1"/>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_processor_1_1_index_job_1a8d10fc83bfc9d6a7b0135553e8690497" prot="public" static="no" mutable="no">
+        <type>int64_t</type>
+        <definition>int64_t Processor::IndexJob::unitHash</definition>
+        <argsstring></argsstring>
+        <name>unitHash</name>
+        <qualifiedname>Processor::IndexJob::unitHash</qualifiedname>
+        <initializer>{ 0 }</initializer>
+        <briefdescription>
+<para>Hash of the inputs, without the output. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Processor.h" line="443" column="17" bodyfile="Processor.h" bodystart="443" bodyend="443"/>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" compoundref="_processor_8cpp" startline="1132" endline="1153">runJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_processor_1_1_index_job_1a15c23640c7d229cc8427875c5fb97075" prot="public" static="no" mutable="no">
+        <type><ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
+        <definition>jam::File Processor::IndexJob::output</definition>
+        <argsstring></argsstring>
+        <name>output</name>
+        <qualifiedname>Processor::IndexJob::output</qualifiedname>
+        <briefdescription>
+<para>Build output of the unit. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Processor.h" line="444" column="19" bodyfile="Processor.h" bodystart="444" bodyend="-1"/>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" compoundref="_processor_8cpp" startline="1132" endline="1153">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1a960e90776a571f2d9ffa1fc68974480a" prot="public" static="no" mutable="no">
         <type>int64_t</type>
@@ -113,16 +157,16 @@
         <qualifiedname>Processor::IndexJob::hash</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
+<para>Stamp of the symbols. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="269" column="17" bodyfile="Processor.h" bodystart="269" bodyend="269"/>
-        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1523" endline="1541">Processor::addBindings</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" compoundref="_processor_8cpp" startline="1052" endline="1071">runJob</referencedby>
+        <location file="Processor.h" line="445" column="17" bodyfile="Processor.h" bodystart="445" bodyend="445"/>
+        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1714" endline="1729">Processor::addBindings</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" compoundref="_processor_8cpp" startline="1132" endline="1153">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1af8badb48685fdbdb8bdc8523f1f4cc86" prot="public" static="no" mutable="no">
         <type><ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
@@ -131,15 +175,16 @@
         <name>symbolSwapFile</name>
         <qualifiedname>Processor::IndexJob::symbolSwapFile</qualifiedname>
         <briefdescription>
+<para>File for the symbols. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="270" column="19" bodyfile="Processor.h" bodystart="270" bodyend="-1"/>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" compoundref="_processor_8cpp" startline="1052" endline="1071">runJob</referencedby>
+        <location file="Processor.h" line="446" column="19" bodyfile="Processor.h" bodystart="446" bodyend="-1"/>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" compoundref="_processor_8cpp" startline="1132" endline="1153">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1af42dd27deb63e0669de58169a92c7b8d" prot="public" static="no" mutable="no">
         <type>int64_t</type>
@@ -149,16 +194,17 @@
         <qualifiedname>Processor::IndexJob::languageHash</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
+<para>Hash of the language library. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="271" column="17" bodyfile="Processor.h" bodystart="271" bodyend="271"/>
-        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1523" endline="1541">Processor::addBindings</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" compoundref="_processor_8cpp" startline="1052" endline="1071">runJob</referencedby>
+        <location file="Processor.h" line="447" column="17" bodyfile="Processor.h" bodystart="447" bodyend="447"/>
+        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1714" endline="1729">Processor::addBindings</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" compoundref="_processor_8cpp" startline="1132" endline="1153">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1a05d7501c9a2b33f2e756b643e438b682" prot="public" static="no" mutable="no">
         <type>std::shared_ptr&lt; const <ref refid="class_language" kindref="compound">Language</ref> &gt;</type>
@@ -167,14 +213,15 @@
         <name>language</name>
         <qualifiedname>Processor::IndexJob::language</qualifiedname>
         <briefdescription>
+<para><ref refid="class_language" kindref="compound">Language</ref> of the unit. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="272" column="25" bodyfile="Processor.h" bodystart="272" bodyend="-1"/>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</referencedby>
+        <location file="Processor.h" line="448" column="25" bodyfile="Processor.h" bodystart="448" bodyend="-1"/>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1ae7affd1d5a01ff01a9030db743195c13" prot="public" static="no" mutable="no">
         <type>int</type>
@@ -184,16 +231,17 @@
         <qualifiedname>Processor::IndexJob::family</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
+<para>Family number of the language. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="273" column="13" bodyfile="Processor.h" bodystart="273" bodyend="273"/>
-        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1523" endline="1541">Processor::addBindings</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" compoundref="_processor_8cpp" startline="1052" endline="1071">runJob</referencedby>
+        <location file="Processor.h" line="449" column="13" bodyfile="Processor.h" bodystart="449" bodyend="449"/>
+        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1714" endline="1729">Processor::addBindings</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" compoundref="_processor_8cpp" startline="1132" endline="1153">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1ae3c75eac79fb878bb858a58a68ee2246" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref> &gt;</type>
@@ -202,14 +250,16 @@
         <name>bufferPaths</name>
         <qualifiedname>Processor::IndexJob::bufferPaths</qualifiedname>
         <briefdescription>
+<para>Path of each open buffer. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="274" column="20" bodyfile="Processor.h" bodystart="274" bodyend="-1"/>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</referencedby>
+        <location file="Processor.h" line="450" column="20" bodyfile="Processor.h" bodystart="450" bodyend="-1"/>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ae083778784f7ea26306edfbd51b291e6" compoundref="_processor_8cpp" startline="1228" endline="1241">setDocument</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1a6a37e0044cb414d328024d3b1ff847c4" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref> &gt;</type>
@@ -218,14 +268,16 @@
         <name>bufferTexts</name>
         <qualifiedname>Processor::IndexJob::bufferTexts</qualifiedname>
         <briefdescription>
+<para>Text of each open buffer. <computeroutput><ref refid="struct_processor_1_1_index_job_1ae083778784f7ea26306edfbd51b291e6" kindref="member">setDocument()</ref></computeroutput> moves the text out after the compiler read it. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="275" column="20" bodyfile="Processor.h" bodystart="275" bodyend="-1"/>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</referencedby>
+        <location file="Processor.h" line="451" column="20" bodyfile="Processor.h" bodystart="451" bodyend="-1"/>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ae083778784f7ea26306edfbd51b291e6" compoundref="_processor_8cpp" startline="1228" endline="1241">setDocument</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1a5e6f795a39ee2a500f8820b84ee54531" prot="public" static="no" mutable="no">
         <type>std::shared_ptr&lt; const <ref refid="struct_index_1_1_unit_owners" kindref="compound">Index::UnitOwners</ref> &gt;</type>
@@ -234,14 +286,32 @@
         <name>unitOwners</name>
         <qualifiedname>Processor::IndexJob::unitOwners</qualifiedname>
         <briefdescription>
+<para>Owner of each file at the start of the job. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="276" column="25" bodyfile="Processor.h" bodystart="276" bodyend="-1"/>
-        <referencedby refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1ac90acd0c166bfd4dcefa9620de5686f9" compoundref="_processor_8cpp" startline="1108" endline="1111">isForeign</referencedby>
+        <location file="Processor.h" line="452" column="25" bodyfile="Processor.h" bodystart="452" bodyend="-1"/>
+        <referencedby refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ac90acd0c166bfd4dcefa9620de5686f9" compoundref="_processor_8cpp" startline="1243" endline="1246">isForeign</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_processor_1_1_index_job_1a64551e456a6093d786cc912760c0854c" prot="public" static="no" mutable="no">
+        <type><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; <ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref>, std::unique_ptr&lt; <ref refid="struct_index_1_1_document_job" kindref="compound">Index::DocumentJob</ref> &gt; &gt;</type>
+        <definition>jam::HashMap&lt;jam::String, std::unique_ptr&lt;Index::DocumentJob&gt; &gt; Processor::IndexJob::documentJobs</definition>
+        <argsstring></argsstring>
+        <name>documentJobs</name>
+        <qualifiedname>Processor::IndexJob::documentJobs</qualifiedname>
+        <briefdescription>
+<para>Reads of the owned files, by full path. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Processor.h" line="453" column="22" bodyfile="Processor.h" bodystart="453" bodyend="-1"/>
+        <referencedby refid="struct_processor_1_1_index_job_1aa421c86af8d064b04040d8499be2eb63" compoundref="_processor_8cpp" startline="1201" endline="1226">addDeclarations</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1a3b3b60255e8ad7548046a03636e4250f" prot="public" static="no" mutable="no">
         <type><ref refid="class_symbol_document_1_1_builder" kindref="compound">SymbolDocument::Builder</ref></type>
@@ -250,13 +320,15 @@
         <name>builder</name>
         <qualifiedname>Processor::IndexJob::builder</qualifiedname>
         <briefdescription>
+<para>Symbols during the run. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="277" column="33" bodyfile="Processor.h" bodystart="277" bodyend="-1"/>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
+        <location file="Processor.h" line="454" column="33" bodyfile="Processor.h" bodystart="454" bodyend="-1"/>
+        <referencedby refid="struct_processor_1_1_index_job_1aa421c86af8d064b04040d8499be2eb63" compoundref="_processor_8cpp" startline="1201" endline="1226">addDeclarations</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1afdbf0371c0fa170f7f83aa6bf93a9c60" prot="public" static="no" mutable="no">
         <type>std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt;</type>
@@ -265,14 +337,16 @@
         <name>symbols</name>
         <qualifiedname>Processor::IndexJob::symbols</qualifiedname>
         <briefdescription>
+<para>Result from the symbol file, or from memory when a tree was not available. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="278" column="25" bodyfile="Processor.h" bodystart="278" bodyend="-1"/>
-        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1523" endline="1541">Processor::addBindings</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" compoundref="_processor_8cpp" startline="1052" endline="1071">runJob</referencedby>
+        <location file="Processor.h" line="455" column="25" bodyfile="Processor.h" bodystart="455" bodyend="-1"/>
+        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1714" endline="1729">Processor::addBindings</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" compoundref="_processor_8cpp" startline="1132" endline="1153">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1a157ba208bedc6fbdd78615417007c8b3" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; std::pair&lt; int, int &gt; &gt;</type>
@@ -281,13 +355,14 @@
         <name>outlineSlots</name>
         <qualifiedname>Processor::IndexJob::outlineSlots</qualifiedname>
         <briefdescription>
+<para>For each number that <computeroutput><ref refid="struct_processor_1_1_index_job_1a73f1ccd7e8219305ba3ded32a0a70226" kindref="member">addOutline()</ref></computeroutput> returned: the file and the stored entry. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="279" column="20" bodyfile="Processor.h" bodystart="279" bodyend="-1"/>
-        <referencedby refid="struct_processor_1_1_index_job_1a6bd61c6eae95b51c30924ca8a9fa27a3" compoundref="_processor_8cpp" startline="1175" endline="1186">getOutlineParent</referencedby>
+        <location file="Processor.h" line="456" column="20" bodyfile="Processor.h" bodystart="456" bodyend="-1"/>
+        <referencedby refid="struct_processor_1_1_index_job_1a6bd61c6eae95b51c30924ca8a9fa27a3" compoundref="_processor_8cpp" startline="1310" endline="1321">getOutlineParent</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1a20da82dca38f460fff7d9a35640bec9e" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; int64_t, int &gt;</type>
@@ -296,12 +371,13 @@
         <name>outlineKeys</name>
         <qualifiedname>Processor::IndexJob::outlineKeys</qualifiedname>
         <briefdescription>
+<para>Stored entry for the hash of its fields. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="280" column="22" bodyfile="Processor.h" bodystart="280" bodyend="-1"/>
+        <location file="Processor.h" line="457" column="22" bodyfile="Processor.h" bodystart="457" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1afe3f5e0399927bc0be58d25e3b0ee9fb" prot="public" static="no" mutable="no">
         <type><ref refid="namespacejam_1ac668c8f0483f7d4878364902a4fc2c06" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashSet</ref>&lt; int64_t &gt;</type>
@@ -310,12 +386,13 @@
         <name>completionKeys</name>
         <qualifiedname>Processor::IndexJob::completionKeys</qualifiedname>
         <briefdescription>
+<para>Hash of each stored pair of scope and symbol. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="281" column="22" bodyfile="Processor.h" bodystart="281" bodyend="-1"/>
+        <location file="Processor.h" line="458" column="22" bodyfile="Processor.h" bodystart="458" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1ac95675e997e71230250d0f3cc995e897" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Result" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref></type>
@@ -325,15 +402,16 @@
         <qualifiedname>Processor::IndexJob::result</qualifiedname>
         <initializer>{ <ref refid="classjam_1_1Result_1ab24d9a3daa51c4f5e81edc6f3bd39f99" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result::ok</ref>() }</initializer>
         <briefdescription>
+<para>Failure of the job. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="282" column="21" bodyfile="Processor.h" bodystart="282" bodyend="282"/>
-        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1523" endline="1541">Processor::addBindings</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" compoundref="_processor_8cpp" startline="1052" endline="1071">runJob</referencedby>
+        <location file="Processor.h" line="459" column="21" bodyfile="Processor.h" bodystart="459" bodyend="459"/>
+        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1714" endline="1729">Processor::addBindings</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" compoundref="_processor_8cpp" startline="1132" endline="1153">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1a8e12e83992cb7c3a11a5ca2fea8e4973" prot="public" static="no" mutable="no">
         <type>std::unique_ptr&lt; <ref refid="classjam_1_1TemporaryFile" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::TemporaryFile</ref> &gt;</type>
@@ -342,14 +420,15 @@
         <name>temporary</name>
         <qualifiedname>Processor::IndexJob::temporary</qualifiedname>
         <briefdescription>
+<para>New symbol file, when the job wrote one. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="283" column="25" bodyfile="Processor.h" bodystart="283" bodyend="-1"/>
-        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1523" endline="1541">Processor::addBindings</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
+        <location file="Processor.h" line="460" column="25" bodyfile="Processor.h" bodystart="460" bodyend="-1"/>
+        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1714" endline="1729">Processor::addBindings</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_index_job_1aea230c0f54addd9581378664a91ab74b" prot="public" static="no" mutable="no">
         <type>std::atomic&lt; bool &gt;</type>
@@ -359,19 +438,20 @@
         <qualifiedname>Processor::IndexJob::isFinished</qualifiedname>
         <initializer>{ false }</initializer>
         <briefdescription>
+<para>Publishes the result. See <computeroutput><ref refid="classjam_1_1ThreadPoolJobs" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::ThreadPoolJobs</ref></computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="284" column="21" bodyfile="Processor.h" bodystart="284" bodyend="284"/>
+        <location file="Processor.h" line="461" column="21" bodyfile="Processor.h" bodystart="461" bodyend="461"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
-      <memberdef kind="function" id="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type></type>
         <definition>Processor::IndexJob::IndexJob</definition>
-        <argsstring>(Processor &amp;ownerToUse, int rowIndexToUse, std::string_view pathToUse, std::string_view directoryToUse, jam::Array&lt; char &gt; argumentsToUse, int64_t hashToUse, const jam::File &amp;symbolSwapFileToUse, int64_t languageHashToUse, std::shared_ptr&lt; const Language &gt; languageToUse, int familyToUse, jam::Array&lt; jam::String &gt; bufferPathsToUse, jam::Array&lt; jam::String &gt; bufferTextsToUse, std::shared_ptr&lt; const Index::UnitOwners &gt; unitOwnersToUse)</argsstring>
+        <argsstring>(Processor &amp;ownerToUse, int rowIndexToUse, std::string_view pathToUse, std::string_view directoryToUse, jam::Array&lt; char &gt; argumentsToUse, int64_t unitHashToUse, const jam::File &amp;outputToUse, const jam::File &amp;symbolSwapFileToUse, int64_t languageHashToUse, std::shared_ptr&lt; const Language &gt; languageToUse, int familyToUse, jam::Array&lt; jam::String &gt; bufferPathsToUse, jam::Array&lt; jam::String &gt; bufferTextsToUse, std::shared_ptr&lt; const Index::UnitOwners &gt; unitOwnersToUse, jam::HashMap&lt; jam::String, std::unique_ptr&lt; Index::DocumentJob &gt; &gt; documentJobsToUse)</argsstring>
         <name>IndexJob</name>
         <qualifiedname>Processor::IndexJob::IndexJob</qualifiedname>
         <param>
@@ -396,7 +476,11 @@
         </param>
         <param>
           <type>int64_t</type>
-          <declname>hashToUse</declname>
+          <declname>unitHashToUse</declname>
+        </param>
+        <param>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
+          <declname>outputToUse</declname>
         </param>
         <param>
           <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
@@ -426,38 +510,166 @@
           <type>std::shared_ptr&lt; const <ref refid="struct_index_1_1_unit_owners" kindref="compound">Index::UnitOwners</ref> &gt;</type>
           <declname>unitOwnersToUse</declname>
         </param>
+        <param>
+          <type><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; <ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref>, std::unique_ptr&lt; <ref refid="struct_index_1_1_document_job" kindref="compound">Index::DocumentJob</ref> &gt; &gt;</type>
+          <declname>documentJobsToUse</declname>
+        </param>
         <briefdescription>
-<para>Constructs a semantic indexing job for a single translation unit. </para>
+<para>Takes all inputs of the unit, so the worker reads nothing of the processor. </para>
         </briefdescription>
         <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>ownerToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para><ref refid="class_processor" kindref="compound">Processor</ref> that gets the result. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>rowIndexToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Row of the unit in the <computeroutput><ref refid="namespacefiles" kindref="compound">files</ref></computeroutput> tree. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>pathToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Full path of the source file. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>directoryToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Working folder of the compiler. A relative path of the compiler starts there. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>argumentsToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Block from <computeroutput><ref refid="class_processor_1a1c8c8b4a6648d979807d80f69be3f84d" kindref="member">getArguments()</ref></computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>unitHashToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Result of <computeroutput><ref refid="class_processor_1abf441db72ff21dea5b7d06f7dd7b4a86" kindref="member">getUnitHash()</ref></computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>outputToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Build output of the unit. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>symbolSwapFileToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>File for the symbols. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>languageHashToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Hash of the language library. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>languageToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para><ref refid="class_language" kindref="compound">Language</ref> of the unit. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>familyToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Family number of the language. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>bufferPathsToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Path of each open buffer. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>bufferTextsToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Text of each open buffer, in the same order. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>unitOwnersToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Owner of each file at the start of the job. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>documentJobsToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>For each file that the unit owns, the job that reads its tree. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="233" column="9" bodyfile="Processor.cpp" bodystart="1034" bodyend="1050"/>
-        <references refid="struct_processor_1_1_index_job_1aad4053b38199eb456c28b0d6ad6ecc11" compoundref="_processor_8h" startline="268">arguments</references>
-        <references refid="struct_processor_1_1_index_job_1ae3c75eac79fb878bb858a58a68ee2246" compoundref="_processor_8h" startline="274">bufferPaths</references>
-        <references refid="struct_processor_1_1_index_job_1a6a37e0044cb414d328024d3b1ff847c4" compoundref="_processor_8h" startline="275">bufferTexts</references>
-        <references refid="struct_processor_1_1_index_job_1af82cf07d242da0add365236779098d13" compoundref="_processor_8h" startline="267">directory</references>
-        <references refid="struct_processor_1_1_index_job_1ae7affd1d5a01ff01a9030db743195c13" compoundref="_processor_8h" startline="273" endline="273">family</references>
-        <references refid="struct_processor_1_1_index_job_1a960e90776a571f2d9ffa1fc68974480a" compoundref="_processor_8h" startline="269" endline="269">hash</references>
-        <references refid="struct_processor_1_1_index_job_1a05d7501c9a2b33f2e756b643e438b682" compoundref="_processor_8h" startline="272">language</references>
-        <references refid="struct_processor_1_1_index_job_1af42dd27deb63e0669de58169a92c7b8d" compoundref="_processor_8h" startline="271" endline="271">languageHash</references>
-        <references refid="struct_processor_1_1_index_job_1af455bc4a9de8dc8c5f1d95a615f10a8f" compoundref="_processor_8h" startline="264">owner</references>
-        <references refid="struct_processor_1_1_index_job_1a503e340d52c5f6b0df07ac423e4b3891" compoundref="_processor_8h" startline="266">path</references>
+        <location file="Processor.h" line="379" column="9" bodyfile="Processor.cpp" bodystart="1112" bodyend="1130"/>
+        <references refid="struct_processor_1_1_index_job_1aad4053b38199eb456c28b0d6ad6ecc11" compoundref="_processor_8h" startline="442">arguments</references>
+        <references refid="struct_processor_1_1_index_job_1ae3c75eac79fb878bb858a58a68ee2246" compoundref="_processor_8h" startline="450">bufferPaths</references>
+        <references refid="struct_processor_1_1_index_job_1a6a37e0044cb414d328024d3b1ff847c4" compoundref="_processor_8h" startline="451">bufferTexts</references>
+        <references refid="struct_processor_1_1_index_job_1af82cf07d242da0add365236779098d13" compoundref="_processor_8h" startline="441">directory</references>
+        <references refid="struct_processor_1_1_index_job_1a64551e456a6093d786cc912760c0854c" compoundref="_processor_8h" startline="453">documentJobs</references>
+        <references refid="struct_processor_1_1_index_job_1ae7affd1d5a01ff01a9030db743195c13" compoundref="_processor_8h" startline="449" endline="449">family</references>
+        <references refid="struct_processor_1_1_index_job_1a05d7501c9a2b33f2e756b643e438b682" compoundref="_processor_8h" startline="448">language</references>
+        <references refid="struct_processor_1_1_index_job_1af42dd27deb63e0669de58169a92c7b8d" compoundref="_processor_8h" startline="447" endline="447">languageHash</references>
+        <references refid="struct_processor_1_1_index_job_1a15c23640c7d229cc8427875c5fb97075" compoundref="_processor_8h" startline="444">output</references>
+        <references refid="struct_processor_1_1_index_job_1af455bc4a9de8dc8c5f1d95a615f10a8f" compoundref="_processor_8h" startline="438">owner</references>
+        <references refid="struct_processor_1_1_index_job_1a503e340d52c5f6b0df07ac423e4b3891" compoundref="_processor_8h" startline="440">path</references>
         <references refid="class_processor_1a3d8bc2958e0972bb7a4a84c29f0581c4" compoundref="_processor_8cpp" startline="23" endline="32">Processor::Processor</references>
-        <references refid="struct_processor_1_1_index_job_1a1c78bf0812e004a0290380644e65f50d" compoundref="_processor_8h" startline="265" endline="265">rowIndex</references>
-        <references refid="struct_processor_1_1_index_job_1af8badb48685fdbdb8bdc8523f1f4cc86" compoundref="_processor_8h" startline="270">symbolSwapFile</references>
+        <references refid="struct_processor_1_1_index_job_1a1c78bf0812e004a0290380644e65f50d" compoundref="_processor_8h" startline="439" endline="439">rowIndex</references>
+        <references refid="struct_processor_1_1_index_job_1af8badb48685fdbdb8bdc8523f1f4cc86" compoundref="_processor_8h" startline="446">symbolSwapFile</references>
         <references refid="classjam_1_1ThreadPoolJob_1ac50c3a9e3b65faaa925856f8cef7733c">jam::ThreadPoolJob::ThreadPoolJob</references>
-        <references refid="struct_processor_1_1_index_job_1a5e6f795a39ee2a500f8820b84ee54531" compoundref="_processor_8h" startline="276">unitOwners</references>
-        <referencedby refid="struct_processor_1_1_index_job_1a84b2ad5112ad68cd8a06769fbf079a26" compoundref="_processor_8cpp" startline="1188" endline="1200">addCompletion</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1af31ffc08a702d217a164d29ba541bce7" compoundref="_processor_8cpp" startline="1140" endline="1146">addDiagnostic</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a28c90c694ce6e5193c41407420908683" compoundref="_processor_8cpp" startline="1202" endline="1208">addFixIt</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a276fc2a5c1decf8b166f3222fef78c07" compoundref="_processor_8cpp" startline="1124" endline="1130">addHover</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a5e5da1ebfe6d3da8fb365df0eb074d98" compoundref="_processor_8cpp" startline="1132" endline="1138">addInlayHint</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1ad8bd4707275cd5baeb7eaf01f854d830" compoundref="_processor_8cpp" startline="1210" endline="1215">addMessage</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a73f1ccd7e8219305ba3ded32a0a70226" compoundref="_processor_8cpp" startline="1148" endline="1173">addOutline</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a305ed799c52b5998c412788539ac9d76" compoundref="_processor_8cpp" startline="1113" endline="1122">addSymbol</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
+        <references refid="struct_processor_1_1_index_job_1a8d10fc83bfc9d6a7b0135553e8690497" compoundref="_processor_8h" startline="443" endline="443">unitHash</references>
+        <references refid="struct_processor_1_1_index_job_1a5e6f795a39ee2a500f8820b84ee54531" compoundref="_processor_8h" startline="452">unitOwners</references>
+        <referencedby refid="struct_processor_1_1_index_job_1a84b2ad5112ad68cd8a06769fbf079a26" compoundref="_processor_8cpp" startline="1323" endline="1335">addCompletion</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1af31ffc08a702d217a164d29ba541bce7" compoundref="_processor_8cpp" startline="1275" endline="1281">addDiagnostic</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a28c90c694ce6e5193c41407420908683" compoundref="_processor_8cpp" startline="1337" endline="1343">addFixIt</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a276fc2a5c1decf8b166f3222fef78c07" compoundref="_processor_8cpp" startline="1259" endline="1265">addHover</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a5e5da1ebfe6d3da8fb365df0eb074d98" compoundref="_processor_8cpp" startline="1267" endline="1273">addInlayHint</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ad8bd4707275cd5baeb7eaf01f854d830" compoundref="_processor_8cpp" startline="1345" endline="1350">addMessage</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a73f1ccd7e8219305ba3ded32a0a70226" compoundref="_processor_8cpp" startline="1283" endline="1308">addOutline</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a305ed799c52b5998c412788539ac9d76" compoundref="_processor_8cpp" startline="1248" endline="1257">addSymbol</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
       </memberdef>
       <memberdef kind="function" id="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
         <type><ref refid="classjam_1_1ThreadPoolJob_1a40cb1126144dcdc4c73edc4cf0b7dc46" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">JobStatus</ref></type>
@@ -467,25 +679,28 @@
         <qualifiedname>Processor::IndexJob::runJob</qualifiedname>
         <reimplements refid="classjam_1_1ThreadPoolJob_1ad560d7729a21da54f064927db92af93e">runJob</reimplements>
         <briefdescription>
-<para>Reads the symbol swap file, or indexes the unit into a temporary file, on a worker thread, and flags <computeroutput><ref refid="struct_processor_1_1_index_job_1aea230c0f54addd9581378664a91ab74b" kindref="member">isFinished</ref></computeroutput>. </para>
+<para>Reads the symbol file when its stamp is current, or runs the compiler front end. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="235" column="19" bodyfile="Processor.cpp" bodystart="1052" bodyend="1071"/>
-        <references refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</references>
+        <location file="Processor.h" line="381" column="19" bodyfile="Processor.cpp" bodystart="1132" bodyend="1153"/>
+        <references refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</references>
         <references refid="classjam_1_1Result_1ae432358f84824201bdff78fc8b205590">jam::Result::fail</references>
-        <references refid="struct_processor_1_1_index_job_1ae7affd1d5a01ff01a9030db743195c13" compoundref="_processor_8h" startline="273" endline="273">family</references>
-        <references refid="struct_processor_1_1_index_job_1a960e90776a571f2d9ffa1fc68974480a" compoundref="_processor_8h" startline="269" endline="269">hash</references>
-        <references refid="struct_processor_1_1_index_job_1af42dd27deb63e0669de58169a92c7b8d" compoundref="_processor_8h" startline="271" endline="271">languageHash</references>
-        <references refid="struct_processor_1_1_index_job_1af455bc4a9de8dc8c5f1d95a615f10a8f" compoundref="_processor_8h" startline="264">owner</references>
-        <references refid="class_index_1a5f73ae84fc8272afc9cfde0b2f29e741" compoundref="_index_8cpp" startline="76" endline="91">Index::readSwapFile</references>
-        <references refid="struct_processor_1_1_index_job_1ac95675e997e71230250d0f3cc995e897" compoundref="_processor_8h" startline="282" endline="282">result</references>
-        <references refid="namespace_id_1a9c0c5de18e361cd63b339d66c89ea71d" compoundref="_generated_8cpp" startline="109" endline="109">Id::runIndexJob</references>
+        <references refid="struct_processor_1_1_index_job_1ae7affd1d5a01ff01a9030db743195c13" compoundref="_processor_8h" startline="449" endline="449">family</references>
+        <references refid="class_processor_1a9d07b2f719083e72392ce499ae0bc6eb" compoundref="_processor_8cpp" startline="141" endline="144">Processor::getUnitStamp</references>
+        <references refid="struct_processor_1_1_index_job_1a960e90776a571f2d9ffa1fc68974480a" compoundref="_processor_8h" startline="445" endline="445">hash</references>
+        <references refid="struct_processor_1_1_index_job_1af42dd27deb63e0669de58169a92c7b8d" compoundref="_processor_8h" startline="447" endline="447">languageHash</references>
+        <references refid="struct_processor_1_1_index_job_1a15c23640c7d229cc8427875c5fb97075" compoundref="_processor_8h" startline="444">output</references>
+        <references refid="struct_processor_1_1_index_job_1af455bc4a9de8dc8c5f1d95a615f10a8f" compoundref="_processor_8h" startline="438">owner</references>
+        <references refid="class_index_1a5f73ae84fc8272afc9cfde0b2f29e741" compoundref="_index_8cpp" startline="89" endline="104">Index::readSwapFile</references>
+        <references refid="struct_processor_1_1_index_job_1ac95675e997e71230250d0f3cc995e897" compoundref="_processor_8h" startline="459" endline="459">result</references>
+        <references refid="namespace_id_1a9c0c5de18e361cd63b339d66c89ea71d" compoundref="_generated_8cpp" startline="110" endline="110">Id::runIndexJob</references>
         <references refid="classjam_1_1ThreadPoolJobs_1a17e79a2e7689511383796a9ad41edac1">jam::ThreadPoolJobs&lt; typename JobType &gt;::setFinished</references>
-        <references refid="struct_processor_1_1_index_job_1afdbf0371c0fa170f7f83aa6bf93a9c60" compoundref="_processor_8h" startline="278">symbols</references>
-        <references refid="struct_processor_1_1_index_job_1af8badb48685fdbdb8bdc8523f1f4cc86" compoundref="_processor_8h" startline="270">symbolSwapFile</references>
+        <references refid="struct_processor_1_1_index_job_1afdbf0371c0fa170f7f83aa6bf93a9c60" compoundref="_processor_8h" startline="455">symbols</references>
+        <references refid="struct_processor_1_1_index_job_1af8badb48685fdbdb8bdc8523f1f4cc86" compoundref="_processor_8h" startline="446">symbolSwapFile</references>
+        <references refid="struct_processor_1_1_index_job_1a8d10fc83bfc9d6a7b0135553e8690497" compoundref="_processor_8h" startline="443" endline="443">unitHash</references>
       </memberdef>
       <memberdef kind="function" id="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -494,55 +709,137 @@
         <name>addSymbols</name>
         <qualifiedname>Processor::IndexJob::addSymbols</qualifiedname>
         <briefdescription>
-<para>Invokes <computeroutput><ref refid="class_language_1a8be0bd7956e0304c9dfa6f34de424ad9" kindref="member">Language::index()</ref></computeroutput> with the static C-ABI callback table to populate <computeroutput><ref refid="struct_processor_1_1_index_job_1a3b3b60255e8ad7548046a03636e4250f" kindref="member">builder</ref></computeroutput>. </para>
+<para>Runs the compiler front end and stores what it gives. </para>
         </briefdescription>
         <detaileddescription>
+<para>The stamp is computed again after the run, because the run can create the output of the unit. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="237" column="14" bodyfile="Processor.cpp" bodystart="1073" bodyend="1106"/>
+        <location file="Processor.h" line="387" column="14" bodyfile="Processor.cpp" bodystart="1155" bodyend="1199"/>
         <references refid="classjam_1_1Array_1a11f82d383b72419d9e9624cbe63f7767">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::add</references>
         <references refid="structjam_1_1LanguageCallbacks_1a85df9eb30a5c78d5c394fd504456780b">jam::LanguageCallbacks::addCompletion</references>
-        <references refid="struct_processor_1_1_index_job_1a84b2ad5112ad68cd8a06769fbf079a26" compoundref="_processor_8cpp" startline="1188" endline="1200">addCompletion</references>
+        <references refid="struct_processor_1_1_index_job_1a84b2ad5112ad68cd8a06769fbf079a26" compoundref="_processor_8cpp" startline="1323" endline="1335">addCompletion</references>
+        <references refid="struct_processor_1_1_index_job_1aa421c86af8d064b04040d8499be2eb63" compoundref="_processor_8cpp" startline="1201" endline="1226">addDeclarations</references>
         <references refid="structjam_1_1LanguageCallbacks_1a18714a5d492b9d81b4d932acd12ad66e">jam::LanguageCallbacks::addDiagnostic</references>
-        <references refid="struct_processor_1_1_index_job_1af31ffc08a702d217a164d29ba541bce7" compoundref="_processor_8cpp" startline="1140" endline="1146">addDiagnostic</references>
+        <references refid="struct_processor_1_1_index_job_1af31ffc08a702d217a164d29ba541bce7" compoundref="_processor_8cpp" startline="1275" endline="1281">addDiagnostic</references>
         <references refid="structjam_1_1LanguageCallbacks_1ae884e0a659fe9de566b51b1bac5ce5cc">jam::LanguageCallbacks::addFixIt</references>
-        <references refid="struct_processor_1_1_index_job_1a28c90c694ce6e5193c41407420908683" compoundref="_processor_8cpp" startline="1202" endline="1208">addFixIt</references>
+        <references refid="struct_processor_1_1_index_job_1a28c90c694ce6e5193c41407420908683" compoundref="_processor_8cpp" startline="1337" endline="1343">addFixIt</references>
         <references refid="structjam_1_1LanguageCallbacks_1a71567e3271cc5fa367ffd75127a9f2ed">jam::LanguageCallbacks::addHover</references>
-        <references refid="struct_processor_1_1_index_job_1a276fc2a5c1decf8b166f3222fef78c07" compoundref="_processor_8cpp" startline="1124" endline="1130">addHover</references>
+        <references refid="struct_processor_1_1_index_job_1a276fc2a5c1decf8b166f3222fef78c07" compoundref="_processor_8cpp" startline="1259" endline="1265">addHover</references>
         <references refid="structjam_1_1LanguageCallbacks_1a6e3e230c4b5764b75759546255951795">jam::LanguageCallbacks::addInlayHint</references>
-        <references refid="struct_processor_1_1_index_job_1a5e5da1ebfe6d3da8fb365df0eb074d98" compoundref="_processor_8cpp" startline="1132" endline="1138">addInlayHint</references>
+        <references refid="struct_processor_1_1_index_job_1a5e5da1ebfe6d3da8fb365df0eb074d98" compoundref="_processor_8cpp" startline="1267" endline="1273">addInlayHint</references>
         <references refid="structjam_1_1LanguageCallbacks_1a9b788e98bfcaea49fb62ff40f093b715">jam::LanguageCallbacks::addMessage</references>
-        <references refid="struct_processor_1_1_index_job_1ad8bd4707275cd5baeb7eaf01f854d830" compoundref="_processor_8cpp" startline="1210" endline="1215">addMessage</references>
+        <references refid="struct_processor_1_1_index_job_1ad8bd4707275cd5baeb7eaf01f854d830" compoundref="_processor_8cpp" startline="1345" endline="1350">addMessage</references>
         <references refid="structjam_1_1LanguageCallbacks_1a65d4f9856d579c890e7f69a152501b2d">jam::LanguageCallbacks::addOutline</references>
-        <references refid="struct_processor_1_1_index_job_1a73f1ccd7e8219305ba3ded32a0a70226" compoundref="_processor_8cpp" startline="1148" endline="1173">addOutline</references>
+        <references refid="struct_processor_1_1_index_job_1a73f1ccd7e8219305ba3ded32a0a70226" compoundref="_processor_8cpp" startline="1283" endline="1308">addOutline</references>
         <references refid="structjam_1_1LanguageCallbacks_1ae1cafc98d1e1b92fa276d12030600ce7">jam::LanguageCallbacks::addSymbol</references>
-        <references refid="struct_processor_1_1_index_job_1a305ed799c52b5998c412788539ac9d76" compoundref="_processor_8cpp" startline="1113" endline="1122">addSymbol</references>
-        <references refid="struct_processor_1_1_index_job_1aad4053b38199eb456c28b0d6ad6ecc11" compoundref="_processor_8h" startline="268">arguments</references>
-        <references refid="struct_processor_1_1_index_job_1ae3c75eac79fb878bb858a58a68ee2246" compoundref="_processor_8h" startline="274">bufferPaths</references>
-        <references refid="struct_processor_1_1_index_job_1a6a37e0044cb414d328024d3b1ff847c4" compoundref="_processor_8h" startline="275">bufferTexts</references>
-        <references refid="struct_processor_1_1_index_job_1a3b3b60255e8ad7548046a03636e4250f" compoundref="_processor_8h" startline="277">builder</references>
+        <references refid="struct_processor_1_1_index_job_1a305ed799c52b5998c412788539ac9d76" compoundref="_processor_8cpp" startline="1248" endline="1257">addSymbol</references>
+        <references refid="struct_processor_1_1_index_job_1aad4053b38199eb456c28b0d6ad6ecc11" compoundref="_processor_8h" startline="442">arguments</references>
+        <references refid="struct_processor_1_1_index_job_1ae3c75eac79fb878bb858a58a68ee2246" compoundref="_processor_8h" startline="450">bufferPaths</references>
+        <references refid="struct_processor_1_1_index_job_1a6a37e0044cb414d328024d3b1ff847c4" compoundref="_processor_8h" startline="451">bufferTexts</references>
+        <references refid="struct_processor_1_1_index_job_1a3b3b60255e8ad7548046a03636e4250f" compoundref="_processor_8h" startline="454">builder</references>
         <references refid="structjam_1_1LanguageCallbacks_1ac2ebcf8835a0e765986ca8672d8bec73">jam::LanguageCallbacks::context</references>
         <references refid="classjam_1_1Array_1a96fa6f0e5a1ecbb84176758bfb7b4117">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::data</references>
-        <references refid="struct_processor_1_1_index_job_1af82cf07d242da0add365236779098d13" compoundref="_processor_8h" startline="267">directory</references>
+        <references refid="struct_processor_1_1_index_job_1af82cf07d242da0add365236779098d13" compoundref="_processor_8h" startline="441">directory</references>
         <references refid="classjam_1_1Result_1ae432358f84824201bdff78fc8b205590">jam::Result::fail</references>
-        <references refid="structtext_1_1_diagnostics_1a83d689bacb25dd23510f0a605cc89263" compoundref="_text_8h" startline="50" endline="50">text::Diagnostics::failUnitIndex</references>
-        <references refid="struct_processor_1_1_index_job_1ae7affd1d5a01ff01a9030db743195c13" compoundref="_processor_8h" startline="273" endline="273">family</references>
-        <references refid="class_processor_1af5935deccba671a674298de8383c7b9c" compoundref="_processor_8cpp" startline="159" endline="168">Processor::getArgumentPointers</references>
-        <references refid="struct_processor_1_1_index_job_1a960e90776a571f2d9ffa1fc68974480a" compoundref="_processor_8h" startline="269" endline="269">hash</references>
-        <references refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</references>
+        <references refid="structtext_1_1_diagnostics_1a83d689bacb25dd23510f0a605cc89263" compoundref="_text_8h" startline="52" endline="52">text::Diagnostics::failUnitIndex</references>
+        <references refid="struct_processor_1_1_index_job_1ae7affd1d5a01ff01a9030db743195c13" compoundref="_processor_8h" startline="449" endline="449">family</references>
+        <references refid="class_processor_1af5935deccba671a674298de8383c7b9c" compoundref="_processor_8cpp" startline="177" endline="186">Processor::getArgumentPointers</references>
+        <references refid="class_processor_1a9d07b2f719083e72392ce499ae0bc6eb" compoundref="_processor_8cpp" startline="141" endline="144">Processor::getUnitStamp</references>
+        <references refid="struct_processor_1_1_index_job_1a960e90776a571f2d9ffa1fc68974480a" compoundref="_processor_8h" startline="445" endline="445">hash</references>
+        <references refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</references>
         <references refid="structjam_1_1LanguageCallbacks_1a1243f69865015130061f11dac79fa8a1">jam::LanguageCallbacks::isForeign</references>
-        <references refid="struct_processor_1_1_index_job_1ac90acd0c166bfd4dcefa9620de5686f9" compoundref="_processor_8cpp" startline="1108" endline="1111">isForeign</references>
-        <references refid="struct_processor_1_1_index_job_1a05d7501c9a2b33f2e756b643e438b682" compoundref="_processor_8h" startline="272">language</references>
-        <references refid="struct_processor_1_1_index_job_1af42dd27deb63e0669de58169a92c7b8d" compoundref="_processor_8h" startline="271" endline="271">languageHash</references>
-        <references refid="struct_processor_1_1_index_job_1a503e340d52c5f6b0df07ac423e4b3891" compoundref="_processor_8h" startline="266">path</references>
-        <references refid="struct_processor_1_1_index_job_1ac95675e997e71230250d0f3cc995e897" compoundref="_processor_8h" startline="282" endline="282">result</references>
+        <references refid="struct_processor_1_1_index_job_1ac90acd0c166bfd4dcefa9620de5686f9" compoundref="_processor_8cpp" startline="1243" endline="1246">isForeign</references>
+        <references refid="struct_processor_1_1_index_job_1a05d7501c9a2b33f2e756b643e438b682" compoundref="_processor_8h" startline="448">language</references>
+        <references refid="struct_processor_1_1_index_job_1af42dd27deb63e0669de58169a92c7b8d" compoundref="_processor_8h" startline="447" endline="447">languageHash</references>
+        <references refid="classjam_1_1Result_1ab24d9a3daa51c4f5e81edc6f3bd39f99">jam::Result::ok</references>
+        <references refid="struct_processor_1_1_index_job_1a15c23640c7d229cc8427875c5fb97075" compoundref="_processor_8h" startline="444">output</references>
+        <references refid="struct_processor_1_1_index_job_1a503e340d52c5f6b0df07ac423e4b3891" compoundref="_processor_8h" startline="440">path</references>
+        <references refid="struct_processor_1_1_index_job_1ac95675e997e71230250d0f3cc995e897" compoundref="_processor_8h" startline="459" endline="459">result</references>
         <references refid="structjam_1_1LanguageCallbacks_1a8293fea4ab95238b1711d934be88f6aa">jam::LanguageCallbacks::shouldExit</references>
         <references refid="classjam_1_1ThreadPoolJob_1a594227a32bbb43a5c20200e1b9d1861c">jam::ThreadPoolJob::shouldExit</references>
         <references refid="classjam_1_1Array_1a15af995542610b93595677080ed7672e">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::size</references>
-        <references refid="struct_processor_1_1_index_job_1af8badb48685fdbdb8bdc8523f1f4cc86" compoundref="_processor_8h" startline="270">symbolSwapFile</references>
-        <references refid="struct_processor_1_1_index_job_1a8e12e83992cb7c3a11a5ca2fea8e4973" compoundref="_processor_8h" startline="283">temporary</references>
-        <referencedby refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" compoundref="_processor_8cpp" startline="1052" endline="1071">runJob</referencedby>
+        <references refid="struct_processor_1_1_index_job_1afdbf0371c0fa170f7f83aa6bf93a9c60" compoundref="_processor_8h" startline="455">symbols</references>
+        <references refid="struct_processor_1_1_index_job_1af8badb48685fdbdb8bdc8523f1f4cc86" compoundref="_processor_8h" startline="446">symbolSwapFile</references>
+        <references refid="struct_processor_1_1_index_job_1a8e12e83992cb7c3a11a5ca2fea8e4973" compoundref="_processor_8h" startline="460">temporary</references>
+        <references refid="struct_processor_1_1_index_job_1a8d10fc83bfc9d6a7b0135553e8690497" compoundref="_processor_8h" startline="443" endline="443">unitHash</references>
+        <referencedby refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" compoundref="_processor_8cpp" startline="1132" endline="1153">runJob</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="struct_processor_1_1_index_job_1aa421c86af8d064b04040d8499be2eb63" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool Processor::IndexJob::addDeclarations</definition>
+        <argsstring>()</argsstring>
+        <name>addDeclarations</name>
+        <qualifiedname>Processor::IndexJob::addDeclarations</qualifiedname>
+        <briefdescription>
+<para>Gives each symbol record the declaration around it. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>It takes one tree after the other and drops each one before the next, so a unit with many headers does not hold all of them.</para>
+<para><simplesect kind="return"><para><computeroutput>false</computeroutput> when the tree of an owned file is not available, for example because the file changed during the job. The symbols then stay in memory and no symbol file is written: a file on the disk is always complete. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Processor.h" line="397" column="14" bodyfile="Processor.cpp" bodystart="1201" bodyend="1226"/>
+        <references refid="struct_processor_1_1_index_job_1a3b3b60255e8ad7548046a03636e4250f" compoundref="_processor_8h" startline="454">builder</references>
+        <references refid="struct_processor_1_1_index_job_1af82cf07d242da0add365236779098d13" compoundref="_processor_8h" startline="441">directory</references>
+        <references refid="struct_processor_1_1_index_job_1a64551e456a6093d786cc912760c0854c" compoundref="_processor_8h" startline="453">documentJobs</references>
+        <references refid="structjam_1_1File_1abdc75fcdb97bbfff663ab2e7a4ad7461">jam::File::getChildFile</references>
+        <references refid="struct_processor_1_1_index_job_1ae083778784f7ea26306edfbd51b291e6" compoundref="_processor_8cpp" startline="1228" endline="1241">setDocument</references>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="struct_processor_1_1_index_job_1ae083778784f7ea26306edfbd51b291e6" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void Processor::IndexJob::setDocument</definition>
+        <argsstring>(Index::DocumentJob &amp;documentJob, std::string_view documentPath)</argsstring>
+        <name>setDocument</name>
+        <qualifiedname>Processor::IndexJob::setDocument</qualifiedname>
+        <param>
+          <type><ref refid="struct_index_1_1_document_job" kindref="compound">Index::DocumentJob</ref> &amp;</type>
+          <declname>documentJob</declname>
+        </param>
+        <param>
+          <type>std::string_view</type>
+          <declname>documentPath</declname>
+        </param>
+        <briefdescription>
+<para>Gets the syntax tree of one owned file. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>The compiler read the text of an open buffer, so the tree must come from the same text and not from the disk.</para>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>documentJob</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Job that holds the inputs of the read. It gets the tree. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>documentPath</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Full path of the file. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Processor.h" line="406" column="14" bodyfile="Processor.cpp" bodystart="1228" bodyend="1241"/>
+        <references refid="struct_processor_1_1_index_job_1ae3c75eac79fb878bb858a58a68ee2246" compoundref="_processor_8h" startline="450">bufferPaths</references>
+        <references refid="struct_processor_1_1_index_job_1a6a37e0044cb414d328024d3b1ff847c4" compoundref="_processor_8h" startline="451">bufferTexts</references>
+        <references refid="struct_index_1_1_document_job_1a640fcc2d1ffb4c4866078280b0750422" compoundref="_index_8h" startline="773">Index::DocumentJob::document</references>
+        <references refid="class_index_1abb96a5182c28fb57ea8ac349e9ce973d" compoundref="_index_8cpp" startline="82" endline="87">Index::getDecodedText</references>
+        <references refid="struct_index_1_1_document_job_1a519a4daaa146bb53747cc740ae19065d" compoundref="_index_8h" startline="769">Index::DocumentJob::language</references>
+        <references refid="class_language_1a164a51c074c001923e258d11833e0d7c">Language::parse</references>
+        <references refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" compoundref="_index_8cpp" startline="195" endline="212">Index::DocumentJob::runJob</references>
+        <referencedby refid="struct_processor_1_1_index_job_1aa421c86af8d064b04040d8499be2eb63" compoundref="_processor_8cpp" startline="1201" endline="1226">addDeclarations</referencedby>
       </memberdef>
       <memberdef kind="function" id="struct_processor_1_1_index_job_1a6bd61c6eae95b51c30924ca8a9fa27a3" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type>int</type>
@@ -559,15 +856,15 @@
           <declname>pathIndex</declname>
         </param>
         <briefdescription>
-<para>Maps a raw outline parent index to its remapped slot for <computeroutput>pathIndex</computeroutput>. </para>
+<para>Returns the stored entry for the number of a parent, or <computeroutput><ref refid="class_symbol_document_1a07429fecfabe254bc5e70271b580bc10" kindref="member">SymbolDocument::noParent</ref></computeroutput> when the parent is in another file. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="260" column="13" bodyfile="Processor.cpp" bodystart="1175" bodyend="1186"/>
+        <location file="Processor.h" line="434" column="13" bodyfile="Processor.cpp" bodystart="1310" bodyend="1321"/>
         <references refid="class_symbol_document_1a07429fecfabe254bc5e70271b580bc10" compoundref="_symbol_document_8h" startline="41" endline="41">SymbolDocument::noParent</references>
-        <references refid="struct_processor_1_1_index_job_1a157ba208bedc6fbdd78615417007c8b3" compoundref="_processor_8h" startline="279">outlineSlots</references>
+        <references refid="struct_processor_1_1_index_job_1a157ba208bedc6fbdd78615417007c8b3" compoundref="_processor_8h" startline="456">outlineSlots</references>
       </memberdef>
       <memberdef kind="function" id="struct_processor_1_1_index_job_1ac90acd0c166bfd4dcefa9620de5686f9" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type>bool</type>
@@ -580,16 +877,20 @@
           <declname>recordPath</declname>
         </param>
         <briefdescription>
-<para>Returns whether another unit owns <computeroutput>recordPath</computeroutput>, or no unit owns it and it lies outside the roots. </para>
+<para>Tells the language library to skip a file that another unit gives. </para>
         </briefdescription>
         <detaileddescription>
+<para>A relative path starts at <computeroutput><ref refid="struct_processor_1_1_index_job_1af82cf07d242da0add365236779098d13" kindref="member">directory</ref></computeroutput>, because the compiler gives the path of a relative include search folder in that form. See <computeroutput><ref refid="struct_index_1_1_unit_owners_1a5d23fbca51f97dd6dc373dbe16d841f7" kindref="member">Index::UnitOwners::isForeign()</ref></computeroutput>. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="262" column="14" bodyfile="Processor.cpp" bodystart="1108" bodyend="1111"/>
-        <references refid="struct_processor_1_1_index_job_1a1c78bf0812e004a0290380644e65f50d" compoundref="_processor_8h" startline="265" endline="265">rowIndex</references>
-        <references refid="struct_processor_1_1_index_job_1a5e6f795a39ee2a500f8820b84ee54531" compoundref="_processor_8h" startline="276">unitOwners</references>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
+        <location file="Processor.h" line="436" column="14" bodyfile="Processor.cpp" bodystart="1243" bodyend="1246"/>
+        <references refid="struct_processor_1_1_index_job_1af82cf07d242da0add365236779098d13" compoundref="_processor_8h" startline="441">directory</references>
+        <references refid="structjam_1_1File_1abdc75fcdb97bbfff663ab2e7a4ad7461">jam::File::getChildFile</references>
+        <references refid="structjam_1_1File_1ae8d0ce57d7bb5f4be282d72842b748ef">jam::File::getFullPathName</references>
+        <references refid="struct_processor_1_1_index_job_1a1c78bf0812e004a0290380644e65f50d" compoundref="_processor_8h" startline="439" endline="439">rowIndex</references>
+        <references refid="struct_processor_1_1_index_job_1a5e6f795a39ee2a500f8820b84ee54531" compoundref="_processor_8h" startline="452">unitOwners</references>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-static-func">
@@ -644,15 +945,17 @@
           <declname>typeCount</declname>
         </param>
         <briefdescription>
-<para>C-ABI callback recording a symbol reference/definition and optional type symbols. </para>
+<para>Stores one use or one declaration. </para>
         </briefdescription>
         <detaileddescription>
+<para><computeroutput>symbol</computeroutput> is the same number for a name in each unit. <computeroutput>typeSymbols</computeroutput> holds the symbols of its type, for a jump to the type. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="240" column="21" bodyfile="Processor.cpp" bodystart="1113" bodyend="1122"/>
-        <references refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</references>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
+        <location file="Processor.h" line="409" column="21" bodyfile="Processor.cpp" bodystart="1248" bodyend="1257"/>
+        <references refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</references>
+        <references refid="class_symbol_document_1a38f1218c26d80b32c72594ae4fdeed46" compoundref="_symbol_document_8h" startline="43" endline="43">SymbolDocument::noDeclaration</references>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
       </memberdef>
       <memberdef kind="function" id="struct_processor_1_1_index_job_1a276fc2a5c1decf8b166f3222fef78c07" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>int</type>
@@ -693,15 +996,16 @@
           <declname>endColumn</declname>
         </param>
         <briefdescription>
-<para>C-ABI callback recording hover text and definition range; returns hover slot index. </para>
+<para>Stores the hover text of a symbol, and returns the number that <computeroutput><ref refid="struct_processor_1_1_index_job_1a305ed799c52b5998c412788539ac9d76" kindref="member">addSymbol()</ref></computeroutput> gives for <computeroutput>hover</computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
+<para>Many uses share one text. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="242" column="20" bodyfile="Processor.cpp" bodystart="1124" bodyend="1130"/>
-        <references refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</references>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
+        <location file="Processor.h" line="411" column="20" bodyfile="Processor.cpp" bodystart="1259" bodyend="1265"/>
+        <references refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</references>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
       </memberdef>
       <memberdef kind="function" id="struct_processor_1_1_index_job_1a5e5da1ebfe6d3da8fb365df0eb074d98" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -742,15 +1046,15 @@
           <declname>paddingRight</declname>
         </param>
         <briefdescription>
-<para>C-ABI callback recording an inlay hint entry. </para>
+<para>Stores a hint that the editor shows in the text, such as the name of a parameter. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="244" column="21" bodyfile="Processor.cpp" bodystart="1132" bodyend="1138"/>
-        <references refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</references>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
+        <location file="Processor.h" line="413" column="21" bodyfile="Processor.cpp" bodystart="1267" bodyend="1273"/>
+        <references refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</references>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
       </memberdef>
       <memberdef kind="function" id="struct_processor_1_1_index_job_1af31ffc08a702d217a164d29ba541bce7" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -791,15 +1095,15 @@
           <declname>message</declname>
         </param>
         <briefdescription>
-<para>C-ABI callback recording a diagnostic entry. </para>
+<para>Stores a warning or an error of the compiler. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="246" column="21" bodyfile="Processor.cpp" bodystart="1140" bodyend="1146"/>
-        <references refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</references>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
+        <location file="Processor.h" line="415" column="21" bodyfile="Processor.cpp" bodystart="1275" bodyend="1281"/>
+        <references refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</references>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
       </memberdef>
       <memberdef kind="function" id="struct_processor_1_1_index_job_1a73f1ccd7e8219305ba3ded32a0a70226" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>int</type>
@@ -848,16 +1152,17 @@
           <declname>parent</declname>
         </param>
         <briefdescription>
-<para>C-ABI callback recording a document outline node; returns outline slot index. </para>
+<para>Stores one entry of the outline of a file, and returns the number that a child gives for <computeroutput>parent</computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
+<para>A language library can give one declaration more than one time. The function stores it one time, and gives each copy its own number. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="248" column="20" bodyfile="Processor.cpp" bodystart="1148" bodyend="1173"/>
+        <location file="Processor.h" line="422" column="20" bodyfile="Processor.cpp" bodystart="1283" bodyend="1308"/>
         <references refid="structjam_1_1Wyhash_1ab2a7f791d1f8170cc0696e870455bfc8">jam::Wyhash::fold</references>
-        <references refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</references>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
+        <references refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</references>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
       </memberdef>
       <memberdef kind="function" id="struct_processor_1_1_index_job_1a84b2ad5112ad68cd8a06769fbf079a26" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -894,16 +1199,17 @@
           <declname>type</declname>
         </param>
         <briefdescription>
-<para>C-ABI callback recording a code-completion item. </para>
+<para>Stores a member of a scope for the completion. </para>
         </briefdescription>
         <detaileddescription>
+<para>A second copy of the pair of scope and symbol has no effect. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="250" column="21" bodyfile="Processor.cpp" bodystart="1188" bodyend="1200"/>
+        <location file="Processor.h" line="424" column="21" bodyfile="Processor.cpp" bodystart="1323" bodyend="1335"/>
         <references refid="structjam_1_1Wyhash_1ab2a7f791d1f8170cc0696e870455bfc8">jam::Wyhash::fold</references>
-        <references refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</references>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
+        <references refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</references>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
       </memberdef>
       <memberdef kind="function" id="struct_processor_1_1_index_job_1a28c90c694ce6e5193c41407420908683" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -940,15 +1246,15 @@
           <declname>text</declname>
         </param>
         <briefdescription>
-<para>C-ABI callback recording a fix-it text replacement edit. </para>
+<para>Stores the correction that the compiler proposes for a diagnostic. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="252" column="21" bodyfile="Processor.cpp" bodystart="1202" bodyend="1208"/>
-        <references refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</references>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
+        <location file="Processor.h" line="426" column="21" bodyfile="Processor.cpp" bodystart="1337" bodyend="1343"/>
+        <references refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</references>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
       </memberdef>
       <memberdef kind="function" id="struct_processor_1_1_index_job_1ad8bd4707275cd5baeb7eaf01f854d830" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -965,24 +1271,26 @@
           <declname>messageText</declname>
         </param>
         <briefdescription>
-<para>C-ABI callback that sets <computeroutput><ref refid="struct_processor_1_1_index_job_1ac95675e997e71230250d0f3cc995e897" kindref="member">result</ref></computeroutput> to a unit index failure with <computeroutput>messageText</computeroutput>. </para>
+<para>Makes the job fail with the text of the language library. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="254" column="21" bodyfile="Processor.cpp" bodystart="1210" bodyend="1215"/>
+        <location file="Processor.h" line="428" column="21" bodyfile="Processor.cpp" bodystart="1345" bodyend="1350"/>
         <references refid="classjam_1_1Result_1ae432358f84824201bdff78fc8b205590">jam::Result::fail</references>
-        <references refid="structtext_1_1_diagnostics_1a83d689bacb25dd23510f0a605cc89263" compoundref="_text_8h" startline="50" endline="50">text::Diagnostics::failUnitIndex</references>
-        <references refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" compoundref="_processor_8cpp" startline="1034" endline="1050">IndexJob</references>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1073" endline="1106">addSymbols</referencedby>
+        <references refid="structtext_1_1_diagnostics_1a83d689bacb25dd23510f0a605cc89263" compoundref="_text_8h" startline="52" endline="52">text::Diagnostics::failUnitIndex</references>
+        <references refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" compoundref="_processor_8cpp" startline="1112" endline="1130">IndexJob</references>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">addSymbols</referencedby>
       </memberdef>
     </sectiondef>
     <briefdescription>
-<para>Worker job running semantic unit indexing via <computeroutput><ref refid="class_language_1a8be0bd7956e0304c9dfa6f34de424ad9" kindref="member">Language::index()</ref></computeroutput> callbacks. </para>
+<para>Collects the symbols of one unit from the compiler front end, or reads them from its symbol file. </para>
     </briefdescription>
     <detaileddescription>
-<para>Builds a <computeroutput><ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref></computeroutput> from the language plugin&apos;s C-ABI callbacks and writes the result atomically via <computeroutput><ref refid="classjam_1_1TemporaryFile" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::TemporaryFile</ref></computeroutput>. </para>
+<para>The language library is C code behind function pointers. Each static function of this struct is one of its callbacks, and <computeroutput>context</computeroutput> is the job.</para>
+<para>A last step connects each use to the declaration around it, and adds the declarations that the compiler skipped (<computeroutput><ref refid="struct_processor_1_1_index_job_1aa421c86af8d064b04040d8499be2eb63" kindref="member">addDeclarations()</ref></computeroutput>). This needs the syntax tree of each file, so it runs here on the worker. A query about the blast radius then reads no tree to find the callers.</para>
+<para>The job writes the symbols to a temporary file. The message thread moves it to its place, because the old file can be mapped. </para>
     </detaileddescription>
     <inheritancegraph>
       <node id="1">
@@ -1008,48 +1316,57 @@
         </childnode>
         <childnode refid="53" relation="usage">
           <edgelabel>cachedDocuments</edgelabel>
-          <edgelabel>pathOrder</edgelabel>
-        </childnode>
-        <childnode refid="54" relation="usage">
           <edgelabel>sourceHashes</edgelabel>
         </childnode>
-        <childnode refid="55" relation="usage">
+        <childnode refid="54" relation="usage">
           <edgelabel>languages</edgelabel>
         </childnode>
-        <childnode refid="56" relation="usage">
+        <childnode refid="55" relation="usage">
           <edgelabel>loadedLanguages</edgelabel>
         </childnode>
-        <childnode refid="57" relation="usage">
+        <childnode refid="56" relation="usage">
           <edgelabel>declarations</edgelabel>
           <edgelabel>references</edgelabel>
         </childnode>
-        <childnode refid="58" relation="usage">
+        <childnode refid="57" relation="usage">
           <edgelabel>completions</edgelabel>
         </childnode>
-        <childnode refid="59" relation="usage">
+        <childnode refid="58" relation="usage">
           <edgelabel>symbolDocuments</edgelabel>
         </childnode>
-        <childnode refid="60" relation="usage">
+        <childnode refid="59" relation="usage">
           <edgelabel>symbolFiles</edgelabel>
         </childnode>
-        <childnode refid="61" relation="usage">
+        <childnode refid="60" relation="usage">
           <edgelabel>unitOwners</edgelabel>
         </childnode>
-        <childnode refid="63" relation="usage">
+        <childnode refid="62" relation="usage">
           <edgelabel>pathRows</edgelabel>
         </childnode>
         <childnode refid="65" relation="usage">
           <edgelabel>stemRows</edgelabel>
         </childnode>
         <childnode refid="66" relation="usage">
+          <edgelabel>unitRows</edgelabel>
+        </childnode>
+        <childnode refid="67" relation="usage">
+          <edgelabel>pathOrder</edgelabel>
+        </childnode>
+        <childnode refid="68" relation="usage">
           <edgelabel>documents</edgelabel>
         </childnode>
+        <childnode refid="69" relation="usage">
+          <edgelabel>failedDocuments</edgelabel>
+        </childnode>
       </node>
-      <node id="62">
+      <node id="61">
         <label>Index::UnitOwners</label>
         <link refid="struct_index_1_1_unit_owners"/>
-        <childnode refid="63" relation="usage">
+        <childnode refid="62" relation="usage">
           <edgelabel>rows</edgelabel>
+        </childnode>
+        <childnode refid="63" relation="usage">
+          <edgelabel>files</edgelabel>
         </childnode>
         <childnode refid="64" relation="usage">
           <edgelabel>roots</edgelabel>
@@ -1078,7 +1395,7 @@
           <edgelabel>owner</edgelabel>
         </childnode>
       </node>
-      <node id="87">
+      <node id="90">
         <label>Language</label>
         <link refid="class_language"/>
       </node>
@@ -1095,23 +1412,23 @@
         <childnode refid="46" relation="usage">
           <edgelabel>index</edgelabel>
         </childnode>
-        <childnode refid="67" relation="usage">
+        <childnode refid="70" relation="usage">
           <edgelabel>query</edgelabel>
         </childnode>
-        <childnode refid="72" relation="usage">
+        <childnode refid="75" relation="usage">
           <edgelabel>parseJobs</edgelabel>
         </childnode>
-        <childnode refid="75" relation="usage">
+        <childnode refid="78" relation="usage">
           <edgelabel>indexJobs</edgelabel>
           <edgelabel>nextIndexJobs</edgelabel>
         </childnode>
-        <childnode refid="76" relation="usage">
+        <childnode refid="79" relation="usage">
           <edgelabel>unitsJobs</edgelabel>
         </childnode>
-        <childnode refid="77" relation="usage">
+        <childnode refid="80" relation="usage">
           <edgelabel>ownedPool</edgelabel>
         </childnode>
-        <childnode refid="83" relation="usage">
+        <childnode refid="86" relation="usage">
           <edgelabel>bufferEvents</edgelabel>
           <edgelabel>childEvents</edgelabel>
           <edgelabel>events</edgelabel>
@@ -1133,74 +1450,79 @@
         <childnode refid="49" relation="usage">
           <edgelabel>arguments</edgelabel>
         </childnode>
-        <childnode refid="85" relation="usage">
+        <childnode refid="88" relation="usage">
+          <edgelabel>output</edgelabel>
           <edgelabel>symbolSwapFile</edgelabel>
         </childnode>
-        <childnode refid="86" relation="usage">
+        <childnode refid="89" relation="usage">
           <edgelabel>language</edgelabel>
         </childnode>
-        <childnode refid="88" relation="usage">
+        <childnode refid="91" relation="usage">
           <edgelabel>bufferPaths</edgelabel>
           <edgelabel>bufferTexts</edgelabel>
         </childnode>
-        <childnode refid="61" relation="usage">
+        <childnode refid="60" relation="usage">
           <edgelabel>unitOwners</edgelabel>
         </childnode>
-        <childnode refid="89" relation="usage">
+        <childnode refid="92" relation="usage">
+          <edgelabel>documentJobs</edgelabel>
+        </childnode>
+        <childnode refid="93" relation="usage">
           <edgelabel>builder</edgelabel>
         </childnode>
-        <childnode refid="92" relation="usage">
+        <childnode refid="96" relation="usage">
           <edgelabel>symbols</edgelabel>
         </childnode>
-        <childnode refid="101" relation="usage">
+        <childnode refid="105" relation="usage">
           <edgelabel>outlineSlots</edgelabel>
         </childnode>
-        <childnode refid="102" relation="usage">
+        <childnode refid="106" relation="usage">
           <edgelabel>outlineKeys</edgelabel>
         </childnode>
-        <childnode refid="103" relation="usage">
+        <childnode refid="107" relation="usage">
           <edgelabel>completionKeys</edgelabel>
         </childnode>
-        <childnode refid="104" relation="usage">
+        <childnode refid="108" relation="usage">
           <edgelabel>result</edgelabel>
         </childnode>
-        <childnode refid="105" relation="usage">
+        <childnode refid="109" relation="usage">
           <edgelabel>temporary</edgelabel>
         </childnode>
         <childnode refid="6" relation="usage">
           <edgelabel>isFinished</edgelabel>
         </childnode>
       </node>
-      <node id="67">
+      <node id="70">
         <label>Query</label>
         <link refid="class_query"/>
-        <childnode refid="68" relation="usage">
+        <childnode refid="71" relation="usage">
           <edgelabel>slab</edgelabel>
         </childnode>
       </node>
-      <node id="93">
+      <node id="97">
         <label>SymbolDocument</label>
         <link refid="class_symbol_document"/>
-        <childnode refid="94" relation="usage">
+        <childnode refid="98" relation="usage">
           <edgelabel>mapped</edgelabel>
         </childnode>
-        <childnode refid="97" relation="usage">
+        <childnode refid="101" relation="usage">
           <edgelabel>owned</edgelabel>
         </childnode>
       </node>
-      <node id="89">
+      <node id="93">
         <label>SymbolDocument::Builder</label>
         <link refid="class_symbol_document_1_1_builder"/>
-        <childnode refid="90" relation="usage">
+        <childnode refid="94" relation="usage">
           <edgelabel>files</edgelabel>
         </childnode>
-        <childnode refid="91" relation="usage">
+        <childnode refid="95" relation="usage">
           <edgelabel>typeSymbols</edgelabel>
+          <edgelabel>uses</edgelabel>
         </childnode>
         <childnode refid="3" relation="usage">
           <edgelabel>stringPool</edgelabel>
         </childnode>
-        <childnode refid="63" relation="usage">
+        <childnode refid="62" relation="usage">
           <edgelabel>pathIndices</edgelabel>
         </childnode>
       </node>
@@ -1216,7 +1538,7 @@
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="90">
+      <node id="94">
         <label>jam::Array&lt; SymbolDocument::Builder::FileBuilder &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
@@ -1228,32 +1550,38 @@
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="71">
+      <node id="74">
         <label>jam::Array&lt; char32_t &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="53">
+      <node id="67">
         <label>jam::Array&lt; int &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="69">
+      <node id="72">
         <label>jam::Array&lt; int16_t &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="70">
+      <node id="73">
         <label>jam::Array&lt; int32_t &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="91">
+      <node id="95">
         <label>jam::Array&lt; int64_t &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="66">
+        <label>jam::Array&lt; jam::Array&lt; int &gt; &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
         </childnode>
@@ -1264,19 +1592,19 @@
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="88">
+      <node id="91">
         <label>jam::Array&lt; jam::String &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="80">
+      <node id="83">
         <label>jam::Array&lt; jam::ThreadPool::QueuedJob &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="81">
+      <node id="84">
         <label>jam::Array&lt; jam::ThreadPoolJob * &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
@@ -1288,19 +1616,19 @@
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="101">
+      <node id="105">
         <label>jam::Array&lt; std::pair&lt; int, int &gt; &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="56">
+      <node id="55">
         <label>jam::Array&lt; std::shared_ptr&lt; const Language &gt; &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="74">
+      <node id="77">
         <label>jam::Array&lt; std::unique_ptr&lt; JobType &gt; &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
@@ -1338,7 +1666,7 @@
         <label>jam::DummyCriticalSection</label>
         <link refid="classjam_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
-      <node id="85">
+      <node id="88">
         <label>jam::File</label>
         <link refid="structjam_1_1File" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="3" relation="usage">
@@ -1377,100 +1705,111 @@
         <label>jam::FixedSizeFunction&lt; attachmentCallbackCapacity, void(const PropertyValue &amp;)&gt;</label>
         <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
-      <node id="83">
+      <node id="86">
         <label>jam::Function::Map&lt; jam::Identifier, jam::Function::pointerCapacity, void(jam::Properties &amp;)&gt;</label>
         <link refid="structjam_1_1Function_1_1Map" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="84" relation="public-inheritance">
+        <childnode refid="87" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="68">
+      <node id="71">
         <label>jam::Fuzzy::Slab</label>
         <link refid="structjam_1_1Fuzzy_1_1Slab" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="69" relation="usage">
+        <childnode refid="72" relation="usage">
           <edgelabel>i16</edgelabel>
         </childnode>
-        <childnode refid="70" relation="usage">
+        <childnode refid="73" relation="usage">
           <edgelabel>i32</edgelabel>
         </childnode>
-        <childnode refid="71" relation="usage">
+        <childnode refid="74" relation="usage">
           <edgelabel>characters</edgelabel>
         </childnode>
       </node>
-      <node id="103">
+      <node id="69">
+        <label>jam::HashMap&lt; Key, void, HashFn, KeyEqual, Bucket, false &gt;&lt; int &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="107">
         <label>jam::HashMap&lt; Key, void, HashFn, KeyEqual, Bucket, false &gt;&lt; int64_t &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
-      <node id="84">
+      <node id="87">
         <label>jam::HashMap&lt; KeyType, std::variant&lt; Overload&lt; KeyType, capacity, Signatures &gt;::Slot... &gt; &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
           <edgelabel>buckets</edgelabel>
         </childnode>
       </node>
-      <node id="54">
+      <node id="53">
         <label>jam::HashMap&lt; int, int64_t &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
           <edgelabel>buckets</edgelabel>
         </childnode>
       </node>
-      <node id="60">
-        <label>jam::HashMap&lt; int, std::pair&lt; int, const SymbolDocument::FileEntry * &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="33" relation="usage">
-          <edgelabel>buckets</edgelabel>
-        </childnode>
-      </node>
-      <node id="55">
-        <label>jam::HashMap&lt; int, std::shared_ptr&lt; const Language &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="33" relation="usage">
-          <edgelabel>buckets</edgelabel>
-        </childnode>
-      </node>
-      <node id="73">
-        <label>jam::HashMap&lt; int, std::unique_ptr&lt; JobType &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="33" relation="usage">
-          <edgelabel>buckets</edgelabel>
-        </childnode>
-      </node>
-      <node id="75">
-        <label>jam::HashMap&lt; int, std::unique_ptr&lt; Processor::IndexJob &gt; &gt;</label>
+      <node id="63">
+        <label>jam::HashMap&lt; int, jam::Array&lt; int &gt; &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
           <edgelabel>buckets</edgelabel>
         </childnode>
       </node>
       <node id="59">
-        <label>jam::HashMap&lt; int, std::unique_ptr&lt; SymbolDocument &gt; &gt;</label>
+        <label>jam::HashMap&lt; int, std::pair&lt; int, const SymbolDocument::FileEntry * &gt; &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
           <edgelabel>buckets</edgelabel>
         </childnode>
       </node>
-      <node id="66">
-        <label>jam::HashMap&lt; int, std::unique_ptr&lt; jam::Document &gt; &gt;</label>
+      <node id="54">
+        <label>jam::HashMap&lt; int, std::shared_ptr&lt; const Language &gt; &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
           <edgelabel>buckets</edgelabel>
         </childnode>
       </node>
-      <node id="102">
-        <label>jam::HashMap&lt; int64_t, int &gt;</label>
+      <node id="76">
+        <label>jam::HashMap&lt; int, std::unique_ptr&lt; JobType &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="78">
+        <label>jam::HashMap&lt; int, std::unique_ptr&lt; Processor::IndexJob &gt; &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
           <edgelabel>buckets</edgelabel>
         </childnode>
       </node>
       <node id="58">
-        <label>jam::HashMap&lt; int64_t, jam::Array&lt; std::pair&lt; int, const SymbolDocument::CompletionRecord * &gt; &gt; &gt;</label>
+        <label>jam::HashMap&lt; int, std::unique_ptr&lt; SymbolDocument &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="68">
+        <label>jam::HashMap&lt; int, std::unique_ptr&lt; jam::Document &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="106">
+        <label>jam::HashMap&lt; int64_t, int &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
           <edgelabel>buckets</edgelabel>
         </childnode>
       </node>
       <node id="57">
+        <label>jam::HashMap&lt; int64_t, jam::Array&lt; std::pair&lt; int, const SymbolDocument::CompletionRecord * &gt; &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="56">
         <label>jam::HashMap&lt; int64_t, jam::Array&lt; std::pair&lt; int, const SymbolDocument::SymbolRecord * &gt; &gt; &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
@@ -1491,7 +1830,7 @@
           <edgelabel>buckets</edgelabel>
         </childnode>
       </node>
-      <node id="63">
+      <node id="62">
         <label>jam::HashMap&lt; jam::String, int &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
@@ -1500,6 +1839,13 @@
       </node>
       <node id="65">
         <label>jam::HashMap&lt; jam::String, jam::Array&lt; int &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="92">
+        <label>jam::HashMap&lt; jam::String, std::unique_ptr&lt; Index::DocumentJob &gt; &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
           <edgelabel>buckets</edgelabel>
@@ -1536,20 +1882,20 @@
           <edgelabel>listeners</edgelabel>
         </childnode>
       </node>
-      <node id="97">
+      <node id="101">
         <label>jam::MemoryBlock</label>
         <link refid="classjam_1_1MemoryBlock" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="98" relation="usage">
+        <childnode refid="102" relation="usage">
           <edgelabel>buffer</edgelabel>
         </childnode>
-        <childnode refid="99" relation="usage">
+        <childnode refid="103" relation="usage">
           <edgelabel>base64Characters</edgelabel>
         </childnode>
       </node>
-      <node id="95">
+      <node id="99">
         <label>jam::MemoryMappedFile</label>
         <link refid="classjam_1_1MemoryMappedFile" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="96" relation="usage">
+        <childnode refid="100" relation="usage">
           <edgelabel>mappedRange</edgelabel>
         </childnode>
       </node>
@@ -1582,7 +1928,7 @@
           <edgelabel>entries</edgelabel>
         </childnode>
       </node>
-      <node id="82">
+      <node id="85">
         <label>jam::Owner&lt; jam::ThreadPool::Worker &gt;</label>
         <link refid="classjam_1_1Owner" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="45" relation="usage">
@@ -1649,11 +1995,11 @@
         <label>jam::Properties::Listener</label>
         <link refid="classjam_1_1Properties_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
-      <node id="96">
+      <node id="100">
         <label>jam::Range&lt; int64_t &gt;</label>
         <link refid="classjam_1_1Range" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
-      <node id="104">
+      <node id="108">
         <label>jam::Result</label>
         <link refid="classjam_1_1Result" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="3" relation="usage">
@@ -1687,27 +2033,27 @@
           <edgelabel>foldedPositions</edgelabel>
         </childnode>
       </node>
-      <node id="106">
+      <node id="110">
         <label>jam::TemporaryFile</label>
         <link refid="classjam_1_1TemporaryFile" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="85" relation="usage">
+        <childnode refid="88" relation="usage">
           <edgelabel>targetFile</edgelabel>
           <edgelabel>temporaryFile</edgelabel>
         </childnode>
       </node>
-      <node id="78">
+      <node id="81">
         <label>jam::ThreadPool</label>
         <link refid="classjam_1_1ThreadPool" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="79" relation="usage">
+        <childnode refid="82" relation="usage">
           <edgelabel>mutex</edgelabel>
         </childnode>
-        <childnode refid="80" relation="usage">
+        <childnode refid="83" relation="usage">
           <edgelabel>pendingJobs</edgelabel>
         </childnode>
-        <childnode refid="81" relation="usage">
+        <childnode refid="84" relation="usage">
           <edgelabel>activeJobs</edgelabel>
         </childnode>
-        <childnode refid="82" relation="usage">
+        <childnode refid="85" relation="usage">
           <edgelabel>workers</edgelabel>
         </childnode>
       </node>
@@ -1722,33 +2068,33 @@
           <edgelabel>running</edgelabel>
         </childnode>
       </node>
-      <node id="72">
+      <node id="75">
         <label>jam::ThreadPoolJobs&lt; Processor::ParseJob &gt;</label>
         <link refid="classjam_1_1ThreadPoolJobs" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="73" relation="usage">
+        <childnode refid="76" relation="usage">
           <edgelabel>jobs</edgelabel>
           <edgelabel>nextJobs</edgelabel>
           <edgelabel>pendingJobs</edgelabel>
         </childnode>
-        <childnode refid="74" relation="usage">
+        <childnode refid="77" relation="usage">
           <edgelabel>finishingJobs</edgelabel>
         </childnode>
-        <childnode refid="53" relation="usage">
+        <childnode refid="67" relation="usage">
           <edgelabel>pendingRows</edgelabel>
         </childnode>
       </node>
-      <node id="76">
+      <node id="79">
         <label>jam::ThreadPoolJobs&lt; Processor::UnitsJob &gt;</label>
         <link refid="classjam_1_1ThreadPoolJobs" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="73" relation="usage">
+        <childnode refid="76" relation="usage">
           <edgelabel>jobs</edgelabel>
           <edgelabel>nextJobs</edgelabel>
           <edgelabel>pendingJobs</edgelabel>
         </childnode>
-        <childnode refid="74" relation="usage">
+        <childnode refid="77" relation="usage">
           <edgelabel>finishingJobs</edgelabel>
         </childnode>
-        <childnode refid="53" relation="usage">
+        <childnode refid="67" relation="usage">
           <edgelabel>pendingRows</edgelabel>
         </childnode>
       </node>
@@ -1813,24 +2159,24 @@
       <node id="5">
         <label>std::basic_string&lt; Char &gt;</label>
       </node>
-      <node id="100">
+      <node id="104">
         <label>std::basic_string_view&lt; Char &gt;</label>
       </node>
-      <node id="79">
+      <node id="82">
         <label>std::mutex</label>
       </node>
       <node id="40">
         <label>std::recursive_mutex</label>
       </node>
-      <node id="61">
+      <node id="60">
         <label>std::shared_ptr&lt; const Index::UnitOwners &gt;</label>
-        <childnode refid="62" relation="usage">
+        <childnode refid="61" relation="usage">
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
-      <node id="86">
+      <node id="89">
         <label>std::shared_ptr&lt; const Language &gt;</label>
-        <childnode refid="87" relation="usage">
+        <childnode refid="90" relation="usage">
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
@@ -1839,14 +2185,14 @@
         <childnode refid="5" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="99">
+      <node id="103">
         <label>std::string_view</label>
-        <childnode refid="100" relation="public-inheritance">
+        <childnode refid="104" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="92">
+      <node id="96">
         <label>std::unique_ptr&lt; SymbolDocument &gt;</label>
-        <childnode refid="93" relation="usage">
+        <childnode refid="97" relation="usage">
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
@@ -1856,21 +2202,21 @@
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
-      <node id="94">
+      <node id="98">
         <label>std::unique_ptr&lt; jam::MemoryMappedFile &gt;</label>
-        <childnode refid="95" relation="usage">
+        <childnode refid="99" relation="usage">
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
-      <node id="105">
+      <node id="109">
         <label>std::unique_ptr&lt; jam::TemporaryFile &gt;</label>
-        <childnode refid="106" relation="usage">
+        <childnode refid="110" relation="usage">
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
-      <node id="77">
+      <node id="80">
         <label>std::unique_ptr&lt; jam::ThreadPool &gt;</label>
-        <childnode refid="78" relation="usage">
+        <childnode refid="81" relation="usage">
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
@@ -1880,13 +2226,14 @@
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
-      <node id="98">
+      <node id="102">
         <label>std::unique_ptr&lt; std::byte[]&gt;</label>
       </node>
     </collaborationgraph>
-    <location file="Processor.h" line="230" column="5" bodyfile="Processor.h" bodystart="231" bodyend="285"/>
+    <location file="Processor.h" line="358" column="5" bodyfile="Processor.h" bodystart="359" bodyend="462"/>
     <listofallmembers>
       <member refid="struct_processor_1_1_index_job_1a84b2ad5112ad68cd8a06769fbf079a26" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>addCompletion</name></member>
+      <member refid="struct_processor_1_1_index_job_1aa421c86af8d064b04040d8499be2eb63" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>addDeclarations</name></member>
       <member refid="struct_processor_1_1_index_job_1af31ffc08a702d217a164d29ba541bce7" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>addDiagnostic</name></member>
       <member refid="struct_processor_1_1_index_job_1a28c90c694ce6e5193c41407420908683" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>addFixIt</name></member>
       <member refid="struct_processor_1_1_index_job_1a276fc2a5c1decf8b166f3222fef78c07" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>addHover</name></member>
@@ -1901,13 +2248,14 @@
       <member refid="struct_processor_1_1_index_job_1a3b3b60255e8ad7548046a03636e4250f" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>builder</name></member>
       <member refid="struct_processor_1_1_index_job_1afe3f5e0399927bc0be58d25e3b0ee9fb" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>completionKeys</name></member>
       <member refid="struct_processor_1_1_index_job_1af82cf07d242da0add365236779098d13" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>directory</name></member>
+      <member refid="struct_processor_1_1_index_job_1a64551e456a6093d786cc912760c0854c" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>documentJobs</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1a378bd03c344ad2ba405fddd456102449" prot="private" virt="non-virtual"><scope>Processor::IndexJob</scope><name>exitRequested</name></member>
       <member refid="struct_processor_1_1_index_job_1ae7affd1d5a01ff01a9030db743195c13" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>family</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1a531641b3473007e072937fb96883f919" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>getCurrentThreadPoolJob</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1a5ca0c7c590ddb8ee2848274b4176e0e9" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>getJobName</name></member>
       <member refid="struct_processor_1_1_index_job_1a6bd61c6eae95b51c30924ca8a9fa27a3" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>getOutlineParent</name></member>
       <member refid="struct_processor_1_1_index_job_1a960e90776a571f2d9ffa1fc68974480a" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>hash</name></member>
-      <member refid="struct_processor_1_1_index_job_1a82802b9cac46ff47ac696e24595a1fc4" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>IndexJob</name></member>
+      <member refid="struct_processor_1_1_index_job_1a762df305ca564d1f90c5943d51ae96d5" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>IndexJob</name></member>
       <member refid="struct_processor_1_1_index_job_1aea230c0f54addd9581378664a91ab74b" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>isFinished</name></member>
       <member refid="struct_processor_1_1_index_job_1ac90acd0c166bfd4dcefa9620de5686f9" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>isForeign</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1aabb4a4e88a5b4e46c7093ee6705d4bc5" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>isRunning</name></member>
@@ -1921,6 +2269,7 @@
       <member refid="struct_processor_1_1_index_job_1af0bd4539549bf6bb8c486bae4b6d724d" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>outlineFieldCount</name></member>
       <member refid="struct_processor_1_1_index_job_1a20da82dca38f460fff7d9a35640bec9e" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>outlineKeys</name></member>
       <member refid="struct_processor_1_1_index_job_1a157ba208bedc6fbdd78615417007c8b3" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>outlineSlots</name></member>
+      <member refid="struct_processor_1_1_index_job_1a15c23640c7d229cc8427875c5fb97075" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>output</name></member>
       <member refid="struct_processor_1_1_index_job_1af455bc4a9de8dc8c5f1d95a615f10a8f" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>owner</name></member>
       <member refid="struct_processor_1_1_index_job_1a503e340d52c5f6b0df07ac423e4b3891" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>path</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1a31a81ffc36973bf21f0978b11dc1add2" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>resetJobShouldExit</name></member>
@@ -1928,6 +2277,7 @@
       <member refid="struct_processor_1_1_index_job_1a1c78bf0812e004a0290380644e65f50d" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>rowIndex</name></member>
       <member refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" prot="public" virt="virtual"><scope>Processor::IndexJob</scope><name>runJob</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1a87669334bbf45ab3477823f1451e3568" prot="private" virt="non-virtual"><scope>Processor::IndexJob</scope><name>running</name></member>
+      <member refid="struct_processor_1_1_index_job_1ae083778784f7ea26306edfbd51b291e6" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>setDocument</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1a1ac7c18a13a4939aca469fa2789a354f" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>setJobName</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1ad718aa61133588e70d663a143c52916f" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>setRunning</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1a594227a32bbb43a5c20200e1b9d1861c" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>shouldExit</name></member>
@@ -1938,6 +2288,7 @@
       <member refid="classjam_1_1ThreadPoolJob_1ac50c3a9e3b65faaa925856f8cef7733c" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>ThreadPoolJob</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1ad65336770eee2ac6a714fc704c0e27d5" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>ThreadPoolJob</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1a1a10843e07795f187452b0c350613dcd" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>ThreadPoolJob</name></member>
+      <member refid="struct_processor_1_1_index_job_1a8d10fc83bfc9d6a7b0135553e8690497" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>unitHash</name></member>
       <member refid="struct_processor_1_1_index_job_1a5e6f795a39ee2a500f8820b84ee54531" prot="public" virt="non-virtual"><scope>Processor::IndexJob</scope><name>unitOwners</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1ab67b34f923aadbbb2b72bd8141138206" prot="public" virt="virtual"><scope>Processor::IndexJob</scope><name>~ThreadPoolJob</name></member>
     </listofallmembers>

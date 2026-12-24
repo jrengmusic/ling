@@ -18,7 +18,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Operation.h" line="73" column="22" bodyfile="Operation.h" bodystart="73" bodyend="-1"/>
+        <location file="Operation.h" line="76" column="22" bodyfile="Operation.h" bodystart="76" bodyend="-1"/>
         <referencedby refid="class_operation_1adbaf08b5363a7a022d86f41bd1a5838c" compoundref="_operation_8cpp" startline="12" endline="17">connectionMade</referencedby>
         <referencedby refid="class_operation_1a115f02e1c249e9a3c503b85220b75f4e" compoundref="_operation_8cpp" startline="4" endline="8">Operation</referencedby>
       </memberdef>
@@ -89,7 +89,7 @@
         </inbodydescription>
         <location file="Operation.h" line="41" column="5" bodyfile="Operation.cpp" bodystart="4" bodyend="8"/>
         <references refid="class_client_1a0278711a667a0a1e1f1aa3f043f3e052" compoundref="_client_8cpp" startline="20" endline="35">Client::Client</references>
-        <references refid="class_operation_1a9500fadd2a1a9ac775fa2c6095e23d0f" compoundref="_operation_8h" startline="73">request</references>
+        <references refid="class_operation_1a9500fadd2a1a9ac775fa2c6095e23d0f" compoundref="_operation_8h" startline="76">request</references>
       </memberdef>
       <memberdef kind="function" id="class_operation_1a1468126e490c5934bfe55d069d461c89" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type></type>
@@ -123,8 +123,8 @@
         <inbodydescription>
         </inbodydescription>
         <location file="Operation.h" line="48" column="10" bodyfile="Operation.cpp" bodystart="12" bodyend="17"/>
-        <references refid="class_client_1aa5def1c21072f5ed6f70a8859489d2da" compoundref="_client_8cpp" startline="119" endline="133">Client::connectionMade</references>
-        <references refid="class_operation_1a9500fadd2a1a9ac775fa2c6095e23d0f" compoundref="_operation_8h" startline="73">request</references>
+        <references refid="class_client_1aa5def1c21072f5ed6f70a8859489d2da" compoundref="_client_8cpp" startline="117" endline="131">Client::connectionMade</references>
+        <references refid="class_operation_1a9500fadd2a1a9ac775fa2c6095e23d0f" compoundref="_operation_8h" startline="76">request</references>
         <references refid="classjam_1_1InterprocessConnection_1a0e9ca41321139b5aa5d623d39a91e54e">jam::InterprocessConnection::sendMessage</references>
       </memberdef>
       <memberdef kind="function" id="class_operation_1a915cb87bd0aee66dbfd97d29bccc4e37" prot="private" static="no" const="no" explicit="no" inline="no" virt="virtual">
@@ -143,6 +143,7 @@
         </briefdescription>
         <detaileddescription>
 <para>The daemon can send notifications before the reply, such as the progress of the index. A message with a method is a notification and goes to <computeroutput><ref refid="class_client_1ad054cdf5ac65b2e2c7e54e463940266f" kindref="member">setMessage()</ref></computeroutput>. The first message without a method is the reply. The client disconnects with <computeroutput>Notify::no</computeroutput>, because the end of this connection is not a lost daemon. After <computeroutput><ref refid="class_client_1a02c9b37369068c3ea4ff21e30c07d9d5" kindref="member">hasNoPort()</ref></computeroutput> the null result is already printed, so a late reply has no effect and a script reads one line.</para>
+<para>The text of an error reply also goes to <computeroutput><ref refid="class_client_1ad054cdf5ac65b2e2c7e54e463940266f" kindref="member">setMessage()</ref></computeroutput>, and the process then returns <computeroutput>EXIT_FAILURE</computeroutput>. A person sees the reason, and a script sees the exit code.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>reply</parametername>
@@ -156,18 +157,19 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Operation.h" line="60" column="10" bodyfile="Operation.cpp" bodystart="19" bodyend="43"/>
+        <location file="Operation.h" line="63" column="10" bodyfile="Operation.cpp" bodystart="19" bodyend="49"/>
         <references refid="classjam_1_1InterprocessConnection_1aa370035ad9ad12c1a6789d9a6228bb5b">jam::InterprocessConnection::disconnect</references>
         <references refid="structlsp_1_1_member_1a86a3bddd064a1d2541fc6b07256eb505" compoundref="_lsp_8h" startline="95" endline="95">lsp::Member::error</references>
         <references refid="classjam_1_1MemoryBlock_1a43187f225bbed1b0ee9577bf1cc7409e">jam::MemoryBlock::getData</references>
         <references refid="structjam_1_1Instance_1ad5d2bbb58e37d8d260b428b334823140">jam::Instance&lt; ApplicationBase &gt;::getInstance</references>
         <references refid="classjam_1_1MemoryBlock_1a233c48bacfa78d3faf8c221ec7d0c828">jam::MemoryBlock::getSize</references>
-        <references refid="class_client_1a02c9b37369068c3ea4ff21e30c07d9d5" compoundref="_client_8cpp" startline="163" endline="166">Client::hasNoPort</references>
+        <references refid="class_client_1a02c9b37369068c3ea4ff21e30c07d9d5" compoundref="_client_8cpp" startline="166" endline="169">Client::hasNoPort</references>
+        <references refid="structlsp_1_1_member_1aa9dc40ea8adab90b093e8f650a57954e" compoundref="_lsp_8h" startline="81" endline="81">lsp::Member::message</references>
         <references refid="structlsp_1_1_member_1a8413533706e5a2170bfed01445d08bca" compoundref="_lsp_8h" startline="90" endline="90">lsp::Member::method</references>
         <references refid="classjam_1_1ApplicationBase_1ab5159fb9a9266b49a81140feb4f21678">jam::ApplicationBase::quit</references>
         <references refid="structjam_1_1JsonDocument_1a90799dd13771233d118011eb2f2fdf85">jam::JsonDocument::read</references>
-        <references refid="class_client_1ad054cdf5ac65b2e2c7e54e463940266f" compoundref="_client_8cpp" startline="146" endline="161">Client::setMessage</references>
-        <references refid="class_client_1a01701aa13e5173aaf80f731c908f9f37" compoundref="_client_8h" startline="225" endline="225">Client::waitForDisconnect</references>
+        <references refid="class_client_1ad054cdf5ac65b2e2c7e54e463940266f" compoundref="_client_8cpp" startline="149" endline="164">Client::setMessage</references>
+        <references refid="class_client_1a01701aa13e5173aaf80f731c908f9f37" compoundref="_client_8h" startline="239" endline="239">Client::waitForDisconnect</references>
       </memberdef>
       <memberdef kind="function" id="class_operation_1a10d4d71fdac242afa8d546e1a9cd0701" prot="private" static="no" const="no" explicit="no" inline="no" virt="virtual">
         <type>void</type>
@@ -210,22 +212,22 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Operation.h" line="70" column="10" bodyfile="Operation.cpp" bodystart="45" bodyend="68"/>
+        <location file="Operation.h" line="73" column="10" bodyfile="Operation.cpp" bodystart="51" bodyend="74"/>
         <references refid="structjam_1_1Codec_1_1Utf8_1afe3e6c129b8bd5270b985fbe4c953f5b">jam::Codec::Utf8::appendEncoded</references>
-        <references refid="class_query_1a2c571f5680b49031d21f195688b73598" compoundref="_query_8h" startline="304" endline="308">Query::appendJsonRpc</references>
+        <references refid="class_query_1a2c571f5680b49031d21f195688b73598" compoundref="_query_8h" startline="310" endline="314">Query::appendJsonRpc</references>
         <references refid="structjam_1_1JsonWriter_1ac7861349480f661f90bf327872686ef5">jam::JsonWriter::appendKey</references>
         <references refid="structjam_1_1JsonWriter_1a99b2a4cccc6a5dcc6e7699577ef256fc">jam::JsonWriter::appendNull</references>
         <references refid="structjam_1_1JsonWriter_1af7e36be58d2d47daf877904d7c6d77e1">jam::JsonWriter::appendObject</references>
         <references refid="classjam_1_1String_1a4e7c830ede2d319b15fa423f89a1ef99">jam::String::data</references>
         <references refid="structjam_1_1Instance_1ad5d2bbb58e37d8d260b428b334823140">jam::Instance&lt; ApplicationBase &gt;::getInstance</references>
-        <references refid="class_client_1a02c9b37369068c3ea4ff21e30c07d9d5" compoundref="_client_8cpp" startline="163" endline="166">Client::hasNoPort</references>
+        <references refid="class_client_1a02c9b37369068c3ea4ff21e30c07d9d5" compoundref="_client_8cpp" startline="166" endline="169">Client::hasNoPort</references>
         <references refid="structlsp_1_1_member_1a7d93bc5b332cdf72fc94c5c7272b7cca" compoundref="_lsp_8h" startline="94" endline="94">lsp::Member::id</references>
-        <references refid="namespace_id_1afbb8f26af52259e838d3da266aab92e4" compoundref="_generated_8cpp" startline="94" endline="94">Id::port</references>
-        <references refid="class_client_1afa6715bb27ba35b02bc7b93d42067aa9" compoundref="_client_8cpp" startline="95" endline="104">Client::propertyChanged</references>
+        <references refid="namespace_id_1afbb8f26af52259e838d3da266aab92e4" compoundref="_generated_8cpp" startline="95" endline="95">Id::port</references>
+        <references refid="class_client_1afa6715bb27ba35b02bc7b93d42067aa9" compoundref="_client_8cpp" startline="93" endline="102">Client::propertyChanged</references>
         <references refid="classjam_1_1ApplicationBase_1ab5159fb9a9266b49a81140feb4f21678">jam::ApplicationBase::quit</references>
         <references refid="structlsp_1_1_member_1ae9bfa39d11b9fef5e326242f2fef977e" compoundref="_lsp_8h" startline="89" endline="89">lsp::Member::result</references>
         <references refid="classjam_1_1String_1a167109b0e2c0bffd8195ab65f889b5f9">jam::String::size</references>
-        <references refid="class_client_1a48cb7e6b5329dc19ae376150514d91db" compoundref="_client_8h" startline="215" endline="215">Client::state</references>
+        <references refid="class_client_1a48cb7e6b5329dc19ae376150514d91db" compoundref="_client_8h" startline="229" endline="229">Client::state</references>
       </memberdef>
     </sectiondef>
     <briefdescription>
@@ -726,7 +728,7 @@
         <label>std::unique_ptr&lt; std::byte[]&gt;</label>
       </node>
     </collaborationgraph>
-    <location file="Operation.h" line="30" column="1" bodyfile="Operation.h" bodystart="31" bodyend="76"/>
+    <location file="Operation.h" line="30" column="1" bodyfile="Operation.h" bodystart="31" bodyend="79"/>
     <listofallmembers>
       <member refid="classjam_1_1AsyncUpdater_1a0241d054f4c8f8f398960947940aa130" prot="private" virt="non-virtual"><scope>Operation</scope><name>addToQueue</name></member>
       <member refid="classjam_1_1AsyncUpdater_1aaf5cc5205d6d58ad83e81898156d5468" prot="private" virt="non-virtual"><scope>Operation</scope><name>AsyncUpdater</name></member>
@@ -790,6 +792,7 @@
       <member refid="classjam_1_1InterprocessConnection_1a0e9ca41321139b5aa5d623d39a91e54e" prot="public" virt="non-virtual"><scope>Operation</scope><name>sendMessage</name></member>
       <member refid="class_client_1aa69fe3e5f6336ed0ecbd87419114f323" prot="protected" virt="virtual"><scope>Operation</scope><name>sendRequest</name></member>
       <member refid="class_client_1ad054cdf5ac65b2e2c7e54e463940266f" prot="protected" virt="non-virtual"><scope>Operation</scope><name>setMessage</name></member>
+      <member refid="class_client_1ae35a6dc868bd74e985de953ef083951d" prot="protected" virt="non-virtual"><scope>Operation</scope><name>setMessage</name></member>
       <member refid="classjam_1_1AsyncUpdater_1a253cbc5b04ea18a5666910d97a767366" prot="private" virt="non-virtual"><scope>Operation</scope><name>setQueueOrder</name></member>
       <member refid="class_client_1a742373e08a80d993d2651b6fff76f5b9" prot="public" virt="non-virtual"><scope>Operation</scope><name>start</name></member>
       <member refid="class_client_1a48cb7e6b5329dc19ae376150514d91db" prot="protected" virt="non-virtual"><scope>Operation</scope><name>state</name></member>

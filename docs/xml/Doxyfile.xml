@@ -1,12 +1,12 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
 <doxyfile xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="doxyfile.xsd" version="1.18.0" xml:lang="en-US">
   <option  id='DOXYFILE_ENCODING' default='yes' type='string'><value><![CDATA[UTF-8]]></value></option>
-  <option  id='PROJECT_NAME' default='no' type='string'><value><![CDATA[Project]]></value></option>
-  <option  id='PROJECT_NUMBER' default='yes' type='string'><value><![CDATA[]]></value></option>
-  <option  id='PROJECT_BRIEF' default='yes' type='string'><value><![CDATA[]]></value></option>
+  <option  id='PROJECT_NAME' default='no' type='string'><value><![CDATA[ling]]></value></option>
+  <option  id='PROJECT_NUMBER' default='no' type='string'><value><![CDATA[0.0.1]]></value></option>
+  <option  id='PROJECT_BRIEF' default='no' type='string'><value><![CDATA["Language Index Navigation Graph"]]></value></option>
   <option  id='PROJECT_LOGO' default='yes' type='string'><value><![CDATA[]]></value></option>
   <option  id='PROJECT_ICON' default='yes' type='string'><value><![CDATA[]]></value></option>
-  <option  id='OUTPUT_DIRECTORY' default='yes' type='string'><value><![CDATA[]]></value></option>
+  <option  id='OUTPUT_DIRECTORY' default='no' type='string'><value><![CDATA[/Users/jreng/Documents/Poems/dev/ling/docs]]></value></option>
   <option  id='CREATE_SUBDIRS' default='yes' type='bool'><value>NO</value></option>
   <option  id='CREATE_SUBDIRS_LEVEL' default='yes' type='int'><value>8</value></option>
   <option  id='ALLOW_UNICODE_NAMES' default='yes' type='bool'><value>NO</value></option>
@@ -148,10 +148,17 @@
   <option  id='EXCLUDE_SYMLINKS' default='no' type='bool'><value>YES</value></option>
   <option  id='EXCLUDE_PATTERNS' default='no' type='stringlist'>
     <value><![CDATA[*/Builds/*]]></value>
-    <value><![CDATA[*/JuceLibraryCode/*]]></value>
     <value><![CDATA[*/.git/*]]></value>
     <value><![CDATA[*/docs/*]]></value>
     <value><![CDATA[*/.DS_Store]]></value>
+    <value><![CDATA[*/.git/*]]></value>
+    <value><![CDATA[*/.svn/*]]></value>
+    <value><![CDATA[*/.hg/*]]></value>
+    <value><![CDATA[*/CMakeFiles/*]]></value>
+    <value><![CDATA[*/_CPack_Packages/*]]></value>
+    <value><![CDATA[DartConfiguration.tcl]]></value>
+    <value><![CDATA[CMakeLists.txt]]></value>
+    <value><![CDATA[CMakeCache.txt]]></value>
   </option>
   <option  id='EXCLUDE_SYMBOLS' default='yes' type='stringlist'>
   </option>
@@ -240,7 +247,7 @@
   <option  id='HTML_FORMULA_FORMAT' default='yes' type='string'><value>png</value></option>
   <option  id='FORMULA_FONTSIZE' default='yes' type='int'><value>10</value></option>
   <option  id='FORMULA_MACROFILE' default='yes' type='string'><value><![CDATA[]]></value></option>
-  <option  id='USE_MATHJAX' default='no' type='bool'><value>YES</value></option>
+  <option  id='USE_MATHJAX' default='yes' type='bool'><value>NO</value></option>
   <option  id='MATHJAX_VERSION' default='yes' type='string'><value>MathJax_2</value></option>
   <option  id='MATHJAX_FORMAT' default='yes' type='string'><value>HTML-CSS</value></option>
   <option  id='MATHJAX_RELPATH' default='yes' type='string'><value><![CDATA[]]></value></option>
@@ -312,47 +319,24 @@
   <option  id='INCLUDE_FILE_PATTERNS' default='yes' type='stringlist'>
   </option>
   <option  id='PREDEFINED' default='no' type='stringlist'>
-    <value><![CDATA[WIN32=1]]></value>
-    <value><![CDATA[JUCE_WIN32=1]]></value>
-    <value><![CDATA[JUCE_MAC=1]]></value>
-    <value><![CDATA[JUCE_IOS=1]]></value>
-    <value><![CDATA[JUCE_ANDROID=1]]></value>
-    <value><![CDATA[JUCE_LINUX=1]]></value>
     <value><![CDATA[DOXYGEN=1]]></value>
-    <value><![CDATA[JUCE_COMPILER_SUPPORTS_NOEXCEPT=1]]></value>
-    <value><![CDATA[JUCE_COMPILER_SUPPORTS_NULLPTR=1]]></value>
-    <value><![CDATA[JUCE_COMPILER_SUPPORTS_MOVE_SEMANTICS=1]]></value>
-    <value><![CDATA[JUCE_COMPILER_SUPPORTS_INITIALIZER_LISTS=1]]></value>
-    <value><![CDATA[JUCE_COMPILER_SUPPORTS_VARIADIC_TEMPLATES=1]]></value>
-    <value><![CDATA[JUCE_COMPILER_SUPPORTS_OVERRIDE_AND_FINAL=1]]></value>
-    <value><![CDATA[JUCE_COMPILER_SUPPORTS_LAMBDAS=1]]></value>
-    <value><![CDATA[JUCE_HAS_CONSTEXPR=1]]></value>
-    <value><![CDATA[JUCE_CONSTEXPR=constexpr]]></value>
-    <value><![CDATA[JUCE_IGNORE_MSVC(warnings)=]]></value>
-    <value><![CDATA[JUCE_BEGIN_IGNORE_WARNINGS_MSVC(warnings)=]]></value>
-    <value><![CDATA[JUCE_END_IGNORE_WARNINGS_MSVC=]]></value>
-    <value><![CDATA[JUCE_BEGIN_IGNORE_WARNINGS_GCC_LIKE(...)=]]></value>
-    <value><![CDATA[JUCE_END_IGNORE_WARNINGS_GCC_LIKE=]]></value>
-    <value><![CDATA[JAM_VULKAN_RUNTIME_SHADER_COMPILER=1]]></value>
     <value><![CDATA[JAM_MAC=1]]></value>
     <value><![CDATA[JAM_WINDOWS=1]]></value>
     <value><![CDATA[JAM_LINUX=1]]></value>
-    <value><![CDATA[JAM_API=]]></value>
     <value><![CDATA[JAM_CALLTYPE=]]></value>
-    <value><![CDATA[JAM_CDECL=]]></value>
-    <value><![CDATA[JAM_FORCE_INLINE=inline]]></value>
     <value><![CDATA[JAM_NO_INLINE=]]></value>
     <value><![CDATA[JAM_ANALYZER_NORETURN=]]></value>
     <value><![CDATA[JAM_DECLARE_NON_COPYABLE(className)=]]></value>
     <value><![CDATA[JAM_DECLARE_NON_MOVABLE(className)=]]></value>
+    <value><![CDATA[JAM_VULKAN_RUNTIME_SHADER_COMPILER=1]]></value>
   </option>
   <option  id='EXPAND_AS_DEFINED' default='yes' type='stringlist'>
   </option>
   <option  id='SKIP_FUNCTION_MACROS' default='yes' type='bool'><value>YES</value></option>
   <option  id='TAGFILES' default='no' type='stringlist'>
-    <value><![CDATA[../../jam/docs/tagfile.xml=../../jam/docs/html]]></value>
+    <value><![CDATA[/Users/jreng/Documents/Poems/dev/ling/../jam/docs/tagfile.xml]]></value>
   </option>
-  <option  id='GENERATE_TAGFILE' default='no' type='string'><value><![CDATA[tagfile.xml]]></value></option>
+  <option  id='GENERATE_TAGFILE' default='no' type='string'><value><![CDATA[/Users/jreng/Documents/Poems/dev/ling/docs/tagfile.xml]]></value></option>
   <option  id='ALLEXTERNALS' default='yes' type='bool'><value>NO</value></option>
   <option  id='EXTERNAL_GROUPS' default='yes' type='bool'><value>YES</value></option>
   <option  id='EXTERNAL_PAGES' default='yes' type='bool'><value>YES</value></option>
@@ -382,7 +366,7 @@
   <option  id='DIR_GRAPH_MAX_DEPTH' default='yes' type='int'><value>1</value></option>
   <option  id='DOT_IMAGE_FORMAT' default='yes' type='string'><value>png</value></option>
   <option  id='INTERACTIVE_SVG' default='yes' type='bool'><value>NO</value></option>
-  <option  id='DOT_PATH' default='yes' type='string'><value><![CDATA[]]></value></option>
+  <option  id='DOT_PATH' default='no' type='string'><value><![CDATA[/opt/homebrew/bin]]></value></option>
   <option  id='DOTFILE_DIRS' default='yes' type='stringlist'>
   </option>
   <option  id='DIA_PATH' default='yes' type='string'><value><![CDATA[]]></value></option>

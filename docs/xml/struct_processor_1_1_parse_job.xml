@@ -11,14 +11,15 @@
         <name>owner</name>
         <qualifiedname>Processor::ParseJob::owner</qualifiedname>
         <briefdescription>
+<para><ref refid="class_processor" kindref="compound">Processor</ref> that gets the result. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="207" column="19" bodyfile="Processor.h" bodystart="207" bodyend="-1"/>
-        <referencedby refid="struct_processor_1_1_parse_job_1a1ec89a2d57f222df2d2656e744b92dea" compoundref="_processor_8cpp" startline="947" endline="958">ParseJob</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="969" endline="1032">runJob</referencedby>
+        <location file="Processor.h" line="327" column="19" bodyfile="Processor.h" bodystart="327" bodyend="-1"/>
+        <referencedby refid="struct_processor_1_1_parse_job_1a0f2f08c39b36525d0978a2913e9bb630" compoundref="_processor_8cpp" startline="1022" endline="1034">ParseJob</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="1045" endline="1110">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_parse_job_1ad820192a72b64ba2fea3b2a46c9d28e9" prot="public" static="no" mutable="no">
         <type>int</type>
@@ -28,14 +29,15 @@
         <qualifiedname>Processor::ParseJob::rowIndex</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
+<para>Row of the file when the job started. <computeroutput><ref refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" kindref="member">addDocument()</ref></computeroutput> compares the path, because a new tree can move the row. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="208" column="13" bodyfile="Processor.h" bodystart="208" bodyend="208"/>
-        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1448" endline="1485">Processor::addDocument</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a1ec89a2d57f222df2d2656e744b92dea" compoundref="_processor_8cpp" startline="947" endline="958">ParseJob</referencedby>
+        <location file="Processor.h" line="328" column="13" bodyfile="Processor.h" bodystart="328" bodyend="328"/>
+        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1645" endline="1676">Processor::addDocument</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a0f2f08c39b36525d0978a2913e9bb630" compoundref="_processor_8cpp" startline="1022" endline="1034">ParseJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_parse_job_1adc42bf81e5ebc4d721f3b385c1efc8de" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
@@ -44,16 +46,17 @@
         <name>path</name>
         <qualifiedname>Processor::ParseJob::path</qualifiedname>
         <briefdescription>
+<para>Full path of the file. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="209" column="21" bodyfile="Processor.h" bodystart="209" bodyend="-1"/>
-        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1448" endline="1485">Processor::addDocument</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a1ec89a2d57f222df2d2656e744b92dea" compoundref="_processor_8cpp" startline="947" endline="958">ParseJob</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a58ebe4362ecc477c3ae6e1ad11f5e8e4" compoundref="_processor_8cpp" startline="960" endline="967">parseText</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="969" endline="1032">runJob</referencedby>
+        <location file="Processor.h" line="329" column="21" bodyfile="Processor.h" bodystart="329" bodyend="-1"/>
+        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1645" endline="1676">Processor::addDocument</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a0f2f08c39b36525d0978a2913e9bb630" compoundref="_processor_8cpp" startline="1022" endline="1034">ParseJob</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a58ebe4362ecc477c3ae6e1ad11f5e8e4" compoundref="_processor_8cpp" startline="1036" endline="1043">parseText</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="1045" endline="1110">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_parse_job_1a57cd12acc750eb1ad22047220c83a365" prot="public" static="no" mutable="no">
         <type><ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
@@ -62,14 +65,15 @@
         <name>swapFile</name>
         <qualifiedname>Processor::ParseJob::swapFile</qualifiedname>
         <briefdescription>
+<para>File for the tree. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="210" column="19" bodyfile="Processor.h" bodystart="210" bodyend="-1"/>
-        <referencedby refid="struct_processor_1_1_parse_job_1a1ec89a2d57f222df2d2656e744b92dea" compoundref="_processor_8cpp" startline="947" endline="958">ParseJob</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="969" endline="1032">runJob</referencedby>
+        <location file="Processor.h" line="330" column="19" bodyfile="Processor.h" bodystart="330" bodyend="-1"/>
+        <referencedby refid="struct_processor_1_1_parse_job_1a0f2f08c39b36525d0978a2913e9bb630" compoundref="_processor_8cpp" startline="1022" endline="1034">ParseJob</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="1045" endline="1110">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_parse_job_1ac314b3ad1e7401a0f35fd5a3c4e1cc18" prot="public" static="no" mutable="no">
         <type>std::shared_ptr&lt; const <ref refid="class_language" kindref="compound">Language</ref> &gt;</type>
@@ -78,16 +82,17 @@
         <name>language</name>
         <qualifiedname>Processor::ParseJob::language</qualifiedname>
         <briefdescription>
+<para><ref refid="class_language" kindref="compound">Language</ref> of the file. The pointer keeps a replaced library loaded. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="211" column="25" bodyfile="Processor.h" bodystart="211" bodyend="-1"/>
-        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1448" endline="1485">Processor::addDocument</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a1ec89a2d57f222df2d2656e744b92dea" compoundref="_processor_8cpp" startline="947" endline="958">ParseJob</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a58ebe4362ecc477c3ae6e1ad11f5e8e4" compoundref="_processor_8cpp" startline="960" endline="967">parseText</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="969" endline="1032">runJob</referencedby>
+        <location file="Processor.h" line="331" column="25" bodyfile="Processor.h" bodystart="331" bodyend="-1"/>
+        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1645" endline="1676">Processor::addDocument</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a0f2f08c39b36525d0978a2913e9bb630" compoundref="_processor_8cpp" startline="1022" endline="1034">ParseJob</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a58ebe4362ecc477c3ae6e1ad11f5e8e4" compoundref="_processor_8cpp" startline="1036" endline="1043">parseText</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="1045" endline="1110">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_parse_job_1aa19b806b42d279b52916555088962d92" prot="public" static="no" mutable="no">
         <type>int64_t</type>
@@ -97,14 +102,15 @@
         <qualifiedname>Processor::ParseJob::languageHash</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
+<para>Hash of the language library. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="212" column="17" bodyfile="Processor.h" bodystart="212" bodyend="212"/>
-        <referencedby refid="struct_processor_1_1_parse_job_1a1ec89a2d57f222df2d2656e744b92dea" compoundref="_processor_8cpp" startline="947" endline="958">ParseJob</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="969" endline="1032">runJob</referencedby>
+        <location file="Processor.h" line="332" column="17" bodyfile="Processor.h" bodystart="332" bodyend="332"/>
+        <referencedby refid="struct_processor_1_1_parse_job_1a0f2f08c39b36525d0978a2913e9bb630" compoundref="_processor_8cpp" startline="1022" endline="1034">ParseJob</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="1045" endline="1110">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_parse_job_1ae1a776a1b36edea85fadef965fccd294" prot="public" static="no" mutable="no">
         <type>int</type>
@@ -114,14 +120,15 @@
         <qualifiedname>Processor::ParseJob::family</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
+<para>Family number of the language. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="213" column="13" bodyfile="Processor.h" bodystart="213" bodyend="213"/>
-        <referencedby refid="struct_processor_1_1_parse_job_1a1ec89a2d57f222df2d2656e744b92dea" compoundref="_processor_8cpp" startline="947" endline="958">ParseJob</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="969" endline="1032">runJob</referencedby>
+        <location file="Processor.h" line="333" column="13" bodyfile="Processor.h" bodystart="333" bodyend="333"/>
+        <referencedby refid="struct_processor_1_1_parse_job_1a0f2f08c39b36525d0978a2913e9bb630" compoundref="_processor_8cpp" startline="1022" endline="1034">ParseJob</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="1045" endline="1110">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_parse_job_1a82f3f6bf4f55e6473cf36d6632550828" prot="public" static="no" mutable="no">
         <type>int64_t</type>
@@ -131,14 +138,15 @@
         <qualifiedname>Processor::ParseJob::sourceHash</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
+<para>Hash of the text. Zero when the job has no tree for the text. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="214" column="17" bodyfile="Processor.h" bodystart="214" bodyend="214"/>
-        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1448" endline="1485">Processor::addDocument</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="969" endline="1032">runJob</referencedby>
+        <location file="Processor.h" line="334" column="17" bodyfile="Processor.h" bodystart="334" bodyend="334"/>
+        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1645" endline="1676">Processor::addDocument</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="1045" endline="1110">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_parse_job_1a343159cff8b38851ad87ef36f617b3f9" prot="public" static="no" mutable="no">
         <type>std::optional&lt; <ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref> &gt;</type>
@@ -147,15 +155,34 @@
         <name>buffer</name>
         <qualifiedname>Processor::ParseJob::buffer</qualifiedname>
         <briefdescription>
+<para>Text of the open buffer. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="215" column="23" bodyfile="Processor.h" bodystart="215" bodyend="-1"/>
-        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1448" endline="1485">Processor::addDocument</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a1ec89a2d57f222df2d2656e744b92dea" compoundref="_processor_8cpp" startline="947" endline="958">ParseJob</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="969" endline="1032">runJob</referencedby>
+        <location file="Processor.h" line="335" column="23" bodyfile="Processor.h" bodystart="335" bodyend="-1"/>
+        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1645" endline="1676">Processor::addDocument</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a0f2f08c39b36525d0978a2913e9bb630" compoundref="_processor_8cpp" startline="1022" endline="1034">ParseJob</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="1045" endline="1110">runJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_processor_1_1_parse_job_1a37ebd47cf5b05340e40c06c6c849cff0" prot="public" static="no" mutable="no">
+        <type>bool</type>
+        <definition>bool Processor::ParseJob::isDocumentNeeded</definition>
+        <argsstring></argsstring>
+        <name>isDocumentNeeded</name>
+        <qualifiedname>Processor::ParseJob::isDocumentNeeded</qualifiedname>
+        <initializer>{ false }</initializer>
+        <briefdescription>
+<para>Keeps the tree of a file on the disk in memory after the job. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Processor.h" line="336" column="14" bodyfile="Processor.h" bodystart="336" bodyend="336"/>
+        <referencedby refid="struct_processor_1_1_parse_job_1a0f2f08c39b36525d0978a2913e9bb630" compoundref="_processor_8cpp" startline="1022" endline="1034">ParseJob</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="1045" endline="1110">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_parse_job_1ad90d80118a1bc866143e134feea90c7c" prot="public" static="no" mutable="no">
         <type>std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;</type>
@@ -164,15 +191,16 @@
         <name>document</name>
         <qualifiedname>Processor::ParseJob::document</qualifiedname>
         <briefdescription>
+<para>Syntax tree, when the job keeps it. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="216" column="25" bodyfile="Processor.h" bodystart="216" bodyend="-1"/>
-        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1448" endline="1485">Processor::addDocument</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a58ebe4362ecc477c3ae6e1ad11f5e8e4" compoundref="_processor_8cpp" startline="960" endline="967">parseText</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="969" endline="1032">runJob</referencedby>
+        <location file="Processor.h" line="337" column="25" bodyfile="Processor.h" bodystart="337" bodyend="-1"/>
+        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1645" endline="1676">Processor::addDocument</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a58ebe4362ecc477c3ae6e1ad11f5e8e4" compoundref="_processor_8cpp" startline="1036" endline="1043">parseText</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="1045" endline="1110">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_parse_job_1ac94a41ca7969884a466670afadaf0aa7" prot="public" static="no" mutable="no">
         <type>std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt;</type>
@@ -181,15 +209,16 @@
         <name>symbols</name>
         <qualifiedname>Processor::ParseJob::symbols</qualifiedname>
         <briefdescription>
+<para>Symbols from the text alone. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="217" column="25" bodyfile="Processor.h" bodystart="217" bodyend="-1"/>
-        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1448" endline="1485">Processor::addDocument</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a58ebe4362ecc477c3ae6e1ad11f5e8e4" compoundref="_processor_8cpp" startline="960" endline="967">parseText</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="969" endline="1032">runJob</referencedby>
+        <location file="Processor.h" line="338" column="25" bodyfile="Processor.h" bodystart="338" bodyend="-1"/>
+        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1645" endline="1676">Processor::addDocument</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a58ebe4362ecc477c3ae6e1ad11f5e8e4" compoundref="_processor_8cpp" startline="1036" endline="1043">parseText</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="1045" endline="1110">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_parse_job_1a46512542a4b4764e9c3c13352a24a67f" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Result" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref></type>
@@ -199,15 +228,16 @@
         <qualifiedname>Processor::ParseJob::result</qualifiedname>
         <initializer>{ <ref refid="classjam_1_1Result_1ab24d9a3daa51c4f5e81edc6f3bd39f99" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result::ok</ref>() }</initializer>
         <briefdescription>
+<para>Failure of the parse or of the swap file. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="218" column="21" bodyfile="Processor.h" bodystart="218" bodyend="218"/>
-        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1448" endline="1485">Processor::addDocument</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a58ebe4362ecc477c3ae6e1ad11f5e8e4" compoundref="_processor_8cpp" startline="960" endline="967">parseText</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="969" endline="1032">runJob</referencedby>
+        <location file="Processor.h" line="339" column="21" bodyfile="Processor.h" bodystart="339" bodyend="339"/>
+        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1645" endline="1676">Processor::addDocument</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a58ebe4362ecc477c3ae6e1ad11f5e8e4" compoundref="_processor_8cpp" startline="1036" endline="1043">parseText</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="1045" endline="1110">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_parse_job_1aee08cb4f838179193bc69f68ce5d9872" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Time" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Time</ref></type>
@@ -216,14 +246,15 @@
         <name>modificationTime</name>
         <qualifiedname>Processor::ParseJob::modificationTime</qualifiedname>
         <briefdescription>
+<para>Time of the file before the read. A later change makes the result stale. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="219" column="19" bodyfile="Processor.h" bodystart="219" bodyend="-1"/>
-        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1448" endline="1485">Processor::addDocument</referencedby>
-        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="969" endline="1032">runJob</referencedby>
+        <location file="Processor.h" line="340" column="19" bodyfile="Processor.h" bodystart="340" bodyend="-1"/>
+        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1645" endline="1676">Processor::addDocument</referencedby>
+        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="1045" endline="1110">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_parse_job_1ab32577587ade8cf16add24211fd909b0" prot="public" static="no" mutable="no">
         <type>std::atomic&lt; bool &gt;</type>
@@ -233,19 +264,20 @@
         <qualifiedname>Processor::ParseJob::isFinished</qualifiedname>
         <initializer>{ false }</initializer>
         <briefdescription>
+<para>Publishes the result. See <computeroutput><ref refid="classjam_1_1ThreadPoolJobs" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::ThreadPoolJobs</ref></computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="220" column="21" bodyfile="Processor.h" bodystart="220" bodyend="220"/>
+        <location file="Processor.h" line="341" column="21" bodyfile="Processor.h" bodystart="341" bodyend="341"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
-      <memberdef kind="function" id="struct_processor_1_1_parse_job_1a1ec89a2d57f222df2d2656e744b92dea" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="struct_processor_1_1_parse_job_1a0f2f08c39b36525d0978a2913e9bb630" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type></type>
         <definition>Processor::ParseJob::ParseJob</definition>
-        <argsstring>(Processor &amp;ownerToUse, int rowIndexToUse, std::string_view pathToUse, const jam::File &amp;swapFileToUse, std::shared_ptr&lt; const Language &gt; languageToUse, int64_t languageHashToUse, int familyToUse, std::optional&lt; jam::String &gt; bufferToUse)</argsstring>
+        <argsstring>(Processor &amp;ownerToUse, int rowIndexToUse, std::string_view pathToUse, const jam::File &amp;swapFileToUse, std::shared_ptr&lt; const Language &gt; languageToUse, int64_t languageHashToUse, int familyToUse, std::optional&lt; jam::String &gt; bufferToUse, bool isDocumentNeededToUse)</argsstring>
         <name>ParseJob</name>
         <qualifiedname>Processor::ParseJob::ParseJob</qualifiedname>
         <param>
@@ -280,23 +312,102 @@
           <type>std::optional&lt; <ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref> &gt;</type>
           <declname>bufferToUse</declname>
         </param>
+        <param>
+          <type>bool</type>
+          <declname>isDocumentNeededToUse</declname>
+        </param>
         <briefdescription>
-<para>Constructs a parse job for one file row (from disk, swap file, or open buffer). </para>
+<para>Takes all inputs of the parse, so the worker reads nothing of the processor. </para>
         </briefdescription>
         <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>ownerToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para><ref refid="class_processor" kindref="compound">Processor</ref> that gets the result. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>rowIndexToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Row of the file in the <computeroutput><ref refid="namespacefiles" kindref="compound">files</ref></computeroutput> tree. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>pathToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Full path of the file. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>swapFileToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>File for the tree. An open buffer does not write it. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>languageToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para><ref refid="class_language" kindref="compound">Language</ref> of the file. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>languageHashToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Hash of the language library. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>familyToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Family number of the language. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>bufferToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Text of the open buffer, or <computeroutput>std::nullopt</computeroutput> to read the disk. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>isDocumentNeededToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para><computeroutput>true</computeroutput> when a waiting request reads the tree, so the job must not destroy it. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="201" column="9" bodyfile="Processor.cpp" bodystart="947" bodyend="958"/>
-        <references refid="struct_processor_1_1_parse_job_1a343159cff8b38851ad87ef36f617b3f9" compoundref="_processor_8h" startline="215">buffer</references>
-        <references refid="struct_processor_1_1_parse_job_1ae1a776a1b36edea85fadef965fccd294" compoundref="_processor_8h" startline="213" endline="213">family</references>
-        <references refid="struct_processor_1_1_parse_job_1ac314b3ad1e7401a0f35fd5a3c4e1cc18" compoundref="_processor_8h" startline="211">language</references>
-        <references refid="struct_processor_1_1_parse_job_1aa19b806b42d279b52916555088962d92" compoundref="_processor_8h" startline="212" endline="212">languageHash</references>
-        <references refid="struct_processor_1_1_parse_job_1ac6b0e76328df00768e732ba7edcae312" compoundref="_processor_8h" startline="207">owner</references>
-        <references refid="struct_processor_1_1_parse_job_1adc42bf81e5ebc4d721f3b385c1efc8de" compoundref="_processor_8h" startline="209">path</references>
+        <location file="Processor.h" line="321" column="9" bodyfile="Processor.cpp" bodystart="1022" bodyend="1034"/>
+        <references refid="struct_processor_1_1_parse_job_1a343159cff8b38851ad87ef36f617b3f9" compoundref="_processor_8h" startline="335">buffer</references>
+        <references refid="struct_processor_1_1_parse_job_1ae1a776a1b36edea85fadef965fccd294" compoundref="_processor_8h" startline="333" endline="333">family</references>
+        <references refid="struct_processor_1_1_parse_job_1a37ebd47cf5b05340e40c06c6c849cff0" compoundref="_processor_8h" startline="336" endline="336">isDocumentNeeded</references>
+        <references refid="struct_processor_1_1_parse_job_1ac314b3ad1e7401a0f35fd5a3c4e1cc18" compoundref="_processor_8h" startline="331">language</references>
+        <references refid="struct_processor_1_1_parse_job_1aa19b806b42d279b52916555088962d92" compoundref="_processor_8h" startline="332" endline="332">languageHash</references>
+        <references refid="struct_processor_1_1_parse_job_1ac6b0e76328df00768e732ba7edcae312" compoundref="_processor_8h" startline="327">owner</references>
+        <references refid="struct_processor_1_1_parse_job_1adc42bf81e5ebc4d721f3b385c1efc8de" compoundref="_processor_8h" startline="329">path</references>
         <references refid="class_processor_1a3d8bc2958e0972bb7a4a84c29f0581c4" compoundref="_processor_8cpp" startline="23" endline="32">Processor::Processor</references>
-        <references refid="struct_processor_1_1_parse_job_1ad820192a72b64ba2fea3b2a46c9d28e9" compoundref="_processor_8h" startline="208" endline="208">rowIndex</references>
-        <references refid="struct_processor_1_1_parse_job_1a57cd12acc750eb1ad22047220c83a365" compoundref="_processor_8h" startline="210">swapFile</references>
+        <references refid="struct_processor_1_1_parse_job_1ad820192a72b64ba2fea3b2a46c9d28e9" compoundref="_processor_8h" startline="328" endline="328">rowIndex</references>
+        <references refid="struct_processor_1_1_parse_job_1a57cd12acc750eb1ad22047220c83a365" compoundref="_processor_8h" startline="330">swapFile</references>
         <references refid="classjam_1_1ThreadPoolJob_1ac50c3a9e3b65faaa925856f8cef7733c">jam::ThreadPoolJob::ThreadPoolJob</references>
       </memberdef>
       <memberdef kind="function" id="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
@@ -307,39 +418,41 @@
         <qualifiedname>Processor::ParseJob::runJob</qualifiedname>
         <reimplements refid="classjam_1_1ThreadPoolJob_1ad560d7729a21da54f064927db92af93e">runJob</reimplements>
         <briefdescription>
-<para>Executes the parse or swap-file load on a worker thread and flags <computeroutput><ref refid="struct_processor_1_1_parse_job_1ab32577587ade8cf16add24211fd909b0" kindref="member">isFinished</ref></computeroutput>. </para>
+<para>Reads or parses the file. </para>
         </briefdescription>
         <detaileddescription>
+<para>A file that is not on the disk any more also loses its swap file. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="203" column="19" bodyfile="Processor.cpp" bodystart="969" bodyend="1032"/>
-        <references refid="class_index_1a2617d913fc2aa7585e474f371d66be26" compoundref="_index_8cpp" startline="98" endline="103">Index::addStamp</references>
-        <references refid="struct_processor_1_1_parse_job_1a343159cff8b38851ad87ef36f617b3f9" compoundref="_processor_8h" startline="215">buffer</references>
+        <location file="Processor.h" line="323" column="19" bodyfile="Processor.cpp" bodystart="1045" bodyend="1110"/>
+        <references refid="class_index_1a2617d913fc2aa7585e474f371d66be26" compoundref="_index_8cpp" startline="111" endline="116">Index::addStamp</references>
+        <references refid="struct_processor_1_1_parse_job_1a343159cff8b38851ad87ef36f617b3f9" compoundref="_processor_8h" startline="335">buffer</references>
         <references refid="classjam_1_1String_1a4e7c830ede2d319b15fa423f89a1ef99">jam::String::data</references>
-        <references refid="struct_processor_1_1_parse_job_1ad90d80118a1bc866143e134feea90c7c" compoundref="_processor_8h" startline="216">document</references>
+        <references refid="struct_processor_1_1_parse_job_1ad90d80118a1bc866143e134feea90c7c" compoundref="_processor_8h" startline="337">document</references>
         <references refid="structjam_1_1File_1aa881460b8e4327deb3b5dc0621b7e799">jam::File::existsAsFile</references>
         <references refid="classjam_1_1Result_1ae432358f84824201bdff78fc8b205590">jam::Result::fail</references>
-        <references refid="struct_processor_1_1_parse_job_1ae1a776a1b36edea85fadef965fccd294" compoundref="_processor_8h" startline="213" endline="213">family</references>
-        <references refid="class_index_1abb96a5182c28fb57ea8ac349e9ce973d" compoundref="_index_8cpp" startline="69" endline="74">Index::getDecodedText</references>
+        <references refid="struct_processor_1_1_parse_job_1ae1a776a1b36edea85fadef965fccd294" compoundref="_processor_8h" startline="333" endline="333">family</references>
+        <references refid="class_index_1abb96a5182c28fb57ea8ac349e9ce973d" compoundref="_index_8cpp" startline="82" endline="87">Index::getDecodedText</references>
         <references refid="structjam_1_1File_1a728bc28e57692e45e62f3611642ad969">jam::File::getLastModificationTime</references>
         <references refid="structjam_1_1Wyhash_1ae23ca315970a1ebef7583535095582a4">jam::Wyhash::hashBytes</references>
-        <references refid="struct_processor_1_1_parse_job_1ac314b3ad1e7401a0f35fd5a3c4e1cc18" compoundref="_processor_8h" startline="211">language</references>
-        <references refid="struct_processor_1_1_parse_job_1aa19b806b42d279b52916555088962d92" compoundref="_processor_8h" startline="212" endline="212">languageHash</references>
+        <references refid="struct_processor_1_1_parse_job_1a37ebd47cf5b05340e40c06c6c849cff0" compoundref="_processor_8h" startline="336" endline="336">isDocumentNeeded</references>
+        <references refid="struct_processor_1_1_parse_job_1ac314b3ad1e7401a0f35fd5a3c4e1cc18" compoundref="_processor_8h" startline="331">language</references>
+        <references refid="struct_processor_1_1_parse_job_1aa19b806b42d279b52916555088962d92" compoundref="_processor_8h" startline="332" endline="332">languageHash</references>
         <references refid="structjam_1_1File_1a73119464171b20d6169a5f6ecc602169">jam::File::loadFileAsString</references>
-        <references refid="struct_processor_1_1_parse_job_1aee08cb4f838179193bc69f68ce5d9872" compoundref="_processor_8h" startline="219">modificationTime</references>
-        <references refid="struct_processor_1_1_parse_job_1ac6b0e76328df00768e732ba7edcae312" compoundref="_processor_8h" startline="207">owner</references>
-        <references refid="struct_processor_1_1_parse_job_1a58ebe4362ecc477c3ae6e1ad11f5e8e4" compoundref="_processor_8cpp" startline="960" endline="967">parseText</references>
-        <references refid="struct_processor_1_1_parse_job_1adc42bf81e5ebc4d721f3b385c1efc8de" compoundref="_processor_8h" startline="209">path</references>
-        <references refid="class_index_1a5f73ae84fc8272afc9cfde0b2f29e741" compoundref="_index_8cpp" startline="76" endline="91">Index::readSwapFile</references>
-        <references refid="struct_processor_1_1_parse_job_1a46512542a4b4764e9c3c13352a24a67f" compoundref="_processor_8h" startline="218" endline="218">result</references>
-        <references refid="namespace_id_1a3b15d5a5bc311edf760f9581cc3ffc93" compoundref="_generated_8cpp" startline="110" endline="110">Id::runParseJob</references>
+        <references refid="struct_processor_1_1_parse_job_1aee08cb4f838179193bc69f68ce5d9872" compoundref="_processor_8h" startline="340">modificationTime</references>
+        <references refid="struct_processor_1_1_parse_job_1ac6b0e76328df00768e732ba7edcae312" compoundref="_processor_8h" startline="327">owner</references>
+        <references refid="struct_processor_1_1_parse_job_1a58ebe4362ecc477c3ae6e1ad11f5e8e4" compoundref="_processor_8cpp" startline="1036" endline="1043">parseText</references>
+        <references refid="struct_processor_1_1_parse_job_1adc42bf81e5ebc4d721f3b385c1efc8de" compoundref="_processor_8h" startline="329">path</references>
+        <references refid="class_index_1a5f73ae84fc8272afc9cfde0b2f29e741" compoundref="_index_8cpp" startline="89" endline="104">Index::readSwapFile</references>
+        <references refid="struct_processor_1_1_parse_job_1a46512542a4b4764e9c3c13352a24a67f" compoundref="_processor_8h" startline="339" endline="339">result</references>
+        <references refid="namespace_id_1a3b15d5a5bc311edf760f9581cc3ffc93" compoundref="_generated_8cpp" startline="111" endline="111">Id::runParseJob</references>
         <references refid="classjam_1_1ThreadPoolJobs_1a17e79a2e7689511383796a9ad41edac1">jam::ThreadPoolJobs&lt; typename JobType &gt;::setFinished</references>
         <references refid="classjam_1_1String_1a167109b0e2c0bffd8195ab65f889b5f9">jam::String::size</references>
-        <references refid="struct_processor_1_1_parse_job_1a82f3f6bf4f55e6473cf36d6632550828" compoundref="_processor_8h" startline="214" endline="214">sourceHash</references>
-        <references refid="struct_processor_1_1_parse_job_1a57cd12acc750eb1ad22047220c83a365" compoundref="_processor_8h" startline="210">swapFile</references>
-        <references refid="struct_processor_1_1_parse_job_1ac94a41ca7969884a466670afadaf0aa7" compoundref="_processor_8h" startline="217">symbols</references>
-        <references refid="class_index_1adbf094fe3ac9ffe9fadc42651cbb73ca" compoundref="_index_8cpp" startline="105" endline="115">Index::writeSwapFile</references>
+        <references refid="struct_processor_1_1_parse_job_1a82f3f6bf4f55e6473cf36d6632550828" compoundref="_processor_8h" startline="334" endline="334">sourceHash</references>
+        <references refid="struct_processor_1_1_parse_job_1a57cd12acc750eb1ad22047220c83a365" compoundref="_processor_8h" startline="330">swapFile</references>
+        <references refid="struct_processor_1_1_parse_job_1ac94a41ca7969884a466670afadaf0aa7" compoundref="_processor_8h" startline="338">symbols</references>
+        <references refid="class_index_1adbf094fe3ac9ffe9fadc42651cbb73ca" compoundref="_index_8cpp" startline="118" endline="128">Index::writeSwapFile</references>
       </memberdef>
       <memberdef kind="function" id="struct_processor_1_1_parse_job_1a58ebe4362ecc477c3ae6e1ad11f5e8e4" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -352,27 +465,28 @@
           <declname>view</declname>
         </param>
         <briefdescription>
-<para>Parses UTF-8 source text into <computeroutput><ref refid="struct_processor_1_1_parse_job_1ad90d80118a1bc866143e134feea90c7c" kindref="member">document</ref></computeroutput> and optional <computeroutput><ref refid="struct_processor_1_1_parse_job_1ac94a41ca7969884a466670afadaf0aa7" kindref="member">symbols</ref></computeroutput>. </para>
+<para>Parses a text into <computeroutput><ref refid="struct_processor_1_1_parse_job_1ad90d80118a1bc866143e134feea90c7c" kindref="member">document</ref></computeroutput> and <computeroutput><ref refid="struct_processor_1_1_parse_job_1ac94a41ca7969884a466670afadaf0aa7" kindref="member">symbols</ref></computeroutput>, and writes a failure into <computeroutput><ref refid="struct_processor_1_1_parse_job_1a46512542a4b4764e9c3c13352a24a67f" kindref="member">result</ref></computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="205" column="14" bodyfile="Processor.cpp" bodystart="960" bodyend="967"/>
-        <references refid="struct_processor_1_1_parse_job_1ad90d80118a1bc866143e134feea90c7c" compoundref="_processor_8h" startline="216">document</references>
+        <location file="Processor.h" line="325" column="14" bodyfile="Processor.cpp" bodystart="1036" bodyend="1043"/>
+        <references refid="struct_processor_1_1_parse_job_1ad90d80118a1bc866143e134feea90c7c" compoundref="_processor_8h" startline="337">document</references>
         <references refid="classjam_1_1Identifier_1a9760d54245a3e8e229853306b49f6f08">jam::Identifier::isValid</references>
-        <references refid="struct_processor_1_1_parse_job_1ac314b3ad1e7401a0f35fd5a3c4e1cc18" compoundref="_processor_8h" startline="211">language</references>
+        <references refid="struct_processor_1_1_parse_job_1ac314b3ad1e7401a0f35fd5a3c4e1cc18" compoundref="_processor_8h" startline="331">language</references>
         <references refid="classjam_1_1Result_1ab24d9a3daa51c4f5e81edc6f3bd39f99">jam::Result::ok</references>
-        <references refid="struct_processor_1_1_parse_job_1adc42bf81e5ebc4d721f3b385c1efc8de" compoundref="_processor_8h" startline="209">path</references>
-        <references refid="struct_processor_1_1_parse_job_1a46512542a4b4764e9c3c13352a24a67f" compoundref="_processor_8h" startline="218" endline="218">result</references>
-        <references refid="struct_processor_1_1_parse_job_1ac94a41ca7969884a466670afadaf0aa7" compoundref="_processor_8h" startline="217">symbols</references>
-        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="969" endline="1032">runJob</referencedby>
+        <references refid="struct_processor_1_1_parse_job_1adc42bf81e5ebc4d721f3b385c1efc8de" compoundref="_processor_8h" startline="329">path</references>
+        <references refid="struct_processor_1_1_parse_job_1a46512542a4b4764e9c3c13352a24a67f" compoundref="_processor_8h" startline="339" endline="339">result</references>
+        <references refid="struct_processor_1_1_parse_job_1ac94a41ca7969884a466670afadaf0aa7" compoundref="_processor_8h" startline="338">symbols</references>
+        <referencedby refid="struct_processor_1_1_parse_job_1a8a3b7e85b0ba68a825fd9807e0d763e1" compoundref="_processor_8cpp" startline="1045" endline="1110">runJob</referencedby>
       </memberdef>
     </sectiondef>
     <briefdescription>
-<para>Worker job running syntactic parse (or swap-file load) and optional inline <computeroutput><ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref></computeroutput>. </para>
+<para>Gives the syntax tree of one file, from its swap file when the text did not change. </para>
     </briefdescription>
     <detaileddescription>
+<para>The job writes the swap file, so the tree itself is not needed after it. The worker destroys the tree, because the destruction of each tree of a project on the message thread is a wait for the user. The job keeps the tree in two cases: for an open buffer, whose text is not on the disk, and for a request that reads all trees. </para>
     </detaileddescription>
     <inheritancegraph>
       <node id="1">
@@ -398,48 +512,57 @@
         </childnode>
         <childnode refid="53" relation="usage">
           <edgelabel>cachedDocuments</edgelabel>
-          <edgelabel>pathOrder</edgelabel>
-        </childnode>
-        <childnode refid="54" relation="usage">
           <edgelabel>sourceHashes</edgelabel>
         </childnode>
-        <childnode refid="55" relation="usage">
+        <childnode refid="54" relation="usage">
           <edgelabel>languages</edgelabel>
         </childnode>
-        <childnode refid="56" relation="usage">
+        <childnode refid="55" relation="usage">
           <edgelabel>loadedLanguages</edgelabel>
         </childnode>
-        <childnode refid="57" relation="usage">
+        <childnode refid="56" relation="usage">
           <edgelabel>declarations</edgelabel>
           <edgelabel>references</edgelabel>
         </childnode>
-        <childnode refid="58" relation="usage">
+        <childnode refid="57" relation="usage">
           <edgelabel>completions</edgelabel>
         </childnode>
-        <childnode refid="59" relation="usage">
+        <childnode refid="58" relation="usage">
           <edgelabel>symbolDocuments</edgelabel>
         </childnode>
-        <childnode refid="60" relation="usage">
+        <childnode refid="59" relation="usage">
           <edgelabel>symbolFiles</edgelabel>
         </childnode>
-        <childnode refid="61" relation="usage">
+        <childnode refid="60" relation="usage">
           <edgelabel>unitOwners</edgelabel>
         </childnode>
-        <childnode refid="63" relation="usage">
+        <childnode refid="62" relation="usage">
           <edgelabel>pathRows</edgelabel>
         </childnode>
         <childnode refid="65" relation="usage">
           <edgelabel>stemRows</edgelabel>
         </childnode>
         <childnode refid="66" relation="usage">
+          <edgelabel>unitRows</edgelabel>
+        </childnode>
+        <childnode refid="67" relation="usage">
+          <edgelabel>pathOrder</edgelabel>
+        </childnode>
+        <childnode refid="68" relation="usage">
           <edgelabel>documents</edgelabel>
         </childnode>
+        <childnode refid="69" relation="usage">
+          <edgelabel>failedDocuments</edgelabel>
+        </childnode>
       </node>
-      <node id="62">
+      <node id="61">
         <label>Index::UnitOwners</label>
         <link refid="struct_index_1_1_unit_owners"/>
-        <childnode refid="63" relation="usage">
+        <childnode refid="62" relation="usage">
           <edgelabel>rows</edgelabel>
+        </childnode>
+        <childnode refid="63" relation="usage">
+          <edgelabel>files</edgelabel>
         </childnode>
         <childnode refid="64" relation="usage">
           <edgelabel>roots</edgelabel>
@@ -468,7 +591,7 @@
           <edgelabel>owner</edgelabel>
         </childnode>
       </node>
-      <node id="87">
+      <node id="90">
         <label>Language</label>
         <link refid="class_language"/>
       </node>
@@ -485,23 +608,23 @@
         <childnode refid="46" relation="usage">
           <edgelabel>index</edgelabel>
         </childnode>
-        <childnode refid="67" relation="usage">
+        <childnode refid="70" relation="usage">
           <edgelabel>query</edgelabel>
         </childnode>
-        <childnode refid="72" relation="usage">
+        <childnode refid="75" relation="usage">
           <edgelabel>parseJobs</edgelabel>
         </childnode>
-        <childnode refid="75" relation="usage">
+        <childnode refid="78" relation="usage">
           <edgelabel>indexJobs</edgelabel>
           <edgelabel>nextIndexJobs</edgelabel>
         </childnode>
-        <childnode refid="76" relation="usage">
+        <childnode refid="79" relation="usage">
           <edgelabel>unitsJobs</edgelabel>
         </childnode>
-        <childnode refid="77" relation="usage">
+        <childnode refid="80" relation="usage">
           <edgelabel>ownedPool</edgelabel>
         </childnode>
-        <childnode refid="83" relation="usage">
+        <childnode refid="86" relation="usage">
           <edgelabel>bufferEvents</edgelabel>
           <edgelabel>childEvents</edgelabel>
           <edgelabel>events</edgelabel>
@@ -519,42 +642,42 @@
         <childnode refid="3" relation="usage">
           <edgelabel>path</edgelabel>
         </childnode>
-        <childnode refid="85" relation="usage">
+        <childnode refid="88" relation="usage">
           <edgelabel>swapFile</edgelabel>
         </childnode>
-        <childnode refid="86" relation="usage">
+        <childnode refid="89" relation="usage">
           <edgelabel>language</edgelabel>
         </childnode>
-        <childnode refid="88" relation="usage">
+        <childnode refid="91" relation="usage">
           <edgelabel>document</edgelabel>
         </childnode>
-        <childnode refid="101" relation="usage">
+        <childnode refid="104" relation="usage">
           <edgelabel>symbols</edgelabel>
         </childnode>
-        <childnode refid="108" relation="usage">
+        <childnode refid="111" relation="usage">
           <edgelabel>result</edgelabel>
         </childnode>
-        <childnode refid="109" relation="usage">
+        <childnode refid="112" relation="usage">
           <edgelabel>modificationTime</edgelabel>
         </childnode>
         <childnode refid="6" relation="usage">
           <edgelabel>isFinished</edgelabel>
         </childnode>
       </node>
-      <node id="67">
+      <node id="70">
         <label>Query</label>
         <link refid="class_query"/>
-        <childnode refid="68" relation="usage">
+        <childnode refid="71" relation="usage">
           <edgelabel>slab</edgelabel>
         </childnode>
       </node>
-      <node id="102">
+      <node id="105">
         <label>SymbolDocument</label>
         <link refid="class_symbol_document"/>
-        <childnode refid="103" relation="usage">
+        <childnode refid="106" relation="usage">
           <edgelabel>mapped</edgelabel>
         </childnode>
-        <childnode refid="106" relation="usage">
+        <childnode refid="109" relation="usage">
           <edgelabel>owned</edgelabel>
         </childnode>
       </node>
@@ -576,31 +699,37 @@
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="71">
+      <node id="74">
         <label>jam::Array&lt; char32_t &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="53">
+      <node id="67">
         <label>jam::Array&lt; int &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="69">
+      <node id="72">
         <label>jam::Array&lt; int16_t &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="70">
+      <node id="73">
         <label>jam::Array&lt; int32_t &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="91">
+      <node id="66">
+        <label>jam::Array&lt; jam::Array&lt; int &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="94">
         <label>jam::Array&lt; jam::Document::Element * &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
@@ -612,13 +741,13 @@
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="80">
+      <node id="83">
         <label>jam::Array&lt; jam::ThreadPool::QueuedJob &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="81">
+      <node id="84">
         <label>jam::Array&lt; jam::ThreadPoolJob * &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
@@ -630,25 +759,25 @@
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="96">
+      <node id="99">
         <label>jam::Array&lt; size_t &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="56">
+      <node id="55">
         <label>jam::Array&lt; std::shared_ptr&lt; const Language &gt; &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="100">
+      <node id="103">
         <label>jam::Array&lt; std::tuple&lt; size_t, int, int &gt; &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="74">
+      <node id="77">
         <label>jam::Array&lt; std::unique_ptr&lt; JobType &gt; &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
@@ -660,7 +789,7 @@
         <childnode refid="34" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="90">
+      <node id="93">
         <label>jam::Array&lt; std::unique_ptr&lt; jam::MemoryArena &gt; &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="34" relation="public-inheritance">
@@ -688,55 +817,55 @@
           <edgelabel>mutex</edgelabel>
         </childnode>
       </node>
-      <node id="89">
+      <node id="92">
         <label>jam::Document</label>
         <link refid="structjam_1_1Document" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="90" relation="usage">
+        <childnode refid="93" relation="usage">
           <edgelabel>elementArenas</edgelabel>
         </childnode>
-        <childnode refid="91" relation="usage">
+        <childnode refid="94" relation="usage">
           <edgelabel>elements</edgelabel>
         </childnode>
-        <childnode refid="92" relation="usage">
+        <childnode refid="95" relation="usage">
           <edgelabel>elementIndex</edgelabel>
         </childnode>
-        <childnode refid="93" relation="usage">
+        <childnode refid="96" relation="usage">
           <edgelabel>arena</edgelabel>
         </childnode>
-        <childnode refid="94" relation="usage">
+        <childnode refid="97" relation="usage">
           <edgelabel>source</edgelabel>
         </childnode>
-        <childnode refid="96" relation="usage">
+        <childnode refid="99" relation="usage">
           <edgelabel>lineOffsets</edgelabel>
         </childnode>
-        <childnode refid="97" relation="usage">
+        <childnode refid="100" relation="usage">
           <edgelabel>root</edgelabel>
         </childnode>
-        <childnode refid="100" relation="usage">
+        <childnode refid="103" relation="usage">
           <edgelabel>nameTokens</edgelabel>
         </childnode>
       </node>
-      <node id="98">
+      <node id="101">
         <label>jam::Document::Attributes&lt; Value &gt;</label>
         <link refid="classjam_1_1Document_1_1Attributes" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="99" relation="usage">
+        <childnode refid="102" relation="usage">
           <edgelabel>values</edgelabel>
         </childnode>
       </node>
-      <node id="97">
+      <node id="100">
         <label>jam::Document::Element</label>
         <link refid="structjam_1_1Document_1_1Element" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="22" relation="usage">
           <edgelabel>id</edgelabel>
         </childnode>
-        <childnode refid="97" relation="usage">
+        <childnode refid="100" relation="usage">
           <edgelabel>firstChild</edgelabel>
           <edgelabel>lastChild</edgelabel>
           <edgelabel>nextSibling</edgelabel>
           <edgelabel>parent</edgelabel>
           <edgelabel>previousSibling</edgelabel>
         </childnode>
-        <childnode refid="98" relation="usage">
+        <childnode refid="101" relation="usage">
           <edgelabel>properties</edgelabel>
         </childnode>
       </node>
@@ -744,7 +873,7 @@
         <label>jam::DummyCriticalSection</label>
         <link refid="classjam_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
-      <node id="85">
+      <node id="88">
         <label>jam::File</label>
         <link refid="structjam_1_1File" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="3" relation="usage">
@@ -783,96 +912,107 @@
         <label>jam::FixedSizeFunction&lt; attachmentCallbackCapacity, void(const PropertyValue &amp;)&gt;</label>
         <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
-      <node id="83">
+      <node id="86">
         <label>jam::Function::Map&lt; jam::Identifier, jam::Function::pointerCapacity, void(jam::Properties &amp;)&gt;</label>
         <link refid="structjam_1_1Function_1_1Map" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="84" relation="public-inheritance">
+        <childnode refid="87" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="68">
+      <node id="71">
         <label>jam::Fuzzy::Slab</label>
         <link refid="structjam_1_1Fuzzy_1_1Slab" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="69" relation="usage">
+        <childnode refid="72" relation="usage">
           <edgelabel>i16</edgelabel>
         </childnode>
-        <childnode refid="70" relation="usage">
+        <childnode refid="73" relation="usage">
           <edgelabel>i32</edgelabel>
         </childnode>
-        <childnode refid="71" relation="usage">
+        <childnode refid="74" relation="usage">
           <edgelabel>characters</edgelabel>
         </childnode>
       </node>
-      <node id="84">
+      <node id="69">
+        <label>jam::HashMap&lt; Key, void, HashFn, KeyEqual, Bucket, false &gt;&lt; int &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="87">
         <label>jam::HashMap&lt; KeyType, std::variant&lt; Overload&lt; KeyType, capacity, Signatures &gt;::Slot... &gt; &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
           <edgelabel>buckets</edgelabel>
         </childnode>
       </node>
-      <node id="54">
+      <node id="53">
         <label>jam::HashMap&lt; int, int64_t &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
           <edgelabel>buckets</edgelabel>
         </childnode>
       </node>
-      <node id="60">
-        <label>jam::HashMap&lt; int, std::pair&lt; int, const SymbolDocument::FileEntry * &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="33" relation="usage">
-          <edgelabel>buckets</edgelabel>
-        </childnode>
-      </node>
-      <node id="55">
-        <label>jam::HashMap&lt; int, std::shared_ptr&lt; const Language &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="33" relation="usage">
-          <edgelabel>buckets</edgelabel>
-        </childnode>
-      </node>
-      <node id="73">
-        <label>jam::HashMap&lt; int, std::unique_ptr&lt; JobType &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="33" relation="usage">
-          <edgelabel>buckets</edgelabel>
-        </childnode>
-      </node>
-      <node id="75">
-        <label>jam::HashMap&lt; int, std::unique_ptr&lt; Processor::IndexJob &gt; &gt;</label>
+      <node id="63">
+        <label>jam::HashMap&lt; int, jam::Array&lt; int &gt; &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
           <edgelabel>buckets</edgelabel>
         </childnode>
       </node>
       <node id="59">
-        <label>jam::HashMap&lt; int, std::unique_ptr&lt; SymbolDocument &gt; &gt;</label>
+        <label>jam::HashMap&lt; int, std::pair&lt; int, const SymbolDocument::FileEntry * &gt; &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
           <edgelabel>buckets</edgelabel>
         </childnode>
       </node>
-      <node id="66">
-        <label>jam::HashMap&lt; int, std::unique_ptr&lt; jam::Document &gt; &gt;</label>
+      <node id="54">
+        <label>jam::HashMap&lt; int, std::shared_ptr&lt; const Language &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="76">
+        <label>jam::HashMap&lt; int, std::unique_ptr&lt; JobType &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="78">
+        <label>jam::HashMap&lt; int, std::unique_ptr&lt; Processor::IndexJob &gt; &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
           <edgelabel>buckets</edgelabel>
         </childnode>
       </node>
       <node id="58">
-        <label>jam::HashMap&lt; int64_t, jam::Array&lt; std::pair&lt; int, const SymbolDocument::CompletionRecord * &gt; &gt; &gt;</label>
+        <label>jam::HashMap&lt; int, std::unique_ptr&lt; SymbolDocument &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="68">
+        <label>jam::HashMap&lt; int, std::unique_ptr&lt; jam::Document &gt; &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
           <edgelabel>buckets</edgelabel>
         </childnode>
       </node>
       <node id="57">
+        <label>jam::HashMap&lt; int64_t, jam::Array&lt; std::pair&lt; int, const SymbolDocument::CompletionRecord * &gt; &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="56">
         <label>jam::HashMap&lt; int64_t, jam::Array&lt; std::pair&lt; int, const SymbolDocument::SymbolRecord * &gt; &gt; &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
           <edgelabel>buckets</edgelabel>
         </childnode>
       </node>
-      <node id="92">
+      <node id="95">
         <label>jam::HashMap&lt; jam::Document::ElementKey, jam::Document::Element *, jam::Document::ElementKey::Hash &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
@@ -886,7 +1026,7 @@
           <edgelabel>buckets</edgelabel>
         </childnode>
       </node>
-      <node id="99">
+      <node id="102">
         <label>jam::HashMap&lt; jam::Identifier, ValueType &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
@@ -900,7 +1040,7 @@
           <edgelabel>buckets</edgelabel>
         </childnode>
       </node>
-      <node id="63">
+      <node id="62">
         <label>jam::HashMap&lt; jam::String, int &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="33" relation="usage">
@@ -945,20 +1085,20 @@
           <edgelabel>listeners</edgelabel>
         </childnode>
       </node>
-      <node id="106">
+      <node id="109">
         <label>jam::MemoryBlock</label>
         <link refid="classjam_1_1MemoryBlock" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="107" relation="usage">
+        <childnode refid="110" relation="usage">
           <edgelabel>buffer</edgelabel>
         </childnode>
-        <childnode refid="94" relation="usage">
+        <childnode refid="97" relation="usage">
           <edgelabel>base64Characters</edgelabel>
         </childnode>
       </node>
-      <node id="104">
+      <node id="107">
         <label>jam::MemoryMappedFile</label>
         <link refid="classjam_1_1MemoryMappedFile" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="105" relation="usage">
+        <childnode refid="108" relation="usage">
           <edgelabel>mappedRange</edgelabel>
         </childnode>
       </node>
@@ -991,7 +1131,7 @@
           <edgelabel>entries</edgelabel>
         </childnode>
       </node>
-      <node id="82">
+      <node id="85">
         <label>jam::Owner&lt; jam::ThreadPool::Worker &gt;</label>
         <link refid="classjam_1_1Owner" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="45" relation="usage">
@@ -1058,11 +1198,11 @@
         <label>jam::Properties::Listener</label>
         <link refid="classjam_1_1Properties_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
-      <node id="105">
+      <node id="108">
         <label>jam::Range&lt; int64_t &gt;</label>
         <link refid="classjam_1_1Range" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
-      <node id="108">
+      <node id="111">
         <label>jam::Result</label>
         <link refid="classjam_1_1Result" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="3" relation="usage">
@@ -1096,19 +1236,19 @@
           <edgelabel>foldedPositions</edgelabel>
         </childnode>
       </node>
-      <node id="78">
+      <node id="81">
         <label>jam::ThreadPool</label>
         <link refid="classjam_1_1ThreadPool" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="79" relation="usage">
+        <childnode refid="82" relation="usage">
           <edgelabel>mutex</edgelabel>
         </childnode>
-        <childnode refid="80" relation="usage">
+        <childnode refid="83" relation="usage">
           <edgelabel>pendingJobs</edgelabel>
         </childnode>
-        <childnode refid="81" relation="usage">
+        <childnode refid="84" relation="usage">
           <edgelabel>activeJobs</edgelabel>
         </childnode>
-        <childnode refid="82" relation="usage">
+        <childnode refid="85" relation="usage">
           <edgelabel>workers</edgelabel>
         </childnode>
       </node>
@@ -1123,37 +1263,37 @@
           <edgelabel>running</edgelabel>
         </childnode>
       </node>
-      <node id="72">
+      <node id="75">
         <label>jam::ThreadPoolJobs&lt; Processor::ParseJob &gt;</label>
         <link refid="classjam_1_1ThreadPoolJobs" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="73" relation="usage">
+        <childnode refid="76" relation="usage">
           <edgelabel>jobs</edgelabel>
           <edgelabel>nextJobs</edgelabel>
           <edgelabel>pendingJobs</edgelabel>
         </childnode>
-        <childnode refid="74" relation="usage">
+        <childnode refid="77" relation="usage">
           <edgelabel>finishingJobs</edgelabel>
         </childnode>
-        <childnode refid="53" relation="usage">
+        <childnode refid="67" relation="usage">
           <edgelabel>pendingRows</edgelabel>
         </childnode>
       </node>
-      <node id="76">
+      <node id="79">
         <label>jam::ThreadPoolJobs&lt; Processor::UnitsJob &gt;</label>
         <link refid="classjam_1_1ThreadPoolJobs" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="73" relation="usage">
+        <childnode refid="76" relation="usage">
           <edgelabel>jobs</edgelabel>
           <edgelabel>nextJobs</edgelabel>
           <edgelabel>pendingJobs</edgelabel>
         </childnode>
-        <childnode refid="74" relation="usage">
+        <childnode refid="77" relation="usage">
           <edgelabel>finishingJobs</edgelabel>
         </childnode>
-        <childnode refid="53" relation="usage">
+        <childnode refid="67" relation="usage">
           <edgelabel>pendingRows</edgelabel>
         </childnode>
       </node>
-      <node id="109">
+      <node id="112">
         <label>jam::Time</label>
         <link refid="classjam_1_1Time" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
@@ -1218,24 +1358,24 @@
       <node id="5">
         <label>std::basic_string&lt; Char &gt;</label>
       </node>
-      <node id="95">
+      <node id="98">
         <label>std::basic_string_view&lt; Char &gt;</label>
       </node>
-      <node id="79">
+      <node id="82">
         <label>std::mutex</label>
       </node>
       <node id="40">
         <label>std::recursive_mutex</label>
       </node>
-      <node id="61">
+      <node id="60">
         <label>std::shared_ptr&lt; const Index::UnitOwners &gt;</label>
-        <childnode refid="62" relation="usage">
+        <childnode refid="61" relation="usage">
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
-      <node id="86">
+      <node id="89">
         <label>std::shared_ptr&lt; const Language &gt;</label>
-        <childnode refid="87" relation="usage">
+        <childnode refid="90" relation="usage">
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
@@ -1244,14 +1384,14 @@
         <childnode refid="5" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="94">
+      <node id="97">
         <label>std::string_view</label>
-        <childnode refid="95" relation="public-inheritance">
+        <childnode refid="98" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="101">
+      <node id="104">
         <label>std::unique_ptr&lt; SymbolDocument &gt;</label>
-        <childnode refid="102" relation="usage">
+        <childnode refid="105" relation="usage">
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
@@ -1261,27 +1401,27 @@
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
-      <node id="88">
+      <node id="91">
         <label>std::unique_ptr&lt; jam::Document &gt;</label>
-        <childnode refid="89" relation="usage">
+        <childnode refid="92" relation="usage">
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
-      <node id="103">
+      <node id="106">
         <label>std::unique_ptr&lt; jam::MemoryMappedFile &gt;</label>
-        <childnode refid="104" relation="usage">
+        <childnode refid="107" relation="usage">
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
-      <node id="93">
+      <node id="96">
         <label>std::unique_ptr&lt; jam::String &gt;</label>
         <childnode refid="3" relation="usage">
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
-      <node id="77">
+      <node id="80">
         <label>std::unique_ptr&lt; jam::ThreadPool &gt;</label>
-        <childnode refid="78" relation="usage">
+        <childnode refid="81" relation="usage">
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
@@ -1291,11 +1431,11 @@
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
-      <node id="107">
+      <node id="110">
         <label>std::unique_ptr&lt; std::byte[]&gt;</label>
       </node>
     </collaborationgraph>
-    <location file="Processor.h" line="198" column="5" bodyfile="Processor.h" bodystart="199" bodyend="221"/>
+    <location file="Processor.h" line="306" column="5" bodyfile="Processor.h" bodystart="307" bodyend="342"/>
     <listofallmembers>
       <member refid="struct_processor_1_1_parse_job_1a343159cff8b38851ad87ef36f617b3f9" prot="public" virt="non-virtual"><scope>Processor::ParseJob</scope><name>buffer</name></member>
       <member refid="struct_processor_1_1_parse_job_1ad90d80118a1bc866143e134feea90c7c" prot="public" virt="non-virtual"><scope>Processor::ParseJob</scope><name>document</name></member>
@@ -1303,6 +1443,7 @@
       <member refid="struct_processor_1_1_parse_job_1ae1a776a1b36edea85fadef965fccd294" prot="public" virt="non-virtual"><scope>Processor::ParseJob</scope><name>family</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1a531641b3473007e072937fb96883f919" prot="public" virt="non-virtual"><scope>Processor::ParseJob</scope><name>getCurrentThreadPoolJob</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1a5ca0c7c590ddb8ee2848274b4176e0e9" prot="public" virt="non-virtual"><scope>Processor::ParseJob</scope><name>getJobName</name></member>
+      <member refid="struct_processor_1_1_parse_job_1a37ebd47cf5b05340e40c06c6c849cff0" prot="public" virt="non-virtual"><scope>Processor::ParseJob</scope><name>isDocumentNeeded</name></member>
       <member refid="struct_processor_1_1_parse_job_1ab32577587ade8cf16add24211fd909b0" prot="public" virt="non-virtual"><scope>Processor::ParseJob</scope><name>isFinished</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1aabb4a4e88a5b4e46c7093ee6705d4bc5" prot="public" virt="non-virtual"><scope>Processor::ParseJob</scope><name>isRunning</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1a40cb1126144dcdc4c73edc4cf0b7dc46" prot="public" virt="non-virtual"><scope>Processor::ParseJob</scope><name>JobStatus</name></member>
@@ -1314,7 +1455,7 @@
       <member refid="classjam_1_1ThreadPoolJob_1a05236912c3442e864236b77a6b21cfe2" prot="public" virt="non-virtual"><scope>Processor::ParseJob</scope><name>operator=</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1ad978f905653af23ea4c9671ebac33008" prot="public" virt="non-virtual"><scope>Processor::ParseJob</scope><name>operator=</name></member>
       <member refid="struct_processor_1_1_parse_job_1ac6b0e76328df00768e732ba7edcae312" prot="public" virt="non-virtual"><scope>Processor::ParseJob</scope><name>owner</name></member>
-      <member refid="struct_processor_1_1_parse_job_1a1ec89a2d57f222df2d2656e744b92dea" prot="public" virt="non-virtual"><scope>Processor::ParseJob</scope><name>ParseJob</name></member>
+      <member refid="struct_processor_1_1_parse_job_1a0f2f08c39b36525d0978a2913e9bb630" prot="public" virt="non-virtual"><scope>Processor::ParseJob</scope><name>ParseJob</name></member>
       <member refid="struct_processor_1_1_parse_job_1a58ebe4362ecc477c3ae6e1ad11f5e8e4" prot="public" virt="non-virtual"><scope>Processor::ParseJob</scope><name>parseText</name></member>
       <member refid="struct_processor_1_1_parse_job_1adc42bf81e5ebc4d721f3b385c1efc8de" prot="public" virt="non-virtual"><scope>Processor::ParseJob</scope><name>path</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1a31a81ffc36973bf21f0978b11dc1add2" prot="public" virt="non-virtual"><scope>Processor::ParseJob</scope><name>resetJobShouldExit</name></member>

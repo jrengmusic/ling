@@ -29,27 +29,49 @@ The server connects to the shared daemon. When no daemon runs, the server starts
 When the manifest is a bare file name that the working folder does not hold, the server uses the
 nearest parent folder that holds it.
 
-When no folder holds it, the server uses the working folder as the project. The daemon of that
-folder asks each language for its units with no toolchain rows.
+When no folder holds it, the server uses the working folder as the project. The daemon asks each
+language for the units of that folder, with no toolchain rows.
 
-A workspace with zero units sends a ling/noPort notification to its connected clients and closes the
-workspace. Then the LSP server answers each operation with a null result, and ling --mcp answers
-with a tool error (no daemon for manifest: <manifest>).
+When a workspace has zero units and no failure text, the daemon sends a `ling/noPort` notification
+to its connected clients, and they disconnect. Then the LSP server answers each operation with a
+null result, and ling --mcp answers with a tool error (no daemon for manifest: <manifest>).
 
-`ling --mcp` sends each request that names a file to the daemon of the manifest above that file.
+When the unit list has a failure text, for example `no build found`, `workspaceSymbol` and each
+request for a file outside the project get error `-32803` with that text.
+
+A file is outside the project when no unit and no glob row holds it. A request for such a file waits
+only for the unit list. The command line and `ling --mcp` get error `-32803` with the text
+`<path>: file outside the project`. An editor gets an empty answer, and one `window/showMessage`
+with that text when it opens the file.
+
+`ling --mcp` sends each request that names a file to the workspace of the manifest above that file.
 That manifest has the file name of the command line manifest. When no folder above the file holds
 it, the request goes to the command line manifest. `workspaceSymbol` goes to the command line
-manifest. The first request for a manifest starts its daemon.
+manifest. The daemon holds one workspace for each manifest and word. `ling --mcp` opens the
+workspace of the command line manifest when it starts. The first request for another manifest opens
+its workspace.
 
 The daemon reads the manifest. It parses each file of each unit and keeps the index.
 
-The daemon answers the requests of each connected server. The requests for `rename`, `codeAction`,
-`diagnostics`, `publishDiagnostics`, `inlayHint`, `completion`, and `typeDefinition` wait until the
-files that they need are indexed. The other requests wait only for the parse.
+The daemon answers the requests of each connected server. Operation Words states which files each
+request needs and how long it waits.
 
 A request that needs a failed unit runs the index of that unit again. When the unit fails again, the
 request gets error `-32803`. The error message holds one line `<path>: <message>` for each failed
-unit. `ling --mcp` answers with a tool error that holds the same text.
+unit. `ling --mcp` answers with a tool error that holds the same text. This error also stops each
+word that needs every file, for as long as one unit fails. The words `switchSourceHeader`,
+`selectionRange`, `textObject`, `semanticTokens`, and `semanticTokensRange` do not get this error.
+
+When a request arrives, the daemon compares the time of each file in its scope with the time of the
+text in the index. It parses each changed file again before it answers, so the answer comes from the
+present text on the disk. A new unit list comes from the build files. The daemon reads them again
+when the file watcher reports a change. See daemon.
+
+A request that needs the syntax tree of a file gets error `-32801` when the swap file of that file
+is damaged, or when the file changes after the request arrives, and the daemon does not hold the
+tree in memory. The error message is
+`<path>: no current syntax tree - the file or its swap file changed`. Send the request again: the
+daemon parses the file again before it answers.
 
 The daemon writes its port file when it starts. The port file holds the local port of the daemon.
 
@@ -61,12 +83,17 @@ build.
 
 Each daemon name runs one daemon. A second `ling daemon` with the same name exits at once.
 
-The daemon ends when no client connects for the timeout. Then it deletes its port file.
+A workspace closes when no client connects to it for its `timeout`. The daemon ends when its last
+workspace closes and no client is connected, when no client opens a workspace for 60000 ms, or when
+the ling executable changes. Then it deletes its port file.
+
+A `ling <manifest>` or `ling --mcp` that runs when the executable changes starts the daemon of the
+new executable and connects to it.
 
 The server uses UTF-8 positions when the client offers them. Otherwise, it uses UTF-16 positions.
 
-Before `initialize`, each request gets error `-32002`. After `shutdown`, each request gets error
-`-32600`.
+Before `initialize`, each request that has an operation word gets error `-32002`. After `shutdown`,
+it gets error `-32600`. A request with an unknown method always gets error `-32601`.
 
 ## Command Line
 
@@ -86,18 +113,32 @@ Before `initialize`, each request gets error `-32002`. After `shutdown`, each re
 
 On a terminal, `ling` clears the screen first.
 
-Each failure prints `ling: <first argument>: <message>` on stderr.
+A wrong argument prints `ling: <that argument>: <message>` on stderr. Each other failure prints
+`ling: <first argument>: <message>` on stderr.
 
-| Message                                        | Cause                                                                                                                |
-| :--------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
-| `daemon did not start`                         | The server or the operation cannot start the daemon.                                                                 |
-| `daemon connection lost`                       | The connection to the daemon ends before the answer.                                                                 |
-| `<word>: toolchain argument not declared`      | No row of the `## toolchain` table holds the word in its `argument` column.                                          |
-| `language library did not load`                | A language library does not open, or has no entry.                                                                   |
-| `file did not parse`                           | The language does not parse the file.                                                                                |
-| `unit index failed: <cause>`                   | The index pass of a unit returns a nonzero value. The language sends the cause, for example "libclang did not load". |
-| `swap file not written: <path>`                | ling does not write a swap file, or the swap file does not replace its target.                                       |
-| `no language folder holds a construction file` | No folder of the language folders holds `construction.md`.                                                           |
+| Message                                                      | Cause                                                                                                                |
+| :----------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
+| `daemon did not start`                                       | The server or the operation cannot start the daemon.                                                                 |
+| `daemon connection lost`                                     | The connection to the daemon ends before the answer.                                                                 |
+| `<word>: toolchain argument not declared`                    | No row of the `## toolchain` table holds the word in its `argument` column.                                          |
+| `language library did not load`                              | A language library does not open, or has no entry.                                                                   |
+| `file did not parse`                                         | The language does not parse the file.                                                                                |
+| `unit index failed: <cause>`                                 | The index pass of a unit returns a nonzero value. The language sends the cause, for example "libclang did not load". |
+| `swap file not written: <path>`                              | ling does not write a swap file, or the swap file does not replace its target.                                       |
+| `no language folder holds a construction file`               | No folder of the language folders holds `construction.md`.                                                           |
+| `no build found - build the project so ling can index it`    | The selected lane has no `compile_commands.json` or no `.ninja_deps`.                                                |
+| `compile_commands.json is not valid - rebuild the project`   | The `compile_commands.json` of the selected lane is not valid JSON.                                                  |
+| `toolchain column not declared`                              | A `## toolchain` table lacks the `command` or the `flag` column.                                                     |
+| `toolchain build directory flag missing`                     | A `ninja` row has no `-C` folder.                                                                                    |
+| `pattern column not declared`                                | A `## root`, `## source glob`, `## layout glob`, or `## binary` table lacks a necessary column.                      |
+| `pattern value is empty`                                     | A row of one of these tables has an empty necessary cell.                                                            |
+| `unknown index alias: <alias>`                               | The `## index` table does not hold the alias of a cell.                                                              |
+| `daemon timeout must be a positive integer`                  | The `timeout` value is not a positive integer.                                                                       |
+| `daemon coalesce must be a positive integer`                 | The `coalesce` value is not a positive integer.                                                                      |
+| `swap record incomplete`                                     | A record of a swap file lacks a field.                                                                               |
+| `no daemon for manifest: <manifest>`                         | The workspace of the manifest has zero units.                                                                        |
+| `no current syntax tree - the file or its swap file changed` | The text of the file or its swap file changed, and the daemon does not hold the syntax tree of that text in memory.  |
+| `<path>: file outside the project`                           | No unit and no glob row of the project holds the file. An editor gets an empty answer and this text one time.        |
 
 ## Methods
 
@@ -110,38 +151,40 @@ adds one to each line and column before the lookup.
 Each answer is a JSON array unless the row says otherwise. Each array is sorted by path, then by
 position, unless the row says otherwise.
 
-| Method                              | Operation            | Arguments                                 | Answer                                                                                                                                                                           |
-| :---------------------------------- | :------------------- | :---------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `initialize`                        | none                 | `capabilities.general.positionEncodings`  | `result` with `capabilities` and `serverInfo`. Sets the position encoding of the session.                                                                                        |
-| `initialized`                       | none                 | none                                      | None. Adds the connection to the daemon.                                                                                                                                         |
-| `shutdown`                          | none                 | none                                      | `result` is `null`. Later requests get error `-32600`.                                                                                                                           |
-| `exit`                              | none                 | none                                      | None. Ends the server. The exit code is 0 after `shutdown`, otherwise 1.                                                                                                         |
-| `$/cancelRequest`                   | none                 | `id`                                      | None. The pending request with that `id` answers with error `-32800`.                                                                                                            |
-| `textDocument/didOpen`              | setBuffer            | `textDocument.uri`, `textDocument.text`   | None. Sets the buffer text of the file. The file parses from the buffer text.                                                                                                    |
-| `textDocument/didChange`            | setBuffer            | `uri`, `contentChanges`                   | None. Sync is Full. The last change holds the whole text, and it replaces the buffer text.                                                                                       |
-| `textDocument/didClose`             | removeBuffer         | `uri`                                     | None. Removes the buffer text. The file parses from disk again.                                                                                                                  |
-| `textDocument/definition`           | goToDefinition       | `uri`, `position`                         | Array of `Location`: the declarations of the element. When the element has none, the declarations of the enclosing scopes.                                                       |
-| `textDocument/declaration`          | goToDefinition       | `uri`, `position`                         | The same answer as `textDocument/definition`.                                                                                                                                    |
-| `textDocument/typeDefinition`       | typeDefinition       | `uri`, `position`                         | Array of `Location`: the declarations of the type of the element.                                                                                                                |
-| `textDocument/references`           | findReferences       | `uri`, `position`                         | Array of `Location`: each declaration of the symbol, then each reference to it.                                                                                                  |
-| `textDocument/documentHighlight`    | documentHighlight    | `uri`, `position`                         | Array of `{range, kind}` for the references in the same file. `kind` is always 1 (Text).                                                                                         |
-| `textDocument/rename`               | rename               | `uri`, `position`, `newName`              | `WorkspaceEdit`: `changes` maps the URI of each file to its `TextEdit` array. `null` when no reference exists.                                                                   |
-| `textDocument/codeAction`           | codeAction           | `uri`, `range`                            | Array of `CodeAction`: one for each fix-it that overlaps the range. Each has the title `apply fix-it`, the kind `quickfix`, and `edit.changes`.                                  |
-| `textDocument/hover`                | hover                | `uri`, `position`                         | `Hover`: `contents` with `kind` `plaintext` and `value`, and `range`. `null` when the element has no hover text. The definition text is read from the source of its declaration. |
-| `textDocument/documentSymbol`       | documentSymbol       | `uri`                                     | Nested array of `DocumentSymbol`: `name`, `kind`, `range`, `selectionRange`, and `children`. Not sorted by path. The order follows the tree.                                     |
-| `workspace/symbol`                  | workspaceSymbol      | `query`                                   | Array of `SymbolInformation`: `name`, `kind`, and `location`. The best fuzzy score comes first.                                                                                  |
-| `textDocument/completion`           | completion           | `uri`, `position`                         | Array of `CompletionItem`: `label`, `kind`, `insertText`, and `insertTextFormat`. The position is the cursor after the typed name. Empty when the name has no reference role.    |
-| `textDocument/implementation`       | goToImplementation   | `uri`, `position`                         | Array of `Location`. For a class, each derived class. For a member, the members with the same name in the derived classes.                                                       |
-| `textDocument/prepareCallHierarchy` | prepareCallHierarchy | `uri`, `position`                         | Array of `CallHierarchyItem`: the function declarations at the position.                                                                                                         |
-| `callHierarchy/incomingCalls`       | incomingCalls        | `item.uri`, `item.selectionRange.start`   | Array of `{from, fromRanges}`: each declaration that calls the item, and the call ranges.                                                                                        |
-| `callHierarchy/outgoingCalls`       | outgoingCalls        | `item.uri`, `item.selectionRange.start`   | Array of `{to, fromRanges}`: one entry for each call in the item, in document order. `fromRanges` holds the range of that call.                                                  |
-| `textDocument/inlayHint`            | inlayHint            | `uri`                                     | Array of `{position, label, kind, paddingLeft, paddingRight}`. The labels come from the language library.                                                                        |
-| `textDocument/semanticTokens/full`  | semanticTokens       | `uri`                                     | `{data}`: five integers for each token of the file. The integers are the line delta, the start delta, the length, the type index, and the modifier bits.                         |
-| `textDocument/semanticTokens/range` | semanticTokensRange  | `uri`, `range`                            | The same shape as `textDocument/semanticTokens/full`, for the tokens in the range.                                                                                               |
-| `textDocument/selectionRange`       | selectionRange       | `uri`, the first entry of `positions`     | Array with one `SelectionRange`. The innermost range comes first, then each enclosing range up to the file. The file range is always present.                                    |
-| `ling/textObject`                   | textObject           | `uri`, `position`, params `type`, `scope` | `Range` with `start` and `end`, or `null`. `type` is `function`, `class`, `loop`, or `conditional`. `scope` is `outer` for the whole element or `inner` for the body.            |
-| `textDocument/switchSourceHeader`   | switchSourceHeader   | `uri`                                     | The URI of the first counterpart file, or `null`. A counterpart has the same name and an extension that the language pairs with it.                                              |
-| `textDocument/publishDiagnostics`   | publishDiagnostics   | none (sent by the daemon)                 | A notification after each indexed file whose unit has no failure: `uri`, and `diagnostics` of `{range, severity, message}`. The daemon sends it to each initialized server.      |
+| Method                              | Operation            | Arguments                                 | Answer                                                                                                                                                                                                                |
+| :---------------------------------- | :------------------- | :---------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `initialize`                        | none                 | `capabilities.general.positionEncodings`  | `result` with `capabilities` and `serverInfo`. Sets the position encoding of the session.                                                                                                                             |
+| `initialized`                       | none                 | none                                      | None. Adds the connection to the daemon.                                                                                                                                                                              |
+| `shutdown`                          | none                 | none                                      | `result` is `null`. Later requests get error `-32600`.                                                                                                                                                                |
+| `exit`                              | none                 | none                                      | None. Ends the server. The exit code is 0 after `shutdown`, otherwise 1.                                                                                                                                              |
+| `$/cancelRequest`                   | none                 | `id`                                      | None. The pending request with that `id` answers with error `-32800`.                                                                                                                                                 |
+| `textDocument/didOpen`              | setBuffer            | `textDocument.uri`, `textDocument.text`   | None. Sets the buffer text of the file. The file parses from the buffer text.                                                                                                                                         |
+| `textDocument/didChange`            | setBuffer            | `uri`, `contentChanges`                   | None. Sync is Full. The last change holds the whole text, and it replaces the buffer text.                                                                                                                            |
+| `textDocument/didClose`             | removeBuffer         | `uri`                                     | None. Removes the buffer text. The file parses from disk again.                                                                                                                                                       |
+| `textDocument/definition`           | goToDefinition       | `uri`, `position`                         | Array of `Location`: the declarations of the element. When the index holds none, the definition location of its hover text.                                                                                           |
+| `textDocument/declaration`          | goToDefinition       | `uri`, `position`                         | The same answer as `textDocument/definition`.                                                                                                                                                                         |
+| `textDocument/typeDefinition`       | typeDefinition       | `uri`, `position`                         | Array of `Location`: one for each type of the element. It is the definition of the type, or its first declaration when the index holds no definition. Not sorted by path. The order follows the types of the element. |
+| `textDocument/references`           | findReferences       | `uri`, `position`                         | Array of `Location`: each declaration of the symbol, then each reference to it.                                                                                                                                       |
+| `textDocument/documentHighlight`    | documentHighlight    | `uri`, `position`                         | Array of `{range, kind}` for the references in the same file. `kind` is always 1 (Text).                                                                                                                              |
+| `textDocument/rename`               | rename               | `uri`, `position`, `newName`              | `WorkspaceEdit`: `changes` maps the URI of each file to its `TextEdit` array. `null` when no reference exists.                                                                                                        |
+| `textDocument/codeAction`           | codeAction           | `uri`, `range`                            | Array of `CodeAction`: one for each fix-it that overlaps the range. Each has the title `apply fix-it`, the kind `quickfix`, and `edit.changes`.                                                                       |
+| `textDocument/hover`                | hover                | `uri`, `position`                         | `Hover`: `contents` with `kind` `plaintext` and `value`, and `range`. `null` when the element has no hover text. The definition text is read from the source of its declaration.                                      |
+| `textDocument/documentSymbol`       | documentSymbol       | `uri`                                     | Nested array of `DocumentSymbol`: `name`, `kind`, `range`, `selectionRange`, and `children`. Not sorted by path. The order follows the tree.                                                                          |
+| `workspace/symbol`                  | workspaceSymbol      | `query`                                   | Array of `SymbolInformation`: `name`, `kind`, and `location`. The best fuzzy score comes first.                                                                                                                       |
+| `textDocument/completion`           | completion           | `uri`, `position`                         | Array of `CompletionItem`: `label`, `kind`, `insertText`, and `insertTextFormat`. The position is the cursor after the typed name. Empty when the name has no reference role.                                         |
+| `textDocument/implementation`       | goToImplementation   | `uri`, `position`                         | Array of `Location`. For a class, each derived class. For a member, the members with the same name in the derived classes.                                                                                            |
+| `textDocument/prepareCallHierarchy` | prepareCallHierarchy | `uri`, `position`                         | Array of `CallHierarchyItem`: the function declarations at the position.                                                                                                                                              |
+| `callHierarchy/incomingCalls`       | incomingCalls        | `item.uri`, `item.selectionRange.start`   | Array of `{from, fromRanges}`: each declaration that calls the item, and the call ranges.                                                                                                                             |
+| `callHierarchy/outgoingCalls`       | outgoingCalls        | `item.uri`, `item.selectionRange.start`   | Array of `{to, fromRanges}`: one entry for each call in the item, in document order. `fromRanges` holds the range of that call.                                                                                       |
+| `textDocument/inlayHint`            | inlayHint            | `uri`                                     | Array of `{position, label, kind, paddingLeft, paddingRight}`. The labels come from the language library.                                                                                                             |
+| `textDocument/semanticTokens/full`  | semanticTokens       | `uri`                                     | `{data}`: five integers for each token of the file. The integers are the line delta, the start delta, the length, the type index, and the modifier bits.                                                              |
+| `textDocument/semanticTokens/range` | semanticTokensRange  | `uri`, `range`                            | The same shape as `textDocument/semanticTokens/full`, for the tokens in the range.                                                                                                                                    |
+| `textDocument/selectionRange`       | selectionRange       | `uri`, the first entry of `positions`     | Array with one `SelectionRange`. The innermost range comes first, then each enclosing range up to the file. The file range is always present.                                                                         |
+| `ling/textObject`                   | textObject           | `uri`, `position`, params `type`, `scope` | `Range` with `start` and `end`, or `null`. `type` is `function`, `class`, `loop`, or `conditional`. `scope` is `outer` for the whole element or `inner` for the body.                                                 |
+| `textDocument/switchSourceHeader`   | switchSourceHeader   | `uri`                                     | The URI of the first counterpart file, or `null`. A counterpart has the same name and an extension that the language pairs with it.                                                                                   |
+| `textDocument/publishDiagnostics`   | publishDiagnostics   | none (sent by the daemon)                 | A notification after each indexed file whose unit has no failure: `uri`, and `diagnostics` of `{range, severity, message}`. The daemon sends it to each initialized server.                                           |
+| `$/progress`                        | none                 | none (sent by the daemon)                 | A notification with the token `ling/index`: the progress of the parse and index jobs.                                                                                                                                 |
+| `window/showMessage`                | none                 | none (sent by the daemon)                 | A notification with the text of a failure.                                                                                                                                                                            |
 
 The capabilities of `initialize` hold `textDocumentSync` 1 (Full). They hold each provider of the
 methods above, except `switchSourceHeader` and `ling/textObject`. The server answers
@@ -151,8 +194,13 @@ methods above, except `switchSourceHeader` and `ling/textObject`. The server ans
 
 Each operation word is a command of the command line. Its answer is the result of its method in the
 Methods table. The `diagnostics` and `impact` words have no method. The `diagnostics` answer is the
-diagnostics of the file. The `impact` answer is `{tier, affected}`, where `affected` is an array of
-`{name, kind, uri, range, selectionRange, depth}`.
+diagnostics of the file. The `impact` answer is `{tier, affected, total}`. `affected` is an array of
+`{name, kind, uri, range, selectionRange, depth}` and holds the first 64 declarations. `total` is
+the count of all declarations in two hops. A declaration that ling cannot find in the current text
+of its file is in `total` but not in `affected`.
+
+`ling --mcp` gives each array answer as `{tier, result}`. The command line and the LSP server give
+the array alone. The `## instructions` table states the meaning of `tier`.
 
 The argument shapes are:
 
@@ -193,18 +241,23 @@ The stdout of an operation is one JSON-RPC response: `jsonrpc` is `2.0`, `id` is
 | `rename`               | `textDocument/rename`                            | position  | The command sends no `newName`.                                                |
 | `codeAction`           | `textDocument/codeAction`                        | range     |                                                                                |
 | `typeDefinition`       | `textDocument/typeDefinition`                    | position  |                                                                                |
-| `impact`               | none                                             | position  | Transitive 2-hop callers and referencing declarations.                         |
+| `impact`               | none                                             | position  | 2-hop callers and referencing declarations. `affected` holds the first 64.     |
 
 The words `rename`, `codeAction`, `diagnostics`, `publishDiagnostics`, `inlayHint`, `completion`,
-and `typeDefinition` wait until the files that they need are indexed. The other words wait only for
-the parse. Then the daemon answers them.
+`typeDefinition`, and `hover` wait until the files that they need are indexed. The words
+`switchSourceHeader`, `selectionRange`, `textObject`, `semanticTokens`, `semanticTokensRange`,
+`setBuffer`, and `removeBuffer` wait only for the parse. The types of the semantic tokens can come
+from the grammar until the index is complete. Each other word waits only for the parse while no
+compiler unit in its scope is indexed. After that, it also waits for the index.
 
-- `findReferences`, `goToImplementation`, `impact`, `incomingCalls`, `rename`, and `workspaceSymbol`
-  need every file.
-- `goToDefinition`, `typeDefinition`, `prepareCallHierarchy`, and `outgoingCalls` need the file and
-  the files that its unit includes.
-- Each other operation needs the file.
-- A file that is not in the project needs every file.
+- `goToDefinition`, `typeDefinition`, `prepareCallHierarchy`, `outgoingCalls`, `findReferences`,
+  `goToImplementation`, `impact`, `incomingCalls`, `rename`, and `workspaceSymbol` need every file.
+- Each other operation needs the file and the unit that indexes it.
+- A file outside the project needs no other file. See Server.
+
+A compiler does not read the text in an `#if` region that no command selects. The declarations in
+that text come from the parse. `workspaceSymbol` and `documentSymbol` show them together with the
+symbols of the compiler.
 
 ## Manifest
 
@@ -225,7 +278,8 @@ The units that the languages list are always indexed.
 ### toolchain
 
 The `## toolchain` table has the columns `argument`, `command`, and `flag`. The manifest fails
-validation when the table lacks the `command` or the `flag` column.
+validation when the table lacks the `command` or the `flag` column, or when a `ninja` row has no
+`-C` folder.
 
 A row with an empty `argument` belongs to the default flow. `--<word>` selects the rows whose
 `argument` is `<word>`. When no word is given, ling selects the lane whose build folder holds
@@ -235,6 +289,10 @@ if declared, otherwise the default flow.
 ling passes the `command` and `flag` of each row to each language. Each language reads the rows that
 it handles.
 
+The `-B` folder of each selected `cmake` row must hold a valid `compile_commands.json`. The `-C`
+folder of each selected `ninja` row must hold `.ninja_deps`. Otherwise, ling passes no toolchain row
+and reports the message. The glob rows still apply.
+
 ### daemon
 
 The `## daemon` table holds the rows `timeout` and `coalesce` in its `value` column. Each value is a
@@ -242,7 +300,7 @@ positive integer. The first `## daemon` table that holds the row sets the value.
 
 | Row        | Meaning                                                                             | Default |
 | :--------- | :---------------------------------------------------------------------------------- | :------ |
-| `timeout`  | The time in milliseconds that the daemon waits for a client before it ends.         | 60000   |
+| `timeout`  | The time in milliseconds that a workspace waits for a client before it closes.      | 60000   |
 | `coalesce` | The time in milliseconds that the file watcher merges repeated changes to one file. | 1000    |
 
 The parse and index threads run at normal priority.
@@ -250,19 +308,21 @@ The parse and index threads run at normal priority.
 ### source glob
 
 The `## source glob` table has the columns `path` and `extension`. Each row adds the files of the
-folder `path` that have the extension. Each file is one unit.
+folder `path` that have the extension.
 
 ### layout glob
 
 The `## layout glob` table has the column `value`. Each value is a path whose last part is a
-wildcard file name. Each row adds the files that the wildcard matches. Each file is one unit.
+wildcard file name. Each row adds the files that the wildcard matches.
 
 ### binary
 
 The `## binary` table has the column `value`. Each value is a path whose last part is a wildcard
-file name. Each row adds the files that the wildcard matches. Each file is one unit.
+file name. Each row adds the files that the wildcard matches.
 
-The rows of `source glob`, `layout glob`, and `binary` apply to every `--<word>`.
+The rows of `source glob`, `layout glob`, and `binary` apply to every `--<word>`. Each file whose
+extension a built-in language handles is one unit. A row with another extension adds no unit. Write
+the extension in lower case.
 
 ### Built-in languages
 
@@ -276,7 +336,7 @@ The built-in languages parse each file. They do not run the index pass.
 | `json`    | json     | a key                    |           |
 | `css`     | css      | a selector               |           |
 | `xml`     | xml      | a tag and the `id` value |           |
-| `html`    | html     | a tag and the `id` value |           |
+| `html`    | html     | a tag and the `id` value | a link    |
 
 ## Language Folder
 
@@ -301,7 +361,8 @@ without its dot. ling sends each file with one of these extensions to the langua
 
 ### Library entries
 
-A language library answers these entries. The library exports each entry by name.
+A language library answers these entries. The library exports one function, `ling_get_language`. It
+takes the name of an entry and returns that entry.
 
 | Entry                    | Kind                | Meaning                                                                                                                                        |
 | :----------------------- | :------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -374,8 +435,8 @@ The release carries the language libraries as archives. The release also carries
 `libtokens.dylib` or `tokens.dll`). The daemon unpacks the archives once into
 `<cache>/language/<hash>`. The cache is `~/.cache/ling` (on Windows, `%LOCALAPPDATA%\ling`).
 
-A folder `~/.config/ling/language/<name>/build/` with a library overrides the carried library of
-that name.
+A language folder that holds a library in `build/` overrides the carried language library of that
+name. The page library and the token library have no override.
 
 The daemon opens a copy of a library that you built in the config folder. The copy is
 `<cache>/language/<name>/<hash>.<extension>`. A carried library opens from its unpacked folder.
@@ -414,42 +475,44 @@ needed.
 +------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | hover gives the declaration and comment. completion gives completions before the cursor. switchSourceHeader gives the counterpart file. inlayHint gives parameter hints. diagnostics gives compiler diagnostics. |
 +------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| tier tells how an answer was made. semantic is final. syntactic matches names only: it can hold false hits, and an empty syntactic answer does not prove absence.                                                |
++------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | Then read only the lines that ling gives.                                                                                                                                                                        |
 +------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 ## tools
 
-+----------------------+------------------------+----------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| name                 | title                  | shape    | description                                                                                                                                                                                                                             |
-+======================+========================+==========+=========================================================================================================================================================================================================================================+
-| goToDefinition       | Go to definition       | position | Use after workspaceSymbol or from a known position to locate where a symbol is declared or defined. Definitions of the symbol at the position: an array of {uri, range}.                                                                |
-+----------------------+------------------------+----------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| findReferences       | Find references        | position | Use to find every use of a symbol across the workspace. References to the symbol at the position: an array of {uri, range}.                                                                                                             |
-+----------------------+------------------------+----------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| hover                | Hover                  | position | Use to read the type signature and documentation comment of a symbol without opening its file. Declaration and comment of the symbol at the position: {contents, range}, or null.                                                       |
-+----------------------+------------------------+----------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| completion           | Completion             | position | Use to list members or identifiers valid before the cursor. Completion items at the position: an array of {label, kind, insertText, insertTextFormat}.                                                                                  |
-+----------------------+------------------------+----------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| goToImplementation   | Go to implementation   | position | Use on a virtual function or base class to locate its overrides and derived classes. Implementations of the virtual function at the position: an array of {uri, range}.                                                                 |
-+----------------------+------------------------+----------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| prepareCallHierarchy | Prepare call hierarchy | position | Use before incomingCalls or outgoingCalls to resolve the callable symbol at a position. The call hierarchy item at the position: an array of {name, kind, uri, range, selectionRange}.                                                  |
-+----------------------+------------------------+----------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| incomingCalls        | Incoming calls         | position | Use to trace callers of a function. Callers of the function at the position: an array of {from, fromRanges}.                                                                                                                            |
-+----------------------+------------------------+----------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| outgoingCalls        | Outgoing calls         | position | Use to trace functions called from inside a function body. Callees of the function at the position: an array of {to, fromRanges}.                                                                                                       |
-+----------------------+------------------------+----------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| impact               | Impact analysis        | position | Use before editing a symbol to measure its blast radius across the workspace. Transitive 2-hop callers and referencing declarations of the symbol at the position: {tier, affected: [{name, kind, uri, range, selectionRange, depth}]}. |
-+----------------------+------------------------+----------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| documentSymbol       | Document symbol        | file     | Use to list every symbol and line range in one file before reading specific lines. Symbols of the file as a tree: an array of {name, kind, range, selectionRange, children}.                                                            |
-+----------------------+------------------------+----------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| switchSourceHeader   | Switch source header   | file     | Use to jump between a C++ header and its counterpart source file. The counterpart header or source file: a uri, or null.                                                                                                                |
-+----------------------+------------------------+----------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| inlayHint            | Inlay hint             | file     | Use to inspect inferred argument parameter names across a file. Parameter-name hints of the file: an array of {position, label, kind, paddingLeft, paddingRight}.                                                                       |
-+----------------------+------------------------+----------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| diagnostics          | Diagnostics            | file     | Use to read compiler errors and warnings for one file. Diagnostics of the file: an array of {range, severity, message}.                                                                                                                 |
-+----------------------+------------------------+----------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| workspaceSymbol      | Workspace symbol       | query    | Use first when you have a symbol name and need its file, line, and column. Symbols of the workspace that match the query: an array of {name, kind, location}.                                                                           |
-+----------------------+------------------------+----------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
++----------------------+------------------------+----------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| name                 | title                  | shape    | description                                                                                                                                                                                                                            |
++======================+========================+==========+========================================================================================================================================================================================================================================+
+| goToDefinition       | Go to definition       | position | Use after workspaceSymbol or from a known position to locate where a symbol is declared or defined. Definitions of the symbol at the position: {tier, result: [{uri, range}]}.                                                         |
++----------------------+------------------------+----------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| findReferences       | Find references        | position | Use to find every use of a symbol across the workspace. References to the symbol at the position: {tier, result: [{uri, range}]}.                                                                                                      |
++----------------------+------------------------+----------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| hover                | Hover                  | position | Use to read the type signature and documentation comment of a symbol without opening its file. Declaration and comment of the symbol at the position: {contents, range}, or null.                                                      |
++----------------------+------------------------+----------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| completion           | Completion             | position | Use to list members or identifiers valid before the cursor. Completion items at the position: {tier, result: [{label, kind, insertText, insertTextFormat}]}.                                                                           |
++----------------------+------------------------+----------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| goToImplementation   | Go to implementation   | position | Use on a virtual function or base class to locate its overrides and derived classes. Implementations of the virtual function at the position: {tier, result: [{uri, range}]}.                                                          |
++----------------------+------------------------+----------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| prepareCallHierarchy | Prepare call hierarchy | position | Use before incomingCalls or outgoingCalls to resolve the callable symbol at a position. The call hierarchy item at the position: {tier, result: [{name, kind, uri, range, selectionRange}]}.                                           |
++----------------------+------------------------+----------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| incomingCalls        | Incoming calls         | position | Use to trace callers of a function. Callers of the function at the position: {tier, result: [{from, fromRanges}]}.                                                                                                                     |
++----------------------+------------------------+----------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| outgoingCalls        | Outgoing calls         | position | Use to trace functions called from inside a function body. Callees of the function at the position: {tier, result: [{to, fromRanges}]}.                                                                                                |
++----------------------+------------------------+----------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| impact               | Impact analysis        | position | Use before editing a symbol to measure its blast radius. Transitive 2-hop callers and referencing declarations of the symbol: {tier, affected: [{name, kind, uri, range, selectionRange, depth}], total}. affected holds the first 64. |
++----------------------+------------------------+----------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| documentSymbol       | Document symbol        | file     | Use to list every symbol and line range in one file before reading specific lines. Symbols of the file as a tree: {tier, result: [{name, kind, range, selectionRange, children}]}.                                                     |
++----------------------+------------------------+----------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| switchSourceHeader   | Switch source header   | file     | Use to jump between a C++ header and its counterpart source file. The counterpart header or source file: a uri, or null.                                                                                                               |
++----------------------+------------------------+----------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| inlayHint            | Inlay hint             | file     | Use to inspect inferred argument parameter names across a file. Parameter-name hints of the file: {tier, result: [{position, label, kind, paddingLeft, paddingRight}]}.                                                                |
++----------------------+------------------------+----------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| diagnostics          | Diagnostics            | file     | Use to read compiler errors and warnings for one file. Diagnostics of the file: {tier, result: [{range, severity, message}]}.                                                                                                          |
++----------------------+------------------------+----------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+| workspaceSymbol      | Workspace symbol       | query    | Use first when you have a symbol name and need its file, line, and column. Symbols of the workspace that match the query: {tier, result: [{name, kind, location}]}.                                                                    |
++----------------------+------------------------+----------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 ## arguments
 

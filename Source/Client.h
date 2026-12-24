@@ -93,14 +93,18 @@ private:
      * A stale port file is normal after a crash of the daemon, so a failure is an answer and not an error. The
      * attempt stops after 200 ms. A connection that succeeds stops the watch of the port file.
      *
+     * Each attempt takes the name of the port file from the executable on the disk. A client that kept the name from its
+     * own start would wait for ever after an install, because no daemon of its build comes back.
+     *
      * @return `true` when the connection is open.
      */
     bool connectToDaemon();
 
     /**
-     * @brief Connects when a daemon writes the port file.
+     * @brief Tries to connect when a daemon writes a port file.
      *
-     * The folder of the port file is the cache folder, which holds other files too. The client ignores them.
+     * The folder of the port file is the cache folder, which holds other files too. The client ignores them. A port file
+     * of another build needs no test, because `connectToDaemon()` always reads the port file of the installed build.
      *
      * @param file   File that changed.
      * @param event  Type of the change. Not used, because each change can hold a new port.
@@ -183,6 +187,16 @@ protected:
      * @param root      Root element of the message.
      */
     void setMessage (const jam::JsonDocument& document, const jam::Document::Element& root);
+
+    /**
+     * @brief Shows a text to the user, as the overlay message of the model.
+     *
+     * A client gets messages from the daemon, from an error reply and from its own failures. All of them go through this
+     * function, so that they appear in one place.
+     *
+     * @param text  Message for the user.
+     */
+    void setMessage (std::string_view text);
 
     /**
      * @brief Tells whether the daemon reported that it does not serve the manifest.

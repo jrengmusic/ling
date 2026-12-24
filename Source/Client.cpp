@@ -23,7 +23,7 @@ Client::Client (LINGModel& newModel, const jam::File& newManifestFile, std::stri
     , model { newModel }
     , toolchainArgument { newToolchainArgument }
 {
-    const auto portDirectory { Server::getPortFile().getParentDirectory() };
+    const auto portDirectory { LINGModel::getCacheDirectory() };
 
     [[maybe_unused]] const auto isCreated { portDirectory.createDirectory() };
     EXPECT (isCreated.wasOk());
@@ -31,7 +31,7 @@ Client::Client (LINGModel& newModel, const jam::File& newManifestFile, std::stri
     watcher.coalesceEvents (LINGModel::coalesceMs);
     watcher.addListener (this);
     state.addListener (this);
-    model.getProperties().getChildWithName (jam::Identifier::toType (Id::connections)).appendChild (state);
+    model.getTree (Id::connections).appendChild (state);
 }
 
 Client::~Client()
@@ -51,7 +51,7 @@ void Client::start()
 
         if (not jam::ChildProcess::startDetached (daemonArguments))
         {
-            model.setValue (jam::Identifier::toType (Id::overlay), Id::message, jam::PropertyValue { jam::String { text::Diagnostics::failDaemonStart } });
+            setMessage (text::Diagnostics::failDaemonStart);
             jam::ApplicationBase::getInstance()->setApplicationReturnValue (EXIT_FAILURE);
             jam::ApplicationBase::quit();
         }
@@ -62,7 +62,7 @@ bool Client::connectToDaemon()
 {
     static constexpr int connectTimeoutMs { 200 };
 
-    const auto port { Server::getPortFile().loadFileAsString().getIntValue() };
+    const auto port { Server::getPortFile (LINGModel::getExecutableHash()).loadFileAsString().getIntValue() };
     const auto isConnected { connectToSocket (jam::IPAddress::local().toString(), port, connectTimeoutMs) };
 
     if (isConnected)
@@ -73,9 +73,7 @@ bool Client::connectToDaemon()
 
 void Client::fileChanged (const jam::File& file, jam::FileWatcher::Event)
 {
-    const auto portFile { Server::getPortFile() };
-
-    if (file.getFileName().compare (portFile.getFileName()) == 0)
+    if (file.hasFileExtension (files::lingPort))
     {
         [[maybe_unused]] const auto isConnected { connectToDaemon() };
     }
@@ -105,7 +103,7 @@ void Client::propertyChanged (jam::Properties& tree, const jam::Identifier& prop
 
 void Client::connectionLost()
 {
-    model.setValue (jam::Identifier::toType (Id::overlay), Id::message, jam::PropertyValue { jam::String { text::Diagnostics::failDaemonLost } });
+    setMessage (text::Diagnostics::failDaemonLost);
     jam::ApplicationBase::getInstance()->setApplicationReturnValue (EXIT_FAILURE);
     jam::ApplicationBase::quit();
 }
@@ -143,6 +141,11 @@ void Client::onNoPort (const jam::Properties& row)
     requests.removeChild (row);
 }
 
+void Client::setMessage (std::string_view text)
+{
+    model.setValue (jam::Identifier::toType (Id::overlay), Id::message, jam::PropertyValue { jam::String { text } });
+}
+
 void Client::setMessage (const jam::JsonDocument& document, const jam::Document::Element& root)
 {
     const auto method { document.getString (document.get (root, lsp::Member::method)) };
@@ -151,7 +154,7 @@ void Client::setMessage (const jam::JsonDocument& document, const jam::Document:
     {
         const auto& params { *document.getChildByToken (root, lsp::Member::params) };
 
-        model.setMessage (document.getString (document.get (params, lsp::Member::message)));
+        setMessage (document.getString (document.get (params, lsp::Member::message)));
     }
     else if (method.compare (lsp::Method::noPort) == 0)
     {

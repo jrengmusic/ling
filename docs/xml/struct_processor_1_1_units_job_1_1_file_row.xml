@@ -11,13 +11,13 @@
         <name>path</name>
         <qualifiedname>Processor::UnitsJob::FileRow::path</qualifiedname>
         <briefdescription>
-<para>Canonical source file path for this row. </para>
+<para>Full path of the file. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="302" column="25" bodyfile="Processor.h" bodystart="302" bodyend="-1"/>
+        <location file="Processor.h" line="480" column="25" bodyfile="Processor.h" bodystart="480" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_units_job_1_1_file_row_1a8ea9a2c8d68387cd2ed151d99dae264a" prot="public" static="no" mutable="no">
         <type>int</type>
@@ -27,13 +27,14 @@
         <qualifiedname>Processor::UnitsJob::FileRow::family</qualifiedname>
         <initializer>{ -1 }</initializer>
         <briefdescription>
-<para><ref refid="class_language" kindref="compound">Language</ref> family index, or <computeroutput>-1</computeroutput> when unassigned. </para>
+<para>Family number of the language, or <computeroutput>-1</computeroutput> when no language knows the extension. </para>
         </briefdescription>
         <detaileddescription>
+<para>Such a file gets no job. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="304" column="17" bodyfile="Processor.h" bodystart="304" bodyend="304"/>
+        <location file="Processor.h" line="482" column="17" bodyfile="Processor.h" bodystart="482" bodyend="482"/>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_units_job_1_1_file_row_1a170389a81de3eb76d755d8568a39f4f3" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
@@ -42,13 +43,13 @@
         <name>directory</name>
         <qualifiedname>Processor::UnitsJob::FileRow::directory</qualifiedname>
         <briefdescription>
-<para>Working directory used when indexing this translation unit. </para>
+<para>Working folder of the compiler. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="306" column="25" bodyfile="Processor.h" bodystart="306" bodyend="-1"/>
+        <location file="Processor.h" line="484" column="25" bodyfile="Processor.h" bodystart="484" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_units_job_1_1_file_row_1a68cd2bce300c7cd87169b2e47f8203e4" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
@@ -57,13 +58,14 @@
         <name>output</name>
         <qualifiedname>Processor::UnitsJob::FileRow::output</qualifiedname>
         <briefdescription>
-<para>Build output artifact path associated with this translation unit. </para>
+<para>Build output of the unit. </para>
         </briefdescription>
         <detaileddescription>
+<para>Other units can need it, such as a precompiled header. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="308" column="25" bodyfile="Processor.h" bodystart="308" bodyend="-1"/>
+        <location file="Processor.h" line="486" column="25" bodyfile="Processor.h" bodystart="486" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_units_job_1_1_file_row_1aed33252dd204c868a7ee2ef764f4dc31" prot="public" static="no" mutable="no">
         <type>std::optional&lt; <ref refid="classjam_1_1Strings" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Strings</ref> &gt;</type>
@@ -72,13 +74,13 @@
         <name>arguments</name>
         <qualifiedname>Processor::UnitsJob::FileRow::arguments</qualifiedname>
         <briefdescription>
-<para>Compiler driver argument list when this row represents a translation unit. </para>
+<para>Compiler command of the unit. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="310" column="27" bodyfile="Processor.h" bodystart="310" bodyend="-1"/>
+        <location file="Processor.h" line="488" column="27" bodyfile="Processor.h" bodystart="488" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_units_job_1_1_file_row_1a745e0b480909410a5a55bc55c8d2d05b" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; int &gt;</type>
@@ -87,13 +89,13 @@
         <name>dependencies</name>
         <qualifiedname>Processor::UnitsJob::FileRow::dependencies</qualifiedname>
         <briefdescription>
-<para>Indices into <computeroutput><ref refid="struct_processor_1_1_units_job_1aca7038439c9676bb14a58aa988329d55" kindref="member">fileRows</ref></computeroutput> of header or source dependencies within workspace roots. </para>
+<para>Rows of the files that the unit includes, inside the roots. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="312" column="24" bodyfile="Processor.h" bodystart="312" bodyend="-1"/>
+        <location file="Processor.h" line="490" column="24" bodyfile="Processor.h" bodystart="490" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_units_job_1_1_file_row_1a66428d816a1bdbdf1fc525101a540777" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; int &gt;</type>
@@ -102,19 +104,21 @@
         <name>prerequisites</name>
         <qualifiedname>Processor::UnitsJob::FileRow::prerequisites</qualifiedname>
         <briefdescription>
-<para>Indices into <computeroutput><ref refid="struct_processor_1_1_units_job_1aca7038439c9676bb14a58aa988329d55" kindref="member">fileRows</ref></computeroutput> of prerequisite files that must be built or indexed first. </para>
+<para>Rows of the units whose output this unit reads. </para>
         </briefdescription>
         <detaileddescription>
+<para>They must be indexed first. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="314" column="24" bodyfile="Processor.h" bodystart="314" bodyend="-1"/>
+        <location file="Processor.h" line="492" column="24" bodyfile="Processor.h" bodystart="492" bodyend="-1"/>
       </memberdef>
     </sectiondef>
     <briefdescription>
-<para>Deduplicated translation-unit or dependency entry discovered by <computeroutput><ref refid="struct_processor_1_1_units_job" kindref="compound">UnitsJob</ref></computeroutput>. </para>
+<para>One file of the project. </para>
     </briefdescription>
     <detaileddescription>
+<para>It is a unit when it has <computeroutput><ref refid="struct_processor_1_1_units_job_1_1_file_row_1aed33252dd204c868a7ee2ef764f4dc31" kindref="member">arguments</ref></computeroutput>. Without them it is a file that a unit names. </para>
     </detaileddescription>
     <collaborationgraph>
       <node id="1">
@@ -156,7 +160,7 @@
         </childnode>
       </node>
     </collaborationgraph>
-    <location file="Processor.h" line="299" column="9" bodyfile="Processor.h" bodystart="300" bodyend="315"/>
+    <location file="Processor.h" line="477" column="9" bodyfile="Processor.h" bodystart="478" bodyend="493"/>
     <listofallmembers>
       <member refid="struct_processor_1_1_units_job_1_1_file_row_1aed33252dd204c868a7ee2ef764f4dc31" prot="public" virt="non-virtual"><scope>Processor::UnitsJob::FileRow</scope><name>arguments</name></member>
       <member refid="struct_processor_1_1_units_job_1_1_file_row_1a745e0b480909410a5a55bc55c8d2d05b" prot="public" virt="non-virtual"><scope>Processor::UnitsJob::FileRow</scope><name>dependencies</name></member>

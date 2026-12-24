@@ -100,20 +100,20 @@ public:
     int addUnits (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const char*, const jam::LanguageCallbacks& callbacks) const override
     {
         const jam::Span<const int> counts { argumentCounts, static_cast<size_t> (rowCount) };
-        size_t totalArgs { 0 };
+        size_t wordCount { 0 };
 
         for (const auto count : counts)
-            totalArgs += static_cast<size_t> (count);
+            wordCount += static_cast<size_t> (count);
 
-        const jam::Span<const char* const> argSpan { arguments, totalArgs };
+        const jam::Span<const char* const> words { arguments, wordCount };
         size_t offset { 0 };
 
         for (const auto count : counts)
         {
-            const jam::Identifier command { argSpan.at (offset) };
+            const jam::Identifier command { words.at (offset) };
 
             if (command == Id::sourceGlob or command == Id::layoutGlob or command == Id::binary)
-                addUnits (jam::File { std::string_view { argSpan.at (offset + 1) } }, directory, callbacks);
+                addUnits (jam::File { std::string_view { words.at (offset + 1) } }, directory, callbacks);
 
             offset += static_cast<size_t> (count);
         }
@@ -129,35 +129,6 @@ public:
     jam::Strings getCounterparts (std::string_view) const override
     {
         return {};
-    }
-
-    /**
-     * @brief Collects the symbols and the outline of a file in one pass over its tree.
-     *
-     * @param document  Tree from this language.
-     * @param path      Full path of the file.
-     * @return Symbols of the tier `semantic`, because nothing can improve them.
-     */
-    std::unique_ptr<SymbolDocument> getSymbols (const jam::Document& document, std::string_view path) const override
-    {
-        SymbolDocument::Builder builder;
-        const auto fileIndex { builder.getOrCreateFile (path) };
-        const jam::File source { path };
-        jam::Array<const jam::Document::Element*> declarations;
-
-        for (const auto* child : document)
-            child->applyFunctionRecursively ([this, &builder, fileIndex, &document, &source, &declarations] (const jam::Document::Element& element)
-            {
-                addRecords (builder, fileIndex, document, element, source);
-
-                if (hasRole (element, jam::LanguageRole::declaration))
-                    declarations.add (&element);
-            });
-
-        addOutlines (builder, fileIndex, document, declarations);
-        builder.sortAndDeduplicate();
-
-        return builder.buildInMemory (0, 0, 0);
     }
 
     /**
@@ -230,35 +201,18 @@ public:
 
 protected:
     /**
-     * @brief Adds the symbols to a new tree. Call it at the end of `parse()`.
-     *
-     * @param document  Tree from the parser, or `nullptr`.
-     * @param path      Full path of the file.
-     * @return Tree and symbols, or two `nullptr`.
-     */
-    std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> getParsed (std::unique_ptr<jam::Document> document, std::string_view path) const
-    {
-        std::unique_ptr<SymbolDocument> symbols;
-
-        if (document != nullptr)
-            symbols = getSymbols (*document, path);
-
-        return { std::move (document), std::move (symbols) };
-    }
-
-    /**
      * @brief Returns the symbol number of a name.
      *
      * The number depends on the file, so the same heading in two files gives two symbols. Override it with a call to
      * `getLinkSymbol()` for a language with links.
      *
-     * @param file  File that holds the name.
+     * @param path  Full path of the file that holds the name.
      * @param name  Text of the name.
      * @return Symbol number.
      */
-    virtual int64_t getSymbol (const jam::File& file, std::string_view name, int) const
+    virtual int64_t getSymbol (std::string_view path, std::string_view name, int) const
     {
-        return getSymbolHash (file, name);
+        return getSymbolHash (path, name);
     }
 
     /**
@@ -268,12 +222,12 @@ protected:
      * number is a hash of the path and the anchor, so both sides compute the same one. A relative path starts at the folder
      * of the file. An empty path is the file itself. A name that is not a link gets its own number.
      *
-     * @param file  File that holds the token.
+     * @param path  Full path of the file that holds the token.
      * @param name  Text of the token.
      * @param role  Roles of the token. Only `jam::LanguageRole::reference` is a link.
      * @return Symbol number.
      */
-    int64_t getLinkSymbol (const jam::File& file, std::string_view name, int role) const
+    int64_t getLinkSymbol (std::string_view path, std::string_view name, int role) const
     {
         static constexpr const char* anchorSeparator { "#" };
 
@@ -283,10 +237,13 @@ protected:
             const jam::String target { destination.upTo (anchorSeparator, false) };
             const jam::String anchor { destination.from (anchorSeparator, false) };
 
-            return getSymbolHash (target.isEmpty() ? file : file.getParentDirectory().getChildFile (target), anchor);
+            if (target.isEmpty())
+                return getSymbolHash (path, anchor);
+
+            return getSymbolHash (jam::File { path }.getParentDirectory().getChildFile (target).getFullPathName(), anchor);
         }
 
-        return BuiltInLanguage::getSymbol (file, name, role);
+        return BuiltInLanguage::getSymbol (path, name, role);
     }
 
     /**
@@ -294,13 +251,12 @@ protected:
      *
      * The anchor is converted to an identifier first, so a heading `My Title` and its anchor in a link give one number.
      *
-     * @param file    File that holds the anchor.
+     * @param path    Full path of the file that holds the anchor.
      * @param anchor  Heading, identifier or anchor.
      * @return Symbol number.
      */
-    static int64_t getSymbolHash (const jam::File& file, std::string_view anchor)
+    static int64_t getSymbolHash (std::string_view path, std::string_view anchor)
     {
-        const jam::String& path { file.getFullPathName() };
         const jam::String text { jam::String::toValidId (anchor, true) };
 
         return static_cast<int64_t> (jam::Wyhash::fold (jam::Wyhash::hashBytes (path.data(), path.size()), jam::Wyhash::hashBytes (text.data(), text.size())));
@@ -323,7 +279,7 @@ private:
      */
     void addUnits (const jam::File& wildcard, const char* directory, const jam::LanguageCallbacks& callbacks) const
     {
-        if (wildcard.getFileExtension().substring (1).compare (extension) == 0)
+        if (wildcard.hasFileExtension (extension))
         {
             const auto files (wildcard.getParentDirectory().findChildFiles (jam::File::TypesOfFileToFind::findFiles, false, wildcard.getFileName()));
             jam::Strings paths;
@@ -379,13 +335,14 @@ private:
      * A parser keeps an empty token for an optional part that is absent, so that the other parts keep their index. An
      * empty token gets no record.
      *
-     * @param builder    Receives the records.
-     * @param fileIndex  File in `builder`.
-     * @param document   Tree of the file.
-     * @param element    Element of the tree.
-     * @param source     The file, for the symbol numbers.
+     * @param builder             Receives the records.
+     * @param fileIndex           File in `builder`.
+     * @param document            Tree of the file.
+     * @param element             Element of the tree.
+     * @param path                Full path of the file, for the symbol numbers.
+     * @param declarationIndices  Entry number of each declaration, for `getDeclarationIndex()`.
      */
-    void addRecords (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, const jam::Document::Element& element, const jam::File& source) const
+    void addRecords (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, const jam::Document::Element& element, std::string_view path, const jam::HashMap<const jam::Document::Element*, int>& declarationIndices) const override
     {
         const auto* names { element.get<jam::Document::Tokens> (Id::nameTokens) };
         const auto& elements { getElements() };
@@ -402,7 +359,7 @@ private:
                     const auto role { static_cast<int> (roleType.template unpack<0>()) };
 
                     builder.addSymbol (fileIndex,
-                                       getSymbol (source, document.getView (token), role),
+                                       getSymbol (path, document.getView (token), role),
                                        static_cast<int32_t> (document.getLineNumber (token.offset())),
                                        static_cast<int32_t> (document.getColumnNumber (token.offset())),
                                        static_cast<int32_t> (token.length()),
@@ -410,7 +367,8 @@ private:
                                        static_cast<int32_t> (roleType.template unpack<1>()),
                                        jam::LanguageCallbacks::noHover,
                                        nullptr,
-                                       0);
+                                       0,
+                                       getDeclarationIndex (element, tokenIndex, role, declarationIndices));
                 }
             }
         }

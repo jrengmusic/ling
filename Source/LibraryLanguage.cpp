@@ -8,13 +8,7 @@ LibraryLanguage::LibraryLanguage (std::shared_ptr<const jam::LanguageLibrary> li
 
 std::pair<std::unique_ptr<jam::Document>, std::unique_ptr<SymbolDocument>> LibraryLanguage::parse (std::string_view text, std::string_view path) const
 {
-    auto document { jam::LanguageDocument::parse (text, library) };
-    std::unique_ptr<SymbolDocument> symbols;
-
-    if (document != nullptr)
-        symbols = getSymbols (*document, path);
-
-    return { std::move (document), std::move (symbols) };
+    return getParsed (jam::LanguageDocument::parse (text, library), path);
 }
 
 jam::Result LibraryLanguage::isValid (std::string_view text) const
@@ -90,50 +84,46 @@ int64_t LibraryLanguage::getSyntacticSymbol (SyntacticGroup group, std::string_v
     return static_cast<int64_t> (jam::Wyhash::fold (static_cast<std::uint64_t> (group), jam::Wyhash::hashBytes (name.data(), name.size())));
 }
 
-void LibraryLanguage::addRecords (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, const jam::Document::Element& element) const
+void LibraryLanguage::addRecords (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, const jam::Document::Element& element, std::string_view, const jam::HashMap<const jam::Document::Element*, int>& declarationIndices) const
 {
     const auto* names { element.get<jam::Document::Tokens> (Id::nameTokens) };
+    const auto tokenType { *element.get<int> (Id::type) };
+    const bool isDeclaration { library->hasRole (tokenType, jam::LanguageRole::declaration) };
+    const bool isReference { library->hasRole (tokenType, jam::LanguageRole::reference) };
 
-    if (names != nullptr and not names->isEmpty())
+    if (isDeclaration or isReference)
     {
-        const auto tokenType { *element.get<int> (Id::type) };
-        const bool isDeclaration { library->hasRole (tokenType, jam::LanguageRole::declaration) };
-        const bool isReference { library->hasRole (tokenType, jam::LanguageRole::reference) };
+        const auto lastIndex { getLastTokenIndex (element) };
+        const bool hasBody { element.get<jam::Document::Tokens> (Id::body)->at (0).length() > 0 };
 
-        if (isDeclaration or isReference)
+        for (int tokenIndex { 0 }; tokenIndex < names->size(); ++tokenIndex)
         {
-            const auto lastIndex { names->size() - 1 };
-            const auto* body { element.get<jam::Document::Tokens> (Id::body) };
-            const bool hasBody { body != nullptr and not body->isEmpty() and body->at (0).length() > 0 };
+            const auto& token { names->at (tokenIndex) };
 
-            for (int tokenIndex { 0 }; tokenIndex < names->size(); ++tokenIndex)
+            if (token.length() > 0)
             {
-                const auto& token { names->at (tokenIndex) };
+                const bool isLeaf { tokenIndex == lastIndex };
+                const auto group { isLeaf and (isDeclaration ? library->hasRole (tokenType, jam::LanguageRole::function)
+                                                             : library->hasRole (tokenType, jam::LanguageRole::call))
+                                       ? SyntacticGroup::callable
+                                       : SyntacticGroup::symbol };
+                const auto role { not isLeaf ? static_cast<int> (jam::LanguageRole::reference)
+                                             : isDeclaration ? (jam::LanguageRole::declaration | (hasBody ? jam::LanguageRole::definition : 0))
+                                                             : (jam::LanguageRole::reference
+                                                                | (library->hasRole (tokenType, jam::LanguageRole::call) ? jam::LanguageRole::call : 0)
+                                                                | (library->hasRole (tokenType, jam::LanguageRole::base) ? jam::LanguageRole::base : 0)) };
 
-                if (token.length() > 0)
-                {
-                    const bool isLeaf { tokenIndex == lastIndex };
-                    const auto group { isLeaf and (isDeclaration ? library->hasRole (tokenType, jam::LanguageRole::function)
-                                                                 : library->hasRole (tokenType, jam::LanguageRole::call))
-                                           ? SyntacticGroup::callable
-                                           : SyntacticGroup::symbol };
-                    const auto role { not isLeaf ? static_cast<int> (jam::LanguageRole::reference)
-                                                 : isDeclaration ? (jam::LanguageRole::declaration | (hasBody ? jam::LanguageRole::definition : 0))
-                                                                 : (jam::LanguageRole::reference
-                                                                    | (library->hasRole (tokenType, jam::LanguageRole::call) ? jam::LanguageRole::call : 0)
-                                                                    | (library->hasRole (tokenType, jam::LanguageRole::base) ? jam::LanguageRole::base : 0)) };
-
-                    builder.addSymbol (fileIndex,
-                                       getSyntacticSymbol (group, document.getView (token)),
-                                       static_cast<int32_t> (document.getLineNumber (token.offset())),
-                                       static_cast<int32_t> (document.getColumnNumber (token.offset())),
-                                       static_cast<int32_t> (token.length()),
-                                       role,
-                                       tokenType,
-                                       jam::LanguageCallbacks::noHover,
-                                       nullptr,
-                                       0);
-                }
+                builder.addSymbol (fileIndex,
+                                   getSyntacticSymbol (group, document.getView (token)),
+                                   static_cast<int32_t> (document.getLineNumber (token.offset())),
+                                   static_cast<int32_t> (document.getColumnNumber (token.offset())),
+                                   static_cast<int32_t> (token.length()),
+                                   role,
+                                   tokenType,
+                                   jam::LanguageCallbacks::noHover,
+                                   nullptr,
+                                   0,
+                                   getDeclarationIndex (element, tokenIndex, role, declarationIndices));
             }
         }
     }
@@ -143,44 +133,19 @@ void LibraryLanguage::addOutline (SymbolDocument::Builder& builder, int fileInde
 {
     const auto* names { element.get<jam::Document::Tokens> (Id::nameTokens) };
     const auto* ranges { element.get<jam::Document::Tokens> (Id::range) };
+    const auto& name { names->last() };
+    const auto& first { names->first() };
+    const auto& range { ranges->at (0) };
+    const auto rangeEnd { range.offset() + range.length() };
+    const auto qualifierLength { static_cast<int32_t> (name.offset() - first.offset()) };
 
-    if (names != nullptr and not names->isEmpty() and ranges != nullptr and not ranges->isEmpty())
-    {
-        const auto& name { names->last() };
-        const auto& first { names->first() };
-        const auto& range { ranges->at (0) };
-        const auto rangeEnd { range.offset() + range.length() };
-        const auto qualifierLength { static_cast<int32_t> (name.offset() - first.offset()) };
-
-        builder.addOutline (fileIndex,
-                            static_cast<int32_t> (document.getLineNumber (name.offset())),
-                            static_cast<int32_t> (document.getColumnNumber (name.offset())),
-                            static_cast<int32_t> (document.getLineNumber (rangeEnd)),
-                            static_cast<int32_t> (document.getColumnNumber (rangeEnd)),
-                            static_cast<int32_t> (name.length()),
-                            qualifierLength,
-                            getSymbolType (element),
-                            getParentIndex (element, declarationIndices));
-    }
-}
-
-std::unique_ptr<SymbolDocument> LibraryLanguage::getSymbols (const jam::Document& document, std::string_view path) const
-{
-    SymbolDocument::Builder builder;
-    const auto fileIndex { builder.getOrCreateFile (path) };
-    jam::Array<const jam::Document::Element*> declarations;
-
-    for (const auto* child : document)
-        child->applyFunctionRecursively ([this, &builder, fileIndex, &document, &declarations] (const jam::Document::Element& element)
-        {
-            addRecords (builder, fileIndex, document, element);
-
-            if (hasRole (element, jam::LanguageRole::declaration))
-                declarations.add (&element);
-        });
-
-    addOutlines (builder, fileIndex, document, declarations);
-    builder.sortAndDeduplicate();
-
-    return builder.buildInMemory (0, 0, 0, SymbolDocument::Tier::syntactic);
+    builder.addOutline (fileIndex,
+                        static_cast<int32_t> (document.getLineNumber (name.offset())),
+                        static_cast<int32_t> (document.getColumnNumber (name.offset())),
+                        static_cast<int32_t> (document.getLineNumber (rangeEnd)),
+                        static_cast<int32_t> (document.getColumnNumber (rangeEnd)),
+                        static_cast<int32_t> (name.length()),
+                        qualifierLength,
+                        getSymbolType (element),
+                        getParentIndex (element, declarationIndices));
 }

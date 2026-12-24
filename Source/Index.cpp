@@ -7,7 +7,7 @@ Index::Index (LINGModel& modelToUse)
 
 bool Index::isUnitRetained (int unitPathIndex, const jam::Properties& files) const
 {
-    const auto unitPath { paths.at (unitPathIndex) };
+    const auto unitPath { paths.getView (unitPathIndex) };
 
     if (symbolDocuments.at (unitPathIndex)->getTier() == SymbolDocument::Tier::syntactic)
         return pathRows.contains (unitPath);
@@ -18,13 +18,26 @@ bool Index::isUnitRetained (int unitPathIndex, const jam::Properties& files) con
 
         if (files.getChild (unitRow).hasProperty (Id::arguments))
         {
-            return std::none_of (symbolFiles.begin(), symbolFiles.end(), [this, unitPathIndex, newUnitRow = unitRow] (const auto& entry)
-            {
-                const auto& [boundPathIndex, unitFile] { entry };
-                const auto& [boundUnitPathIndex, file] { unitFile };
-                const auto ownerRow { unitOwners->getRow (paths.at (boundPathIndex)) };
+            const auto& symbolDocument { *symbolDocuments.at (unitPathIndex) };
+            const auto unitFiles { symbolDocument.getFiles() };
 
-                return boundUnitPathIndex == unitPathIndex and ownerRow != UnitOwners::noRow and ownerRow != newUnitRow;
+            return std::none_of (unitFiles.begin(), unitFiles.end(), [this, unitPathIndex, newUnitRow = unitRow, &symbolDocument] (const SymbolDocument::FileEntry& file)
+            {
+                const auto path { symbolDocument.getString (file.pathOffset, file.pathLength) };
+                const auto ownerRow { unitOwners->getRow (path) };
+
+                if (ownerRow == UnitOwners::noRow or ownerRow == newUnitRow)
+                    return false;
+
+                const auto boundFile { symbolFiles.find (paths.indexOf (path)) };
+
+                if (boundFile == symbolFiles.end())
+                    return false;
+
+                const auto& [boundPathIndex, unitFile] { *boundFile };
+                const auto& [boundUnitPathIndex, entry] { unitFile };
+
+                return boundUnitPathIndex == unitPathIndex;
             });
         }
     }
@@ -38,14 +51,14 @@ void Index::removeDocuments (const jam::Properties& files)
     {
         const auto& [pathIndex, sourceHash] { *entry };
 
-        if (pathRows.contains (paths.at (pathIndex)))
+        if (pathRows.contains (paths.getView (pathIndex)))
         {
             ++entry;
         }
         else
         {
             documents.erase (pathIndex);
-            removeCachedDocument (pathIndex);
+            cachedDocuments.erase (pathIndex);
             entry = sourceHashes.erase (entry);
         }
     }
@@ -114,14 +127,9 @@ jam::Result Index::writeSwapFile (const jam::File& swapFile, jam::Document& docu
     return result;
 }
 
-void Index::removeCachedDocument (int pathIndex) const
-{
-    if (const auto position { cachedDocuments.indexOf (pathIndex) }; position >= 0)
-        cachedDocuments.remove (position);
-}
-
-Index::DocumentScope::DocumentScope (const Index& indexToUse)
+Index::DocumentScope::DocumentScope (const Index& indexToUse, jam::ThreadPool& poolToUse)
     : index { indexToUse }
+    , pool { poolToUse }
 {
     ++index.evictionLockDepth;
 }
@@ -130,19 +138,40 @@ Index::DocumentScope::~DocumentScope()
 {
     EXPECT (index.evictionLockDepth > 0);
     --index.evictionLockDepth;
-    index.evictCachedDocuments();
+
+    if (auto removedDocuments (index.evictCachedDocuments()); not removedDocuments.isEmpty())
+        pool.addJob ([evictedDocuments = std::move (removedDocuments)] {});
 }
 
-void Index::evictCachedDocuments() const
+jam::Array<std::unique_ptr<jam::Document>> Index::evictCachedDocuments() const
 {
+    jam::Array<std::unique_ptr<jam::Document>> removedDocuments;
+
     if (evictionLockDepth == 0)
+        failedDocuments.clear();
+
+    const auto numEvicted { static_cast<int> (cachedDocuments.size()) - maxCachedDocuments };
+
+    if (evictionLockDepth == 0 and numEvicted > 0)
     {
-        while (cachedDocuments.size() > maxCachedDocuments)
+        jam::Array<std::pair<int64_t, int>> uses;
+
+        for (const auto& [pathIndex, lastUse] : cachedDocuments)
+            uses.add ({ lastUse, pathIndex });
+
+        std::nth_element (uses.begin(), uses.begin() + numEvicted, uses.end());
+
+        for (int position { 0 }; position < numEvicted; ++position)
         {
-            documents.erase (cachedDocuments.first());
-            cachedDocuments.remove (0);
+            const auto& [lastUse, pathIndex] { uses.at (position) };
+
+            removedDocuments.add (std::move (documents.at (pathIndex)));
+            documents.erase (pathIndex);
+            cachedDocuments.erase (pathIndex);
         }
     }
+
+    return removedDocuments;
 }
 
 Index::DocumentJob::DocumentJob (int pathIndexToUse,
@@ -207,12 +236,12 @@ std::unique_ptr<jam::Document> Index::DocumentJob::getDocument()
 
 std::unique_ptr<Index::DocumentJob> Index::getDocumentJob (int pathIndex, int64_t storedHash) const
 {
-    const auto path { paths.at (pathIndex) };
+    const auto path { paths.getView (pathIndex) };
 
     if (const auto rowEntry { pathRows.find (path) }; rowEntry != pathRows.end())
     {
         const auto& [rowPath, rowIndex] { *rowEntry };
-        const auto files { model.getProperties().getChildWithName (jam::Identifier::toType (Id::files)) };
+        const auto files { model.getTree (Id::files) };
         const auto row { files.getChild (rowIndex) };
         const auto family { jam::PropertyConvert::toInt (row.getProperty (Id::family)) };
 
@@ -236,16 +265,17 @@ const jam::Document* Index::getOrCreateDocument (int pathIndex) const
     {
         const auto& [documentIndex, document] { *stored };
 
-        if (const auto position { cachedDocuments.indexOf (pathIndex) }; position >= 0)
+        if (const auto cached { cachedDocuments.find (pathIndex) }; cached != cachedDocuments.end())
         {
-            cachedDocuments.remove (position);
-            cachedDocuments.add (pathIndex);
+            auto& [cachedIndex, lastUse] { *cached };
+
+            lastUse = ++numDocumentUses;
         }
 
         return document.get();
     }
 
-    if (const auto hashEntry { sourceHashes.find (pathIndex) }; hashEntry != sourceHashes.end())
+    if (const auto hashEntry { sourceHashes.find (pathIndex) }; hashEntry != sourceHashes.end() and not failedDocuments.contains (pathIndex))
     {
         const auto& [hashedPathIndex, storedHash] { *hashEntry };
 
@@ -270,18 +300,48 @@ void Index::addCachedDocuments (jam::ThreadPool& pool) const
 {
     EXPECT (evictionLockDepth > 0);
 
+    jam::Array<std::unique_ptr<DocumentJob>> jobs;
+
+    for (const auto& [filePathIndex, unitFile] : symbolFiles)
+    {
+        if (const auto hashEntry { sourceHashes.find (filePathIndex) }; hashEntry != sourceHashes.end() and not documents.contains (filePathIndex))
+        {
+            const auto& [unitPathIndex, file] { unitFile };
+            const auto symbols { symbolDocuments.at (unitPathIndex)->getSymbols (*file) };
+
+            if (std::any_of (symbols.begin(), symbols.end(), [] (const SymbolDocument::SymbolRecord& record) { return (record.role & jam::LanguageRole::declaration) != 0; }))
+            {
+                const auto& [hashedPathIndex, storedHash] { *hashEntry };
+
+                if (auto job { getDocumentJob (hashedPathIndex, storedHash) }; job != nullptr)
+                    jobs.add (std::move (job));
+            }
+        }
+    }
+
+    runDocumentJobs (pool, jobs);
+}
+
+void Index::addCachedDocuments (jam::ThreadPool& pool, int64_t symbol) const
+{
+    EXPECT (evictionLockDepth > 0);
+
     jam::HashSet<int> pathIndices;
     jam::Array<std::unique_ptr<DocumentJob>> jobs;
 
-    for (const auto& [symbol, symbolDeclarations] : declarations)
+    for (const auto* occurrences : { &declarations, &references })
     {
-        for (const auto& [declarationPathIndex, declarationRecord] : symbolDeclarations)
+        if (const auto entry { occurrences->find (symbol) }; entry != occurrences->end())
         {
-            if (const auto [pathEntry, isInserted] { pathIndices.insert (declarationPathIndex) }; isInserted)
+            const auto& [entrySymbol, symbolOccurrences] { *entry };
+
+            for (const auto& [pathIndex, record] : symbolOccurrences)
             {
-                if (const auto hashEntry { sourceHashes.find (declarationPathIndex) }; hashEntry != sourceHashes.end() and not documents.contains (declarationPathIndex))
+                if (const auto hashEntry { sourceHashes.find (pathIndex) }; hashEntry != sourceHashes.end() and not documents.contains (pathIndex) and not pathIndices.contains (pathIndex))
                 {
                     const auto& [hashedPathIndex, storedHash] { *hashEntry };
+
+                    pathIndices.insert (hashedPathIndex);
 
                     if (auto job { getDocumentJob (hashedPathIndex, storedHash) }; job != nullptr)
                         jobs.add (std::move (job));
@@ -290,6 +350,11 @@ void Index::addCachedDocuments (jam::ThreadPool& pool) const
         }
     }
 
+    runDocumentJobs (pool, jobs);
+}
+
+void Index::runDocumentJobs (jam::ThreadPool& pool, const jam::Array<std::unique_ptr<DocumentJob>>& jobs) const
+{
     for (const auto& job : jobs)
         pool.addJob (job.get(), false);
 
@@ -307,12 +372,24 @@ void Index::addCachedDocument (DocumentJob& job) const
 {
     if (job.document != nullptr)
     {
-        documents.set (job.pathIndex, std::move (job.document));
-        cachedDocuments.add (job.pathIndex);
+        addCachedDocument (job.pathIndex, std::move (job.document));
+    }
+    else
+    {
+        auto file { model.getTree (Id::files).getChild (pathRows.at (paths.getView (job.pathIndex))) };
+
+        failedDocuments.insert (job.pathIndex);
+        file.removeProperty (Id::modificationTime);
     }
 
     if (not job.result.wasOk())
         model.setMessage (job.file.getFullPathName() + Id::diagnosticSeparator + job.result.getErrorMessage());
+}
+
+void Index::addCachedDocument (int pathIndex, std::unique_ptr<jam::Document> document) const
+{
+    documents.set (pathIndex, std::move (document));
+    cachedDocuments.set (pathIndex, ++numDocumentUses);
 }
 
 void Index::addDocument (std::string_view path, std::unique_ptr<jam::Document> document, int64_t sourceHash)
@@ -320,7 +397,7 @@ void Index::addDocument (std::string_view path, std::unique_ptr<jam::Document> d
     const auto pathIndex { getOrCreatePathIndex (path) };
 
     removeSymbolFile (pathIndex, sourceHash);
-    removeCachedDocument (pathIndex);
+    cachedDocuments.erase (pathIndex);
 
     if (document != nullptr)
     {
@@ -341,7 +418,15 @@ void Index::addSourceHash (std::string_view path, int64_t sourceHash)
     removeSymbolFile (pathIndex, sourceHash);
     sourceHashes.set (pathIndex, sourceHash);
     documents.erase (pathIndex);
-    removeCachedDocument (pathIndex);
+    cachedDocuments.erase (pathIndex);
+}
+
+void Index::addCachedDocument (std::string_view path, std::unique_ptr<jam::Document> document, int64_t sourceHash)
+{
+    EXPECT (document != nullptr);
+
+    addSourceHash (path, sourceHash);
+    addCachedDocument (getOrCreatePathIndex (path), std::move (document));
 }
 
 int Index::getOrCreatePathIndex (std::string_view path)
@@ -367,7 +452,7 @@ void Index::addBindings (int rowIndex, std::unique_ptr<SymbolDocument> symbolDoc
     const jam::Profiler::Zone zone { Id::addSymbols };
 #endif
 
-    const auto row { model.getProperties().getChildWithName (jam::Identifier::toType (Id::files)).getChild (rowIndex) };
+    const auto row { model.getTree (Id::files).getChild (rowIndex) };
     const auto unitPathIndex { getOrCreatePathIndex (jam::PropertyConvert::toString (row.getProperty (Id::path))) };
 
     if (symbolDocument->getTier() == SymbolDocument::Tier::syntactic)
@@ -378,34 +463,16 @@ void Index::addBindings (int rowIndex, std::unique_ptr<SymbolDocument> symbolDoc
 
 void Index::addSyntacticBindings (int unitPathIndex, std::unique_ptr<SymbolDocument> symbolDocument)
 {
-    const auto stored { symbolDocuments.find (unitPathIndex) };
-    bool hasSemanticUnit { false };
-
-    if (stored != symbolDocuments.end())
+    if (not hasSemanticSymbols (unitPathIndex) and getTier (unitPathIndex) != SymbolDocument::Tier::semantic)
     {
-        const auto& [storedPathIndex, storedDocument] { *stored };
-
-        hasSemanticUnit = storedDocument->getTier() == SymbolDocument::Tier::semantic;
-    }
-
-    if (not hasSemanticUnit and getTier (unitPathIndex) != SymbolDocument::Tier::semantic)
-    {
-        if (stored != symbolDocuments.end())
-            removeBindings (unitPathIndex);
+        removeBindings (unitPathIndex);
 
         for (const auto& file : symbolDocument->getFiles())
         {
-            const auto path { jam::File { jam::String { symbolDocument->getString (file.pathOffset, file.pathLength) } }.getFullPathName() };
-            const auto pathIndex { getOrCreatePathIndex (path) };
+            const auto pathIndex { getOrCreatePathIndex (symbolDocument->getString (file.pathOffset, file.pathLength)) };
 
-            if (getTier (pathIndex) != SymbolDocument::Tier::semantic)
-            {
-                if (symbolFiles.contains (pathIndex))
-                    removeSymbols (pathIndex);
-
-                symbolFiles.set (pathIndex, std::make_pair (unitPathIndex, &file));
-                addSymbols (pathIndex, *symbolDocument, file);
-            }
+            symbolFiles.set (pathIndex, std::make_pair (unitPathIndex, &file));
+            addSymbols (pathIndex, *symbolDocument, file);
         }
 
         symbolDocuments.set (unitPathIndex, std::move (symbolDocument));
@@ -414,15 +481,11 @@ void Index::addSyntacticBindings (int unitPathIndex, std::unique_ptr<SymbolDocum
 
 void Index::addSemanticBindings (int rowIndex, int unitPathIndex, std::unique_ptr<SymbolDocument> symbolDocument)
 {
-    const auto row { model.getProperties().getChildWithName (jam::Identifier::toType (Id::files)).getChild (rowIndex) };
-
     removeBindings (unitPathIndex);
-
-    const jam::File directory { jam::PropertyConvert::toString (row.getProperty (Id::directory)) };
 
     for (const auto& file : symbolDocument->getFiles())
     {
-        const jam::String path { directory.getChildFile (jam::String { symbolDocument->getString (file.pathOffset, file.pathLength) }).getFullPathName() };
+        const auto path { symbolDocument->getString (file.pathOffset, file.pathLength) };
         const auto pathIndex { getOrCreatePathIndex (path) };
         const auto ownerRow { unitOwners->getRow (path) };
         const bool isOwner { ownerRow != UnitOwners::noRow ? ownerRow == rowIndex : (not symbolFiles.contains (pathIndex) or getTier (pathIndex) == SymbolDocument::Tier::syntactic) };
@@ -458,7 +521,7 @@ void Index::addSemanticBindings (int rowIndex, int unitPathIndex, std::unique_pt
 
 jam::Result Index::addBindings (int rowIndex, const jam::TemporaryFile& temporary, int64_t hash, int64_t languageHash, int family)
 {
-    const auto row { model.getProperties().getChildWithName (jam::Identifier::toType (Id::files)).getChild (rowIndex) };
+    const auto row { model.getTree (Id::files).getChild (rowIndex) };
     const auto unitPathIndex { getOrCreatePathIndex (jam::PropertyConvert::toString (row.getProperty (Id::path))) };
 
     removeBindings (unitPathIndex);
@@ -504,12 +567,26 @@ void Index::addUnitRows (const jam::Properties& files)
 {
     auto owners { std::make_shared<UnitOwners>() };
 
-    for (const auto& root : model.getProperties().getChildWithName (jam::Identifier::toType (Id::roots)))
+    for (const auto& root : model.getTree (Id::roots))
         owners->roots.add (jam::File { jam::PropertyConvert::toString (root.getProperty (Id::path)) });
 
+    unitRows.clear();
+    unitRows.resize (files.getNumChildren());
+
     for (int unitIndex { 0 }; unitIndex < files.getNumChildren(); ++unitIndex)
+    {
         if (const auto unit { files.getChild (unitIndex) }; unit.hasProperty (Id::arguments))
-            owners->addIfAbsent (jam::PropertyConvert::toString (unit.getProperty (Id::path)), unitIndex);
+        {
+            const auto value { unit.getProperty (Id::dependencies) };
+
+            owners->addIfAbsent (jam::PropertyConvert::toString (unit.getProperty (Id::path)), unitIndex, unitIndex);
+            unitRows.at (unitIndex).add (unitIndex);
+
+            for (const auto dependency : getIntSpan (value))
+                if (auto& units { unitRows.at (dependency) }; units.isEmpty() or units.last() != unitIndex)
+                    units.add (unitIndex);
+        }
+    }
 
     jam::Array<int> prerequisiteRows;
 
@@ -529,7 +606,7 @@ void Index::addUnitRows (const jam::Properties& files)
 
         for (const auto dependency : getIntSpan (value))
             if (const auto dependencyPath { jam::PropertyConvert::toString (files.getChild (dependency).getProperty (Id::path)) }; jam::File { dependencyPath }.isAChildOf (unitDirectory))
-                owners->addIfAbsent (dependencyPath, unitIndex);
+                owners->addIfAbsent (dependencyPath, dependency, unitIndex);
     } };
 
     const auto addDependencyRows { [&owners, &files] (int unitIndex)
@@ -537,7 +614,7 @@ void Index::addUnitRows (const jam::Properties& files)
         const auto value { files.getChild (unitIndex).getProperty (Id::dependencies) };
 
         for (const auto dependency : getIntSpan (value))
-            owners->addIfAbsent (jam::PropertyConvert::toString (files.getChild (dependency).getProperty (Id::path)), unitIndex);
+            owners->addIfAbsent (jam::PropertyConvert::toString (files.getChild (dependency).getProperty (Id::path)), dependency, unitIndex);
     } };
 
     const auto hasPrerequisites { [&files] (int unitIndex)
@@ -565,14 +642,20 @@ void Index::addUnitRows (const jam::Properties& files)
     unitOwners = std::move (owners);
 }
 
-void Index::UnitOwners::addIfAbsent (std::string_view path, int unitRow)
+void Index::UnitOwners::addIfAbsent (std::string_view path, int fileRow, int unitRow)
 {
-    rows.try_emplace (jam::String { path }, unitRow);
+    if (const auto [rowEntry, isRowAdded] { rows.try_emplace (jam::String { path }, unitRow) }; isRowAdded)
+    {
+        const auto [filesEntry, isFilesAdded] { files.try_emplace (unitRow) };
+        auto& [ownerRow, fileRows] { *filesEntry };
+
+        fileRows.add (fileRow);
+    }
 }
 
 int Index::UnitOwners::getRow (std::string_view path) const
 {
-    if (const auto rowEntry { rows.find (jam::String { path }) }; rowEntry != rows.end())
+    if (const auto rowEntry { rows.find (path) }; rowEntry != rows.end())
     {
         const auto& [rowPath, rowIndex] { *rowEntry };
         return rowIndex;
@@ -584,24 +667,12 @@ int Index::UnitOwners::getRow (std::string_view path) const
 bool Index::UnitOwners::isForeign (const char* recordPath, int unitRow) const
 {
 #if JAM_WINDOWS
-    const jam::File recordFile { std::string_view { recordPath } };
-    const auto ownerRow { getRow (recordFile.getFullPathName()) };
-
-    return ownerRow != noRow ? ownerRow != unitRow : not LINGModel::isWithinRoots (roots, recordFile);
+    const auto ownerRow { getRow (jam::File { std::string_view { recordPath } }.getFullPathName()) };
 #else
     const auto ownerRow { getRow (std::string_view { recordPath }) };
+#endif
 
     return ownerRow != noRow ? ownerRow != unitRow : not LINGModel::isWithinRoots (roots, jam::File { std::string_view { recordPath } });
-#endif
-}
-
-std::pair<const jam::Document::Element*, int> Index::getElement (const jam::Document& document, int line, int column)
-{
-    const auto lineCount { static_cast<int> (document.getLineNumber (document.getSource().size())) };
-
-    if (line <= lineCount) return document.getNameToken (document.getByteOffset (static_cast<uint32_t> (line), static_cast<uint32_t> (column)));
-
-    return { nullptr, -1 };
 }
 
 std::pair<const jam::Document::Element*, int> Index::getElement (const std::pair<int, const SymbolDocument::SymbolRecord*>& occurrence) const
@@ -609,45 +680,127 @@ std::pair<const jam::Document::Element*, int> Index::getElement (const std::pair
     const auto& [pathIndex, record] { occurrence };
 
     if (const auto* document { getOrCreateDocument (pathIndex) }; document != nullptr)
-        return getElement (*document, record->line, record->column);
+        return Language::getElement (*document, record->line, record->column);
 
     return { nullptr, -1 };
+}
+
+jam::Span<const SymbolDocument::SymbolRecord> Index::getRecords (int pathIndex, int line, int column, int length) const
+{
+    if (const auto stored { symbolFiles.find (pathIndex) }; stored != symbolFiles.end())
+    {
+        const auto& [storedPathIndex, unitFile] { *stored };
+        const auto& [unitPathIndex, file] { unitFile };
+        const auto fileSymbols { symbolDocuments.at (unitPathIndex)->getSymbols (*file) };
+        const auto isBefore { [] (const SymbolDocument::SymbolRecord& record, const std::pair<int, int>& position)
+        {
+            return std::make_pair (record.line, record.column) < position;
+        } };
+        const auto* firstRecord { std::lower_bound (fileSymbols.begin(), fileSymbols.end(), std::make_pair (line, column), isBefore) };
+        const auto* endRecord { std::lower_bound (firstRecord, fileSymbols.end(), std::make_pair (line, column + length), isBefore) };
+
+        return { firstRecord, endRecord };
+    }
+
+    return {};
+}
+
+jam::Span<const SymbolDocument::SymbolRecord> Index::getNameRecords (int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex) const
+{
+    const auto& token { element.get<jam::Document::Tokens> (Id::nameTokens)->at (tokenIndex) };
+    const auto line { static_cast<int> (document.getLineNumber (token.offset())) };
+    const auto column { static_cast<int> (document.getColumnNumber (token.offset())) };
+    const auto length { static_cast<int> (token.length()) };
+    const auto records { getRecords (pathIndex, line, column, length) };
+    const auto isNamed { [column, length] (const SymbolDocument::SymbolRecord& record)
+    {
+        return record.column == column and record.nameLength == length;
+    } };
+    const auto* firstRecord { std::find_if (records.begin(), records.end(), isNamed) };
+    const auto* endRecord { std::find_if_not (firstRecord, records.end(), isNamed) };
+
+    if (firstRecord != endRecord)
+        return { firstRecord, endRecord };
+
+    return records;
+}
+
+const SymbolDocument::DeclarationEntry* Index::getDeclaration (const std::pair<int, const SymbolDocument::SymbolRecord*>& occurrence) const
+{
+    const auto& [pathIndex, record] { occurrence };
+
+    if (record->declaration != SymbolDocument::noDeclaration)
+    {
+        const auto& [unitPathIndex, file] { symbolFiles.at (pathIndex) };
+
+        return &symbolDocuments.at (unitPathIndex)->getDeclarations (*file).at (static_cast<size_t> (record->declaration));
+    }
+
+    return nullptr;
+}
+
+bool Index::hasUse (int pathIndex, const SymbolDocument::DeclarationEntry& declaration, int64_t symbol) const
+{
+    const auto uses { getSymbolDocument (pathIndex).getUses (declaration) };
+
+    return std::binary_search (uses.begin(), uses.end(), symbol);
 }
 
 int Index::getCharacter (const jam::Document& document, size_t offset, std::string_view encoding)
 {
     const auto lineStart { document.getByteOffset (document.getLineNumber (offset), 1) };
 
-    if (encoding.compare (lsp::PositionEncodingType::UTF8) == 0)
-        return static_cast<int> (offset - lineStart);
+    return getCharacter (document.getSource().substr (lineStart, offset - lineStart), encoding);
+}
 
-    return static_cast<int> (jam::Codec::Utf16::getEncodedSize (document.getSource().substr (lineStart, offset - lineStart)));
+int Index::getCharacter (std::string_view text, std::string_view encoding)
+{
+    if (encoding.compare (lsp::PositionEncodingType::UTF8) == 0)
+        return static_cast<int> (text.size());
+
+    return static_cast<int> (jam::Codec::Utf16::getEncodedSize (text));
+}
+
+int Index::getCharacter (std::string_view source, int line, int column, std::string_view encoding)
+{
+    EXPECT (line > 0 and column > 0);
+
+    const auto newline { static_cast<char> (Chars::newline) };
+    size_t lineStart { 0 };
+
+    for (int lineNumber { 1 }; lineNumber < line and lineStart < source.size(); ++lineNumber)
+        lineStart = jam::simd::findByte (source.data(), source.size(), lineStart, newline) + 1;
+
+    return getCharacter (source.substr (jam::Utilities::findMinimum (lineStart, source.size()), static_cast<size_t> (column - 1)), encoding);
 }
 
 int Index::getByteColumn (const jam::Document& document, int line, int column, std::string_view encoding)
 {
-    const auto lineCount { static_cast<int> (document.getLineNumber (document.getSource().size())) };
-    int byteColumn { column };
+    const auto sourceSize { document.getSource().size() };
+    const auto lineCount { static_cast<int> (document.getLineNumber (sourceSize)) };
 
-    if (encoding.compare (lsp::PositionEncodingType::UTF8) != 0 and line <= lineCount)
+    if (line > lineCount)
+        return column;
+
+    const auto lineStart { document.getByteOffset (static_cast<uint32_t> (line), 1) };
+    const auto lineEnd { line < lineCount ? document.getByteOffset (static_cast<uint32_t> (line + 1), 1) - 1 : sourceSize };
+    const auto text { document.getSource().substr (lineStart, lineEnd - lineStart) };
+
+    if (encoding.compare (lsp::PositionEncodingType::UTF8) == 0)
+        return jam::Utilities::findMinimum (column, static_cast<int> (text.size()) + 1);
+
+    const auto targetUnitCount { static_cast<size_t> (column - 1) };
+    size_t byteOffset { 0 };
+    size_t unitCount { 0 };
+
+    while (unitCount < targetUnitCount and byteOffset < text.size())
     {
-        const auto lineStart { document.getByteOffset (static_cast<uint32_t> (line), 1) };
-        const auto remaining { document.getSource().substr (lineStart) };
-        const auto targetUnitCount { static_cast<size_t> (column - 1) };
-        size_t byteOffset { 0 };
-        size_t unitCount { 0 };
-
-        while (unitCount < targetUnitCount and byteOffset < remaining.size())
-        {
-            const auto [codepoint, consumed] { jam::Codec::Utf8::getDecoded (remaining.substr (byteOffset)) };
-            byteOffset += consumed;
-            unitCount += jam::Codec::Utf16::getEncodedSize (codepoint);
-        }
-
-        byteColumn = static_cast<int> (byteOffset) + 1;
+        const auto [codepoint, consumed] { jam::Codec::Utf8::getDecoded (text.substr (byteOffset)) };
+        byteOffset += consumed;
+        unitCount += jam::Codec::Utf16::getEncodedSize (codepoint);
     }
 
-    return byteColumn;
+    return static_cast<int> (byteOffset) + 1;
 }
 
 bool Index::hasRole (const jam::Document& document, const jam::Document::Element& element, int role) const
@@ -662,6 +815,31 @@ bool Index::hasIndex (int family) const
     return languages.contains (family) and languages.at (family)->hasIndex();
 }
 
+bool Index::hasSemanticSymbols (int unitPathIndex) const
+{
+    if (const auto stored { symbolDocuments.find (unitPathIndex) }; stored != symbolDocuments.end())
+    {
+        const auto& [storedPathIndex, storedDocument] { *stored };
+
+        return storedDocument->getTier() == SymbolDocument::Tier::semantic;
+    }
+
+    return false;
+}
+
+bool Index::hasSymbolFiles (int unitRow, int unitPathIndex) const
+{
+    const auto& symbolDocument { *symbolDocuments.at (unitPathIndex) };
+    const auto unitFiles { symbolDocument.getFiles() };
+
+    return std::all_of (unitFiles.begin(), unitFiles.end(), [this, unitRow, &symbolDocument] (const SymbolDocument::FileEntry& file)
+    {
+        const auto path { symbolDocument.getString (file.pathOffset, file.pathLength) };
+
+        return unitOwners->getRow (path) != unitRow or getTier (paths.indexOf (path)) == SymbolDocument::Tier::semantic;
+    });
+}
+
 int Index::getSymbolType (const jam::Document& document, const jam::Document::Element& element) const
 {
     const auto family { *document.getRoot()->get<int> (Id::family) };
@@ -671,19 +849,25 @@ int Index::getSymbolType (const jam::Document& document, const jam::Document::El
 
 void Index::removeBindings (int unitPathIndex)
 {
-    for (auto entry { symbolFiles.begin() }; entry != symbolFiles.end();)
+    if (const auto stored { symbolDocuments.find (unitPathIndex) }; stored != symbolDocuments.end())
     {
-        const auto& [pathIndex, unitFile] { *entry };
-        const auto& [boundUnitPathIndex, file] { unitFile };
+        const auto& [storedPathIndex, symbolDocument] { *stored };
 
-        if (boundUnitPathIndex == unitPathIndex)
+        for (const auto& file : symbolDocument->getFiles())
         {
-            removeSymbols (pathIndex);
-            entry = symbolFiles.erase (entry);
-        }
-        else
-        {
-            ++entry;
+            const auto pathIndex { paths.indexOf (symbolDocument->getString (file.pathOffset, file.pathLength)) };
+
+            if (const auto entry { symbolFiles.find (pathIndex) }; entry != symbolFiles.end())
+            {
+                const auto& [boundPathIndex, unitFile] { *entry };
+                const auto& [boundUnitPathIndex, boundFile] { unitFile };
+
+                if (boundUnitPathIndex == unitPathIndex)
+                {
+                    removeSymbols (pathIndex);
+                    symbolFiles.erase (pathIndex);
+                }
+            }
         }
     }
 }
@@ -842,17 +1026,7 @@ void Index::addSymbols (int pathIndex, const SymbolDocument& symbolDocument, con
         const auto [blockEntry, isBlockAdded] { blocks.try_emplace (symbol) };
         auto& [blockSymbol, block] { *blockEntry };
 
-        if (block.isEmpty())
-        {
-            block.add ({ pathIndex, &record });
-        }
-        else
-        {
-            const auto& [lastPathIndex, lastRecord] { block.last() };
-
-            if (isRecordBefore (*lastRecord, record))
-                block.add ({ pathIndex, &record });
-        }
+        block.add ({ pathIndex, &record });
     }
 
     addOccurrences (declarations, pathIndex, declarationBlocks);

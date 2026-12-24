@@ -37,7 +37,13 @@ void Operation::messageReceived (const jam::MemoryBlock& reply)
         [[maybe_unused]] const auto newlineWritten { fwrite (&newline, sizeof (char), 1, stdout) };
         EXPECT (newlineWritten == 1);
         disconnect (waitForDisconnect, jam::InterprocessConnection::Notify::no);
-        jam::ApplicationBase::getInstance()->setApplicationReturnValue (document->contains (root, lsp::Member::error) ? EXIT_FAILURE : EXIT_SUCCESS);
+
+        if (const auto* error { document->getChildByToken (root, lsp::Member::error) }; error != nullptr)
+        {
+            setMessage (document->getString (document->get (*error, lsp::Member::message)));
+            jam::ApplicationBase::getInstance()->setApplicationReturnValue (EXIT_FAILURE);
+        }
+
         jam::ApplicationBase::quit();
     }
 }

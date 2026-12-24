@@ -1,10 +1,10 @@
 {
-  "instructions": "ling answers questions about C++ source from the compiler AST: definitions, references, implementations, call paths and blast radius.\nUse ling for a name. A text search on C++ source does not prove absence and does not give the blast radius.\nStart with workspaceSymbol: it gives the position of a name. All other tools take a position (file, line and column, each from 1) or a file.\ngoToDefinition gives the definition. findReferences gives the uses. goToImplementation gives the implementations of a virtual function. impact gives the blast radius.\nprepareCallHierarchy, then incomingCalls or outgoingCalls, gives the call paths. documentSymbol gives the symbols and lines of one file.\nhover gives the declaration and comment. completion gives completions before the cursor. switchSourceHeader gives the counterpart file. inlayHint gives parameter hints. diagnostics gives compiler diagnostics.\nThen read only the lines that ling gives.",
+  "instructions": "ling answers questions about C++ source from the compiler AST: definitions, references, implementations, call paths and blast radius.\nUse ling for a name. A text search on C++ source does not prove absence and does not give the blast radius.\nStart with workspaceSymbol: it gives the position of a name. All other tools take a position (file, line and column, each from 1) or a file.\ngoToDefinition gives the definition. findReferences gives the uses. goToImplementation gives the implementations of a virtual function. impact gives the blast radius.\nprepareCallHierarchy, then incomingCalls or outgoingCalls, gives the call paths. documentSymbol gives the symbols and lines of one file.\nhover gives the declaration and comment. completion gives completions before the cursor. switchSourceHeader gives the counterpart file. inlayHint gives parameter hints. diagnostics gives compiler diagnostics.\ntier tells how an answer was made. semantic is final. syntactic matches names only: it can hold false hits, and an empty syntactic answer does not prove absence.\nThen read only the lines that ling gives.",
   "tools": [
     {
       "name": "goToDefinition",
       "title": "Go to definition",
-      "description": "Use after workspaceSymbol or from a known position to locate where a symbol is declared or defined. Definitions of the symbol at the position: an array of {uri, range}.",
+      "description": "Use after workspaceSymbol or from a known position to locate where a symbol is declared or defined. Definitions of the symbol at the position: {tier, result: [{uri, range}]}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -36,7 +36,7 @@
     },    {
       "name": "findReferences",
       "title": "Find references",
-      "description": "Use to find every use of a symbol across the workspace. References to the symbol at the position: an array of {uri, range}.",
+      "description": "Use to find every use of a symbol across the workspace. References to the symbol at the position: {tier, result: [{uri, range}]}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -100,7 +100,7 @@
     },    {
       "name": "completion",
       "title": "Completion",
-      "description": "Use to list members or identifiers valid before the cursor. Completion items at the position: an array of {label, kind, insertText, insertTextFormat}.",
+      "description": "Use to list members or identifiers valid before the cursor. Completion items at the position: {tier, result: [{label, kind, insertText, insertTextFormat}]}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -132,7 +132,7 @@
     },    {
       "name": "goToImplementation",
       "title": "Go to implementation",
-      "description": "Use on a virtual function or base class to locate its overrides and derived classes. Implementations of the virtual function at the position: an array of {uri, range}.",
+      "description": "Use on a virtual function or base class to locate its overrides and derived classes. Implementations of the virtual function at the position: {tier, result: [{uri, range}]}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -164,7 +164,7 @@
     },    {
       "name": "prepareCallHierarchy",
       "title": "Prepare call hierarchy",
-      "description": "Use before incomingCalls or outgoingCalls to resolve the callable symbol at a position. The call hierarchy item at the position: an array of {name, kind, uri, range, selectionRange}.",
+      "description": "Use before incomingCalls or outgoingCalls to resolve the callable symbol at a position. The call hierarchy item at the position: {tier, result: [{name, kind, uri, range, selectionRange}]}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -196,7 +196,7 @@
     },    {
       "name": "incomingCalls",
       "title": "Incoming calls",
-      "description": "Use to trace callers of a function. Callers of the function at the position: an array of {from, fromRanges}.",
+      "description": "Use to trace callers of a function. Callers of the function at the position: {tier, result: [{from, fromRanges}]}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -228,7 +228,7 @@
     },    {
       "name": "outgoingCalls",
       "title": "Outgoing calls",
-      "description": "Use to trace functions called from inside a function body. Callees of the function at the position: an array of {to, fromRanges}.",
+      "description": "Use to trace functions called from inside a function body. Callees of the function at the position: {tier, result: [{to, fromRanges}]}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -260,7 +260,7 @@
     },    {
       "name": "impact",
       "title": "Impact analysis",
-      "description": "Use before editing a symbol to measure its blast radius across the workspace. Transitive 2-hop callers and referencing declarations of the symbol at the position: {tier, affected: [{name, kind, uri, range, selectionRange, depth}]}.",
+      "description": "Use before editing a symbol to measure its blast radius. Transitive 2-hop callers and referencing declarations of the symbol: {tier, affected: [{name, kind, uri, range, selectionRange, depth}], total}. affected holds the first 64.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -293,7 +293,7 @@
     {
       "name": "documentSymbol",
       "title": "Document symbol",
-      "description": "Use to list every symbol and line range in one file before reading specific lines. Symbols of the file as a tree: an array of {name, kind, range, selectionRange, children}.",
+      "description": "Use to list every symbol and line range in one file before reading specific lines. Symbols of the file as a tree: {tier, result: [{name, kind, range, selectionRange, children}]}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -333,7 +333,7 @@
     },    {
       "name": "inlayHint",
       "title": "Inlay hint",
-      "description": "Use to inspect inferred argument parameter names across a file. Parameter-name hints of the file: an array of {position, label, kind, paddingLeft, paddingRight}.",
+      "description": "Use to inspect inferred argument parameter names across a file. Parameter-name hints of the file: {tier, result: [{position, label, kind, paddingLeft, paddingRight}]}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -353,7 +353,7 @@
     },    {
       "name": "diagnostics",
       "title": "Diagnostics",
-      "description": "Use to read compiler errors and warnings for one file. Diagnostics of the file: an array of {range, severity, message}.",
+      "description": "Use to read compiler errors and warnings for one file. Diagnostics of the file: {tier, result: [{range, severity, message}]}.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -374,7 +374,7 @@
     {
       "name": "workspaceSymbol",
       "title": "Workspace symbol",
-      "description": "Use first when you have a symbol name and need its file, line, and column. Symbols of the workspace that match the query: an array of {name, kind, location}.",
+      "description": "Use first when you have a symbol name and need its file, line, and column. Symbols of the workspace that match the query: {tier, result: [{name, kind, location}]}.",
       "inputSchema": {
         "type": "object",
         "properties": {

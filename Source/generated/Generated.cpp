@@ -82,6 +82,7 @@ namespace Id
     const jam::Identifier ling                 { "ling" };
     const jam::Identifier loop                 { "loop" };
     const jam::Identifier mcp                  { "mcp" };
+    const jam::Identifier modificationTime     { "modificationTime" };
     const jam::Identifier module               { "module" };
     const jam::Identifier nameLength           { "nameLength" };
     const jam::Identifier newName              { "newName" };
@@ -122,6 +123,7 @@ namespace Id
     const jam::Identifier stdioClient          { "stdio_client" };
     const jam::Identifier streams              { "streams" };
     const jam::Identifier suite                { "suite" };
+    const jam::Identifier swap                 { "swap" };
     const jam::Identifier switchSourceHeader   { "switchSourceHeader" };
     const jam::Identifier symbol               { "symbol" };
     const jam::Identifier symbols              { "symbols" };
@@ -131,6 +133,7 @@ namespace Id
     const jam::Identifier timeout              { "timeout" };
     const jam::Identifier toolchain            { "toolchain" };
     const jam::Identifier toolchainArgument    { "toolchainArgument" };
+    const jam::Identifier total                { "total" };
     const jam::Identifier typeDefinition       { "typeDefinition" };
     const jam::Identifier typeSymbols          { "typeSymbols" };
     const jam::Identifier workspaceSymbol      { "workspaceSymbol" };
