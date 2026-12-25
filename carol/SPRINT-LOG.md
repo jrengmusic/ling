@@ -114,7 +114,70 @@
 <!-- The entry format is in /log (commands/log.md). It is the only source. -->
 <!-- Sprint entries go here, written by PRIMARY agents -->
 
-## Sprint 28: No silent gap between syntactic and semantic answers, and `impact` from the index alone ✅
+## Sprint 29: Cold index performance: the three regressions of Sprint 28 resolved ✅
+
+**Date:** 2026-12-26
+**Duration:** not measured (2026-12-25 to 2026-12-26)
+
+### Agents Participated
+- Primary: CONDUCTOR (Claude Code) — wrote and executed the plan of this sprint (8 steps), validated each step, resolved the audit, compared the answers and the totals, and wrote the doxygen text.
+- Subagents: `@Engineer` (code, tests, `scout` pairs), `@Auditor` (six code slices, A to F), Instrumentalist (builds and `scout`), Housekeeper (git evidence).
+
+### Files Modified (36 in `ling`, without `docs/`)
+- `language/cLang/cast/language.cast`, `language/cLang/cast/construction.md`, `language/cLang/cast/spell.md`, `language/cLang/Source/language.cpp` — the modules of a folder with no manifest share precompiled headers (`SharedHeader`, `getSharedHeaders`), so the compiler reads a common header one time. Extra passes read the `#if` regions that the command of a unit does not select (`Source/HELP.md`, Operation Words).
+- `language/core/cast/core.cast`, `language/core/Source/ling_LanguageCore.h`, `language/core/Source/ling_LanguageCore.cpp` — `Texts` keeps a hash of each text and not a second copy. `Subprocess::getOutput` uses `jam::ChildProcess`. New `File::replaceWithText`. `Words::resize` and `TextMap::set` are removed.
+- `Source/Processor.h`, `Source/Processor.cpp` — new `FileTimesJob` reads the file times on all workers. `UnitsJob::getParsedSize` gives the size of a unit, and the largest unit starts first.
+- `Source/Index.h`, `Source/Index.cpp` — `getUses`, `getModificationTime`, and one name for the pair of path and record (`Occurrence`, `Occurrences`).
+- `Source/Query.h`, `Source/Query.cpp` — `impact` searches the stored use list of a declaration. `incomingCalls` counts a call one time when a name has more than one record.
+- `Source/SymbolDocument.h`, `Source/SymbolDocument.cpp` — `Builder` connects a name with no compiler record to its declaration (`addName`, `addInnerName`, `addNamedUse`, `addNamedSymbols`).
+- `Source/Language.h`, `Source/Language.cpp`, `Source/LibraryLanguage.cpp` — `addLinkedSymbols` and `addNamedUses` add the uses that the compiler does not report.
+- `Source/LINGModel.h`, `Source/LINGModel.cpp` — `pathRows` finds the row of a changed file with one lookup. `getExecutableHash` uses the size and the time of the executable and does not read the file. `getLanguageExtensions` parses only the extension table.
+- `Source/Main.cpp`, `Source/Manifest.cpp`, `Source/Server.cpp`, `Source/Server.h` — a manifest that is not valid and a missing argument give an error. One loop reads the pattern tables. `hasEmptyFiles` is now in `LINGModel`.
+- `cast/identifiers.md`, `cast/readiness.md`, `cast/text.md`, `Source/generated/*` — `completion` waits for the units that own its dependencies. Messages are corrected, and unused identifiers are removed.
+- `Source/HELP.md`, `README.md`, `CLAUDE.md`, `DEBT.md` — state the present behavior.
+- `carol/SPRINT-LOG.md` — four false lines of the Sprint 28 entry are corrected: `jam` has 62 source files in 47 units, and the regressions are resolved.
+- `docs/xml/*`, `docs/tagfile.xml` — regenerated.
+- `PLAN-cold-index-performance.md` — deleted, because the plan is complete. It was never in git.
+- `test/`, `benchmark/` (gitignored) — new test P-01, cases for the audit corrections, and the `scout` manifests.
+
+### Alignment Check
+- [x] BLESSED principles followed
+- [x] NAMES.md adhered
+- [x] MANIFESTO.md principles applied
+
+### Problems Solved
+- **Three regressions of Sprint 28.** The cold index, the daemon memory and `impact` are under their limits. Medians:
+
+| Total | This sprint | Baseline or limit |
+|---|---|---|
+| `jam` cold | 13.91 s, and 15.19 s with less free memory | 24.30 s baseline in the same hour, 15.80 s limit |
+| Daemon memory on `jam` | 3.26 GB (3.14 to 3.32 GB) | 3.64 GB baseline, 3.6 GB limit |
+| `impact`, 20 calls | 503 ms | 517 ms limit |
+| `impact` narrow, 20 calls | 326 ms | 362 ms limit |
+| `jam` warm | 747 ms | 808 ms baseline, 802 ms limit |
+| `cast` warm | 246 ms | 277 ms limit |
+| `user_modules` warm | 304 ms | 357 ms limit |
+| `cast` cold | 6,701 ms | 9,563 ms limit |
+
+- **Memory pressure changes `jam` warm.** The value 747 ms applies when all memory of the daemon is resident. With less free memory, runs gave 793 to 894 ms.
+- **Answers against the baseline.** 1,132,831 uses kept an answer and 438 have none now. The groups that were read are false old hits or moved positions. For hover, 1,595,572 texts are equal, 5,556 changed, 77,314 exist only before and 187,324 exist only after. The changed texts that were read are corrections.
+- **Post-code audit.** Slice A gave 9 findings, B 15, C 12, D 14, E 9, and F 30 (16 for documents and 14 for tests). B15 and E9 are withdrawn after a read. Each other finding is resolved.
+- **A rejected design.** Rows with `JAM_` names in `platformMacros` or `ignoredConditionMacros` put framework names into the language tables. `ling` is language agnostic.
+- **Verification.** The last build (`--no-sign`) started on a clean `jam` `a2f749ac2` and has no error and no warning. The suite gives 101 pass and 0 fail on it. P-01 gives 802 ms cold, 140 ms for 20 `impact` calls and a peak of 264,011,776 bytes. The totals in the table come from the build before it, with the `jam` files of that time. P-01 gave 803 ms, 138 ms and 262,651,904 bytes on that build.
+- **P-01 limits.** 3,000 ms cold, 200 ms for 20 `impact` calls, and 600,000,000 bytes, on a generated project of 48 modules (`test/performance.test.ts`).
+- **Doxygen.** The lane ends with no warning. One earlier run ended with a bus error in `commentscanYYlex` of the `doxygen` program while it read `jam`. This Mac holds 12 such crash reports since 2026-12-20. A new run was clean.
+- **Facts for later sessions.** The installed `ling` is an older build and does not hold this sprint. All builds, tests and totals of this sprint ran on macOS.
+
+### State for Continuation
+- None — sprint fully closed, nothing open.
+
+### Debts Paid
+- None
+
+### Debts Deferred
+- None
+
+## Sprint 28: No silent gap between syntactic and semantic answers, and `impact` from the index alone (not closed: three regressions)
 
 **Date:** 2026-12-25
 **Duration:** not measured (2026-12-24 to 2026-12-25, several sessions)
@@ -156,7 +219,7 @@
 - **A damaged saved tree gave the same error until the next edit.** The failed read now removes the time of the file from its row, so the next request parses the file again. Test G-30.
 - **A request for a file outside the project waited for the complete index and gave an empty answer.** The command line and MCP now get error `-32803` with `<path>: file outside the project` at once. An editor gets one message when it opens the file. Test G-32.
 - **The column of a definition outside the project was a byte column.** `Index::getCharacter (source, line, column, encoding)` counts it from the text of the file in the encoding of the client. Test G-33.
-- **A folder with no manifest had gaps.** Files that a module includes had symbols but no tree and no owner, so `rename` left out their edits with no message. Sources that the module source does not include had no unit. `jam` has 62 units of 45 modules now, and 13 before. Tests G-24, G-26 and G-27.
+- **A folder with no manifest had gaps.** Files that a module includes had symbols but no tree and no owner, so `rename` left out their edits with no message. Sources that the module source does not include had no unit. `jam` has 47 units (62 source files) of 45 modules now, and 13 units before. Tests G-24, G-26 and G-27.
 - **A compiled file lost the declarations that the compiler does not report.** The text in an `#if` region that no command selects, and the entries of a linkage block, now come from the parse. Test G-29.
 - **Post-code audit.** Slices A to F gave 94 findings, 9 of them High. Each one is resolved. The corrections that change behavior:
   - The stamp of a unit holds the hash of its language library and the paths of the files that it owns, so a new owner of a header indexes it again (G-16).
@@ -178,14 +241,14 @@
 | `cast-warm` | 498 ms | 277 ms |
 | `user-modules-warm` | 384 ms | 357 ms |
 | `cast-cold` | 9,630 ms | 9,563 ms |
-| `jam-cold` | 16,328 ms for 13 units | 29,910 ms for 62 units |
+| `jam-cold` | 16,328 ms for 13 units | 29,910 ms for 47 units (62 source files) |
 
-- **Two costs, both measured.** The time check costs 6 ms for each project request on `jam`. The complete index of `jam` takes 0.48 s for each unit against 1.26 s before, but it has 49 more units, so the first complete index takes longer. The daemon uses 4.6 to 5.0 GB on `jam`, and 3.6 GB with fewer units.
+- **Three regressions, resolved in Sprint 29.** The cold index of `jam` takes 29.9 s, and the limit is 16.3 s (`d6e251a`). The daemon uses 4.6 to 5.0 GB on `jam`, and the limit is 3.6 GB (build 14). The time check of the files at each project request adds 123 ms to 20 `impact` calls (517 ms to 640 ms) and 126 ms to the narrow ones (362 ms to 488 ms).
 - **Verification.** Build 22 (`--no-sign`) is clean, with no error and no warning. The suite gives 83 pass and 0 fail on it. ARCHITECT built and installed `ling` build 14 and `caroline` on 2026-12-24, and the project explorer of `caroline` gives a correct answer through it.
 - **Facts for later sessions.** `jam_gui_basics` is in `## help modules`, because only the help renderer draws with it. `jam_style` and `jam_graphics` stay in `## modules`, because `Index::getDecodedText` uses `jam::AnsiDocument`. A new parse for a finished row must come after `parseJobs.removeJob`, because `setJob` can put it in the place of the finished job (`Processor::handleAsyncUpdate`).
 
 ### State for Continuation
-- None — sprint fully closed, nothing open.
+- None. Sprint 29 resolved the three regressions that `f085066` holds, and its test P-01 checks time and memory.
 
 ### Debts Paid
 - None
@@ -310,36 +373,6 @@
 - **Mid-session watcher death and silent unbuilt errors:** `language.cast` skipped `callbacks.addBuildFile` on missing/corrupt DBs and `LINGModel::valueTreeChildAdded` passed missing build directories to `watcher.addFolder`. Always register all lane `Id::buildFiles`, walk up to nearest existing parent directory (`Source/LINGModel.cpp:251-257`), validate build readiness once in `Validator::isValidBuild`, and surface `files[Id::message]` on unindexed requests (`Source/Processor.cpp:329-342`) while skipping `ling/noPort` (`Source/Server.cpp:89-96`).
 - **Automatic deterministic lane selection:** When no explicit `--<lane>` is given, `Manifest` picks the newest built lane by `.ninja_log` mtime (requiring `compile_commands.json`), else `debug`, else default (`Source/Manifest.cpp:253-300`).
 - **Verification:** Rebuilt Debug (`Builds/Debug/ling_artefacts/Debug/ling`) and Release (`/Users/jreng/.local/bin/ling`, 74,487,144 bytes, 2026-11-29 15:57). Verified `ling goToDefinition .../tit/project-info.md .../tit/Source/TITView.h 11 29` returns single `jam_TerminalView.h:7` location (`rc=0`), `nvim --headless -l test/mcp.lua "$(command -v ling)" ./project-info.md` exits `PASS`, `41 / 49` cases in `test/COVERAGE.md` verified green, and Doxygen reports zero warnings across all 6 modified headers.
-
-### State for Continuation
-- None — sprint fully closed, nothing open.
-
-### Debts Paid
-- None
-
-### Debts Deferred
-- None
-
-## Sprint 24: Establish swap file parent directory invariant in LINGModel::getOrCreateSwapFile ✅
-
-**Date:** 2026-11-29
-**Duration:** 00:20
-
-### Agents Participated
-- Primary: TELECASTER — verified `RFC-symbols-swap-parent-directory.md`, traced regression to `def7b81`, implemented `LINGModel::getOrCreateSwapFile`, updated `Processor::addJob` and `Processor::addIndexJob`, ran solo contract audit, verified runtime fix on cold cache directory, added Doxygen block, and logged Sprint 24.
-
-### Files Modified (3 total)
-- `Source/LINGModel.h:166-176` — declare `LINGModel::getOrCreateSwapFile` and add Doxygen documentation.
-- `Source/LINGModel.cpp:206-213` — implement `LINGModel::getOrCreateSwapFile` to create the swap parent directory and assert `wasOk()`, keeping `getSwapFile` read-only.
-- `Source/Processor.cpp:1186,1222` — switch `Processor::addJob` and `Processor::addIndexJob` to `model.getOrCreateSwapFile` and remove manual `createDirectory()` from `Processor::addJob`.
-
-### Alignment Check
-- [x] BLESSED principles followed
-- [x] NAMES.md adhered
-- [x] MANIFESTO.md principles applied
-
-### Problems Solved
-- **Missing `.symbols` swap parent directory (`-32803: swap file not written: ...: No such file or directory`):** Commit `def7b81` moved `files::lingSwap` to `<swap>/<relative>` while `files::lingSymbols` stayed under `<swap>/<projectName>/<relative>`. `Processor::addJob` created the parent directory for `.swap` only, so `.symbols` writes failed deterministically for any new `<projectName>` hash or subdirectory. Added `LINGModel::getOrCreateSwapFile` on the path owner (`LINGModel`'s existing `get` / `getOrCreate` family) and switched both write callers to it. Verified `~/.local/bin/ling` (built 2026-11-29 05:59) creates `tit/.cache/ling/f511b7292c3b0a4a/Source/{Main,TITView}.cpp.symbols`, and verified cold deletion of `.cache/ling/d66d8864576bde42` followed by `ling documentSymbol project-info.md Source/Client.cpp` exits 0 and writes `.cache/ling/d66d8864576bde42/Source/Client.cpp.symbols` (1,209,185 bytes). Doxygen check on `Source/LINGModel.h` produces zero warnings for `getOrCreateSwapFile`.
 
 ### State for Continuation
 - None — sprint fully closed, nothing open.

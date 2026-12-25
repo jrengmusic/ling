@@ -20,8 +20,8 @@
         </inbodydescription>
         <location file="SymbolDocument.h" line="278" column="17" bodyfile="SymbolDocument.h" bodystart="278" bodyend="278"/>
         <referencedby refid="class_symbol_document_1_1_builder_1a3444f3e9ef273919655efb03b0f4274f" compoundref="_symbol_document_8cpp" startline="307" endline="319">SymbolDocument::Builder::addDeclaration</referencedby>
-        <referencedby refid="class_query_1aa8c0f6e0b3854ff7fc05b325d2d288b9" compoundref="_query_8h" startline="923" endline="951">Query::applyToAffected</referencedby>
-        <referencedby refid="class_query_1a043ba52f01a7a551c696c4daf07072fb" compoundref="_query_8cpp" startline="1454" endline="1490">Query::impact</referencedby>
+        <referencedby refid="class_query_1aa8c0f6e0b3854ff7fc05b325d2d288b9" compoundref="_query_8h" startline="908" endline="936">Query::applyToAffected</referencedby>
+        <referencedby refid="class_query_1a043ba52f01a7a551c696c4daf07072fb" compoundref="_query_8cpp" startline="1504" endline="1540">Query::impact</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_declaration_entry_1aceafcbdc41ab118a7a1c74002603c53b" prot="public" static="no" mutable="no">
         <type>int32_t</type>
@@ -39,8 +39,8 @@
         </inbodydescription>
         <location file="SymbolDocument.h" line="279" column="17" bodyfile="SymbolDocument.h" bodystart="279" bodyend="279"/>
         <referencedby refid="class_symbol_document_1_1_builder_1a3444f3e9ef273919655efb03b0f4274f" compoundref="_symbol_document_8cpp" startline="307" endline="319">SymbolDocument::Builder::addDeclaration</referencedby>
-        <referencedby refid="class_query_1aa8c0f6e0b3854ff7fc05b325d2d288b9" compoundref="_query_8h" startline="923" endline="951">Query::applyToAffected</referencedby>
-        <referencedby refid="class_query_1a043ba52f01a7a551c696c4daf07072fb" compoundref="_query_8cpp" startline="1454" endline="1490">Query::impact</referencedby>
+        <referencedby refid="class_query_1aa8c0f6e0b3854ff7fc05b325d2d288b9" compoundref="_query_8h" startline="908" endline="936">Query::applyToAffected</referencedby>
+        <referencedby refid="class_query_1a043ba52f01a7a551c696c4daf07072fb" compoundref="_query_8cpp" startline="1504" endline="1540">Query::impact</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_declaration_entry_1a72b6bf7dced533954faded3b469569ec" prot="public" static="no" mutable="no">
         <type>int32_t</type>
@@ -58,7 +58,7 @@
         </inbodydescription>
         <location file="SymbolDocument.h" line="280" column="17" bodyfile="SymbolDocument.h" bodystart="280" bodyend="280"/>
         <referencedby refid="class_symbol_document_1_1_builder_1a3444f3e9ef273919655efb03b0f4274f" compoundref="_symbol_document_8cpp" startline="307" endline="319">SymbolDocument::Builder::addDeclaration</referencedby>
-        <referencedby refid="class_query_1aa8c0f6e0b3854ff7fc05b325d2d288b9" compoundref="_query_8h" startline="923" endline="951">Query::applyToAffected</referencedby>
+        <referencedby refid="class_query_1aa8c0f6e0b3854ff7fc05b325d2d288b9" compoundref="_query_8h" startline="908" endline="936">Query::applyToAffected</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_declaration_entry_1a49b498098bef53ec6a35a36f3ee25163" prot="public" static="no" mutable="no">
         <type>uint32_t</type>
@@ -98,7 +98,7 @@
     </briefdescription>
     <detaileddescription>
 <para><computeroutput><ref refid="class_query_1a043ba52f01a7a551c696c4daf07072fb" kindref="member">Query::impact()</ref></computeroutput> asks which declarations use a symbol. This entry gives the answer from the index alone. The name is only a position, because the text and the syntax tree already hold the rest.</para>
-<para>The uses of an entry are sorted and have no duplicate, so <computeroutput><ref refid="class_index_1a5c680660a9dc62d3e11cd2becf7afe90" kindref="member">Index::hasUse()</ref></computeroutput> finds one with a binary search. </para>
+<para>The uses of an entry are sorted and have no duplicate, so <computeroutput><ref refid="class_query" kindref="compound">Query</ref></computeroutput> finds one with a binary search. </para>
     </detaileddescription>
     <location file="SymbolDocument.h" line="276" column="5" bodyfile="SymbolDocument.h" bodystart="277" bodyend="283"/>
     <listofallmembers>

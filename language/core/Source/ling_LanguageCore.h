@@ -45,7 +45,6 @@ public:
     void set (int index, unsigned long long word);
     unsigned long long at (int index) const;
     int size() const;
-    void resize (int newSize);
     const unsigned long long* begin() const;
     const unsigned long long* end() const;
     void sort (const std::function<bool (unsigned long long first, unsigned long long second)>& isBefore);
@@ -135,7 +134,6 @@ public:
     ~TextMap();
 
     void add (std::string_view key, unsigned long long word);
-    void set (std::string_view key, unsigned long long word);
     bool contains (std::string_view key) const;
     unsigned long long at (std::string_view key) const;
     const void* getAddress (std::string_view key) const;
@@ -284,6 +282,7 @@ public:
     ~File();
 
     std::string loadFileAsString() const;
+    void replaceWithText (std::string_view text) const;
 
 private:
     struct Implementation;

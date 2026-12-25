@@ -95,12 +95,11 @@ bool Processor::hasOpenBuffer (const jam::Properties& unit) const
 
 int64_t Processor::getUnitHash (const jam::Properties& unit, int unitIndex, const jam::Array<char>& arguments) const
 {
-    const auto files { unit.getParent() };
     const auto dependenciesValue { unit.getProperty (Id::dependencies) };
     const auto dependencies { Index::getIntSpan (dependenciesValue) };
-    const auto getSourceHash { [this, &files] (int rowIndex) -> std::uint64_t
+    const auto getSourceHash { [this] (int rowIndex) -> std::uint64_t
     {
-        const auto pathIndex { getPathIndex (files.getChild (rowIndex)) };
+        const auto pathIndex { index.rowPaths.at (rowIndex) };
 
         if (const auto stored { index.sourceHashes.find (pathIndex) }; stored != index.sourceHashes.end())
         {
@@ -124,7 +123,7 @@ int64_t Processor::getUnitHash (const jam::Properties& unit, int unitIndex, cons
 
         for (const auto fileRow : fileRows)
         {
-            const auto filePath { jam::PropertyConvert::toString (files.getChild (fileRow).getProperty (Id::path)) };
+            const auto filePath { index.paths.getView (index.rowPaths.at (fileRow)) };
 
             hash = jam::Wyhash::fold (hash, jam::Wyhash::hashBytes (filePath.data(), filePath.size()));
         }
@@ -149,11 +148,6 @@ jam::Properties Processor::getUnit (std::string_view path) const
         return model.getTree (Id::files).getChild (unitRow);
 
     return {};
-}
-
-int Processor::getPathIndex (const jam::Properties& row) const
-{
-    return index.paths.indexOf (jam::PropertyConvert::toString (row.getProperty (Id::path)));
 }
 
 jam::Array<char> Processor::getArguments (const jam::Properties& unit) const
@@ -252,18 +246,25 @@ void Processor::registerEvents()
     });
     childEvents.add (jam::Identifier::toType (Id::request), [this] (const jam::Identifier&, jam::Properties& request)
     {
-        if (const auto command { Query::getCommand (request) }; events.contains (command))
+        if (Query::isValidRequest (request))
         {
-            if (command != Id::publishDiagnostics and not isOutside (request))
-                addParseJobs (request);
+            if (const auto command { Query::getCommand (request) }; events.contains (command))
+            {
+                if (command != Id::publishDiagnostics and not isOutside (request))
+                    addParseJobs (request);
 
-            addIndexJobs (request);
+                addIndexJobs (request);
+            }
+
+            if (isRequestReady (request))
+                runRequest (request);
+            else
+                moveRequestJobsToFront (request);
         }
-
-        if (isRequestReady (request))
-            runRequest (request);
         else
-            moveRequestJobsToFront (request);
+        {
+            Query::setError (request, lsp::ErrorCodes::InvalidParams);
+        }
     });
     childEvents.add (jam::Identifier::toType (Id::language), [this] (const jam::Identifier&, jam::Properties& language)
     {
@@ -282,14 +283,14 @@ bool Processor::isOutside (const jam::Properties& request) const
     return unitsJobs.isEmpty()
        and model.getTree (Id::files).hasProperty (Id::buildFiles)
        and Query::getCommand (request) != Id::workspaceSymbol
-       and not index.pathRows.contains (Query::getFile (request).getFullPathName());
+       and not model.pathRows.contains (Query::getFile (request).getFullPathName());
 }
 
 jam::Identifier Processor::getScope (const jam::Properties& request) const
 {
     const auto& readiness { *map::Readiness::getInstance() };
 
-    if (index.pathRows.contains (Query::getFile (request).getFullPathName()))
+    if (model.pathRows.contains (Query::getFile (request).getFullPathName()))
     {
         if (const auto entry { readiness.find (Query::getCommand (request)) }; entry != readiness.end())
         {
@@ -319,6 +320,15 @@ jam::Array<int> Processor::getUnitRows (const jam::Properties& request) const
     else if (const auto unitRow { index.unitOwners->getRow (Query::getFile (request).getFullPathName()) }; unitRow != Index::UnitOwners::noRow)
     {
         rows.add (unitRow);
+
+        if (getScope (request) == Id::dependencies)
+        {
+            const auto dependenciesValue { files.getChild (unitRow).getProperty (Id::dependencies) };
+
+            for (const auto dependency : Index::getIntSpan (dependenciesValue))
+                if (const auto ownerRow { index.unitOwners->getRow (jam::PropertyConvert::toString (files.getChild (dependency).getProperty (Id::path))) }; ownerRow != Index::UnitOwners::noRow)
+                    rows.addIfNotAlreadyThere (ownerRow);
+        }
     }
 
     return rows;
@@ -362,7 +372,7 @@ jam::String Processor::getRequestError (const jam::Properties& request) const
     const auto files { model.getTree (Id::files) };
     const auto path { Query::getFile (request).getFullPathName() };
 
-    if (files.hasProperty (Id::message) and (key == Id::workspaceSymbol or not index.pathRows.contains (path)))
+    if (files.hasProperty (Id::message) and (key == Id::workspaceSymbol or not model.pathRows.contains (path)))
         return jam::PropertyConvert::toString (files.getProperty (Id::message));
 
     if (isOutside (request) and not request.getParent().hasProperty (Id::positionEncoding))
@@ -403,11 +413,18 @@ bool Processor::isSyntaxCommand (const jam::Identifier& command)
 bool Processor::hasReadyRows (const jam::Properties& request, const jam::Identifier& readinessProperty) const
 {
     const auto files { model.getTree (Id::files) };
+    const auto scope { getScope (request) };
 
-    if (getScope (request) != Id::files)
-        return jam::PropertyConvert::toBool (files.getChild (index.pathRows.at (Query::getFile (request).getFullPathName())).getProperty (readinessProperty));
+    if (scope == Id::files)
+        return jam::PropertyConvert::toBool (files.getProperty (readinessProperty));
 
-    return jam::PropertyConvert::toBool (files.getProperty (readinessProperty));
+    const auto isReady { [&files, &readinessProperty] (int rowIndex)
+    {
+        return jam::PropertyConvert::toBool (files.getChild (rowIndex).getProperty (readinessProperty));
+    } };
+    const auto unitRows (scope == Id::dependencies ? getUnitRows (request) : jam::Array<int> {});
+
+    return isReady (model.pathRows.at (Query::getFile (request).getFullPathName())) and std::all_of (unitRows.begin(), unitRows.end(), isReady);
 }
 
 bool Processor::isRequestIndexed (const jam::Properties& request) const
@@ -433,7 +450,7 @@ bool Processor::hasSemanticUnit (const jam::Properties& request) const
         const auto unit { files.getChild (unitRow) };
 
         return index.hasIndex (jam::PropertyConvert::toInt (unit.getProperty (Id::family)))
-           and index.hasSemanticSymbols (getPathIndex (unit));
+           and index.hasSemanticSymbols (index.rowPaths.at (unitRow));
     });
 }
 
@@ -452,11 +469,12 @@ bool Processor::isRequestReady (const jam::Properties& request) const
     const auto command { Query::getCommand (request) };
     const bool readsSyntax { not events.contains (command) or isSyntaxCommand (command) };
 
-    return isOutside (request)
-        or isRequestIndexed (request)
-        or (not isStrictCommand (command)
-            and hasReadyRows (request, Id::isParsed)
-            and (readsSyntax or not hasSemanticUnit (request)));
+    return not model.hasEmptyFiles()
+       and (isOutside (request)
+            or isRequestIndexed (request)
+            or (not isStrictCommand (command)
+                and hasReadyRows (request, Id::isParsed)
+                and (readsSyntax or not hasSemanticUnit (request))));
 }
 
 void Processor::moveRequestJobsToFront (const jam::Properties& request)
@@ -479,7 +497,7 @@ void Processor::moveRequestJobsToFront (const jam::Properties& request)
         for (const auto dependency : dependencies)
             moveParseJobToFront (dependency);
 
-        if (const auto pathEntry { index.pathRows.find (path) }; pathEntry != index.pathRows.end())
+        if (const auto pathEntry { model.pathRows.find (path) }; pathEntry != model.pathRows.end())
         {
             const auto& [rowPath, rowIndex] { *pathEntry };
             moveParseJobToFront (rowIndex);
@@ -557,7 +575,7 @@ void Processor::setIndexed (int rowIndex)
     {
         const auto unitTree { files.getChild (unitRow) };
         const auto unitFamily { jam::PropertyConvert::toInt (unitTree.getProperty (Id::family)) };
-        const auto unitPathIndex { getPathIndex (unitTree) };
+        const auto unitPathIndex { index.rowPaths.at (unitRow) };
         const bool hasNoIndexPending { not hasIndexJob (unitRow) };
         const bool needsIndex { index.hasIndex (unitFamily) };
 
@@ -630,16 +648,8 @@ void Processor::runRequest (jam::Properties& request)
 
     const auto key { Query::getCommand (request) };
 
-    if ((events.contains (key) or bufferEvents.contains (key)) and Query::isValidRequest (request))
+    if (events.contains (key) or bufferEvents.contains (key))
     {
-        const auto path { Query::getFile (request).getFullPathName() };
-
-        if (const auto unit { getUnit (path) }; unit.isValid())
-        {
-            if (const auto languageRow { model.getProperties().getChildWithProperty (Id::family, unit.getProperty (Id::family)) }; languageRow.hasType (jam::Identifier::toType (Id::language)) and languageRow.hasProperty (Id::message))
-                model.setMessage (path + Id::diagnosticSeparator + jam::PropertyConvert::toString (languageRow.getProperty (Id::message)));
-        }
-
         if (bufferEvents.contains (key))
         {
             bufferEvents.get (key, request);
@@ -730,10 +740,17 @@ void Processor::setLanguage (jam::Properties languageRow)
 {
     if (languageRow.hasProperty (Id::path))
     {
+        const jam::File folder { jam::PropertyConvert::toString (languageRow.getProperty (Id::path)) };
         const auto name { jam::PropertyConvert::toString (languageRow.getProperty (Id::name)) };
-        const auto build { LINGModel::getLanguageLibrary (jam::File { jam::PropertyConvert::toString (languageRow.getProperty (Id::path)) }) };
+        const auto extensions (LINGModel::getLanguageExtensions (folder));
+        const auto build { LINGModel::getLanguageLibrary (folder) };
         const auto isBuilt { build.existsAsFile() };
         const auto source { isBuilt ? build : getOrCreateLanguages().getChildFile (name).getChildFile (build.getFileName()) };
+
+        if (extensions.isEmpty())
+            model.setMessage (folder.getChildFile (files::languageConstruction).getFullPathName() + Id::diagnosticSeparator + text::Diagnostics::failExtensionsNotFound);
+
+        languageRow.setProperty (Id::extensions, extensions);
 
         const auto bytes (source.loadFileAsData());
         const auto hash { static_cast<int64_t> (jam::Wyhash::hashBytes (bytes.getData(), bytes.getSize())) };
@@ -781,8 +798,22 @@ void Processor::childAdded (jam::Properties&, jam::Properties& childWhichHasBeen
 
 void Processor::childRemoved (jam::Properties&, jam::Properties& childWhichHasBeenRemoved, int)
 {
-    if (childWhichHasBeenRemoved.hasType (jam::Identifier::toType (Id::request)) or childWhichHasBeenRemoved.hasType (jam::Identifier::toType (Id::connection)))
+    if (childWhichHasBeenRemoved.hasType (jam::Identifier::toType (Id::connection)))
+    {
+        const auto bufferPaths (getBufferPaths (childWhichHasBeenRemoved));
+
+        for (const auto path : bufferPaths)
+        {
+            removeUnusedBuffer (path);
+            sendFileChangeMessage (path);
+        }
+
         clearUnusedRequests();
+    }
+    else if (childWhichHasBeenRemoved.hasType (jam::Identifier::toType (Id::request)))
+    {
+        clearUnusedRequests();
+    }
 }
 
 void Processor::clearUnusedRequests()
@@ -919,19 +950,11 @@ void Processor::addLanguages()
         if (not model.getProperties().getChildWithProperty (Id::family, family).isValid())
         {
             const auto& folder { folders.at (folderIndex) };
-            const auto file { folder.getChildFile (files::languageConstruction) };
-            const auto construction { jam::MarkdownDocument::parse (file.loadFileAsString(), file.getFullPathName()) };
-            jam::Strings extensions;
             jam::Properties languageRow { jam::Identifier::toType (Id::language) };
-
-            if (construction != nullptr)
-                for (const auto extension : construction->getTableRowKeys (Id::extensions))
-                    extensions.add (extension);
 
             languageRow.setProperty (Id::name, folder.getFileName());
             languageRow.setProperty (Id::family, family);
             languageRow.setProperty (Id::path, folder.getFullPathName());
-            languageRow.setProperty (Id::extensions, extensions);
             model.getProperties().appendChild (languageRow);
         }
     }
@@ -948,6 +971,11 @@ void Processor::setBuffer (jam::Properties& request)
     const auto path { Query::getFile (request).getFullPathName() };
     auto buffers { model.getTree (Id::buffers) };
     auto buffer { buffers.getChildWithProperty (Id::path, path) };
+    auto connection { request.getParent() };
+    auto bufferPaths (getBufferPaths (connection));
+
+    bufferPaths.addIfNotAlreadyThere (path);
+    connection.setProperty (Id::buffers, bufferPaths);
 
     if (buffer.isValid())
     {
@@ -970,25 +998,52 @@ void Processor::setBuffer (jam::Properties& request)
 void Processor::removeBuffer (jam::Properties& request)
 {
     const auto path { Query::getFile (request).getFullPathName() };
-    auto buffers { model.getTree (Id::buffers) };
-    const auto buffer { buffers.getChildWithProperty (Id::path, path) };
+    auto connection { request.getParent() };
+    auto bufferPaths (getBufferPaths (connection));
 
-    if (buffer.isValid())
-        buffers.removeChild (buffer);
-
+    bufferPaths.removeString (path);
+    connection.setProperty (Id::buffers, bufferPaths);
+    removeUnusedBuffer (path);
     setBufferChange (request);
+}
+
+jam::Strings Processor::getBufferPaths (const jam::Properties& connection)
+{
+    const auto value { connection.getProperty (Id::buffers) };
+
+    if (const auto* bufferPaths { std::get_if<jam::Strings> (&value) }; bufferPaths != nullptr)
+        return *bufferPaths;
+
+    return {};
+}
+
+void Processor::removeUnusedBuffer (std::string_view path)
+{
+    const auto connections { model.getTree (Id::connections) };
+    auto buffers { model.getTree (Id::buffers) };
+    const auto buffer { buffers.getChildWithProperty (Id::path, jam::String { path }) };
+    const bool isUsed { std::any_of (connections.begin(), connections.end(), [path] (const jam::Properties& connection)
+    {
+        return getBufferPaths (connection).contains (path);
+    }) };
+
+    if (buffer.isValid() and not isUsed)
+        buffers.removeChild (buffer);
+}
+
+void Processor::sendFileChangeMessage (std::string_view path)
+{
+    if (const auto entry { model.pathRows.find (path) }; entry != model.pathRows.end())
+    {
+        const auto& [rowPath, rowIndex] { *entry };
+
+        model.getTree (Id::files).getChild (rowIndex).sendPropertyChangeMessage (Id::path);
+    }
 }
 
 void Processor::setBufferChange (jam::Properties& request)
 {
-    const auto files { model.getTree (Id::files) };
-
-    if (const auto entry { index.pathRows.find (Query::getFile (request).getFullPathName()) }; entry != index.pathRows.end())
-    {
-        const auto& [rowPath, rowIndex] { *entry };
-
-        files.getChild (rowIndex).sendPropertyChangeMessage (Id::path);
-    }
+    sendFileChangeMessage (Query::getFile (request).getFullPathName());
 
     if (request.getParent().hasProperty (Id::positionEncoding))
         request.getParent().removeChild (request);
@@ -1222,6 +1277,11 @@ bool Processor::IndexJob::addDeclarations()
         }
     }
 
+    builder.addNamedSymbols();
+
+    for (int fileIndex { 0 }; fileIndex < builder.getNumFiles(); ++fileIndex)
+        builder.addUses (fileIndex);
+
     return hasDocuments;
 }
 
@@ -1259,6 +1319,9 @@ void Processor::IndexJob::addSymbol (void* context, const char* recordPath, int 
 int Processor::IndexJob::addHover (void* context, const char* recordPath, const char* text, const char* definitionPath, int line, int column, int endLine, int endColumn)
 {
     auto& job { *static_cast<IndexJob*> (context) };
+
+    EXPECT (definitionPath == nullptr or (line > 0 and column > 0 and endLine > 0 and endColumn > 0));
+
     const auto fileIndex { job.builder.getOrCreateFile (std::string_view { recordPath }) };
 
     return job.builder.addHover (fileIndex, std::string_view { text }, definitionPath != nullptr ? std::string_view { definitionPath } : std::string_view {}, line, column, endLine, endColumn);
@@ -1462,7 +1525,7 @@ void Processor::addIndexJobs()
         if (not indexJobs.contains (rowIndex) and not isWaiting (rowIndex) and (not hasParsePriority or prerequisiteRows.contains (rowIndex)))
             rows.add (rowIndex);
 
-    rows.sort ([&files, &prerequisiteRows] (int first, int second)
+    const auto isBefore { [&files, &prerequisiteRows] (int first, int second)
     {
         const bool isFirstRequested { jam::PropertyConvert::toBool (files.getChild (first).getProperty (Id::isRequested)) };
         const bool isSecondRequested { jam::PropertyConvert::toBool (files.getChild (second).getProperty (Id::isRequested)) };
@@ -1476,10 +1539,10 @@ void Processor::addIndexJobs()
         if (isFirstProducer != isSecondProducer)
             return isFirstProducer;
 
-        const auto firstDependenciesValue { files.getChild (first).getProperty (Id::dependencies) };
-        const auto secondDependenciesValue { files.getChild (second).getProperty (Id::dependencies) };
-        return Index::getIntSpan (firstDependenciesValue).size() > Index::getIntSpan (secondDependenciesValue).size();
-    });
+        return jam::PropertyConvert::toInt64 (files.getChild (first).getProperty (Id::parsedSize)) > jam::PropertyConvert::toInt64 (files.getChild (second).getProperty (Id::parsedSize));
+    } };
+
+    rows.sort (isBefore);
 
     for (const auto rowIndex : rows)
     {
@@ -1493,13 +1556,27 @@ void Processor::addIndexJobs()
         pool.get().addJob (rawJob, false);
     }
 
-    for (int position { rows.size() - 1 }; position >= 0; --position)
+    if (not rows.isEmpty())
     {
-        const auto rowIndex { rows.at (position) };
-        const bool isRequested { jam::PropertyConvert::toBool (files.getChild (rowIndex).getProperty (Id::isRequested)) };
+        jam::Array<int> startedRows;
 
-        if (prerequisiteRows.contains (rowIndex) or (hasUnrequestedUnits and isRequested))
-            pool.get().moveJobToFront (indexJobs.at (rowIndex).get());
+        for (const auto& [rowIndex, job] : indexJobs)
+            startedRows.add (rowIndex);
+
+        startedRows.sort (isBefore);
+
+        for (int position { startedRows.size() - 1 }; position >= 0; --position)
+        {
+            const auto rowIndex { startedRows.at (position) };
+            const bool isRequested { jam::PropertyConvert::toBool (files.getChild (rowIndex).getProperty (Id::isRequested)) };
+
+            if (prerequisiteRows.contains (rowIndex) or (isRequested and not hasParsePriority))
+                pool.get().moveJobToFront (indexJobs.at (rowIndex).get());
+        }
+
+        for (const auto& connection : model.getTree (Id::connections))
+            for (const auto& request : connection)
+                moveRequestJobsToFront (request);
     }
 }
 
@@ -1520,22 +1597,40 @@ void Processor::addPrerequisiteJobs (const jam::Properties& files, const jam::Pr
 void Processor::addParseJobs (const jam::Properties& request)
 {
     const auto files { model.getTree (Id::files) };
-    const auto addStaleFile { [this, &files] (int rowIndex)
-    {
-        if (const auto file { files.getChild (rowIndex) }; isFileStale (file, rowIndex))
-            addJob (file, rowIndex);
-    } };
 
     if (getScope (request) == Id::files)
     {
-        for (int rowIndex { 0 }; rowIndex < files.getNumChildren(); ++rowIndex)
-            addStaleFile (rowIndex);
+        jam::Array<std::unique_ptr<FileTimesJob>> jobs;
+
+        for (int rowIndex { 0 }; rowIndex < files.getNumChildren(); rowIndex += FileTimesJob::maximumRowCount)
+        {
+            jobs.add (std::make_unique<FileTimesJob> (index, jam::Range<int> { rowIndex, std::min (rowIndex + FileTimesJob::maximumRowCount, files.getNumChildren()) }));
+            pool.get().addJob (jobs.last().get(), false);
+        }
+
+        for (int jobIndex { jobs.size() - 1 }; jobIndex >= 0; --jobIndex)
+        {
+            const auto& job { jobs.at (jobIndex) };
+
+            pool.get().removeJob (job.get(), false, jam::ThreadPoolJobs<FileTimesJob>::waitForJob);
+            job->runJob();
+        }
+
+        for (const auto& job : jobs)
+            for (int rowIndex { job->rows.getStart() }; rowIndex < job->rows.getEnd(); ++rowIndex)
+                if (const auto file { files.getChild (rowIndex) }; isFileStale (file, rowIndex, job->modificationTimes.at (rowIndex - job->rows.getStart())))
+                    addJob (file, rowIndex);
     }
     else
     {
+        const auto addStaleFile { [this, &files] (int rowIndex)
+        {
+            if (const auto file { files.getChild (rowIndex) }; isFileStale (file, rowIndex, index.getModificationTime (rowIndex)))
+                addJob (file, rowIndex);
+        } };
         const auto path { Query::getFile (request).getFullPathName() };
 
-        addStaleFile (index.pathRows.at (path));
+        addStaleFile (model.pathRows.at (path));
 
         if (const auto unitRow { index.unitOwners->getRow (path) }; unitRow != Index::UnitOwners::noRow)
         {
@@ -1610,10 +1705,13 @@ void Processor::handleAsyncUpdate()
 
         parseJobs.removeJob (pool.get(), rowIndex);
 
-        if (const auto file { files.getChild (rowIndex) }; isFileStale (file, rowIndex))
-            addJob (file, rowIndex);
-        else
-            setIndexed (rowIndex);
+        if (const auto file { files.getChild (rowIndex) }; file.isValid())
+        {
+            if (isFileStale (file, rowIndex, index.getModificationTime (rowIndex)))
+                addJob (file, rowIndex);
+            else
+                setIndexed (rowIndex);
+        }
     }
 
     for (const auto rowIndex : jam::ThreadPoolJobs<IndexJob>::getFinishedRows (indexJobs))
@@ -1632,7 +1730,8 @@ void Processor::handleAsyncUpdate()
         if (not isCurrentJob and jam::PropertyConvert::toBool (row.getProperty (Id::isRequested)))
             requestUnit (rowIndex, Index::UnitOwners::noRow);
 
-        setUnitIndexed (row, rowIndex);
+        if (row.isValid())
+            setUnitIndexed (row, rowIndex);
     }
 
     addIndexJobs();
@@ -1675,18 +1774,18 @@ void Processor::addDocument (ParseJob& job)
     }
 }
 
-bool Processor::isFileStale (const jam::Properties& file, int rowIndex) const
+bool Processor::isFileStale (const jam::Properties& file, int rowIndex, int64_t modificationTime) const
 {
     return not parseJobs.hasJob (rowIndex)
        and index.languages.contains (jam::PropertyConvert::toInt (file.getProperty (Id::family)))
-       and jam::File { jam::PropertyConvert::toString (file.getProperty (Id::path)) }.getLastModificationTime().toMilliseconds() != jam::PropertyConvert::toInt64 (file.getProperty (Id::modificationTime));
+       and modificationTime != jam::PropertyConvert::toInt64 (file.getProperty (Id::modificationTime));
 }
 
 bool Processor::isUnitStale (const jam::Properties& unit, int unitIndex) const
 {
     EXPECT (unit.isValid());
 
-    const auto unitPathIndex { getPathIndex (unit) };
+    const auto unitPathIndex { index.rowPaths.at (unitIndex) };
 
     return not index.hasSemanticSymbols (unitPathIndex)
         or index.symbolDocuments.at (unitPathIndex)->getHash() != getUnitStamp (getUnitHash (unit, unitIndex, getArguments (unit)), jam::File { jam::PropertyConvert::toString (unit.getProperty (Id::output)) })
@@ -1698,7 +1797,7 @@ void Processor::updateUnitOnEdit (const jam::Properties& unit, int unitIndex, in
     EXPECT (unit.isValid());
 
     const auto family { jam::PropertyConvert::toInt (unit.getProperty (Id::family)) };
-    const auto unitPathIndex { getPathIndex (unit) };
+    const auto unitPathIndex { index.rowPaths.at (unitIndex) };
     const bool isActiveUnit { jam::PropertyConvert::toBool (unit.getProperty (Id::isRequested)) or hasIndexJob (unitIndex) or hasOpenBuffer (unit) or index.hasSemanticSymbols (unitPathIndex) };
 
     if ((isUnitStale (unit, unitIndex) or hasIndexJob (unitIndex))
@@ -1730,11 +1829,13 @@ void Processor::addBindings (IndexJob& job)
 
 void Processor::addUnitsJob()
 {
+    static constexpr int toolchainRow { 0 };
+
     const auto toolchain { model.getTree (Id::toolchain) };
 
     if (toolchain.isValid())
     {
-        unitsJobs.setJob (pool.get(), model.getProperties().indexOf (toolchain), getUnitsJob (toolchain));
+        unitsJobs.setJob (pool.get(), toolchainRow, getUnitsJob (toolchain));
         setIndexed();
     }
 }
@@ -1800,7 +1901,11 @@ void Processor::setUnitsJobs()
 {
     for (const auto rowIndex : unitsJobs.getFinishedRows())
     {
-        if (not unitsJobs.hasNextJob (rowIndex))
+        if (unitsJobs.hasNextJob (rowIndex))
+        {
+            unitsJobs.removeJob (pool.get(), rowIndex);
+        }
+        else
         {
             const auto& job { unitsJobs.getJob (rowIndex) };
             jam::Properties files { jam::Identifier::toType (Id::files) };
@@ -1822,6 +1927,7 @@ void Processor::setUnitsJobs()
                     row.setProperty (Id::arguments, *fileRow.arguments);
                     row.setProperty (Id::dependencies, getIntBlock (fileRow.dependencies));
                     row.setProperty (Id::prerequisites, getIntBlock (fileRow.prerequisites));
+                    row.setProperty (Id::parsedSize, fileRow.parsedSize);
                 }
 
                 files.appendChild (row);
@@ -1832,10 +1938,9 @@ void Processor::setUnitsJobs()
             if (job.messages.size() > 0)
                 files.setProperty (Id::message, job.messages.joinIntoString (jam::String::charToString (Chars::newline)));
 
+            unitsJobs.removeJob (pool.get(), rowIndex);
             setFiles (files);
         }
-
-        unitsJobs.removeJob (pool.get(), rowIndex);
     }
 }
 
@@ -1881,6 +1986,10 @@ jam::ThreadPoolJob::JobStatus Processor::UnitsJob::runJob()
 
         for (const auto& [family, language] : languages)
             language->addUnits (pointers.data(), argumentCounts.data(), argumentCounts.size(), directory.c_str(), cacheDirectory.c_str(), callbacks);
+
+        for (auto& fileRow : fileRows)
+            if (fileRow.arguments.has_value())
+                fileRow.parsedSize = getParsedSize (fileRow);
     }
     catch (const std::exception& error)
     {
@@ -1892,13 +2001,11 @@ jam::ThreadPoolJob::JobStatus Processor::UnitsJob::runJob()
 
 void Processor::UnitsJob::addUnit (void* context, const char* path, const char* directory, const char* output, const char* const* arguments, int argumentCount, const char* const* dependencies, int dependencyCount, const char* const* prerequisites, int prerequisiteCount)
 {
-    static constexpr int noFamily { -1 };
-
     auto& job { *static_cast<UnitsJob*> (context) };
     const jam::String unitPath { std::string_view { path } };
     const auto rawExtension { jam::File { unitPath }.getFileExtension() };
     const jam::String extension { rawExtension.isEmpty() ? std::string_view {} : std::string_view { rawExtension }.substr (1) };
-    const auto family { job.families.contains (extension) ? job.families.at (extension) : noFamily };
+    const auto family { job.families.contains (extension) ? job.families.at (extension) : FileRow::noFamily };
     const int rowIndex { job.getOrCreatePathIndex (unitPath, family) };
     const int rowFamily { job.fileRows.at (rowIndex).family };
     jam::Strings unitArguments;
@@ -1931,12 +2038,13 @@ void Processor::UnitsJob::addMessage (void* context, const char* text)
 
 int Processor::UnitsJob::getOrCreatePathIndex (std::string_view path, int family)
 {
-    const auto fullPath { jam::File { path }.getFullPathName() };
+    const jam::File file { path };
+    const auto& fullPath { file.getFullPathName() };
 
     if (const auto pathIndex { paths.indexOf (fullPath) }; pathIndex >= 0)
         return pathIndex;
 
-    fileRows.add (FileRow { fullPath, family, {}, {}, std::nullopt, {}, {} });
+    fileRows.add (FileRow { fullPath, family, {}, {}, std::nullopt, {}, {}, file.getSize(), 0 });
     paths.add (fullPath);
     return paths.size() - 1;
 }
@@ -1963,14 +2071,41 @@ jam::Array<int> Processor::UnitsJob::getOrCreateDependencyIndices (const char* c
         EXPECT (filePath != nullptr);
         const std::string_view filePathView { filePath };
 
-        if (isWithinRoots (jam::File { filePathView }))
+        if (LINGModel::isWithinRoots (roots, jam::File { filePathView }))
             pathIndices.add (getOrCreatePathIndex (filePathView, family));
     }
 
     return pathIndices;
 }
 
-bool Processor::UnitsJob::isWithinRoots (const jam::File& file) const
+int64_t Processor::UnitsJob::getParsedSize (const FileRow& unit) const
 {
-    return LINGModel::isWithinRoots (roots, file);
+    jam::HashSet<int> precompiledRows;
+    int64_t parsedSize { unit.size };
+
+    for (const auto prerequisite : unit.prerequisites)
+        for (const auto dependency : fileRows.at (prerequisite).dependencies)
+            precompiledRows.insert (dependency);
+
+    for (const auto dependency : unit.dependencies)
+        if (not precompiledRows.contains (dependency))
+            parsedSize += fileRows.at (dependency).size;
+
+    return parsedSize;
+}
+
+Processor::FileTimesJob::FileTimesJob (const Index& indexToUse, jam::Range<int> rowsToUse)
+    : jam::ThreadPoolJob { jam::String { "FileTimes" } }
+    , index { indexToUse }
+    , rows { rowsToUse }
+{
+}
+
+jam::ThreadPoolJob::JobStatus Processor::FileTimesJob::runJob()
+{
+    if (modificationTimes.isEmpty())
+        for (int rowIndex { rows.getStart() }; rowIndex < rows.getEnd(); ++rowIndex)
+            modificationTimes.add (index.getModificationTime (rowIndex));
+
+    return jam::ThreadPoolJob::JobStatus::jobHasFinished;
 }

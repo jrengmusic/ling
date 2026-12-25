@@ -3,7 +3,7 @@
 **Identity**
 
 - Name: ling
-- Type: language-agnostic LSP server, indexer daemon, and CLI tool
+- Type: language-agnostic LSP server, MCP server, indexer daemon, and CLI tool
 - Stack: C++17 / JAM
 - Root path: /Users/jreng/Documents/Poems/dev/ling
 - Version: 0.0.1
@@ -11,13 +11,14 @@
 **Current state**
 
 - Last sprint: see `carol/SPRINT-LOG.md`.
-- Active debt: none (`DEBT.md` is empty).
+- Active debt: none (`DEBT.md` holds no entry).
 
 **Layout**
 
-- `Source/`: daemon (`Server`, `Processor`, `Index`, `Query`, `SymbolDocument`, `Manifest`), stdio relay (`Relay`, `ToolRelay`, `ToolClient`, `Client`, `Operation`), built-in languages (`BuiltInLanguage`, `languages/`), generated tables (`generated/`), `HELP.md`, and `tools.json`.
+- `Source/`: daemon (`Server`, `Connection`, `Processor`, `LINGModel`, `Index`, `Query`, `SymbolDocument`, `Manifest`, `Validator`, `SwapValidator`), stdio relay (`Relay`, `ToolRelay`, `ToolClient`, `Client`, `Operation`), languages (`Language`, `LibraryLanguage`, `BuiltInLanguage`, `Legend`, `languages/`), schema lane (`SchemaSuite`, `StdioClientProbe`), generated tables (`generated/`), `HELP.md`, and `tools.json`.
 - `language/`: carried language extension sources (`cLang/`, `core/`, `page/`, `tokens/`).
 - `cast/`: cast codegen tables and `spell.md`.
+- `test/`: Bun tests, fixtures, and expected answers.
 
 **Key documents**
 
@@ -25,6 +26,9 @@
 |---|---|
 | `README.md` | States what LING is. Records the name, its reason, and the name collision. |
 | `Source/HELP.md` | Command line, LSP methods, manifest contract, and language library guide. |
+| `project-info.md` | Manifest of ling: tables and build lanes. |
+| `profile-info.md` | Manifest of the `profile` and `schema` lanes. |
+| `RELEASE.md` | Release text: what is new, platforms, and installation. |
 | `carol/SPRINT-LOG.md` | Sprint log. |
 | `DEBT.md` | Inter-sprint debt ledger. |
 

@@ -95,6 +95,9 @@ void LibraryLanguage::addRecords (SymbolDocument::Builder& builder, int fileInde
     {
         const auto lastIndex { getLastTokenIndex (element) };
         const bool hasBody { element.get<jam::Document::Tokens> (Id::body)->at (0).length() > 0 };
+        const auto* linkedElement { isDeclaration ? nullptr : getLinkedElement (element) };
+        const bool isCallable { linkedElement != nullptr ? library->hasRole (*linkedElement->get<int> (Id::type), jam::LanguageRole::function)
+                                                         : library->hasRole (tokenType, isDeclaration ? jam::LanguageRole::function : jam::LanguageRole::call) };
 
         for (int tokenIndex { 0 }; tokenIndex < names->size(); ++tokenIndex)
         {
@@ -103,10 +106,7 @@ void LibraryLanguage::addRecords (SymbolDocument::Builder& builder, int fileInde
             if (token.length() > 0)
             {
                 const bool isLeaf { tokenIndex == lastIndex };
-                const auto group { isLeaf and (isDeclaration ? library->hasRole (tokenType, jam::LanguageRole::function)
-                                                             : library->hasRole (tokenType, jam::LanguageRole::call))
-                                       ? SyntacticGroup::callable
-                                       : SyntacticGroup::symbol };
+                const auto group { isLeaf and isCallable ? SyntacticGroup::callable : SyntacticGroup::symbol };
                 const auto role { not isLeaf ? static_cast<int> (jam::LanguageRole::reference)
                                              : isDeclaration ? (jam::LanguageRole::declaration | (hasBody ? jam::LanguageRole::definition : 0))
                                                              : (jam::LanguageRole::reference

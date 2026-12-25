@@ -8,7 +8,7 @@
 | name                     | value                                                             | description                                                           |
 +==========================+===================================================================+=======================================================================+
 | failNotFound             | `not found`                                                       | A file argument that does not exist.                                  |
-| failFileOutside          | `file outside the project`                                        | A request for a file that no unit and no glob row holds.              |
+| failFileOutside          | `file outside the project`                                        | A request for a file that is not a unit and that no unit depends on.  |
 | failFlagUnknown          | `unknown flag`                                                    | Not --help or --version, or a rejected argument after the manifest.   |
 | failIndexAlias           | `unknown index alias`                                             | A manifest table cell whose alias ## index does not declare.          |
 | failPatternColumn        | `pattern column not declared`                                     | A root, glob, or binary table lacks a required header column.         |
@@ -27,9 +27,10 @@
 | failSwapWrite            | `swap file not written`                                           | A swap file that was not written or did not replace its target.       |
 | failLanguageLoad         | `language library did not load`                                   | A language library that does not open or has no entry.                |
 | failLanguageParse        | `file did not parse`                                              | A file that its language did not parse.                               |
-| failDocumentLoad         | `no current syntax tree - the file or its swap file changed`      | A file whose stored syntax tree does not match its text.              |
+| failDocumentLoad         | `no current syntax tree - the file changed`                       | A file whose stored syntax tree does not match its text.              |
 | failUnitIndex            | `unit index failed`                                               | A unit whose index call returned nonzero.                             |
 | failConstructionNotFound | `no language folder holds a construction file`                    | No folder of the language folder holds construction.md.               |
+| failExtensionsNotFound   | `no extensions table in the construction file`                    | A construction.md with no ## extensions table or with an empty one.   |
 | failNoDaemon             | `no daemon for manifest`                                          | A manifest whose daemon exited with no indexable files.               |
 +--------------------------+-------------------------------------------------------------------+-----------------------------------------------------------------------+
 

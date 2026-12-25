@@ -519,6 +519,7 @@
     <class kind="struct">Processor::IndexJob</class>
     <class kind="struct">Processor::UnitsJob</class>
     <class kind="struct">Processor::UnitsJob::FileRow</class>
+    <class kind="struct">Processor::FileTimesJob</class>
   </compound>
   <compound kind="file">
     <name>Query.cpp</name>
@@ -1090,11 +1091,46 @@
       <arglist>(int fileIndex) const</arglist>
     </member>
     <member kind="function">
-      <type>bool</type>
-      <name>hasSymbol</name>
+      <type>jam::Span&lt; const SymbolRecord &gt;</type>
+      <name>getSymbols</name>
       <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
-      <anchor>ad79540cd40aa9c5dc50b5e4280699213</anchor>
+      <anchor>aa380acc197ec80622f1203140f2f85c6</anchor>
       <arglist>(int fileIndex, int32_t line, int32_t column) const</arglist>
+    </member>
+    <member kind="function">
+      <type>bool</type>
+      <name>isDefinedOutside</name>
+      <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
+      <anchor>a5375e7bbc29cc70af89a85ef3022c32e</anchor>
+      <arglist>(int fileIndex, const SymbolRecord &amp;record) const</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>addName</name>
+      <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
+      <anchor>ace0d302ac1791cfe307e3bbe044dea37</anchor>
+      <arglist>(int fileIndex, int symbolIndex, std::string_view name)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>addInnerName</name>
+      <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
+      <anchor>ab24e45c021cf18cd5bf44b3fdf068a09</anchor>
+      <arglist>(std::string_view name)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>addNamedUse</name>
+      <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
+      <anchor>a48a42a02cbe0b82fe7c207186c5cef0e</anchor>
+      <arglist>(int fileIndex, std::string_view name, int32_t line, int32_t column, int32_t role, int32_t declaration)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>addNamedSymbols</name>
+      <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
+      <anchor>a8642708c708460fb8da4161ab493a9c7</anchor>
+      <arglist>()</arglist>
     </member>
     <member kind="function">
       <type>jam::Span&lt; const OutlineEntry &gt;</type>
@@ -1167,6 +1203,20 @@
       <arglist>(int64_t hash, int64_t languageHash, int family, Tier tier=Tier::semantic) const</arglist>
     </member>
     <member kind="function" protection="private">
+      <type>jam::Span&lt; const std::tuple&lt; int64_t, int, int &gt; &gt;</type>
+      <name>getNames</name>
+      <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
+      <anchor>a61d359028e123eb73f61b8a25537c906</anchor>
+      <arglist>(int64_t name, int fileIndex) const</arglist>
+    </member>
+    <member kind="function" protection="private">
+      <type>void</type>
+      <name>addNamedSymbols</name>
+      <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
+      <anchor>a2a3f89da004a533bf2354a5ff3a0de71</anchor>
+      <arglist>(int fileIndex)</arglist>
+    </member>
+    <member kind="function" protection="private">
       <type>std::pair&lt; uint32_t, uint32_t &gt;</type>
       <name>addString</name>
       <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
@@ -1186,6 +1236,13 @@
       <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
       <anchor>aff38fe5b00bf36bc375a692710a8e62e</anchor>
       <arglist>(int64_t hash, int64_t languageHash, int family, Tier tier) const</arglist>
+    </member>
+    <member kind="function" protection="private" static="yes">
+      <type>static int64_t</type>
+      <name>getNameHash</name>
+      <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
+      <anchor>abc0fc155de3da3843466d16d75978601</anchor>
+      <arglist>(std::string_view name) noexcept</arglist>
     </member>
     <member kind="variable" protection="private">
       <type>jam::Array&lt; FileBuilder &gt;</type>
@@ -1220,6 +1277,20 @@
       <name>pathIndices</name>
       <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
       <anchor>a155bf590b7665d152b78fe12515093ff</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="private">
+      <type>jam::Array&lt; std::tuple&lt; int64_t, int, int &gt; &gt;</type>
+      <name>names</name>
+      <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
+      <anchor>a39391a87e3120ea320499dba1ecad2f2</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="private">
+      <type>jam::HashSet&lt; int64_t &gt;</type>
+      <name>innerNames</name>
+      <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
+      <anchor>ac8f8f976b54d4ca0f384bbc3bcf2b87e</anchor>
       <arglist></arglist>
     </member>
   </compound>
@@ -2220,6 +2291,13 @@
     </member>
     <member kind="variable" static="yes">
       <type>static constexpr const char *const</type>
+      <name>failExtensionsNotFound</name>
+      <anchorfile>structtext_1_1_diagnostics.html</anchorfile>
+      <anchor>a0345d449b27cb1f7b8c841eb2db0180a</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" static="yes">
+      <type>static constexpr const char *const</type>
       <name>failNoDaemon</name>
       <anchorfile>structtext_1_1_diagnostics.html</anchorfile>
       <anchor>a5d307f29e65661f3e1813f3657057216</anchor>
@@ -2300,13 +2378,6 @@
       <anchorfile>struct_index_1_1_document_job.html</anchorfile>
       <anchor>a98fd8235425483c4831a076a9735ffa9</anchor>
       <arglist>() override</arglist>
-    </member>
-    <member kind="function">
-      <type>std::unique_ptr&lt; jam::Document &gt;</type>
-      <name>getDocument</name>
-      <anchorfile>struct_index_1_1_document_job.html</anchorfile>
-      <anchor>a43164a9ffdc6a1151402d79cdd3dfba5</anchor>
-      <arglist>()</arglist>
     </member>
     <member kind="variable">
       <type>int</type>
@@ -2565,6 +2636,20 @@
       <anchor>aa7b822390e0e3899604f7aa6db04ef84</anchor>
       <arglist></arglist>
     </member>
+    <member kind="variable">
+      <type>jam::Array&lt; SymbolRecord &gt;</type>
+      <name>namedUses</name>
+      <anchorfile>struct_symbol_document_1_1_builder_1_1_file_builder.html</anchorfile>
+      <anchor>a9762aa5c2bbc6a72b2209f7e94c22d8d</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>jam::Array&lt; SymbolRecord &gt;</type>
+      <name>namedSymbols</name>
+      <anchorfile>struct_symbol_document_1_1_builder_1_1_file_builder.html</anchorfile>
+      <anchor>a1796f3199f03cf5291b57fe1d818ab99</anchor>
+      <arglist></arglist>
+    </member>
   </compound>
   <compound kind="struct">
     <name>SymbolDocument::FileEntry</name>
@@ -2746,6 +2831,74 @@
       <name>prerequisites</name>
       <anchorfile>struct_processor_1_1_units_job_1_1_file_row.html</anchorfile>
       <anchor>a66428d816a1bdbdf1fc525101a540777</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>int64_t</type>
+      <name>size</name>
+      <anchorfile>struct_processor_1_1_units_job_1_1_file_row.html</anchorfile>
+      <anchor>abd5b5f9ab79a3260dfc2c720a1de0680</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>int64_t</type>
+      <name>parsedSize</name>
+      <anchorfile>struct_processor_1_1_units_job_1_1_file_row.html</anchorfile>
+      <anchor>a2cd8633ea2a881e27d08c0ee9e6f7873</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" static="yes">
+      <type>static constexpr int</type>
+      <name>noFamily</name>
+      <anchorfile>struct_processor_1_1_units_job_1_1_file_row.html</anchorfile>
+      <anchor>a8d7898b7fa8ca63e59ec7ff178492258</anchor>
+      <arglist></arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>Processor::FileTimesJob</name>
+    <filename>struct_processor_1_1_file_times_job.html</filename>
+    <base>jam::ThreadPoolJob</base>
+    <member kind="function">
+      <type></type>
+      <name>FileTimesJob</name>
+      <anchorfile>struct_processor_1_1_file_times_job.html</anchorfile>
+      <anchor>a696662f88a6e34961c2e8bbacf915939</anchor>
+      <arglist>(const Index &amp;indexToUse, jam::Range&lt; int &gt; rowsToUse)</arglist>
+    </member>
+    <member kind="function">
+      <type>JobStatus</type>
+      <name>runJob</name>
+      <anchorfile>struct_processor_1_1_file_times_job.html</anchorfile>
+      <anchor>acf78bf8580bd1f22baf13290374b9660</anchor>
+      <arglist>() override</arglist>
+    </member>
+    <member kind="variable">
+      <type>const Index &amp;</type>
+      <name>index</name>
+      <anchorfile>struct_processor_1_1_file_times_job.html</anchorfile>
+      <anchor>a3416091874a9d0e148d072f83c244a2f</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>jam::Range&lt; int &gt;</type>
+      <name>rows</name>
+      <anchorfile>struct_processor_1_1_file_times_job.html</anchorfile>
+      <anchor>aafb5a763842443e4dc72dc8b90473223</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>jam::Array&lt; int64_t &gt;</type>
+      <name>modificationTimes</name>
+      <anchorfile>struct_processor_1_1_file_times_job.html</anchorfile>
+      <anchor>ad509bc7cdeadf2e2bf23bdf0a9412387</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" static="yes">
+      <type>static constexpr int</type>
+      <name>maximumRowCount</name>
+      <anchorfile>struct_processor_1_1_file_times_job.html</anchorfile>
+      <anchor>ae5f9a121bcc8e746ef6d0bc4556f0338</anchor>
       <arglist></arglist>
     </member>
   </compound>
@@ -3218,6 +3371,20 @@
     <class kind="struct">Index::UnitOwners</class>
     <class kind="struct">Index::DocumentScope</class>
     <class kind="struct">Index::DocumentJob</class>
+    <member kind="typedef">
+      <type>std::pair&lt; int, const SymbolDocument::SymbolRecord * &gt;</type>
+      <name>Occurrence</name>
+      <anchorfile>class_index.html</anchorfile>
+      <anchor>a6f793517985f5faa2c268561ef30cd42</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="typedef">
+      <type>jam::Array&lt; Occurrence &gt;</type>
+      <name>Occurrences</name>
+      <anchorfile>class_index.html</anchorfile>
+      <anchor>a55f7a350d04a4f81b2397281e1146ab5</anchor>
+      <arglist></arglist>
+    </member>
     <member kind="function">
       <type></type>
       <name>Index</name>
@@ -3320,8 +3487,8 @@
       <type>std::pair&lt; const jam::Document::Element *, int &gt;</type>
       <name>getElement</name>
       <anchorfile>class_index.html</anchorfile>
-      <anchor>afa2139387c86ea9c55e8f9fa75ec857b</anchor>
-      <arglist>(const std::pair&lt; int, const SymbolDocument::SymbolRecord * &gt; &amp;occurrence) const</arglist>
+      <anchor>aa96309b8485cf4ef219c174dff82ab77</anchor>
+      <arglist>(const Occurrence &amp;occurrence) const</arglist>
     </member>
     <member kind="function">
       <type>bool</type>
@@ -3397,15 +3564,15 @@
       <type>const SymbolDocument::DeclarationEntry *</type>
       <name>getDeclaration</name>
       <anchorfile>class_index.html</anchorfile>
-      <anchor>a0f3136e939478efb5e09dd829bfb5a8f</anchor>
-      <arglist>(const std::pair&lt; int, const SymbolDocument::SymbolRecord * &gt; &amp;occurrence) const</arglist>
+      <anchor>a254e5f7af770469314d112a53c8b670c</anchor>
+      <arglist>(const Occurrence &amp;occurrence) const</arglist>
     </member>
     <member kind="function">
-      <type>bool</type>
-      <name>hasUse</name>
+      <type>jam::Span&lt; const int64_t &gt;</type>
+      <name>getUses</name>
       <anchorfile>class_index.html</anchorfile>
-      <anchor>a5c680660a9dc62d3e11cd2becf7afe90</anchor>
-      <arglist>(int pathIndex, const SymbolDocument::DeclarationEntry &amp;declaration, int64_t symbol) const</arglist>
+      <anchor>a7111350bd2b4282b1f25d93d27ad5b60</anchor>
+      <arglist>(const Occurrence &amp;occurrence) const</arglist>
     </member>
     <member kind="function">
       <type>void</type>
@@ -3418,22 +3585,29 @@
       <type>void</type>
       <name>applyToOccurrences</name>
       <anchorfile>class_index.html</anchorfile>
-      <anchor>afd986c26f1eef17dd7b7875cfb67a70d</anchor>
-      <arglist>(const jam::Array&lt; std::pair&lt; int, const SymbolDocument::SymbolRecord * &gt; &gt; &amp;occurrences, jam::Range&lt; int &gt; range, const Function &amp;function) const</arglist>
+      <anchor>aceb41a0d43f74527210886b8d2e184a0</anchor>
+      <arglist>(const Occurrences &amp;occurrences, jam::Range&lt; int &gt; range, const Function &amp;function) const</arglist>
     </member>
     <member kind="function">
       <type>void</type>
       <name>applyToOccurrences</name>
       <anchorfile>class_index.html</anchorfile>
-      <anchor>a91d42f3944f4b9579875ad32f8fefe28</anchor>
-      <arglist>(const jam::Array&lt; std::pair&lt; int, const SymbolDocument::SymbolRecord * &gt; &gt; &amp;occurrences, const Function &amp;function) const</arglist>
+      <anchor>a39a56ba5ca8716c19fc2de23837e8c76</anchor>
+      <arglist>(const Occurrences &amp;occurrences, const Function &amp;function) const</arglist>
     </member>
     <member kind="function">
       <type>void</type>
       <name>applyToOccurrences</name>
       <anchorfile>class_index.html</anchorfile>
-      <anchor>a2b65707dd49051adfefa1f6fcc4f01cb</anchor>
-      <arglist>(const jam::Array&lt; std::pair&lt; int, const SymbolDocument::SymbolRecord * &gt; &gt; &amp;occurrences, int pathIndex, const Function &amp;function) const</arglist>
+      <anchor>a91268991cee5f1e432583664d92b1c78</anchor>
+      <arglist>(const Occurrences &amp;occurrences, int pathIndex, const Function &amp;function) const</arglist>
+    </member>
+    <member kind="function">
+      <type>int64_t</type>
+      <name>getModificationTime</name>
+      <anchorfile>class_index.html</anchorfile>
+      <anchor>a0f41831e9c54fdfb68b97935a99392e9</anchor>
+      <arglist>(int rowIndex) const</arglist>
     </member>
     <member kind="function">
       <type>std::unique_ptr&lt; DocumentJob &gt;</type>
@@ -3548,17 +3722,17 @@
       <arglist></arglist>
     </member>
     <member kind="variable">
-      <type>jam::HashMap&lt; int64_t, jam::Array&lt; std::pair&lt; int, const SymbolDocument::SymbolRecord * &gt; &gt; &gt;</type>
+      <type>jam::HashMap&lt; int64_t, Occurrences &gt;</type>
       <name>declarations</name>
       <anchorfile>class_index.html</anchorfile>
-      <anchor>a59548ee8ef36a0542eaca5c7b50fa8b5</anchor>
+      <anchor>a4e598b684b71f63aa7a7fc33e49a8e7f</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
-      <type>jam::HashMap&lt; int64_t, jam::Array&lt; std::pair&lt; int, const SymbolDocument::SymbolRecord * &gt; &gt; &gt;</type>
+      <type>jam::HashMap&lt; int64_t, Occurrences &gt;</type>
       <name>references</name>
       <anchorfile>class_index.html</anchorfile>
-      <anchor>a5fd72b8a85de0c200ab7fe5d5d7a159d</anchor>
+      <anchor>a37bcb2899bb61921bcc0e3be5696bd10</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
@@ -3590,13 +3764,6 @@
       <arglist></arglist>
     </member>
     <member kind="variable">
-      <type>jam::HashMap&lt; jam::String, int &gt;</type>
-      <name>pathRows</name>
-      <anchorfile>class_index.html</anchorfile>
-      <anchor>a92dcc2f5d1c4fb2647ebcfa70f5c488e</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
       <type>jam::HashMap&lt; jam::String, jam::Array&lt; int &gt; &gt;</type>
       <name>stemRows</name>
       <anchorfile>class_index.html</anchorfile>
@@ -3608,6 +3775,13 @@
       <name>unitRows</name>
       <anchorfile>class_index.html</anchorfile>
       <anchor>a3430e23c7e8588727e72fbf20f2d63c7</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>jam::Array&lt; int &gt;</type>
+      <name>rowPaths</name>
+      <anchorfile>class_index.html</anchorfile>
+      <anchor>a6c2044a23b54542be21ef7c80de76884</anchor>
       <arglist></arglist>
     </member>
     <member kind="function" protection="private">
@@ -3663,8 +3837,8 @@
       <type>void</type>
       <name>removeOccurrences</name>
       <anchorfile>class_index.html</anchorfile>
-      <anchor>a27b9603ed7c6a24c6ffb8aa752feb634</anchor>
-      <arglist>(jam::HashMap&lt; int64_t, jam::Array&lt; std::pair&lt; int, const SymbolDocument::SymbolRecord * &gt; &gt; &gt; &amp;symbols, int64_t symbol, int pathIndex)</arglist>
+      <anchor>a72abc10060991004e8c3b32eeb24a992</anchor>
+      <arglist>(jam::HashMap&lt; int64_t, Occurrences &gt; &amp;symbols, int64_t symbol, int pathIndex)</arglist>
     </member>
     <member kind="function" protection="private">
       <type>void</type>
@@ -3691,8 +3865,8 @@
       <type>void</type>
       <name>addOccurrences</name>
       <anchorfile>class_index.html</anchorfile>
-      <anchor>a9a33225bc4693e8f5920734e28a1a244</anchor>
-      <arglist>(jam::HashMap&lt; int64_t, jam::Array&lt; std::pair&lt; int, const SymbolDocument::SymbolRecord * &gt; &gt; &gt; &amp;symbols, int pathIndex, const jam::HashMap&lt; int64_t, jam::Array&lt; std::pair&lt; int, const SymbolDocument::SymbolRecord * &gt; &gt; &gt; &amp;blocks)</arglist>
+      <anchor>a73bc310f2e063ace6bff4f653e26920f</anchor>
+      <arglist>(jam::HashMap&lt; int64_t, Occurrences &gt; &amp;symbols, int pathIndex, const jam::HashMap&lt; int64_t, Occurrences &gt; &amp;blocks)</arglist>
     </member>
     <member kind="function" protection="private">
       <type>int</type>
@@ -4327,13 +4501,6 @@
       <anchor>af66cfdf1ed247e5881035954967012ee</anchor>
       <arglist>(const jam::Document &amp;document, int line, int column)</arglist>
     </member>
-    <member kind="function" static="yes">
-      <type>static std::pair&lt; const jam::Document::Element *, int &gt;</type>
-      <name>getElement</name>
-      <anchorfile>class_language.html</anchorfile>
-      <anchor>a0026a6938444b1b0091aed1c33646b8f</anchor>
-      <arglist>(const jam::Document &amp;document, const SymbolDocument::SymbolRecord &amp;record)</arglist>
-    </member>
     <member kind="function" protection="protected">
       <type>std::pair&lt; std::unique_ptr&lt; jam::Document &gt;, std::unique_ptr&lt; SymbolDocument &gt; &gt;</type>
       <name>getParsed</name>
@@ -4356,6 +4523,20 @@
       <arglist>(SymbolDocument::Builder &amp;builder, int fileIndex, const jam::Document &amp;document, std::string_view path, const jam::HashMap&lt; const jam::Document::Element *, int &gt; &amp;declarationIndices) const</arglist>
     </member>
     <member kind="function" protection="protected">
+      <type>void</type>
+      <name>addLinkedSymbols</name>
+      <anchorfile>class_language.html</anchorfile>
+      <anchor>a1788c093c1bda8931470a23182adeec1</anchor>
+      <arglist>(SymbolDocument::Builder &amp;builder, int fileIndex, const jam::Document &amp;document) const</arglist>
+    </member>
+    <member kind="function" protection="protected">
+      <type>void</type>
+      <name>addNamedUses</name>
+      <anchorfile>class_language.html</anchorfile>
+      <anchor>a6774ea1d9a2b1880da3e3976d1002715</anchor>
+      <arglist>(SymbolDocument::Builder &amp;builder, int fileIndex, const jam::Document &amp;document, const jam::HashMap&lt; const jam::Document::Element *, int &gt; &amp;declarationIndices) const</arglist>
+    </member>
+    <member kind="function" protection="protected">
       <type>jam::HashMap&lt; const jam::Document::Element *, int &gt;</type>
       <name>addDeclarationEntries</name>
       <anchorfile>class_language.html</anchorfile>
@@ -4375,6 +4556,27 @@
       <anchorfile>class_language.html</anchorfile>
       <anchor>a8d315cb188ba0415dadaf2b9385037b8</anchor>
       <arglist>(SymbolDocument::Builder &amp;builder, int fileIndex, const jam::Document &amp;document, const jam::Document::Element &amp;element, const jam::HashMap&lt; const jam::Document::Element *, int &gt; &amp;declarationIndices) const =0</arglist>
+    </member>
+    <member kind="function" protection="protected" static="yes">
+      <type>static const jam::Document::Element *</type>
+      <name>getLinkedElement</name>
+      <anchorfile>class_language.html</anchorfile>
+      <anchor>ad15fe1fe0375dc04dde5aeaee453d42a</anchor>
+      <arglist>(const jam::Document::Element &amp;element)</arglist>
+    </member>
+    <member kind="function" protection="protected" static="yes">
+      <type>static const SymbolDocument::SymbolRecord *</type>
+      <name>getLinkedDeclaration</name>
+      <anchorfile>class_language.html</anchorfile>
+      <anchor>a49f9e63d21ed131f429ef5eff679449c</anchor>
+      <arglist>(const SymbolDocument::Builder &amp;builder, int fileIndex, const jam::Document &amp;document, const jam::Document::Element &amp;element)</arglist>
+    </member>
+    <member kind="function" protection="protected" static="yes">
+      <type>static jam::Span&lt; const SymbolDocument::SymbolRecord &gt;</type>
+      <name>getSymbols</name>
+      <anchorfile>class_language.html</anchorfile>
+      <anchor>ada69414f13ef179a0dd191ae7401779b</anchor>
+      <arglist>(const SymbolDocument::Builder &amp;builder, int fileIndex, const jam::Document &amp;document, const jam::Document::Element &amp;element)</arglist>
     </member>
     <member kind="function" protection="protected" static="yes">
       <type>static const jam::Document::Element *</type>
@@ -4624,6 +4826,13 @@
       <arglist>(const jam::Identifier &amp;name) const</arglist>
     </member>
     <member kind="function">
+      <type>bool</type>
+      <name>hasEmptyFiles</name>
+      <anchorfile>class_l_i_n_g_model.html</anchorfile>
+      <anchor>a055b77230b0b31892a514cee80299922</anchor>
+      <arglist>() const</arglist>
+    </member>
+    <member kind="function">
       <type>jam::File</type>
       <name>getSwapFile</name>
       <anchorfile>class_l_i_n_g_model.html</anchorfile>
@@ -4701,6 +4910,13 @@
       <arglist>()</arglist>
     </member>
     <member kind="function" static="yes">
+      <type>static jam::Strings</type>
+      <name>getLanguageExtensions</name>
+      <anchorfile>class_l_i_n_g_model.html</anchorfile>
+      <anchor>afe29ca7f5cb37dbaf2e725175e186952</anchor>
+      <arglist>(const jam::File &amp;languageFolder)</arglist>
+    </member>
+    <member kind="function" static="yes">
       <type>static jam::File</type>
       <name>getLanguageLibrary</name>
       <anchorfile>class_l_i_n_g_model.html</anchorfile>
@@ -4734,6 +4950,13 @@
       <anchorfile>class_l_i_n_g_model.html</anchorfile>
       <anchor>a04bfe6d89c8f7552485fc3bec8b01403</anchor>
       <arglist>(const jam::Array&lt; jam::File &gt; &amp;roots, const jam::File &amp;file)</arglist>
+    </member>
+    <member kind="variable">
+      <type>jam::HashMap&lt; jam::String, int &gt;</type>
+      <name>pathRows</name>
+      <anchorfile>class_l_i_n_g_model.html</anchorfile>
+      <anchor>a2083a3e9a19a140dbc507192785bcaeb</anchor>
+      <arglist></arglist>
     </member>
     <member kind="variable" static="yes">
       <type>static constexpr int</type>
@@ -6182,6 +6405,7 @@
     <class kind="struct">Processor::ParseJob</class>
     <class kind="struct">Processor::IndexJob</class>
     <class kind="struct">Processor::UnitsJob</class>
+    <class kind="struct">Processor::FileTimesJob</class>
     <member kind="typedef">
       <type>jam::Function::Map&lt; jam::Identifier, jam::Function::pointerCapacity, void(jam::Properties &amp;)&gt;</type>
       <name>Events</name>
@@ -6265,13 +6489,6 @@
       <anchorfile>class_processor.html</anchorfile>
       <anchor>adc0f981aee8d22e57aa7967686ecba28</anchor>
       <arglist>(std::string_view path) const</arglist>
-    </member>
-    <member kind="function" protection="private">
-      <type>int</type>
-      <name>getPathIndex</name>
-      <anchorfile>class_processor.html</anchorfile>
-      <anchor>ad65f3cefbb29b3797f746f8363b0bc0b</anchor>
-      <arglist>(const jam::Properties &amp;row) const</arglist>
     </member>
     <member kind="function" protection="private">
       <type>jam::Array&lt; char &gt;</type>
@@ -6569,6 +6786,20 @@
     </member>
     <member kind="function" protection="private">
       <type>void</type>
+      <name>removeUnusedBuffer</name>
+      <anchorfile>class_processor.html</anchorfile>
+      <anchor>aa9608c5aac78434f7ffd969da9c66577</anchor>
+      <arglist>(std::string_view path)</arglist>
+    </member>
+    <member kind="function" protection="private">
+      <type>void</type>
+      <name>sendFileChangeMessage</name>
+      <anchorfile>class_processor.html</anchorfile>
+      <anchor>a323214a917d989c76bb445b1452eb1da</anchor>
+      <arglist>(std::string_view path)</arglist>
+    </member>
+    <member kind="function" protection="private">
+      <type>void</type>
       <name>setLanguageHash</name>
       <anchorfile>class_processor.html</anchorfile>
       <anchor>ab0d61200b9ac29641e9a8b8323e02de9</anchor>
@@ -6592,8 +6823,8 @@
       <type>bool</type>
       <name>isFileStale</name>
       <anchorfile>class_processor.html</anchorfile>
-      <anchor>a40975b3f56c083788d69bede1fa3bdb5</anchor>
-      <arglist>(const jam::Properties &amp;file, int rowIndex) const</arglist>
+      <anchor>ad036cd81058dbef787ff32c9a371489c</anchor>
+      <arglist>(const jam::Properties &amp;file, int rowIndex, int64_t modificationTime) const</arglist>
     </member>
     <member kind="function" protection="private">
       <type>bool</type>
@@ -6671,6 +6902,13 @@
       <anchorfile>class_processor.html</anchorfile>
       <anchor>a5d5c45de3e44afce0141d011abb9f83c</anchor>
       <arglist>(const jam::Identifier &amp;command)</arglist>
+    </member>
+    <member kind="function" protection="private" static="yes">
+      <type>static jam::Strings</type>
+      <name>getBufferPaths</name>
+      <anchorfile>class_processor.html</anchorfile>
+      <anchor>ae8e470173112690c1d7e04d8e6ea06fc</anchor>
+      <arglist>(const jam::Properties &amp;connection)</arglist>
     </member>
     <member kind="variable" protection="private">
       <type>LINGModel &amp;</type>
@@ -7085,25 +7323,18 @@
       <arglist></arglist>
     </member>
     <member kind="typedef" protection="private">
-      <type>std::pair&lt; int, const SymbolDocument::SymbolRecord * &gt;</type>
+      <type>Index::Occurrence</type>
       <name>Occurrence</name>
       <anchorfile>class_query.html</anchorfile>
-      <anchor>a0bd2113d0ad4b77e7aa3ce72386398e0</anchor>
+      <anchor>aec7fb638ab36f798863caf24134b8f01</anchor>
       <arglist></arglist>
     </member>
     <member kind="typedef" protection="private">
-      <type>jam::Array&lt; Occurrence &gt;</type>
+      <type>Index::Occurrences</type>
       <name>Occurrences</name>
       <anchorfile>class_query.html</anchorfile>
-      <anchor>a3285b67c42aabfb57a2d69e1bbf0714a</anchor>
+      <anchor>ad5937a43a74164b06d8f89c4c0ddbe85</anchor>
       <arglist></arglist>
-    </member>
-    <member kind="function" protection="private">
-      <type>void</type>
-      <name>applyToSymbols</name>
-      <anchorfile>class_query.html</anchorfile>
-      <anchor>a6d00da6f79dc4da87a354e6a6826d935</anchor>
-      <arglist>(int pathIndex, const jam::Document &amp;document, const jam::Document::Element &amp;element, int tokenIndex, const Function &amp;function, const Index &amp;index) const</arglist>
     </member>
     <member kind="function" protection="private">
       <type>void</type>
@@ -7310,6 +7541,13 @@
     </member>
     <member kind="function" protection="private" static="yes">
       <type>static bool</type>
+      <name>hasSymbol</name>
+      <anchorfile>class_query.html</anchorfile>
+      <anchor>a36e58fa8e3b56ddb9a7c26d16992bae0</anchor>
+      <arglist>(int pathIndex, const jam::Document &amp;document, const jam::Document::Element &amp;element, int tokenIndex, jam::Span&lt; const SymbolDocument::SymbolRecord &gt; symbols, const Index &amp;index)</arglist>
+    </member>
+    <member kind="function" protection="private" static="yes">
+      <type>static bool</type>
       <name>isOccurrenceBefore</name>
       <anchorfile>class_query.html</anchorfile>
       <anchor>a340f09fcd330434cecc021cd3658acae</anchor>
@@ -7326,22 +7564,22 @@
       <type>static std::pair&lt; const jam::Document::Element *, int &gt;</type>
       <name>getCallReference</name>
       <anchorfile>class_query.html</anchorfile>
-      <anchor>a2aecfea5c86360c928e8c7a072f85b8e</anchor>
-      <arglist>(const Index &amp;index, const Occurrence &amp;occurrence)</arglist>
+      <anchor>af86b82c638e5a069f1d95369ab6d4fe2</anchor>
+      <arglist>(const Index &amp;index, const Occurrence &amp;occurrence, jam::Span&lt; const SymbolDocument::SymbolRecord &gt; earlierSymbols)</arglist>
     </member>
     <member kind="function" protection="private" static="yes">
       <type>static const jam::Document::Element *</type>
       <name>getCaller</name>
       <anchorfile>class_query.html</anchorfile>
-      <anchor>a0eeb4bff743812f48c434c198be7defd</anchor>
-      <arglist>(const Index &amp;index, const Occurrence &amp;occurrence)</arglist>
+      <anchor>ac48d81a626a2ff82e2d9469c63e1dc5b</anchor>
+      <arglist>(const Index &amp;index, const Occurrence &amp;occurrence, jam::Span&lt; const SymbolDocument::SymbolRecord &gt; earlierSymbols)</arglist>
     </member>
     <member kind="function" protection="private" static="yes">
       <type>static bool</type>
       <name>isAffected</name>
       <anchorfile>class_query.html</anchorfile>
-      <anchor>a12d555993a41a9577fdd788d46675175</anchor>
-      <arglist>(jam::Span&lt; const SymbolDocument::SymbolRecord &gt; symbols, int pathIndex, const SymbolDocument::DeclarationEntry &amp;declaration, const Index &amp;index)</arglist>
+      <anchor>aebed1e0b701ac8df1ab08d1b8fed5e34</anchor>
+      <arglist>(jam::Span&lt; const SymbolDocument::SymbolRecord &gt; symbols, jam::Span&lt; const int64_t &gt; uses)</arglist>
     </member>
     <member kind="function" protection="private" static="yes">
       <type>static const SymbolDocument::SymbolRecord *</type>
@@ -7361,22 +7599,22 @@
       <type>static void</type>
       <name>appendIncomingRuns</name>
       <anchorfile>class_query.html</anchorfile>
-      <anchor>a484998b908224ef017c7a22649fd3631</anchor>
-      <arglist>(jam::MemoryBlock &amp;entries, int64_t symbol, const Index &amp;index, std::string_view encoding)</arglist>
+      <anchor>a85aad72b5f01a4ffe618e2fd39d9238e</anchor>
+      <arglist>(jam::MemoryBlock &amp;entries, int64_t symbol, jam::Span&lt; const SymbolDocument::SymbolRecord &gt; earlierSymbols, const Index &amp;index, std::string_view encoding)</arglist>
     </member>
     <member kind="function" protection="private" static="yes">
       <type>static int</type>
       <name>appendIncomingRun</name>
       <anchorfile>class_query.html</anchorfile>
-      <anchor>a9e92ccd6027cc9884ee9d42bed2cc7ad</anchor>
-      <arglist>(jam::MemoryBlock &amp;entries, const Index &amp;index, const Occurrences &amp;references, int runStart, const jam::Document::Element &amp;caller, std::string_view encoding)</arglist>
+      <anchor>a84bcbb3335247c205f103b8ba67744cd</anchor>
+      <arglist>(jam::MemoryBlock &amp;entries, const Index &amp;index, const Occurrences &amp;references, int runStart, const jam::Document::Element &amp;caller, jam::Span&lt; const SymbolDocument::SymbolRecord &gt; earlierSymbols, std::string_view encoding)</arglist>
     </member>
     <member kind="function" protection="private" static="yes">
       <type>static int</type>
       <name>appendCallRanges</name>
       <anchorfile>class_query.html</anchorfile>
-      <anchor>a94aff24b90b5c7a7568c8eb6affe8362</anchor>
-      <arglist>(jam::MemoryBlock &amp;ranges, const Index &amp;index, const Occurrences &amp;references, int runStart, const jam::Document::Element &amp;caller, const jam::Document &amp;document, std::string_view encoding)</arglist>
+      <anchor>a897afc0e2d27bdfc648c8bad456c9d04</anchor>
+      <arglist>(jam::MemoryBlock &amp;ranges, const Index &amp;index, const Occurrences &amp;references, int runStart, const jam::Document::Element &amp;caller, const jam::Document &amp;document, jam::Span&lt; const SymbolDocument::SymbolRecord &gt; earlierSymbols, std::string_view encoding)</arglist>
     </member>
     <member kind="function" protection="private" static="yes">
       <type>static int</type>
@@ -9314,11 +9552,11 @@
       <arglist>(const char *const *filePaths, int filePathCount, int family)</arglist>
     </member>
     <member kind="function">
-      <type>bool</type>
-      <name>isWithinRoots</name>
+      <type>int64_t</type>
+      <name>getParsedSize</name>
       <anchorfile>struct_processor_1_1_units_job.html</anchorfile>
-      <anchor>a71e1e76b5ad0a4f938aee9c43c648fc6</anchor>
-      <arglist>(const jam::File &amp;file) const</arglist>
+      <anchor>accdaef6d55d8ca3a0f2248e1b30160c1</anchor>
+      <arglist>(const FileRow &amp;unit) const</arglist>
     </member>
     <member kind="function" static="yes">
       <type>static void</type>
@@ -9530,13 +9768,6 @@
       <anchorfile>class_server_1_1_workspace.html</anchorfile>
       <anchor>ab9f2132a4df2fe46d018a80a0d415bf2</anchor>
       <arglist>(jam::Properties &amp;connectionState)</arglist>
-    </member>
-    <member kind="function" protection="private">
-      <type>bool</type>
-      <name>hasEmptyFiles</name>
-      <anchorfile>class_server_1_1_workspace.html</anchorfile>
-      <anchor>a2f048a6ba7b153db63ea12f315fae653</anchor>
-      <arglist>() const</arglist>
     </member>
     <member kind="function" protection="private">
       <type>void</type>
@@ -9985,13 +10216,6 @@
     </member>
     <member kind="variable">
       <type>const jam::Identifier</type>
-      <name>completions</name>
-      <anchorfile>namespace_id.html</anchorfile>
-      <anchor>abb1dfe6744a1c55172b05322a65fb55f</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>const jam::Identifier</type>
       <name>conditional</name>
       <anchorfile>namespace_id.html</anchorfile>
       <anchor>a4d6bc2abd79dc4031e11a39825957f12</anchor>
@@ -10062,13 +10286,6 @@
     </member>
     <member kind="variable">
       <type>const jam::Identifier</type>
-      <name>endColumn</name>
-      <anchorfile>namespace_id.html</anchorfile>
-      <anchor>ab2138c867cdc4f9718e7e3b84a7c5f97</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>const jam::Identifier</type>
       <name>extension</name>
       <anchorfile>namespace_id.html</anchorfile>
       <anchor>a4b1b9540d1e5a9740e1ee25c5f91d389</anchor>
@@ -10100,13 +10317,6 @@
       <name>findReferences</name>
       <anchorfile>namespace_id.html</anchorfile>
       <anchor>a6bad90a0f04bf86f768d2d279599db46</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>const jam::Identifier</type>
-      <name>fixIts</name>
-      <anchorfile>namespace_id.html</anchorfile>
-      <anchor>aa3a7c4fdfe599e7f9e06af676938c473</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
@@ -10160,13 +10370,6 @@
     </member>
     <member kind="variable">
       <type>const jam::Identifier</type>
-      <name>hovers</name>
-      <anchorfile>namespace_id.html</anchorfile>
-      <anchor>a5bab6afcdb7a4f71d4d501e74a617523</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>const jam::Identifier</type>
       <name>impact</name>
       <anchorfile>namespace_id.html</anchorfile>
       <anchor>a7a3c2f6d3dfa0f028879baef392ab3ad</anchor>
@@ -10181,23 +10384,9 @@
     </member>
     <member kind="variable">
       <type>const jam::Identifier</type>
-      <name>initialized</name>
-      <anchorfile>namespace_id.html</anchorfile>
-      <anchor>a89f0f43acb8db2c582ad84444861e29e</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>const jam::Identifier</type>
       <name>inlayHint</name>
       <anchorfile>namespace_id.html</anchorfile>
       <anchor>a3cc7902b54de4ee8e7c32ad2ba2addda</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>const jam::Identifier</type>
-      <name>inlayHints</name>
-      <anchorfile>namespace_id.html</anchorfile>
-      <anchor>a9b7ffc77f94310d3e366b55078fdb291</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
@@ -10293,13 +10482,6 @@
     </member>
     <member kind="variable">
       <type>const jam::Identifier</type>
-      <name>nameLength</name>
-      <anchorfile>namespace_id.html</anchorfile>
-      <anchor>aace28d9c99601f4401a260fa512af0c4</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>const jam::Identifier</type>
       <name>newName</name>
       <anchorfile>namespace_id.html</anchorfile>
       <anchor>a975707797533108d9b10d380cb7e08a9</anchor>
@@ -10314,13 +10496,6 @@
     </member>
     <member kind="variable">
       <type>const jam::Identifier</type>
-      <name>outline</name>
-      <anchorfile>namespace_id.html</anchorfile>
-      <anchor>a29fd4b1e9c04df4295f563d974641212</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>const jam::Identifier</type>
       <name>output</name>
       <anchorfile>namespace_id.html</anchorfile>
       <anchor>a5b287d40a6a804d4820bf11914ae771d</anchor>
@@ -10328,16 +10503,9 @@
     </member>
     <member kind="variable">
       <type>const jam::Identifier</type>
-      <name>paddingLeft</name>
+      <name>parsedSize</name>
       <anchorfile>namespace_id.html</anchorfile>
-      <anchor>ab0ae0f0d6f2542ab75886a96a087287e</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>const jam::Identifier</type>
-      <name>paddingRight</name>
-      <anchorfile>namespace_id.html</anchorfile>
-      <anchor>a1ea1d48bb900253d5d8cc7ac772dd9fd</anchor>
+      <anchor>a0117a1e4333d3f6e23d1e6a40395f94f</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
@@ -10391,13 +10559,6 @@
     </member>
     <member kind="variable">
       <type>const jam::Identifier</type>
-      <name>qualifierLength</name>
-      <anchorfile>namespace_id.html</anchorfile>
-      <anchor>a9552ca5b2c7b83dd94e1a4eb4a7ad846</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>const jam::Identifier</type>
       <name>query</name>
       <anchorfile>namespace_id.html</anchorfile>
       <anchor>aa4b657ae6db45321f915ff34ee634920</anchor>
@@ -10436,13 +10597,6 @@
       <name>result</name>
       <anchorfile>namespace_id.html</anchorfile>
       <anchor>a857123a4ebc1323926e5881b03834837</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>const jam::Identifier</type>
-      <name>role</name>
-      <anchorfile>namespace_id.html</anchorfile>
-      <anchor>ae9a8d9885fe0f807997f2576c3cef33c</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
@@ -10524,20 +10678,6 @@
     </member>
     <member kind="variable">
       <type>const jam::Identifier</type>
-      <name>severity</name>
-      <anchorfile>namespace_id.html</anchorfile>
-      <anchor>a8273cb15992b58d52df4b6764c39f2df</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>const jam::Identifier</type>
-      <name>snippet</name>
-      <anchorfile>namespace_id.html</anchorfile>
-      <anchor>a740ee61db96c2e17f1c811f854f08b57</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>const jam::Identifier</type>
       <name>sourceGlob</name>
       <anchorfile>namespace_id.html</anchorfile>
       <anchor>ac67aee490c0cf8ac8df585dc7797610f</anchor>
@@ -10583,13 +10723,6 @@
       <name>symbol</name>
       <anchorfile>namespace_id.html</anchorfile>
       <anchor>a719c9938d51415cacd95edfc038a1256</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>const jam::Identifier</type>
-      <name>symbols</name>
-      <anchorfile>namespace_id.html</anchorfile>
-      <anchor>a6b0a119b17950e722ea637f0df14f6b2</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
@@ -10650,23 +10783,9 @@
     </member>
     <member kind="variable">
       <type>const jam::Identifier</type>
-      <name>typeSymbols</name>
-      <anchorfile>namespace_id.html</anchorfile>
-      <anchor>a02880a52468b2fa29a74eb77f1245f6c</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>const jam::Identifier</type>
       <name>workspaceSymbol</name>
       <anchorfile>namespace_id.html</anchorfile>
       <anchor>abc2933af3a19559668a6763b671de877</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>const jam::Identifier</type>
-      <name>module</name>
-      <anchorfile>namespace_id.html</anchorfile>
-      <anchor>a2cc616caa853c37b02fb7f66d45deb15</anchor>
       <arglist></arglist>
     </member>
   </compound>

@@ -4,8 +4,6 @@
 
 LING reads a project's build manifest and writes a shared index of its code: symbols, occurrences, and relations. A shared daemon answers queries from that index. Editors (LSP), agents (MCP), and the command line use the same daemon.
 
-The long form of the name is "Language Index Navigation Graph".
-
 ---
 
 ## The name

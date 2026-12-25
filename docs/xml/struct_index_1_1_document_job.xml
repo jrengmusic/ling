@@ -18,8 +18,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="766" column="13" bodyfile="Index.h" bodystart="766" bodyend="-1"/>
-        <referencedby refid="class_index_1ac53a94acd0bde4c30a5da4c4ee361361" compoundref="_index_8cpp" startline="371" endline="387">Index::addCachedDocument</referencedby>
+        <location file="Index.h" line="797" column="13" bodyfile="Index.h" bodystart="797" bodyend="-1"/>
+        <referencedby refid="class_index_1ac53a94acd0bde4c30a5da4c4ee361361" compoundref="_index_8cpp" startline="367" endline="383">Index::addCachedDocument</referencedby>
         <referencedby refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" compoundref="_index_8cpp" startline="177" endline="193">DocumentJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_index_1_1_document_job_1ae39e9d301d92ccaee6b6e40bfac81734" prot="public" static="no" mutable="no">
@@ -35,10 +35,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="767" column="19" bodyfile="Index.h" bodystart="767" bodyend="-1"/>
-        <referencedby refid="class_index_1ac53a94acd0bde4c30a5da4c4ee361361" compoundref="_index_8cpp" startline="371" endline="387">Index::addCachedDocument</referencedby>
+        <location file="Index.h" line="798" column="19" bodyfile="Index.h" bodystart="798" bodyend="-1"/>
+        <referencedby refid="class_index_1ac53a94acd0bde4c30a5da4c4ee361361" compoundref="_index_8cpp" startline="367" endline="383">Index::addCachedDocument</referencedby>
         <referencedby refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" compoundref="_index_8cpp" startline="177" endline="193">DocumentJob</referencedby>
-        <referencedby refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" compoundref="_index_8cpp" startline="214" endline="235">getDocument</referencedby>
+        <referencedby refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" compoundref="_index_8cpp" startline="195" endline="231">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_index_1_1_document_job_1a2627d0c090801a0586cd9bde644e2502" prot="public" static="no" mutable="no">
         <type><ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
@@ -47,15 +47,15 @@
         <name>swapFile</name>
         <qualifiedname>Index::DocumentJob::swapFile</qualifiedname>
         <briefdescription>
-<para>Swap file of the syntax tree. </para>
+<para>Swap file of the syntax tree. The job writes it again when it is not usable. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="768" column="19" bodyfile="Index.h" bodystart="768" bodyend="-1"/>
+        <location file="Index.h" line="799" column="19" bodyfile="Index.h" bodystart="799" bodyend="-1"/>
         <referencedby refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" compoundref="_index_8cpp" startline="177" endline="193">DocumentJob</referencedby>
-        <referencedby refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" compoundref="_index_8cpp" startline="214" endline="235">getDocument</referencedby>
+        <referencedby refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" compoundref="_index_8cpp" startline="195" endline="231">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_index_1_1_document_job_1a519a4daaa146bb53747cc740ae19065d" prot="public" static="no" mutable="no">
         <type>std::shared_ptr&lt; const <ref refid="class_language" kindref="compound">Language</ref> &gt;</type>
@@ -70,10 +70,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="769" column="25" bodyfile="Index.h" bodystart="769" bodyend="-1"/>
+        <location file="Index.h" line="800" column="25" bodyfile="Index.h" bodystart="800" bodyend="-1"/>
         <referencedby refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" compoundref="_index_8cpp" startline="177" endline="193">DocumentJob</referencedby>
-        <referencedby refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" compoundref="_index_8cpp" startline="214" endline="235">getDocument</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1ae083778784f7ea26306edfbd51b291e6" compoundref="_processor_8cpp" startline="1228" endline="1241">Processor::IndexJob::setDocument</referencedby>
+        <referencedby refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" compoundref="_index_8cpp" startline="195" endline="231">runJob</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ae083778784f7ea26306edfbd51b291e6" compoundref="_processor_8cpp" startline="1288" endline="1301">Processor::IndexJob::setDocument</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_index_1_1_document_job_1a8526d3babcaf4cc15c3bd515822a6a5f" prot="public" static="no" mutable="no">
         <type>int64_t</type>
@@ -88,9 +88,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="770" column="17" bodyfile="Index.h" bodystart="770" bodyend="-1"/>
+        <location file="Index.h" line="801" column="17" bodyfile="Index.h" bodystart="801" bodyend="-1"/>
         <referencedby refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" compoundref="_index_8cpp" startline="177" endline="193">DocumentJob</referencedby>
-        <referencedby refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" compoundref="_index_8cpp" startline="214" endline="235">getDocument</referencedby>
+        <referencedby refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" compoundref="_index_8cpp" startline="195" endline="231">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_index_1_1_document_job_1a04317d1e5427b6190cedbffb0405315d" prot="public" static="no" mutable="no">
         <type>int64_t</type>
@@ -105,9 +105,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="771" column="17" bodyfile="Index.h" bodystart="771" bodyend="-1"/>
+        <location file="Index.h" line="802" column="17" bodyfile="Index.h" bodystart="802" bodyend="-1"/>
         <referencedby refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" compoundref="_index_8cpp" startline="177" endline="193">DocumentJob</referencedby>
-        <referencedby refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" compoundref="_index_8cpp" startline="214" endline="235">getDocument</referencedby>
+        <referencedby refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" compoundref="_index_8cpp" startline="195" endline="231">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_index_1_1_document_job_1ae454a1b3c58f172b964ddbe1582a3403" prot="public" static="no" mutable="no">
         <type>int</type>
@@ -122,9 +122,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="772" column="13" bodyfile="Index.h" bodystart="772" bodyend="-1"/>
+        <location file="Index.h" line="803" column="13" bodyfile="Index.h" bodystart="803" bodyend="-1"/>
         <referencedby refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" compoundref="_index_8cpp" startline="177" endline="193">DocumentJob</referencedby>
-        <referencedby refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" compoundref="_index_8cpp" startline="214" endline="235">getDocument</referencedby>
+        <referencedby refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" compoundref="_index_8cpp" startline="195" endline="231">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_index_1_1_document_job_1a640fcc2d1ffb4c4866078280b0750422" prot="public" static="no" mutable="no">
         <type>std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;</type>
@@ -133,16 +133,16 @@
         <name>document</name>
         <qualifiedname>Index::DocumentJob::document</qualifiedname>
         <briefdescription>
-<para>Result of the read. </para>
+<para>Result, or <computeroutput>nullptr</computeroutput> when the file changed or cannot be parsed. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="773" column="25" bodyfile="Index.h" bodystart="773" bodyend="-1"/>
-        <referencedby refid="class_index_1ac53a94acd0bde4c30a5da4c4ee361361" compoundref="_index_8cpp" startline="371" endline="387">Index::addCachedDocument</referencedby>
-        <referencedby refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" compoundref="_index_8cpp" startline="195" endline="212">runJob</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1ae083778784f7ea26306edfbd51b291e6" compoundref="_processor_8cpp" startline="1228" endline="1241">Processor::IndexJob::setDocument</referencedby>
+        <location file="Index.h" line="804" column="25" bodyfile="Index.h" bodystart="804" bodyend="-1"/>
+        <referencedby refid="class_index_1ac53a94acd0bde4c30a5da4c4ee361361" compoundref="_index_8cpp" startline="367" endline="383">Index::addCachedDocument</referencedby>
+        <referencedby refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" compoundref="_index_8cpp" startline="195" endline="231">runJob</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ae083778784f7ea26306edfbd51b291e6" compoundref="_processor_8cpp" startline="1288" endline="1301">Processor::IndexJob::setDocument</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_index_1_1_document_job_1a160837b8279bf3f383acb402c017d7a7" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Result" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref></type>
@@ -152,16 +152,15 @@
         <qualifiedname>Index::DocumentJob::result</qualifiedname>
         <initializer>{ <ref refid="classjam_1_1Result_1ab24d9a3daa51c4f5e81edc6f3bd39f99" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result::ok</ref>() }</initializer>
         <briefdescription>
-<para>Failure of the read, for the message to the user. </para>
+<para>Failure of the parse or of the write, for the message to the user. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="774" column="21" bodyfile="Index.h" bodystart="774" bodyend="774"/>
-        <referencedby refid="class_index_1ac53a94acd0bde4c30a5da4c4ee361361" compoundref="_index_8cpp" startline="371" endline="387">Index::addCachedDocument</referencedby>
-        <referencedby refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" compoundref="_index_8cpp" startline="214" endline="235">getDocument</referencedby>
-        <referencedby refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" compoundref="_index_8cpp" startline="195" endline="212">runJob</referencedby>
+        <location file="Index.h" line="805" column="21" bodyfile="Index.h" bodystart="805" bodyend="805"/>
+        <referencedby refid="class_index_1ac53a94acd0bde4c30a5da4c4ee361361" compoundref="_index_8cpp" startline="367" endline="383">Index::addCachedDocument</referencedby>
+        <referencedby refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" compoundref="_index_8cpp" startline="195" endline="231">runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_index_1_1_document_job_1a0a0c99752bc88aa620bd01a26c1a4104" prot="public" static="no" mutable="no">
         <type>bool</type>
@@ -177,8 +176,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="775" column="14" bodyfile="Index.h" bodystart="775" bodyend="775"/>
-        <referencedby refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" compoundref="_index_8cpp" startline="195" endline="212">runJob</referencedby>
+        <location file="Index.h" line="806" column="14" bodyfile="Index.h" bodystart="806" bodyend="806"/>
+        <referencedby refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" compoundref="_index_8cpp" startline="195" endline="231">runJob</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
@@ -281,14 +280,14 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="753" column="9" bodyfile="Index.cpp" bodystart="177" bodyend="193"/>
-        <references refid="struct_index_1_1_document_job_1ae454a1b3c58f172b964ddbe1582a3403" compoundref="_index_8h" startline="772">family</references>
-        <references refid="struct_index_1_1_document_job_1ae39e9d301d92ccaee6b6e40bfac81734" compoundref="_index_8h" startline="767">file</references>
-        <references refid="struct_index_1_1_document_job_1a8526d3babcaf4cc15c3bd515822a6a5f" compoundref="_index_8h" startline="770">hash</references>
-        <references refid="struct_index_1_1_document_job_1a519a4daaa146bb53747cc740ae19065d" compoundref="_index_8h" startline="769">language</references>
-        <references refid="struct_index_1_1_document_job_1a04317d1e5427b6190cedbffb0405315d" compoundref="_index_8h" startline="771">languageHash</references>
-        <references refid="struct_index_1_1_document_job_1ac0aef21d59b7fe8e5ceed5ba638d4003" compoundref="_index_8h" startline="766">pathIndex</references>
-        <references refid="struct_index_1_1_document_job_1a2627d0c090801a0586cd9bde644e2502" compoundref="_index_8h" startline="768">swapFile</references>
+        <location file="Index.h" line="781" column="9" bodyfile="Index.cpp" bodystart="177" bodyend="193"/>
+        <references refid="struct_index_1_1_document_job_1ae454a1b3c58f172b964ddbe1582a3403" compoundref="_index_8h" startline="803">family</references>
+        <references refid="struct_index_1_1_document_job_1ae39e9d301d92ccaee6b6e40bfac81734" compoundref="_index_8h" startline="798">file</references>
+        <references refid="struct_index_1_1_document_job_1a8526d3babcaf4cc15c3bd515822a6a5f" compoundref="_index_8h" startline="801">hash</references>
+        <references refid="struct_index_1_1_document_job_1a519a4daaa146bb53747cc740ae19065d" compoundref="_index_8h" startline="800">language</references>
+        <references refid="struct_index_1_1_document_job_1a04317d1e5427b6190cedbffb0405315d" compoundref="_index_8h" startline="802">languageHash</references>
+        <references refid="struct_index_1_1_document_job_1ac0aef21d59b7fe8e5ceed5ba638d4003" compoundref="_index_8h" startline="797">pathIndex</references>
+        <references refid="struct_index_1_1_document_job_1a2627d0c090801a0586cd9bde644e2502" compoundref="_index_8h" startline="799">swapFile</references>
         <references refid="classjam_1_1ThreadPoolJob_1ac50c3a9e3b65faaa925856f8cef7733c">jam::ThreadPoolJob::ThreadPoolJob</references>
       </memberdef>
       <memberdef kind="function" id="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
@@ -299,55 +298,38 @@
         <qualifiedname>Index::DocumentJob::runJob</qualifiedname>
         <reimplements refid="classjam_1_1ThreadPoolJob_1ad560d7729a21da54f064927db92af93e">runJob</reimplements>
         <briefdescription>
-<para>Reads the tree. </para>
+<para>Reads the tree, or parses the source file when its swap file is not usable. </para>
         </briefdescription>
         <detaileddescription>
-<para>A second call has no effect, so the caller can run a job that the pool did not start. </para>
+<para>A second call has no effect, so the caller can run a job that the pool did not start. There is no tree when the text on the disk does not have the hash <computeroutput><ref refid="struct_index_1_1_document_job_1a8526d3babcaf4cc15c3bd515822a6a5f" kindref="member">hash</ref></computeroutput>, because the stored positions belong to another text. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="762" column="19" bodyfile="Index.cpp" bodystart="195" bodyend="212"/>
-        <references refid="struct_index_1_1_document_job_1a640fcc2d1ffb4c4866078280b0750422" compoundref="_index_8h" startline="773">document</references>
+        <location file="Index.h" line="795" column="19" bodyfile="Index.cpp" bodystart="195" bodyend="231"/>
+        <references refid="struct_index_1_1_document_job_1a640fcc2d1ffb4c4866078280b0750422" compoundref="_index_8h" startline="804">document</references>
         <references refid="classjam_1_1Result_1ae432358f84824201bdff78fc8b205590">jam::Result::fail</references>
-        <references refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" compoundref="_index_8cpp" startline="214" endline="235">getDocument</references>
-        <references refid="struct_index_1_1_document_job_1a0a0c99752bc88aa620bd01a26c1a4104" compoundref="_index_8h" startline="775" endline="775">isFinished</references>
-        <references refid="struct_index_1_1_document_job_1a160837b8279bf3f383acb402c017d7a7" compoundref="_index_8h" startline="774" endline="774">result</references>
-        <referencedby refid="struct_processor_1_1_index_job_1ae083778784f7ea26306edfbd51b291e6" compoundref="_processor_8cpp" startline="1228" endline="1241">Processor::IndexJob::setDocument</referencedby>
-      </memberdef>
-      <memberdef kind="function" id="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;</type>
-        <definition>std::unique_ptr&lt; jam::Document &gt; Index::DocumentJob::getDocument</definition>
-        <argsstring>()</argsstring>
-        <name>getDocument</name>
-        <qualifiedname>Index::DocumentJob::getDocument</qualifiedname>
-        <briefdescription>
-<para>Returns the tree, or <computeroutput>nullptr</computeroutput> when the source file changed or its swap file is not valid. </para>
-        </briefdescription>
-        <detaileddescription>
-        </detaileddescription>
-        <inbodydescription>
-        </inbodydescription>
-        <location file="Index.h" line="764" column="25" bodyfile="Index.cpp" bodystart="214" bodyend="235"/>
-        <references refid="classjam_1_1Result_1ae432358f84824201bdff78fc8b205590">jam::Result::fail</references>
-        <references refid="structtext_1_1_diagnostics_1afba75a13e6c5d0f3df72f7c969ba90ef" compoundref="_text_8h" startline="47" endline="47">text::Diagnostics::failSwapRecord</references>
-        <references refid="struct_index_1_1_document_job_1ae454a1b3c58f172b964ddbe1582a3403" compoundref="_index_8h" startline="772">family</references>
-        <references refid="struct_index_1_1_document_job_1ae39e9d301d92ccaee6b6e40bfac81734" compoundref="_index_8h" startline="767">file</references>
+        <references refid="struct_index_1_1_document_job_1ae454a1b3c58f172b964ddbe1582a3403" compoundref="_index_8h" startline="803">family</references>
+        <references refid="struct_index_1_1_document_job_1ae39e9d301d92ccaee6b6e40bfac81734" compoundref="_index_8h" startline="798">file</references>
         <references refid="class_index_1abb96a5182c28fb57ea8ac349e9ce973d" compoundref="_index_8cpp" startline="82" endline="87">Index::getDecodedText</references>
-        <references refid="struct_index_1_1_document_job_1a8526d3babcaf4cc15c3bd515822a6a5f" compoundref="_index_8h" startline="770">hash</references>
+        <references refid="struct_index_1_1_document_job_1a8526d3babcaf4cc15c3bd515822a6a5f" compoundref="_index_8h" startline="801">hash</references>
         <references refid="structjam_1_1Wyhash_1ae23ca315970a1ebef7583535095582a4">jam::Wyhash::hashBytes</references>
-        <references refid="struct_index_1_1_document_job_1a519a4daaa146bb53747cc740ae19065d" compoundref="_index_8h" startline="769">language</references>
-        <references refid="struct_index_1_1_document_job_1a04317d1e5427b6190cedbffb0405315d" compoundref="_index_8h" startline="771">languageHash</references>
+        <references refid="struct_index_1_1_document_job_1a0a0c99752bc88aa620bd01a26c1a4104" compoundref="_index_8h" startline="806" endline="806">isFinished</references>
+        <references refid="classjam_1_1Identifier_1a9760d54245a3e8e229853306b49f6f08">jam::Identifier::isValid</references>
+        <references refid="struct_index_1_1_document_job_1a519a4daaa146bb53747cc740ae19065d" compoundref="_index_8h" startline="800">language</references>
+        <references refid="struct_index_1_1_document_job_1a04317d1e5427b6190cedbffb0405315d" compoundref="_index_8h" startline="802">languageHash</references>
         <references refid="class_index_1a5f73ae84fc8272afc9cfde0b2f29e741" compoundref="_index_8cpp" startline="89" endline="104">Index::readSwapFile</references>
-        <references refid="struct_index_1_1_document_job_1a160837b8279bf3f383acb402c017d7a7" compoundref="_index_8h" startline="774" endline="774">result</references>
-        <references refid="struct_index_1_1_document_job_1a2627d0c090801a0586cd9bde644e2502" compoundref="_index_8h" startline="768">swapFile</references>
-        <referencedby refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" compoundref="_index_8cpp" startline="195" endline="212">runJob</referencedby>
+        <references refid="struct_index_1_1_document_job_1a160837b8279bf3f383acb402c017d7a7" compoundref="_index_8h" startline="805" endline="805">result</references>
+        <references refid="struct_index_1_1_document_job_1a2627d0c090801a0586cd9bde644e2502" compoundref="_index_8h" startline="799">swapFile</references>
+        <references refid="class_index_1adbf094fe3ac9ffe9fadc42651cbb73ca" compoundref="_index_8cpp" startline="118" endline="128">Index::writeSwapFile</references>
+        <referencedby refid="struct_processor_1_1_index_job_1ae083778784f7ea26306edfbd51b291e6" compoundref="_processor_8cpp" startline="1288" endline="1301">Processor::IndexJob::setDocument</referencedby>
       </memberdef>
     </sectiondef>
     <briefdescription>
-<para>Reads one syntax tree from its swap file, on a worker or on the message thread. </para>
+<para>Gets the syntax tree of one file from the disk, on a worker or on the message thread. </para>
     </briefdescription>
     <detaileddescription>
-<para>It holds a copy of each input, so a worker does not read the model or the index. <computeroutput><ref refid="class_index_1a78a7c8be61516bad154f0dddde3da6af" kindref="member">addCachedDocument()</ref></computeroutput> takes the result on the message thread. </para>
+<para>It holds a copy of each input, so a worker does not read the model or the index. <computeroutput><ref refid="class_index_1a78a7c8be61516bad154f0dddde3da6af" kindref="member">addCachedDocument()</ref></computeroutput> takes the result on the message thread.</para>
+<para>The swap file is only a faster source for the tree. When it is absent or damaged, the job parses the source file and writes the swap file again, so a damaged cache does not take the answer from the user. </para>
     </detaileddescription>
     <inheritancegraph>
       <node id="1">
@@ -565,7 +547,7 @@
         </childnode>
       </node>
     </collaborationgraph>
-    <location file="Index.h" line="740" column="5" bodyfile="Index.h" bodystart="741" bodyend="776"/>
+    <location file="Index.h" line="768" column="5" bodyfile="Index.h" bodystart="769" bodyend="807"/>
     <listofallmembers>
       <member refid="struct_index_1_1_document_job_1a640fcc2d1ffb4c4866078280b0750422" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>document</name></member>
       <member refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>DocumentJob</name></member>
@@ -573,7 +555,6 @@
       <member refid="struct_index_1_1_document_job_1ae454a1b3c58f172b964ddbe1582a3403" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>family</name></member>
       <member refid="struct_index_1_1_document_job_1ae39e9d301d92ccaee6b6e40bfac81734" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>file</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1a531641b3473007e072937fb96883f919" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>getCurrentThreadPoolJob</name></member>
-      <member refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>getDocument</name></member>
       <member refid="classjam_1_1ThreadPoolJob_1a5ca0c7c590ddb8ee2848274b4176e0e9" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>getJobName</name></member>
       <member refid="struct_index_1_1_document_job_1a8526d3babcaf4cc15c3bd515822a6a5f" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>hash</name></member>
       <member refid="struct_index_1_1_document_job_1a0a0c99752bc88aa620bd01a26c1a4104" prot="public" virt="non-virtual"><scope>Index::DocumentJob</scope><name>isFinished</name></member>

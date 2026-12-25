@@ -323,22 +323,176 @@ jam::Span<const SymbolDocument::SymbolRecord> SymbolDocument::Builder::getSymbol
     return files.at (fileIndex).symbols;
 }
 
-bool SymbolDocument::Builder::hasSymbol (int fileIndex, int32_t line, int32_t column) const
+jam::Span<const SymbolDocument::SymbolRecord> SymbolDocument::Builder::getSymbols (int fileIndex, int32_t line, int32_t column) const
 {
-    const auto& symbols { files.at (fileIndex).symbols };
-    const auto nextSymbol { std::partition_point (symbols.begin(), symbols.end(), [line, column] (const SymbolRecord& record)
+    const auto symbols { getSymbols (fileIndex) };
+    const auto* last { std::partition_point (symbols.begin(), symbols.end(), [line, column] (const SymbolRecord& record)
     {
         return std::make_tuple (record.line, record.column) <= std::make_tuple (line, column);
     }) };
 
-    if (nextSymbol != symbols.begin())
+    if (last != symbols.begin())
     {
-        const auto& candidate { *std::prev (nextSymbol) };
+        const auto& candidate { *std::prev (last) };
 
-        return candidate.line == line and column < candidate.column + std::max (candidate.nameLength, 1);
+        if (candidate.line == line and column < candidate.column + std::max (candidate.nameLength, 1))
+        {
+            const auto* first { std::partition_point (symbols.begin(), last, [&candidate] (const SymbolRecord& record)
+            {
+                return std::make_tuple (record.line, record.column) < std::make_tuple (candidate.line, candidate.column);
+            }) };
+
+            return { first, last };
+        }
+    }
+
+    return {};
+}
+
+bool SymbolDocument::Builder::isDefinedOutside (int fileIndex, const SymbolRecord& record) const
+{
+    if (record.hover != jam::LanguageCallbacks::noHover)
+    {
+        const auto& hover { files.at (fileIndex).hovers.at (record.hover) };
+
+        if (hover.pathLength > 0)
+        {
+            const auto entry { pathIndices.find (getString (hover.pathOffset, hover.pathLength)) };
+
+            if (entry == pathIndices.end()) return true;
+
+            const auto& [definitionPath, definitionFileIndex] { *entry };
+
+            return definitionFileIndex != fileIndex;
+        }
     }
 
     return false;
+}
+
+int64_t SymbolDocument::Builder::getNameHash (std::string_view name) noexcept
+{
+    return static_cast<int64_t> (jam::Wyhash::hashBytes (name.data(), name.size()));
+}
+
+void SymbolDocument::Builder::addName (int fileIndex, int symbolIndex, std::string_view name)
+{
+    names.add ({ getNameHash (name), fileIndex, symbolIndex });
+}
+
+void SymbolDocument::Builder::addInnerName (std::string_view name)
+{
+    innerNames.insert (getNameHash (name));
+}
+
+void SymbolDocument::Builder::addNamedUse (int fileIndex, std::string_view name, int32_t line, int32_t column, int32_t role, int32_t declaration)
+{
+    SymbolRecord use {};
+
+    use.symbol = getNameHash (name);
+    use.line = line;
+    use.column = column;
+    use.nameLength = static_cast<int32_t> (name.size());
+    use.role = role;
+    use.declaration = declaration;
+
+    files.at (fileIndex).namedUses.add (use);
+}
+
+jam::Span<const std::tuple<int64_t, int, int>> SymbolDocument::Builder::getNames (int64_t name, int fileIndex) const
+{
+    const auto* first { std::partition_point (names.begin(), names.end(), [name] (const std::tuple<int64_t, int, int>& entry)
+    {
+        const auto& [entryName, entryFileIndex, entrySymbolIndex] { entry };
+
+        return entryName < name;
+    }) };
+    const auto* last { std::partition_point (first, names.end(), [name] (const std::tuple<int64_t, int, int>& entry)
+    {
+        const auto& [entryName, entryFileIndex, entrySymbolIndex] { entry };
+
+        return entryName == name;
+    }) };
+    const auto* fileFirst { std::partition_point (first, last, [fileIndex] (const std::tuple<int64_t, int, int>& entry)
+    {
+        const auto& [entryName, entryFileIndex, entrySymbolIndex] { entry };
+
+        return entryFileIndex < fileIndex;
+    }) };
+    const auto* fileLast { std::partition_point (fileFirst, last, [fileIndex] (const std::tuple<int64_t, int, int>& entry)
+    {
+        const auto& [entryName, entryFileIndex, entrySymbolIndex] { entry };
+
+        return entryFileIndex == fileIndex;
+    }) };
+
+    if (fileFirst != fileLast) return { fileFirst, fileLast };
+
+    return { first, last };
+}
+
+void SymbolDocument::Builder::addNamedSymbols (int fileIndex)
+{
+    auto& file { files.at (fileIndex) };
+    jam::HashMap<uint64_t, int> hoverIndices;
+
+    for (const auto& use : file.namedUses)
+    {
+        const auto declared { getNames (use.symbol, fileIndex) };
+        const auto records { getSymbols (fileIndex, use.line, use.column) };
+        const bool isDeclared { not records.empty() and std::any_of (declared.begin(), declared.end(), [this, &records] (const std::tuple<int64_t, int, int>& entry)
+        {
+            const auto& [name, declaredFileIndex, symbolIndex] { entry };
+
+            return files.at (declaredFileIndex).symbols.at (symbolIndex).symbol == records.front().symbol;
+        }) };
+
+        if (not declared.empty() and not isDeclared and not innerNames.contains (use.symbol))
+        {
+            for (const auto& [name, declaredFileIndex, symbolIndex] : declared)
+            {
+                auto named { files.at (declaredFileIndex).symbols.at (symbolIndex) };
+
+                if (declaredFileIndex != fileIndex and named.hover != jam::LanguageCallbacks::noHover)
+                {
+                    const auto [hoverEntry, isHoverAdded] { hoverIndices.try_emplace (jam::Union<int, int>::pack (declaredFileIndex, named.hover).bits, file.hovers.size()) };
+                    const auto& [hoverKey, hoverIndex] { *hoverEntry };
+
+                    if (isHoverAdded)
+                        file.hovers.add (files.at (declaredFileIndex).hovers.at (named.hover));
+
+                    named.hover = hoverIndex;
+                }
+
+                named.line = use.line;
+                named.column = use.column;
+                named.nameLength = use.nameLength;
+                named.role = use.role;
+                named.declaration = use.declaration;
+                file.namedSymbols.add (named);
+            }
+
+            if (not records.empty())
+                file.symbols.at (static_cast<int> (std::distance (getSymbols (fileIndex).begin(), records.begin()))).symbol = file.namedSymbols.last().symbol;
+        }
+    }
+}
+
+void SymbolDocument::Builder::addNamedSymbols()
+{
+    names.sort();
+
+    for (int fileIndex { 0 }; fileIndex < files.size(); ++fileIndex)
+        addNamedSymbols (fileIndex);
+
+    for (int fileIndex { 0 }; fileIndex < files.size(); ++fileIndex)
+        if (auto& file { files.at (fileIndex) }; not file.namedSymbols.isEmpty())
+        {
+            for (const auto& named : file.namedSymbols)
+                file.symbols.add (named);
+
+            sortAndDeduplicate (fileIndex);
+        }
 }
 
 jam::Span<const SymbolDocument::OutlineEntry> SymbolDocument::Builder::getOutlines (int fileIndex) const
@@ -717,7 +871,8 @@ bool SymbolDocument::isValidBuffer (const uint8_t* data, size_t size, int64_t ha
 
     for (const auto& hover : hovers)
         if (not isRangeValid (hover.hoverOffset, hover.hoverLength, header.stringPoolSize)
-            or not isRangeValid (hover.pathOffset, hover.pathLength, header.stringPoolSize))
+            or not isRangeValid (hover.pathOffset, hover.pathLength, header.stringPoolSize)
+            or (hover.pathLength > 0 and (not isPositionValid (hover.line, hover.column) or not isPositionValid (hover.endLine, hover.endColumn))))
             return false;
 
     for (const auto& inlayHint : inlayHints)
@@ -743,8 +898,7 @@ std::unique_ptr<SymbolDocument> SymbolDocument::open (const jam::File& swapFile,
 {
     auto mapped { std::make_unique<jam::MemoryMappedFile> (swapFile, jam::MemoryMappedFile::AccessMode::readOnly) };
 
-    if (mapped->getData() != nullptr
-        and isValidBuffer (static_cast<const uint8_t*> (mapped->getData()), mapped->getSize(), hash, languageHash, family))
+    if (isValidBuffer (static_cast<const uint8_t*> (mapped->getData()), mapped->getSize(), hash, languageHash, family))
         return std::make_unique<SymbolDocument> (Access {}, std::move (mapped));
 
     return nullptr;

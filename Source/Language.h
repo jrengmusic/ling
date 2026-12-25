@@ -195,23 +195,16 @@ public:
     static std::pair<const jam::Document::Element*, int> getElement (const jam::Document& document, int line, int column);
 
     /**
-     * @brief Finds the name of a record.
-     *
-     * The compiler starts the name of a destructor at the `~`, and the grammar starts the token after it. When no token is at
-     * the start of the record, the function uses the last byte of the name, which both of them have.
-     *
-     * @param document  Tree of the file.
-     * @param record    Record of the same text.
-     * @return Element and index in its `Id::nameTokens`, or `{ nullptr, -1 }` when no name is there.
-     */
-    static std::pair<const jam::Document::Element*, int> getElement (const jam::Document& document, const SymbolDocument::SymbolRecord& record);
-
-    /**
      * @brief Connects the records of the compiler to the declarations of the syntax tree, and adds what the compiler skipped.
      *
      * A compiler library reports where a name is, and not in which declaration. The tree of the file knows that. The tree
-     * also holds the text that no compiler command reads. Refer to `addSyntacticSymbols()`. Call the function for each file
-     * of a unit after `SymbolDocument::Builder::sortAndDeduplicate()`, and before the write.
+     * also holds the text that no compiler command reads. The function adds from it:
+     * - The declarations that the compiler skipped. Refer to `addSyntacticSymbols()`.
+     * - The uses that the tree itself connects to a declaration of the file. Refer to `addLinkedSymbols()`.
+     * - The names for `SymbolDocument::Builder::addNamedSymbols()`, which connects the rest over all files of the unit.
+     *
+     * Call the function for each file of a unit after `SymbolDocument::Builder::sortAndDeduplicate()`. Call
+     * `addNamedSymbols()` of the builder after the last file.
      *
      * @param builder    Holds the records, and receives the declarations and their uses.
      * @param fileIndex  File in `builder`.
@@ -263,6 +256,72 @@ protected:
      * @param declarationIndices  Result of `addDeclarationEntries()`.
      */
     void addSyntacticSymbols (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, std::string_view path, const jam::HashMap<const jam::Document::Element*, int>& declarationIndices) const;
+
+    /**
+     * @brief Adds the uses that the syntax tree connects to a declaration of the same file.
+     *
+     * The parser can connect a name to its declarations, and the element of the name then holds them in `Id::to`. A place
+     * that the compiler did not read has no record, but this link is still correct. The place becomes a use of the
+     * declaration.
+     *
+     * A record of the compiler knows more than a link. The function adds nothing where such a record has another type than
+     * the declaration, a declaration of its own in this file, or a definition in another file.
+     *
+     * @param builder    Holds the records, in order, and receives the new ones. The file is in order again at the end.
+     * @param fileIndex  File in `builder`.
+     * @param document   Tree of the file.
+     */
+    void addLinkedSymbols (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document) const;
+
+    /**
+     * @brief Gives the builder each use that neither the compiler nor the tree connects to a declaration.
+     *
+     * The declaration can be in another file, and this function sees one tree. It therefore only registers the name with
+     * `SymbolDocument::Builder::addNamedUse()`.
+     *
+     * A qualified name and a member access are left out, because their scope decides the declaration and the text of the
+     * name does not.
+     *
+     * @param builder             Holds the records of the compiler, in order, and receives the names.
+     * @param fileIndex           File in `builder`.
+     * @param document            Tree of the file.
+     * @param declarationIndices  Result of `addDeclarationEntries()`.
+     */
+    void addNamedUses (SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, const jam::HashMap<const jam::Document::Element*, int>& declarationIndices) const;
+
+    /**
+     * @brief Returns the declaration that a link of the tree means at one place.
+     *
+     * A link can hold more than one declaration of a name. The nearest one before the place is the correct one.
+     *
+     * @param element  Element of the tree.
+     * @return Declaration, or `nullptr` for an element with no link and for one before its first declaration.
+     */
+    static const jam::Document::Element* getLinkedElement (const jam::Document::Element& element);
+
+    /**
+     * @brief Returns the declaration record behind the link of an element.
+     *
+     * @param builder    Holds the records, in order.
+     * @param fileIndex  File in `builder`.
+     * @param document   Tree of the file.
+     * @param element    Element of the tree.
+     * @return Record of the declaration, or `nullptr` when there is no link or the target has no declaration record. The next
+     *         change of the records in `builder` makes the pointer invalid.
+     * @see getLinkedElement
+     */
+    static const SymbolDocument::SymbolRecord* getLinkedDeclaration (const SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, const jam::Document::Element& element);
+
+    /**
+     * @brief Returns what the compiler said about the name of an element.
+     *
+     * @param builder    Holds the records, in order.
+     * @param fileIndex  File in `builder`.
+     * @param document   Tree of the file.
+     * @param element    Element with a name. Its last name token counts, because it names the element itself.
+     * @return Records of the name, or an empty span when the compiler did not read the place.
+     */
+    static jam::Span<const SymbolDocument::SymbolRecord> getSymbols (const SymbolDocument::Builder& builder, int fileIndex, const jam::Document& document, const jam::Document::Element& element);
 
     /**
      * @brief Finds the nearest declaration around an element.

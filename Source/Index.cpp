@@ -10,9 +10,9 @@ bool Index::isUnitRetained (int unitPathIndex, const jam::Properties& files) con
     const auto unitPath { paths.getView (unitPathIndex) };
 
     if (symbolDocuments.at (unitPathIndex)->getTier() == SymbolDocument::Tier::syntactic)
-        return pathRows.contains (unitPath);
+        return model.pathRows.contains (unitPath);
 
-    if (const auto rowEntry { pathRows.find (unitPath) }; rowEntry != pathRows.end())
+    if (const auto rowEntry { model.pathRows.find (unitPath) }; rowEntry != model.pathRows.end())
     {
         const auto& [entryPath, unitRow] { *rowEntry };
 
@@ -51,7 +51,7 @@ void Index::removeDocuments (const jam::Properties& files)
     {
         const auto& [pathIndex, sourceHash] { *entry };
 
-        if (pathRows.contains (paths.getView (pathIndex)))
+        if (model.pathRows.contains (paths.getView (pathIndex)))
         {
             ++entry;
         }
@@ -198,7 +198,26 @@ jam::ThreadPoolJob::JobStatus Index::DocumentJob::runJob()
     {
         try
         {
-            document = getDocument();
+            if (file.existsAsFile())
+            {
+                jam::String sourceText { file.loadFileAsString() };
+                const std::string_view bytes { sourceText };
+                const auto diskHash { static_cast<int64_t> (jam::Wyhash::hashBytes (bytes.data(), bytes.size())) };
+
+                if (diskHash == hash)
+                {
+                    sourceText = getDecodedText (std::move (sourceText));
+                    document = readSwapFile (swapFile, sourceText, language, hash, languageHash, family);
+
+                    if (document == nullptr)
+                    {
+                        auto [parsedDocument, parsedSymbols] { language->parse (sourceText, file.getFullPathName()) };
+
+                        document = std::move (parsedDocument);
+                        result = document == nullptr ? language->isValid (sourceText) : writeSwapFile (swapFile, *document, hash, languageHash, family);
+                    }
+                }
+            }
         }
         catch (const std::exception& error)
         {
@@ -211,34 +230,11 @@ jam::ThreadPoolJob::JobStatus Index::DocumentJob::runJob()
     return jam::ThreadPoolJob::JobStatus::jobHasFinished;
 }
 
-std::unique_ptr<jam::Document> Index::DocumentJob::getDocument()
-{
-    if (file.existsAsFile())
-    {
-        jam::String sourceText { file.loadFileAsString() };
-        const std::string_view bytes { sourceText };
-        const auto diskHash { static_cast<int64_t> (jam::Wyhash::hashBytes (bytes.data(), bytes.size())) };
-
-        if (diskHash == hash)
-        {
-            sourceText = getDecodedText (std::move (sourceText));
-            auto loaded { readSwapFile (swapFile, sourceText, language, hash, languageHash, family) };
-
-            if (loaded == nullptr)
-                result = jam::Result::fail (text::Diagnostics::failSwapRecord);
-
-            return loaded;
-        }
-    }
-
-    return nullptr;
-}
-
 std::unique_ptr<Index::DocumentJob> Index::getDocumentJob (int pathIndex, int64_t storedHash) const
 {
     const auto path { paths.getView (pathIndex) };
 
-    if (const auto rowEntry { pathRows.find (path) }; rowEntry != pathRows.end())
+    if (const auto rowEntry { model.pathRows.find (path) }; rowEntry != model.pathRows.end())
     {
         const auto& [rowPath, rowIndex] { *rowEntry };
         const auto files { model.getTree (Id::files) };
@@ -376,7 +372,7 @@ void Index::addCachedDocument (DocumentJob& job) const
     }
     else
     {
-        auto file { model.getTree (Id::files).getChild (pathRows.at (paths.getView (job.pathIndex))) };
+        auto file { model.getTree (Id::files).getChild (model.pathRows.at (paths.getView (job.pathIndex))) };
 
         failedDocuments.insert (job.pathIndex);
         file.removeProperty (Id::modificationTime);
@@ -541,7 +537,7 @@ jam::Result Index::addBindings (int rowIndex, const jam::TemporaryFile& temporar
 
 void Index::addPathRows (const jam::Properties& files)
 {
-    pathRows.clear();
+    rowPaths.clear();
     stemRows.clear();
 
     for (int rowIndex { 0 }; rowIndex < files.getNumChildren(); ++rowIndex)
@@ -550,8 +546,8 @@ void Index::addPathRows (const jam::Properties& files)
         const auto [stemEntry, isStemAdded] { stemRows.try_emplace (jam::String { jam::File { rowPath }.getFileNameWithoutExtension() }) };
         auto& [stem, stemRowIndices] { *stemEntry };
 
-        pathRows.try_emplace (jam::String { rowPath }, rowIndex);
         stemRowIndices.add (rowIndex);
+        rowPaths.add (getOrCreatePathIndex (rowPath));
     }
 }
 
@@ -561,6 +557,11 @@ jam::Span<const int> Index::getIntSpan (const jam::PropertyValue& value) noexcep
         return { static_cast<const int*> ((*block)->getData()), (*block)->getSize() / sizeof (int32_t) };
 
     return {};
+}
+
+int64_t Index::getModificationTime (int rowIndex) const
+{
+    return jam::File::createFileWithoutCheckingPath (paths.getView (rowPaths.at (rowIndex))).getLastModificationTime().toMilliseconds();
 }
 
 void Index::addUnitRows (const jam::Properties& files)
@@ -675,7 +676,7 @@ bool Index::UnitOwners::isForeign (const char* recordPath, int unitRow) const
     return ownerRow != noRow ? ownerRow != unitRow : not LINGModel::isWithinRoots (roots, jam::File { std::string_view { recordPath } });
 }
 
-std::pair<const jam::Document::Element*, int> Index::getElement (const std::pair<int, const SymbolDocument::SymbolRecord*>& occurrence) const
+std::pair<const jam::Document::Element*, int> Index::getElement (const Occurrence& occurrence) const
 {
     const auto& [pathIndex, record] { occurrence };
 
@@ -725,7 +726,7 @@ jam::Span<const SymbolDocument::SymbolRecord> Index::getNameRecords (int pathInd
     return records;
 }
 
-const SymbolDocument::DeclarationEntry* Index::getDeclaration (const std::pair<int, const SymbolDocument::SymbolRecord*>& occurrence) const
+const SymbolDocument::DeclarationEntry* Index::getDeclaration (const Occurrence& occurrence) const
 {
     const auto& [pathIndex, record] { occurrence };
 
@@ -739,11 +740,16 @@ const SymbolDocument::DeclarationEntry* Index::getDeclaration (const std::pair<i
     return nullptr;
 }
 
-bool Index::hasUse (int pathIndex, const SymbolDocument::DeclarationEntry& declaration, int64_t symbol) const
+jam::Span<const int64_t> Index::getUses (const Occurrence& occurrence) const
 {
-    const auto uses { getSymbolDocument (pathIndex).getUses (declaration) };
+    if (const auto* declaration { getDeclaration (occurrence) }; declaration != nullptr)
+    {
+        const auto& [pathIndex, record] { occurrence };
 
-    return std::binary_search (uses.begin(), uses.end(), symbol);
+        return getSymbolDocument (pathIndex).getUses (*declaration);
+    }
+
+    return {};
 }
 
 int Index::getCharacter (const jam::Document& document, size_t offset, std::string_view encoding)
@@ -906,7 +912,7 @@ void Index::removeSymbolFile (int pathIndex, int64_t sourceHash)
     }
 }
 
-void Index::removeOccurrences (jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& symbols,
+void Index::removeOccurrences (jam::HashMap<int64_t, Occurrences>& symbols,
                                int64_t symbol,
                                int pathIndex)
 {
@@ -967,9 +973,9 @@ void Index::addCompletions (int pathIndex, const SymbolDocument& symbolDocument,
     }
 }
 
-void Index::addOccurrences (jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& symbols,
+void Index::addOccurrences (jam::HashMap<int64_t, Occurrences>& symbols,
                             int pathIndex,
-                            const jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& blocks)
+                            const jam::HashMap<int64_t, Occurrences>& blocks)
 {
     for (const auto& [symbol, block] : blocks)
     {
@@ -1016,8 +1022,8 @@ void Index::addSymbols (int pathIndex, const SymbolDocument& symbolDocument, con
 {
     addCompletions (pathIndex, symbolDocument, file);
 
-    jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>> declarationBlocks;
-    jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>> referenceBlocks;
+    jam::HashMap<int64_t, Occurrences> declarationBlocks;
+    jam::HashMap<int64_t, Occurrences> referenceBlocks;
 
     for (const auto& record : symbolDocument.getSymbols (file))
     {

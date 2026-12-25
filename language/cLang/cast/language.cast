@@ -1,30 +1,27 @@
 ```head
 #include <algorithm>
-#include <array>
+#include <atomic>
 #include <cassert>
 #include <cctype>
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <filesystem>
-#include <fstream>
 #include <functional>
 #include <future>
 #include <initializer_list>
 #include <iterator>
 #include <limits>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
 #include <set>
 #include <sstream>
-#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <thread>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -127,6 +124,7 @@ enum class CursorType
     usingDeclaration = 35,
     typeAliasDeclaration = 36,
     typeReference = 43,
+    baseSpecifier = 44,
     templateReference = 45,
     overloadedDeclarationReference = 49,
     unexposedExpression = 100,
@@ -181,6 +179,15 @@ struct ValueType
 {
     ValueCategory type;
     const void* data[2];
+};
+
+enum class SourceTokenType
+{
+    punctuation = 0,
+    keyword = 1,
+    identifier = 2,
+    literal = 3,
+    comment = 4
 };
 
 struct SourceToken
@@ -262,6 +269,18 @@ enum class ChildVisitResult
 
 using CursorVisitor = ChildVisitResult (*) (Cursor cursor, Cursor parent, ClientData clientData);
 using InclusionVisitor = void (*) (SourceFile includedFile, SourceLocation* inclusionStack, unsigned includeLength, ClientData clientData);
+
+enum class RangeVisitResult
+{
+    visitBreak = 0,
+    visitContinue = 1
+};
+
+struct CursorAndRangeVisitor
+{
+    void* context;
+    RangeVisitResult (*visit) (void* context, Cursor cursor, SourceRange range);
+};
 
 enum class DiagnosticSeverity
 {
@@ -424,6 +443,14 @@ static constexpr int complete { 4 };
 static constexpr int publicHeader { 8 };
 }
 
+namespace HoverPart
+{
+static constexpr int title { 0 };
+static constexpr int lines { 1 };
+static constexpr int comment { 2 };
+static constexpr int block { 3 };
+}
+
 namespace SearchGroup
 {
 static constexpr int quoted { 0 };
@@ -488,7 +515,10 @@ static std::shared_ptr<const LibClang> getOrCreateLibClang (const std::string& p
 
 struct IndexSession
 {
-    void setLoaded (const std::string& path, int excludeDeclarationsFromPCH, int displayDiagnostics)
+    static constexpr int excludeDeclarationsFromPCH { 1 };
+    static constexpr int displayDiagnostics { 0 };
+
+    void setLoaded (const std::string& path)
     {
         if (libclang == nullptr or libclang->path.compare (path) != 0)
         {
@@ -525,11 +555,11 @@ struct IndexSession
     std::unique_ptr<void, decltype (LibClang::disposeIndex)> indexHandle { nullptr, nullptr };
 };
 
-static IndexSession& getIndexSession (const std::string& path, int excludeDeclarationsFromPCH, int displayDiagnostics)
+static IndexSession& getIndexSession (const std::string& path)
 {
     thread_local IndexSession session;
 
-    session.setLoaded (path, excludeDeclarationsFromPCH, displayDiagnostics);
+    session.setLoaded (path);
     return session;
 }
 
@@ -696,29 +726,26 @@ private:
     static constexpr int unitStride { 2 };
     static constexpr int includeDirectiveStride { 2 };
     static constexpr int cursorStride { 4 };
+    static constexpr int macroStride { 2 };
     static constexpr int headerStride { 3 };
     static constexpr int recordStride { 6 };
     static constexpr int hoverPositionStride { 5 };
     static constexpr int definitionStride { 3 };
     static constexpr int completionStride { 5 };
     static constexpr int completionPrivateFlag { 2 };
-    static constexpr int accessPrivate { 3 };
     static constexpr int declarationFileStride { 2 };
-    static constexpr int excludeDeclarationsFromPCH { 0 };
-    static constexpr int displayDiagnostics { 0 };
     static constexpr unsigned translationUnitOptions { static_cast<unsigned> (TranslationUnitFlags::detailedPreprocessingRecord) };
     static constexpr unsigned precompiledOptions { static_cast<unsigned> (TranslationUnitFlags::incomplete) | static_cast<unsigned> (TranslationUnitFlags::forSerialization) };
-    static constexpr unsigned contextOptions { translationUnitOptions | static_cast<unsigned> (TranslationUnitFlags::keepGoing) };
+    static constexpr unsigned contextOptions { translationUnitOptions | static_cast<unsigned> (TranslationUnitFlags::incomplete) | static_cast<unsigned> (TranslationUnitFlags::keepGoing) };
 
 ```
 ```document-close
 };
 
 ```
-```build
-static int build (const char* source, int sourceSize, const LanguageToken* tokens, int tokenCount, const LanguageCallbacks& callbacks)
+```addSourceElements
+static void addSourceElements (CLanguageDocument& document, const LanguageToken* tokens, int tokenCount)
 {
-    CLanguageDocument document { std::string_view (source, static_cast<std::size_t> (sourceSize)), {}, callbacks };
     ling::Tokens codeTokens;
 
     document.elements.add (ling::HalfWords::pack (invalidPosition, map::SyntaxTokenType::namespaceToken));
@@ -731,6 +758,15 @@ static int build (const char* source, int sourceSize, const LanguageToken* token
 
     addStatements (document, 0, codeTokens, 0, codeTokens.size());
     addLocalLinks (document, 0);
+}
+
+```
+```build
+static int build (const char* source, int sourceSize, const LanguageToken* tokens, int tokenCount, const LanguageCallbacks& callbacks)
+{
+    CLanguageDocument document { std::string_view (source, static_cast<std::size_t> (sourceSize)), {}, callbacks };
+
+    addSourceElements (document, tokens, tokenCount);
     return document.elements.size() / elementStride;
 }
 
@@ -741,7 +777,7 @@ static int index (const char* const* arguments, int argumentCount, const char* d
     assert (argumentCount > 0);
 
     const auto installDirectory { std::filesystem::path (arguments[0]).parent_path().string() };
-    auto& session { getIndexSession ((std::filesystem::path (installDirectory) / static_cast<const char*> (getLibraryPaths().getAddress (currentPlatform))).string(), excludeDeclarationsFromPCH, displayDiagnostics) };
+    auto& session { getIndexSession ((std::filesystem::path (installDirectory) / static_cast<const char*> (getLibraryPaths().getAddress (currentPlatform))).string()) };
     int result { sessionFailure };
 
     if (session.isLoaded())
@@ -775,11 +811,11 @@ static int addUnits (const char* const* arguments, const int* argumentCounts, in
         return std::nullopt;
     }) };
     const auto installDirectory { getInstallDirectory (arguments, argumentCounts, rowCount, directory) };
-    const auto library { getOrCreateLibClang ((std::filesystem::path (installDirectory) / static_cast<const char*> (getLibraryPaths().getAddress (currentPlatform))).string()) };
-    const auto& libclang { *library };
+    const auto library { installDirectory.empty() ? std::shared_ptr<const LibClang> {} : getOrCreateLibClang ((std::filesystem::path (installDirectory) / static_cast<const char*> (getLibraryPaths().getAddress (currentPlatform))).string()) };
 
-    if (not installDirectory.empty() and libclang.isLoaded())
+    if (library != nullptr and library->isLoaded())
     {
+        const auto& libclang { *library };
         const std::string sdkPath { sdkOutput.get().value_or (std::string {}) };
 
         ling::Texts texts;
@@ -801,7 +837,7 @@ static int addUnits (const char* const* arguments, const int* argumentCounts, in
         addUnitRows (texts, unitRows, unitArguments, dependencies, prerequisites, callbacks);
 
         if (rowCount == 0)
-            addModuleUnits (installDirectory, sdkPath, directory, callbacks);
+            addModuleUnits (installDirectory, sdkPath, cacheDirectory, directory, callbacks);
 
         return 0;
     }
@@ -1086,24 +1122,32 @@ static int getControlEnd (std::string_view source, const ling::Tokens& tokens, i
 }
 
 ```
+```getTemplateOpen
+static int getTemplateOpen (std::string_view source, const ling::Tokens& tokens, int start, int close)
+{
+    assert (isPunctuation (source, tokens.at (close), Chars::greaterThan));
+
+    int depth { 0 };
+
+    for (int index { close }; index >= start; --index)
+    {
+        if (isPunctuation (source, tokens.at (index), Chars::greaterThan)) ++depth;
+        if (isPunctuation (source, tokens.at (index), Chars::lessThan)) --depth;
+        if (depth == 0) return index;
+    }
+
+    return invalidPosition;
+}
+
+```
 ```getStatementStart
 static int getStatementStart (std::string_view source, const ling::Tokens& tokens, int candidateStart)
 {
     if (candidateStart > 0 and isPunctuation (source, tokens.at (candidateStart - 1), Chars::greaterThan))
     {
-        int depth { 0 };
-        int open { candidateStart };
+        const auto open { getTemplateOpen (source, tokens, 0, candidateStart - 1) };
 
-        do
-        {
-            --open;
-
-            if (isPunctuation (source, tokens.at (open), Chars::greaterThan)) ++depth;
-            if (isPunctuation (source, tokens.at (open), Chars::lessThan)) --depth;
-        }
-        while (open > 0 and depth > 0);
-
-        if (depth == 0 and open > 0 and isKeyword (tokens.at (open - 1), map::CppKeyword::tokenTemplate))
+        if (open > 0 and isKeyword (tokens.at (open - 1), map::CppKeyword::tokenTemplate))
             return getStatementStart (source, tokens, open - 1);
     }
 
@@ -1112,11 +1156,16 @@ static int getStatementStart (std::string_view source, const ling::Tokens& token
 
 ```
 ```getLastIdentifierPosition
-static int getLastIdentifierPosition (const ling::Tokens& tokens, int start, int end)
+static int getLastIdentifierPosition (std::string_view source, const ling::Tokens& tokens, int start, int end)
 {
     for (int index { end - 1 }; index >= start; --index)
-        if (tokens.at (index).type == map::SyntaxTokenType::identifier)
-            return index;
+    {
+        if (tokens.at (index).type == map::SyntaxTokenType::identifier) return index;
+
+        if (isPunctuation (source, tokens.at (index), Chars::greaterThan))
+            if (const auto open { getTemplateOpen (source, tokens, start, index) }; open != invalidPosition)
+                index = open;
+    }
 
     return invalidPosition;
 }
@@ -1259,7 +1308,7 @@ static int addClass (const int& key, CLanguageDocument& document, int scope, con
     if (preludeEnd < end and isPunctuation (source, tokens.at (preludeEnd), Chars::openBrace))
     {
         const auto baseStart { getBaseStart (source, tokens, position + 1, preludeEnd) };
-        const auto namePosition { getLastIdentifierPosition (tokens, position + 1, baseStart) };
+        const auto namePosition { getLastIdentifierPosition (source, tokens, position + 1, baseStart) };
         const auto blockEnd { getBlockEnd (source, tokens, preludeEnd, end) };
         const int classType { key == map::CppKeyword::tokenClass ? map::SyntaxTokenType::classToken : map::SyntaxTokenType::structToken };
 
@@ -1270,6 +1319,7 @@ static int addClass (const int& key, CLanguageDocument& document, int scope, con
 
             addComment (document, classElement, tokens, position);
             addReferences (document, classElement, tokens, position + 1, qualifierStart, map::SyntaxTokenType::reference);
+            addQualifierReferences (document, classElement, tokens, qualifierStart, namePosition);
             addReferences (document, classElement, tokens, namePosition + 1, baseStart, map::SyntaxTokenType::reference);
             addReferences (document, classElement, tokens, baseStart, preludeEnd, map::SyntaxTokenType::base);
             addStatements (document, classElement, tokens, preludeEnd + 1, blockEnd);
@@ -1345,8 +1395,8 @@ static void addEnumConstants (CLanguageDocument& document, int scope, const ling
 }
 
 ```
-```getControlOpen
-static int getControlOpen (std::string_view source, const ling::Tokens& tokens, int position, int end)
+```getParenOpen
+static int getParenOpen (std::string_view source, const ling::Tokens& tokens, int position, int end)
 {
     int open { position + 1 };
 
@@ -1362,7 +1412,7 @@ static int getControlOpen (std::string_view source, const ling::Tokens& tokens, 
 ```getControlBodyStart
 static int getControlBodyStart (std::string_view source, const ling::Tokens& tokens, int position, int end)
 {
-    const auto open { getControlOpen (source, tokens, position, end) };
+    const auto open { getParenOpen (source, tokens, position, end) };
 
     return (open < end and isPunctuation (source, tokens.at (open), Chars::openParen))
            ? getNextPosition (getBlockEnd (source, tokens, open, end), end)
@@ -1371,18 +1421,28 @@ static int getControlBodyStart (std::string_view source, const ling::Tokens& tok
 
 ```
 ```addControl
-static int addControl (const int&, CLanguageDocument& document, int scope, const ling::Tokens& tokens, int position, int end)
+static int addControl (const int& key, CLanguageDocument& document, int scope, const ling::Tokens& tokens, int position, int end)
 {
     const auto source { document.source };
-    const auto open { getControlOpen (source, tokens, position, end) };
+    const auto open { getParenOpen (source, tokens, position, end) };
 
     if (open < end and isPunctuation (source, tokens.at (open), Chars::openParen))
     {
         const auto close { getBlockEnd (source, tokens, open, end) };
         const auto candidateEnd { getCandidateEnd (source, tokens, open + 1, close) };
+        const auto boundary { getBoundary (source, tokens, open + 1, candidateEnd) };
+        const bool isInitialized { boundary < candidateEnd
+                                   and (isPunctuation (source, tokens.at (boundary), Chars::equals) or isPunctuation (source, tokens.at (boundary), Chars::openBrace)
+                                        or (isPunctuation (source, tokens.at (boundary), Chars::openBracket) and tokens.at (boundary - 1).type != map::SyntaxTokenType::identifier)) };
+        const bool isCaught { key == map::CppKeyword::tokenCatch and isNamedParameter (source, tokens, open + 1, boundary) };
 
         addReferences (document, scope, tokens, position + 1, open, map::SyntaxTokenType::reference);
-        addDeclarationCandidate (document, scope, tokens, open + 1, candidateEnd, candidateEnd, invalidPosition, invalidPosition);
+
+        if (key == map::CppKeyword::tokenFor or isInitialized or isCaught)
+            addDeclarationCandidate (document, scope, tokens, open + 1, candidateEnd, candidateEnd, invalidPosition, invalidPosition);
+        else
+            addReferences (document, scope, tokens, open + 1, candidateEnd, map::SyntaxTokenType::reference);
+
         addReferences (document, scope, tokens, candidateEnd, close, map::SyntaxTokenType::reference);
         return getNextPosition (close, end);
     }
@@ -1463,10 +1523,14 @@ static int addDirective (const int&, CLanguageDocument& document, int scope, con
 
     const auto keywordPosition { position + 1 };
     const auto macroPosition { keywordPosition + 1 };
+    const bool isDefinition { macroPosition < directiveEnd and isKeyword (tokens.at (keywordPosition), map::CppKeyword::tokenDefine)
+                              and tokens.at (macroPosition).type == map::SyntaxTokenType::identifier };
 
-    if (macroPosition < directiveEnd and isKeyword (tokens.at (keywordPosition), map::CppKeyword::tokenDefine)
-        and tokens.at (macroPosition).type == map::SyntaxTokenType::identifier)
+    if (isDefinition)
         addComment (document, addElement (document, tokens, scope, addNameTokens (document, tokens, macroPosition, macroPosition), map::SyntaxTokenType::macro, position, directiveEnd, invalidPosition, invalidPosition), tokens, position);
+
+    if (isMacroDirective (getDirectiveLine (document.source, static_cast<unsigned> (tokens.at (position).start))))
+        addReferences (document, scope, tokens, isDefinition ? macroPosition + 1 : macroPosition, directiveEnd, map::SyntaxTokenType::reference);
 
     return directiveEnd;
 }
@@ -1521,7 +1585,10 @@ static int addDeclaration (const int&, CLanguageDocument& document, int scope, c
         return getNextPosition (blockEnd, end);
     }
 
-    addReferences (document, getReferenceOwner (document, scope, element), tokens, preludeEnd, statementEnd, map::SyntaxTokenType::reference);
+    if (element != invalidPosition and not isFunctionScope (document, element))
+        addDeclarators (document, scope, element, tokens, preludeEnd, statementEnd, getElementType (document, element), position);
+    else
+        addReferences (document, getReferenceOwner (document, scope, element), tokens, preludeEnd, statementEnd, map::SyntaxTokenType::reference);
 
     return statementEnd;
 }
@@ -1565,14 +1632,48 @@ static int getBodyStart (std::string_view source, const ling::Tokens& tokens, in
 }
 
 ```
+```getPointerPosition
+static int getPointerPosition (std::string_view source, const ling::Tokens& tokens, int open, int end)
+{
+    if (open < end and isPunctuation (source, tokens.at (open), Chars::openParen))
+    {
+        int position { open + 1 };
+
+        while (position + qualifierLength < end
+               and tokens.at (position).type == map::SyntaxTokenType::identifier
+               and isPunctuation (source, tokens.at (position + 1), Chars::colon)
+               and isPunctuation (source, tokens.at (position + 2), Chars::colon))
+            position += qualifierLength;
+
+        const auto operatorStart { position };
+
+        while (position < end and isPointerOperator (source, tokens.at (position)))
+            ++position;
+
+        if (position > operatorStart and position < end and tokens.at (position).type == map::SyntaxTokenType::identifier)
+        {
+            const auto next { getBlockEnd (source, tokens, open, end) + 1 };
+
+            if (next < end and (isPunctuation (source, tokens.at (next), Chars::openParen) or isPunctuation (source, tokens.at (next), Chars::openBracket))) return position;
+        }
+    }
+
+    return invalidPosition;
+}
+
+```
 ```addDeclarationCandidate
 static int addDeclarationCandidate (CLanguageDocument& document, int scope, const ling::Tokens& tokens, int start, int end, int constructEnd, int bodyOpen, int bodyClose)
 {
     const auto source { document.source };
     const auto boundary { getBoundary (source, tokens, start, end) };
-    const auto namePosition { getNamePosition (tokens, start, boundary) };
+    const auto pointerPosition { getPointerPosition (source, tokens, boundary, end) };
 
-    if (namePosition == invalidPosition and boundary < end and isPunctuation (source, tokens.at (boundary), Chars::openBracket)) return addStructuredBindings (document, scope, tokens, start, boundary, end, constructEnd);
+    if (pointerPosition != invalidPosition and isDeclaration (source, tokens, start, boundary)) return addPointerDeclaration (document, scope, tokens, start, boundary, pointerPosition, end, constructEnd);
+
+    const auto namePosition { getNamePosition (source, tokens, start, boundary) };
+
+    if (namePosition == invalidPosition and boundary > start and boundary < end and isPunctuation (source, tokens.at (boundary), Chars::openBracket)) return addStructuredBindings (document, scope, tokens, start, boundary, end, constructEnd);
 
     if (namePosition != invalidPosition)
     {
@@ -1591,6 +1692,7 @@ static int addDeclarationCandidate (CLanguageDocument& document, int scope, cons
 
             addComment (document, element, tokens, start);
             addReferences (document, getReferenceOwner (document, scope, element), tokens, start, qualifierStart, map::SyntaxTokenType::reference);
+            addQualifierReferences (document, getReferenceOwner (document, scope, element), tokens, qualifierStart, namePosition);
 
             addDeclarationContents (document, scope, element, tokens, namePosition, boundary, end, isFunctionShape, start);
             return element;
@@ -1624,6 +1726,21 @@ static int addStructuredBindings (CLanguageDocument& document, int scope, const 
 
     addReferences (document, scope, tokens, close + 1, end, map::SyntaxTokenType::reference);
     return lastElement;
+}
+
+```
+```addPointerDeclaration
+static int addPointerDeclaration (CLanguageDocument& document, int scope, const ling::Tokens& tokens, int start, int boundary, int pointerPosition, int end, int constructEnd)
+{
+    const auto type { getDeclarationType (document, scope, tokens, start, boundary, pointerPosition, pointerPosition, false) };
+    const auto element { addElement (document, tokens, scope, addNameTokens (document, tokens, pointerPosition, pointerPosition), type, start, constructEnd, invalidPosition, invalidPosition) };
+    const auto owner { getReferenceOwner (document, scope, element) };
+
+    addComment (document, element, tokens, start);
+    addReferences (document, owner, tokens, start, boundary, map::SyntaxTokenType::reference);
+    addReferences (document, owner, tokens, boundary + 1, pointerPosition, map::SyntaxTokenType::reference);
+    addReferences (document, owner, tokens, pointerPosition + 1, end, map::SyntaxTokenType::reference);
+    return element;
 }
 
 ```
@@ -1675,10 +1792,12 @@ static int getBoundary (std::string_view source, const ling::Tokens& tokens, int
     for (int index { start }; index < end; ++index)
     {
         const auto& token { tokens.at (index) };
+
+        if (isKeyword (token, map::CppKeyword::tokenOperator)) return std::min (getParenOpen (source, tokens, index + 1, end), end);
+
         const bool hasPreviousOperator { index > start
-                                         and ((tokens.at (index - 1).type == map::SyntaxTokenType::punctuation
-                                               and comparisonPrefixes[source.at (tokens.at (index - 1).start)] != 0)
-                                              or isKeyword (tokens.at (index - 1), map::CppKeyword::tokenOperator)) };
+                                         and tokens.at (index - 1).type == map::SyntaxTokenType::punctuation
+                                         and comparisonPrefixes[source.at (tokens.at (index - 1).start)] != 0 };
         const bool hasNextEquals { index + 1 < end and isPunctuation (source, tokens.at (index + 1), Chars::equals) };
 
         if (index > start and isPunctuation (source, token, Chars::lessThan) and tokens.at (index - 1).type == map::SyntaxTokenType::identifier)
@@ -1686,7 +1805,7 @@ static int getBoundary (std::string_view source, const ling::Tokens& tokens, int
         else if (angleDepth > 0 and isPunctuation (source, token, Chars::greaterThan))
             --angleDepth;
         else if (angleDepth == 0
-                 and (isPunctuation (source, token, Chars::openParen) or isPunctuation (source, token, Chars::openBracket)
+                 and (isPunctuation (source, token, Chars::openParen) or isPunctuation (source, token, Chars::openBracket) or isPunctuation (source, token, Chars::openBrace)
                       or (isPunctuation (source, token, Chars::equals) and not hasPreviousOperator and not hasNextEquals)))
             return index;
     }
@@ -1696,13 +1815,31 @@ static int getBoundary (std::string_view source, const ling::Tokens& tokens, int
 
 ```
 ```getNamePosition
-static int getNamePosition (const ling::Tokens& tokens, int start, int boundary)
+static int getNamePosition (std::string_view source, const ling::Tokens& tokens, int start, int boundary)
 {
     for (int index { start }; index < boundary; ++index)
         if (isKeyword (tokens.at (index), map::CppKeyword::tokenOperator))
             return index;
 
-    return getLastIdentifierPosition (tokens, start, boundary);
+    return getLastIdentifierPosition (source, tokens, start, boundary);
+}
+
+```
+```getQualifierPosition
+static int getQualifierPosition (std::string_view source, const ling::Tokens& tokens, int start, int position)
+{
+    if (position - qualifierLength >= start
+        and isPunctuation (source, tokens.at (position - 1), Chars::colon)
+        and isPunctuation (source, tokens.at (position - 2), Chars::colon))
+    {
+        const auto last { position - qualifierLength };
+        const auto open { isPunctuation (source, tokens.at (last), Chars::greaterThan) ? getTemplateOpen (source, tokens, start, last) : invalidPosition };
+        const auto name { open != invalidPosition ? open - 1 : last };
+
+        if (name >= start and tokens.at (name).type == map::SyntaxTokenType::identifier) return name;
+    }
+
+    return invalidPosition;
 }
 
 ```
@@ -1714,11 +1851,8 @@ static int getQualifierStart (std::string_view source, const ling::Tokens& token
     if (qualifierStart - 1 >= start and isPunctuation (source, tokens.at (qualifierStart - 1), Chars::tilde))
         --qualifierStart;
 
-    while (qualifierStart - qualifierLength >= start
-           and isPunctuation (source, tokens.at (qualifierStart - 1), Chars::colon)
-           and isPunctuation (source, tokens.at (qualifierStart - 2), Chars::colon)
-           and tokens.at (qualifierStart - qualifierLength).type == map::SyntaxTokenType::identifier)
-        qualifierStart -= qualifierLength;
+    for (auto qualifier { getQualifierPosition (source, tokens, start, qualifierStart) }; qualifier != invalidPosition; qualifier = getQualifierPosition (source, tokens, start, qualifierStart))
+        qualifierStart = qualifier;
 
     return qualifierStart;
 }
@@ -1728,21 +1862,49 @@ static int getQualifierStart (std::string_view source, const ling::Tokens& token
 static int addNameTokens (CLanguageDocument& document, const ling::Tokens& tokens, int qualifierStart, int namePosition)
 {
     const auto nameStart { document.nameTokens.size() };
+    int depth { 0 };
 
     for (int index { qualifierStart }; index <= namePosition; ++index)
     {
         const auto& token { tokens.at (index) };
 
-        if (index == namePosition or token.type == map::SyntaxTokenType::identifier)
+        if (index == namePosition or (depth == 0 and token.type == map::SyntaxTokenType::identifier))
             document.nameTokens.add (Token { token.start, token.end, token.type, -1, 0 });
+
+        if (isPunctuation (document.source, token, Chars::lessThan)) ++depth;
+        if (isPunctuation (document.source, token, Chars::greaterThan)) --depth;
     }
 
     return nameStart;
 }
 
 ```
-```isDeclaration
-static bool isDeclaration (std::string_view source, const ling::Tokens& tokens, int start, int qualifierStart)
+```addQualifierReferences
+static void addQualifierReferences (CLanguageDocument& document, int owner, const ling::Tokens& tokens, int qualifierStart, int namePosition)
+{
+    int depth { 0 };
+    int argumentStart { qualifierStart };
+
+    for (int index { qualifierStart }; index < namePosition; ++index)
+    {
+        if (isPunctuation (document.source, tokens.at (index), Chars::lessThan))
+        {
+            if (depth == 0) argumentStart = index + 1;
+
+            ++depth;
+        }
+        else if (isPunctuation (document.source, tokens.at (index), Chars::greaterThan))
+        {
+            --depth;
+
+            if (depth == 0) addReferences (document, owner, tokens, argumentStart, index, map::SyntaxTokenType::reference);
+        }
+    }
+}
+
+```
+```isPointerOperator
+static bool isPointerOperator (std::string_view source, const Token& token)
 {
     static const ling::LookupTable declaratorBytes {
         {
@@ -1750,15 +1912,32 @@ static bool isDeclaration (std::string_view source, const ling::Tokens& tokens, 
         }
     };
 
-    if (qualifierStart - 1 >= start)
-    {
-        const auto& previous { tokens.at (qualifierStart - 1) };
+    return token.type == map::SyntaxTokenType::punctuation and declaratorBytes[source.at (token.start)] != 0;
+}
 
-        return previous.type == map::SyntaxTokenType::identifier or previous.type == map::SyntaxTokenType::keyword
-               or (previous.type == map::SyntaxTokenType::punctuation and declaratorBytes[source.at (previous.start)] != 0);
-    }
+```
+```isDeclaration
+static bool isDeclaration (std::string_view source, const ling::Tokens& tokens, int start, int qualifierStart)
+{
+    static const ling::LookupTable expressionKeywords {
+        {
+:::[list]:::
+        }
+    };
 
-    return false;
+    int position { qualifierStart - 1 };
+
+    while (position >= start and isPointerOperator (source, tokens.at (position)))
+        --position;
+
+    if (position < start) return false;
+
+    const auto& previous { tokens.at (position) };
+
+    if (previous.type == map::SyntaxTokenType::keyword) return expressionKeywords[previous.key] == 0;
+
+    return previous.type == map::SyntaxTokenType::identifier
+           or (isPunctuation (source, previous, Chars::greaterThan) and not isMemberAccess (source, tokens, position + 1));
 }
 
 ```
@@ -1782,8 +1961,12 @@ static bool isConstructor (const CLanguageDocument& document, int scope, const l
     if (scopeType == map::SyntaxTokenType::classToken)
         return not hasTilde and isSameName (document.source, getLastNameToken (document, scope), name);
 
-    if (scopeType == map::SyntaxTokenType::namespaceToken)
-        return not hasTilde and namePosition - qualifierLength >= qualifierStart and isSameName (document.source, tokens.at (namePosition - qualifierLength), name);
+    if (not hasTilde and scopeType == map::SyntaxTokenType::namespaceToken)
+    {
+        const auto qualifier { getQualifierPosition (document.source, tokens, qualifierStart, namePosition) };
+
+        return qualifier != invalidPosition and isSameName (document.source, tokens.at (qualifier), name);
+    }
 
     return false;
 }
@@ -1793,13 +1976,16 @@ static bool isConstructor (const CLanguageDocument& document, int scope, const l
 static bool isDestructor (const CLanguageDocument& document, int scope, const ling::Tokens& tokens, int qualifierStart, int namePosition, bool hasTilde)
 {
     const auto scopeType { getScopeType (document, scope) };
-    const auto& name { tokens.at (namePosition) };
 
     if (hasTilde and scopeType == map::SyntaxTokenType::classToken)
         return true;
 
     if (hasTilde and scopeType == map::SyntaxTokenType::namespaceToken)
-        return namePosition - qualifierLength - 1 >= qualifierStart and isSameName (document.source, tokens.at (namePosition - qualifierLength - 1), name);
+    {
+        const auto qualifier { getQualifierPosition (document.source, tokens, qualifierStart, namePosition - 1) };
+
+        return qualifier != invalidPosition and isSameName (document.source, tokens.at (qualifier), tokens.at (namePosition));
+    }
 
     return false;
 }
@@ -1857,8 +2043,7 @@ static void addDeclarators (CLanguageDocument& document, int scope, int element,
         {
             int nameIndex { index + 1 };
 
-            while (nameIndex < end and (isPunctuation (source, tokens.at (nameIndex), Chars::asterisk)
-                                        or isPunctuation (source, tokens.at (nameIndex), Chars::ampersand)))
+            while (nameIndex < end and isPointerOperator (source, tokens.at (nameIndex)))
                 ++nameIndex;
 
             if (nameIndex < end and tokens.at (nameIndex).type == map::SyntaxTokenType::identifier)
@@ -1881,10 +2066,11 @@ static void addDeclarators (CLanguageDocument& document, int scope, int element,
 static Token addParameter (CLanguageDocument& document, int function, const ling::Tokens& tokens, int start, int end)
 {
     const auto boundary { getBoundary (document.source, tokens, start, end) };
+    const auto pointerPosition { getPointerPosition (document.source, tokens, boundary, end) };
 
-    if (isNamedParameter (document.source, tokens, start, boundary))
+    if (pointerPosition != invalidPosition or isNamedParameter (document.source, tokens, start, boundary))
     {
-        const auto& name { tokens.at (boundary - 1) };
+        const auto& name { tokens.at (pointerPosition != invalidPosition ? pointerPosition : boundary - 1) };
 
         addDeclarationCandidate (document, function, tokens, start, end, end, invalidPosition, invalidPosition);
         return Token { name.start, name.end, map::SyntaxTokenType::variable, -1, 0 };
@@ -1973,7 +2159,7 @@ static void addReferences (CLanguageDocument& document, int owner, const ling::T
                    and tokens.at (index + qualifierLength).type == map::SyntaxTokenType::identifier)
                 index += qualifierLength;
 
-            const bool isCall { type == map::SyntaxTokenType::reference and index + 1 < tokens.size()
+            const bool isCall { type == map::SyntaxTokenType::reference and index + 1 < end
                                 and isPunctuation (source, tokens.at (index + 1), Chars::openParen) };
             const auto reference { addElement (document, tokens, owner, addNameTokens (document, tokens, qualifierStart, index), isCall ? map::SyntaxTokenType::call : type, qualifierStart, index + 1, invalidPosition, invalidPosition) };
 
@@ -1996,12 +2182,14 @@ static void addLocalLinks (CLanguageDocument& document, int scope)
 
         if (isFunctionScope (document, element))
         {
+            const auto declarations (getLocalDeclarations (document, element));
+
             for (int referenceIndex { 0 }; referenceIndex < document.children.getSize (static_cast<unsigned long long> (element)); ++referenceIndex)
             {
                 const auto reference { static_cast<int> (document.children.at (static_cast<unsigned long long> (element), referenceIndex)) };
 
                 if (isLocalReference (document, reference))
-                    addLinkEndpoints (document, reference, getLocalDeclarations (document, element, getLastNameToken (document, reference)));
+                    addLinkEndpoints (document, reference, declarations);
             }
         }
 
@@ -2011,17 +2199,21 @@ static void addLocalLinks (CLanguageDocument& document, int scope)
 
 ```
 ```getLocalDeclarations
-static ling::Words getLocalDeclarations (const CLanguageDocument& document, int function, const Token& name)
+static ling::WordLists getLocalDeclarations (const CLanguageDocument& document, int function)
 {
-    ling::Words declarations;
+    ling::WordLists declarations;
 
     for (int childIndex { 0 }; childIndex < document.children.getSize (static_cast<unsigned long long> (function)); ++childIndex)
     {
         const auto declaration { static_cast<int> (document.children.at (static_cast<unsigned long long> (function), childIndex)) };
         const auto type { getElementType (document, declaration) };
 
-        if (isSameName (document.source, getLastNameToken (document, declaration), name) and (type == map::SyntaxTokenType::variable or type == map::SyntaxTokenType::staticVariable))
-            declarations.add (declaration);
+        if (type == map::SyntaxTokenType::variable or type == map::SyntaxTokenType::staticVariable)
+        {
+            const auto& name { getLastNameToken (document, declaration) };
+
+            declarations.add (getNameWord (document.source.substr (name.start, name.end - name.start)), static_cast<unsigned long long> (declaration));
+        }
     }
 
     return declarations;
@@ -2029,10 +2221,18 @@ static ling::Words getLocalDeclarations (const CLanguageDocument& document, int 
 
 ```
 ```addLinkEndpoints
-static void addLinkEndpoints (CLanguageDocument& document, int reference, const ling::Words& targets)
+static void addLinkEndpoints (CLanguageDocument& document, int reference, const ling::WordLists& declarations)
 {
-    for (const auto target : targets)
-        document.callbacks.addLinkEndpoints (document.callbacks.context, reference, static_cast<int> (target));
+    const auto& name { getLastNameToken (document, reference) };
+    const auto nameWord { getNameWord (document.source.substr (name.start, name.end - name.start)) };
+
+    for (int position { 0 }; position < declarations.getSize (nameWord); ++position)
+    {
+        const auto declaration { static_cast<int> (declarations.at (nameWord, position)) };
+
+        if (isSameName (document.source, getLastNameToken (document, declaration), name))
+            document.callbacks.addLinkEndpoints (document.callbacks.context, reference, declaration);
+    }
 }
 
 ```
@@ -2279,6 +2479,28 @@ static const ling::TextMap& getConditionActions()
     } };
 
     return conditionActions;
+}
+
+```
+```getSkippedDirectives
+static const ling::TextMap& getSkippedDirectives()
+{
+    static const ling::TextMap skippedDirectives { std::initializer_list<std::pair<std::string_view, int>> {
+:::[list]:::
+    } };
+
+    return skippedDirectives;
+}
+
+```
+```getMacroDirectives
+static const ling::TextMap& getMacroDirectives()
+{
+    static const ling::TextMap macroDirectives { std::initializer_list<std::pair<std::string_view, int>> {
+:::[list]:::
+    } };
+
+    return macroDirectives;
 }
 
 ```
@@ -2620,16 +2842,23 @@ static void addModuleAvailable (ling::Texts& arguments, std::string_view moduleI
 }
 
 ```
+```getModuleStandard
+static std::string_view getModuleStandard (std::string_view declaration)
+{
+    const std::string_view declaredStandard { getFieldValue (declaration, ToolchainWord::moduleStandardField) };
+
+    return declaredStandard.empty() ? std::string_view (static_cast<const char*> (getCppStandards().getAddress (currentPlatform))) : declaredStandard;
+}
+
+```
 ```getModuleArguments
 static ling::Texts getModuleArguments (std::string_view declaration, const std::filesystem::path& moduleFolder, std::string_view moduleId, const std::string& juceModulesPath, const ling::Texts& closure, const ling::Texts& searchDirectories, const std::string& installDirectory, const std::string& sdkPath)
 {
     ling::Texts arguments;
-    const std::string_view declaredStandard { getFieldValue (declaration, ToolchainWord::moduleStandardField) };
-    const std::string_view standardValue { declaredStandard.empty() ? std::string_view (static_cast<const char*> (getCppStandards().getAddress (currentPlatform))) : declaredStandard };
     const std::string juceModulesFlag { std::string (ToolchainWord::includeDirectoryFlag) + juceModulesPath };
 
     arguments.add (getDriver (installDirectory, static_cast<const char*> (getDatabaseDrivers().getAddress (currentPlatform))));
-    arguments.add (std::string (ToolchainWord::standardFlag) + std::string (standardValue));
+    arguments.add (std::string (ToolchainWord::standardFlag) + std::string (getModuleStandard (declaration)));
     arguments.add (std::string (ToolchainWord::includeDirectoryFlag) + moduleFolder.parent_path().string());
 
     if (not arguments.contains (juceModulesFlag))
@@ -2673,21 +2902,104 @@ static bool isModuleAvailable (const std::filesystem::path& path, const std::fil
 }
 
 ```
+```getNameWord
+static unsigned long long getNameWord (std::string_view name)
+{
+    return ling::Wyhash::hashBytes (name.data(), name.size());
+}
+
+```
+```FileIncludes
+struct FileIncludes
+{
+    explicit FileIncludes (const char* file)
+    {
+        const std::string_view marker { ToolchainWord::moduleAvailableMarker };
+        const std::string text { ling::File (file).loadFileAsString() };
+        const std::string_view contents { text };
+        textSize = contents.size();
+
+        for (std::string_view rest { contents }; not rest.empty();)
+        {
+            const auto line { getDirectiveLine (rest, 0) };
+            const auto headerName { getIncludedName (line) };
+
+            rest.remove_prefix (std::min (line.size() + 1, rest.size()));
+
+            if (not headerName.empty())
+                headerNames.add (headerName);
+        }
+
+        for (auto start { contents.find (marker) }; start != std::string_view::npos; start = contents.find (marker, start))
+        {
+            const auto definition { getRestatedDefinition (contents, start) };
+
+            if (definition.empty())
+            {
+                testedModules.add (getNameWord (getTestedModule (contents.substr (start))));
+                start += marker.size();
+            }
+            else
+                start = static_cast<std::size_t> (definition.data() - contents.data()) + definition.size();
+        }
+    }
+
+    ling::Texts headerNames;
+    ling::Words testedModules;
+    unsigned long long textSize { 0 };
+};
+
+```
 ```ModuleIncludes
 struct ModuleIncludes
 {
-    ling::Texts files;
-    ling::Texts searchDirectories;
-
-    unsigned long long getFileRange (const std::string& file, const std::filesystem::path& moduleParent)
+    explicit ModuleIncludes (const ling::Texts& folderFiles)
     {
-        const auto key { getKey (file, moduleParent) };
+        std::vector<std::unique_ptr<const FileIncludes>> loadedFiles (static_cast<std::size_t> (folderFiles.size()));
+        std::vector<std::future<void>> tasks;
+        std::atomic<int> nextFile { 0 };
+
+        const auto loadFiles { [&folderFiles, &loadedFiles, &nextFile]
+        {
+            for (int index { nextFile++ }; index < folderFiles.size(); index = nextFile++)
+                loadedFiles.at (static_cast<std::size_t> (index)) = std::make_unique<const FileIncludes> (folderFiles.getPointer (index));
+        } };
+
+        for (unsigned task { 0 }; task < std::max (1u, std::thread::hardware_concurrency()); ++task)
+            tasks.push_back (std::async (std::launch::async, loadFiles));
+
+        for (auto& task : tasks)
+            task.get();
+
+        for (int index { 0 }; index < folderFiles.size(); ++index)
+            fileIncludes.emplace (getNameWord (folderFiles.get (index)), std::move (loadedFiles.at (static_cast<std::size_t> (index))));
+    }
+
+    ling::Texts texts;
+    ling::Words files;
+
+    const FileIncludes& getOrCreateFileIncludes (const std::string& file)
+    {
+        auto [entry, isInserted] = fileIncludes.try_emplace (getNameWord (file));
+        auto& [fileWord, includes] { *entry };
+
+        if (isInserted)
+            includes = std::make_unique<const FileIncludes> (file.c_str());
+
+        return *includes;
+    }
+
+    unsigned long long getFileRange (const std::string& file, const std::string& moduleParent, const ling::Texts& searchDirectories)
+    {
+        const auto fileWord { getNameWord (file) };
+        const auto nameRange { getOrCreateNameRange (file) };
+        const auto key { spelledFiles.contains (fileWord) ? ling::Wyhash::mix (fileWord, getSearchWord (moduleParent, searchDirectories)) : fileWord };
 
         if (not fileRanges.contains (key))
         {
             const int start { files.size() };
 
-            addFiles (file, moduleParent);
+            addFiles (nameRange, moduleParent, searchDirectories);
             fileRanges.add (key, ling::HalfWords::pack (start, files.size()));
         }
 
@@ -2695,74 +3007,104 @@ struct ModuleIncludes
     }
 
 private:
+    std::map<unsigned long long, std::unique_ptr<const FileIncludes>> fileIncludes;
+    ling::Words names;
+    ling::WordMap nameRanges;
     ling::WordMap fileRanges;
-    ling::WordSet missingFiles;
+    ling::WordMap paths;
+    ling::WordSet spelledFiles;
 
-    static unsigned long long getKey (const std::string& file, const std::filesystem::path& moduleParent)
+    static unsigned long long getSearchWord (const std::string& moduleParent, const ling::Texts& searchDirectories)
     {
-        const auto parentText { moduleParent.string() };
+        auto word { getNameWord (moduleParent) };
 
-        return ling::Wyhash::mix (ling::Wyhash::hashBytes (file.data(), file.size()), ling::Wyhash::hashBytes (parentText.data(), parentText.size()));
+        for (int index { 0 }; index < searchDirectories.size(); ++index)
+            word = ling::Wyhash::mix (word, getNameWord (searchDirectories.get (index)));
+
+        return word;
     }
 
-    std::string getPath (const std::string& spelled, const std::filesystem::path& moduleParent)
+    int getOrCreatePath (std::string_view name, std::string_view directory)
     {
-        const auto key { getKey (spelled, moduleParent) };
-        std::string path;
+        const auto key { ling::Wyhash::mix (getNameWord (name), getNameWord (directory)) };
 
-        if (not missingFiles.contains (key))
+        if (not paths.contains (key))
         {
-            path = getNormalPath ((moduleParent / spelled).string());
+            const auto path { getNormalPath ((std::filesystem::path (directory) / std::filesystem::path (name)).string()) };
 
-            for (int index { 0 }; index < searchDirectories.size() and not std::filesystem::is_regular_file (path); ++index)
-                path = getNormalPath ((std::filesystem::path (searchDirectories.get (index)) / spelled).string());
-
-            if (not std::filesystem::is_regular_file (path))
-            {
-                missingFiles.add (key);
-                path.clear();
-            }
+            paths.add (key, static_cast<unsigned long long> (std::filesystem::is_regular_file (path) ? texts.add (path) : invalidPosition));
         }
+
+        return static_cast<int> (paths.at (key));
+    }
+
+    unsigned long long getOrCreateNameRange (const std::string& file)
+    {
+        const auto fileWord { getNameWord (file) };
+
+        if (not nameRanges.contains (fileWord))
+        {
+            const int start { names.size() };
+
+            addNames (file);
+            nameRanges.add (fileWord, ling::HalfWords::pack (start, names.size()));
+        }
+
+        return nameRanges.at (fileWord);
+    }
+
+    void addNames (const std::string& file)
+    {
+        const auto folder { std::filesystem::path (file).parent_path().string() };
+        const auto& headerNames { getOrCreateFileIncludes (file).headerNames };
+
+        for (int index { 0 }; index < headerNames.size(); ++index)
+        {
+            const auto headerName { headerNames.get (index) };
+            const auto name { headerName.substr (1, headerName.size() - 2) };
+            const int path { headerName.front() == Chars::doubleQuote ? getOrCreatePath (name, folder) : invalidPosition };
+            const bool isFound { path != invalidPosition };
+
+            names.add (ling::HalfWords::pack (isFound ? path : texts.add (name), isFound ? 1 : 0));
+
+            if (not isFound)
+                spelledFiles.add (getNameWord (file));
+        }
+    }
+
+    void addFiles (unsigned long long nameRange, const std::string& moduleParent, const ling::Texts& searchDirectories)
+    {
+        for (int index { ling::HalfWords::unpackFirst (nameRange) }; index < ling::HalfWords::unpackSecond (nameRange); ++index)
+        {
+            const auto name { names.at (index) };
+            const int text { ling::HalfWords::unpackFirst (name) };
+            const int path { ling::HalfWords::unpackSecond (name) != 0 ? text : getOrCreateSearchedPath (texts.get (text), moduleParent, searchDirectories) };
+
+            if (path != invalidPosition)
+                files.add (static_cast<unsigned long long> (path));
+        }
+    }
+
+    int getOrCreateSearchedPath (std::string_view name, const std::string& moduleParent, const ling::Texts& searchDirectories)
+    {
+        int path { getOrCreatePath (name, moduleParent) };
+
+        for (int index { 0 }; index < searchDirectories.size() and path == invalidPosition; ++index)
+            path = getOrCreatePath (name, searchDirectories.get (index));
 
         return path;
-    }
-
-    void addFiles (const std::string& file, const std::filesystem::path& moduleParent)
-    {
-        static constexpr std::string_view includeOpenings { "\"<" };
-        const auto folder { std::filesystem::path (file).parent_path() };
-        const std::string contents { ling::File (file.c_str()).loadFileAsString() };
-
-        for (std::string_view rest { contents }; not rest.empty();)
-        {
-            const auto line { rest.substr (0, std::min (rest.find (static_cast<char> (Chars::newline)), rest.size())) };
-            const auto opening { isDirective (line, ToolchainWord::includeWord) ? line.find_first_of (includeOpenings) : std::string_view::npos };
-
-            rest.remove_prefix (std::min (line.size() + 1, rest.size()));
-
-            if (opening != std::string_view::npos)
-            {
-                const bool isAngled { line.at (opening) == Chars::lessThan };
-                const auto closing { std::min (line.find (static_cast<char> (isAngled ? Chars::greaterThan : Chars::doubleQuote), opening + 1), line.size()) };
-                const std::string spelled { line.substr (opening + 1, closing - opening - 1) };
-                const auto localPath { folder / spelled };
-
-                if (const auto path { isAngled or not std::filesystem::is_regular_file (localPath) ? getPath (spelled, moduleParent) : getNormalPath (localPath.string()) }; not path.empty())
-                    files.add (path);
-            }
-        }
     }
 };
 
 ```
 ```addModuleFiles
-static void addModuleFiles (ling::Texts& moduleFiles, ModuleIncludes& includes, const std::string& file, const std::filesystem::path& moduleFolder, const ling::Texts& closure)
+static void addModuleFiles (ling::Texts& moduleFiles, ModuleIncludes& includes, const std::string& file, const std::filesystem::path& moduleFolder, const ling::Texts& closure, const ling::Texts& searchDirectories)
 {
-    const auto range { includes.getFileRange (file, moduleFolder.parent_path()) };
+    const auto range { includes.getFileRange (file, moduleFolder.parent_path().string(), searchDirectories) };
 
     for (int index { ling::HalfWords::unpackFirst (range) }; index < ling::HalfWords::unpackSecond (range); ++index)
     {
-        const auto path { includes.files.get (index) };
+        const auto path { includes.texts.get (static_cast<int> (includes.files.at (index))) };
 
         if (not moduleFiles.contains (path) and isModuleAvailable (path, moduleFolder, closure))
             moduleFiles.add (path);
@@ -2771,15 +3113,15 @@ static void addModuleFiles (ling::Texts& moduleFiles, ModuleIncludes& includes, 
 
 ```
 ```addReachableFiles
-static void addReachableFiles (ling::Texts& moduleFiles, int firstFile, ModuleIncludes& includes, const std::filesystem::path& moduleFolder, const ling::Texts& closure)
+static void addReachableFiles (ling::Texts& moduleFiles, int firstFile, ModuleIncludes& includes, const std::filesystem::path& moduleFolder, const ling::Texts& closure, const ling::Texts& searchDirectories)
 {
     for (int index { firstFile }; index < moduleFiles.size(); ++index)
-        addModuleFiles (moduleFiles, includes, std::string (moduleFiles.get (index)), moduleFolder, closure);
+        addModuleFiles (moduleFiles, includes, std::string (moduleFiles.get (index)), moduleFolder, closure, searchDirectories);
 }
 
 ```
 ```addFolderFiles
-static void addFolderFiles (ling::Texts& moduleFiles, const ling::Texts& siblingFiles, const std::filesystem::path& moduleFolder)
+static void addFolderFiles (ling::Texts& moduleFiles, const std::filesystem::path& moduleFolder)
 {
     for (const auto& entry : std::filesystem::recursive_directory_iterator (moduleFolder))
     {
@@ -2792,7 +3134,7 @@ static void addFolderFiles (ling::Texts& moduleFiles, const ling::Texts& sibling
             {
                 if (std::string_view (*name).compare (extensionName) == 0)
                 {
-                    if (const auto path { getNormalPath (entry.path().string()) }; not siblingFiles.contains (path) and not moduleFiles.contains (path))
+                    if (const auto path { getNormalPath (entry.path().string()) }; not moduleFiles.contains (path))
                         moduleFiles.add (path);
 
                     break;
@@ -2804,23 +3146,30 @@ static void addFolderFiles (ling::Texts& moduleFiles, const ling::Texts& sibling
 
 ```
 ```getModuleFiles
-static ling::Texts getModuleFiles (const std::set<std::string>& units, const std::filesystem::path& moduleFolder, const ling::Texts& closure, ModuleIncludes& includes)
+static ling::Texts getModuleFiles (const std::set<std::string>& units, const std::filesystem::path& moduleFolder, const ling::Texts& closure, const ling::Texts& searchDirectories, ModuleIncludes& includes)
 {
-    ling::Texts siblingFiles;
+    ling::Texts knownFiles;
     ling::Texts moduleFiles;
 
     for (auto unit { std::next (units.begin()) }; unit != units.end(); ++unit)
-        siblingFiles.add (*unit);
+        knownFiles.add (*unit);
 
-    addReachableFiles (siblingFiles, 0, includes, moduleFolder, closure);
+    addReachableFiles (knownFiles, 0, includes, moduleFolder, closure, searchDirectories);
 
     moduleFiles.add (*units.begin());
-    addReachableFiles (moduleFiles, 0, includes, moduleFolder, closure);
+    addReachableFiles (moduleFiles, 0, includes, moduleFolder, closure, searchDirectories);
 
-    const int firstFolderFile { moduleFiles.size() };
+    for (int index { 0 }; index < moduleFiles.size(); ++index)
+        if (not knownFiles.contains (moduleFiles.get (index)))
+            knownFiles.add (moduleFiles.get (index));
 
-    addFolderFiles (moduleFiles, siblingFiles, moduleFolder);
-    addReachableFiles (moduleFiles, firstFolderFile, includes, moduleFolder, closure);
+    const int firstFolderFile { knownFiles.size() };
+
+    addFolderFiles (knownFiles, moduleFolder);
+    addReachableFiles (knownFiles, firstFolderFile, includes, moduleFolder, closure, searchDirectories);
+
+    for (int index { firstFolderFile }; index < knownFiles.size(); ++index)
+        moduleFiles.add (knownFiles.get (index));
 
     return moduleFiles;
 }
@@ -2829,10 +3178,14 @@ static ling::Texts getModuleFiles (const std::set<std::string>& units, const std
 ```getModuleCandidates
 static ling::Texts getModuleCandidates (const char* directory)
 {
+    std::set<std::string> folders;
     ling::Texts candidates;
 
     for (const auto& entry : std::filesystem::directory_iterator (directory))
-        if (entry.is_directory()) candidates.add (entry.path().string());
+        if (entry.is_directory()) folders.insert (entry.path().string());
+
+    for (const auto& folder : folders)
+        candidates.add (folder);
 
     candidates.add (directory);
 
@@ -2871,83 +3224,500 @@ static std::set<std::string> getModuleUnits (const std::filesystem::path& module
 }
 
 ```
+```getModuleHeader
+static std::string getModuleHeader (const std::filesystem::path& moduleFolder)
+{
+    return getNormalPath ((moduleFolder / (moduleFolder.filename().string() + ToolchainWord::headerExtension)).string());
+}
+
+```
+```getRootFolder
+static std::string getRootFolder (const ling::Texts& closure)
+{
+    for (int index { 0 }; index < closure.size(); ++index)
+    {
+        const std::filesystem::path moduleFolder (closure.get (index));
+        const std::string header { getModuleHeader (moduleFolder) };
+        const std::string headerText { ling::File (header.c_str()).loadFileAsString() };
+        const auto declaration { getModuleDeclaration (headerText) };
+
+        if (not declaration.empty() and getFieldValue (declaration, ToolchainWord::moduleDependenciesField).empty())
+            return moduleFolder.string();
+    }
+
+    return {};
+}
+
+```
+```getIncludedName
+static std::string_view getIncludedName (std::string_view line)
+{
+    static constexpr std::string_view includeOpenings { "\"<" };
+    const auto opening { isDirective (line, ToolchainWord::includeWord) ? line.find_first_of (includeOpenings) : std::string_view::npos };
+
+    return getHeaderName (line.substr (std::min (opening, line.size())));
+}
+
+```
+```isIncludeFirst
+static bool isIncludeFirst (const char* path)
+{
+    const std::string contents { ling::File (path).loadFileAsString() };
+
+    for (std::string_view rest { contents }; not rest.empty();)
+    {
+        const auto line { getDirectiveLine (rest, 0) };
+
+        if (isDirective (line, ToolchainWord::defineDirective)) return false;
+
+        if (isDirective (line, ToolchainWord::includeWord))
+        {
+            const auto includedName { getIncludedName (line) };
+            const bool isQuoted { not includedName.empty() and includedName.front() == Chars::doubleQuote };
+            const std::filesystem::path includedPath { isQuoted ? includedName.substr (1, includedName.size() - 2) : std::string_view {} };
+            const std::string extension { includedPath.extension().string() };
+
+            return extension.empty() or not getModuleSources().contains (std::string_view (extension).substr (1))
+                   or isIncludeFirst ((std::filesystem::path (path).parent_path() / includedPath).string().c_str());
+        }
+
+        rest.remove_prefix (std::min (line.size() + 1, rest.size()));
+    }
+
+    return false;
+}
+
+```
+```getTestedModule
+static std::string_view getTestedModule (std::string_view tested)
+{
+    const auto name { tested.substr (std::string_view (ToolchainWord::moduleAvailableMarker).size()) };
+    const auto nameEnd { std::find_if_not (name.begin(), name.end(), [] (char character) { return isIdentifierCharacter (character); }) };
+
+    return name.substr (0, static_cast<std::size_t> (std::distance (name.begin(), nameEnd)));
+}
+
+```
+```getRestatedDefinition
+static std::string_view getRestatedDefinition (std::string_view contents, std::size_t start)
+{
+    const auto tested { contents.substr (start) };
+    const auto word { tested.substr (0, std::string_view (ToolchainWord::moduleAvailableMarker).size() + getTestedModule (tested).size()) };
+    const auto definitionStart { start + getDirectiveLine (tested, 0).size() + 1 };
+    const auto definition { getDirectiveLine (contents, static_cast<unsigned> (definitionStart)) };
+    const auto closing { getDirectiveLine (contents, static_cast<unsigned> (definitionStart + definition.size() + 1)) };
+    const bool isRestated { isDirective (definition, ToolchainWord::defineDirective) and definition.find (word) != std::string_view::npos and isDirective (closing, ToolchainWord::endDirective) };
+
+    return isRestated ? definition : std::string_view {};
+}
+
+```
+```Module
+struct Module
+{
+    Module (const std::filesystem::path& newFolder, const std::string& juceModulesPath, const std::string& installDirectory, const std::string& sdkPath)
+        : folder { newFolder }
+        , header { getModuleHeader (folder) }
+    {
+        const std::string headerText { ling::File (header.c_str()).loadFileAsString() };
+        const auto declaration { getModuleDeclaration (headerText) };
+
+        if (not declaration.empty())
+        {
+            name = getFieldValue (declaration, ToolchainWord::moduleIdField);
+            standard = getModuleStandard (declaration);
+            units = getModuleUnits (folder, name);
+            addSearchPaths (searchDirectories, declaration, folder);
+            addModuleClosure (closure, searchDirectories, declaration, folder.parent_path(), juceModulesPath);
+            rootFolder = getRootFolder (closure);
+            arguments = getModuleArguments (declaration, folder, name, juceModulesPath, closure, searchDirectories, installDirectory, sdkPath);
+        }
+    }
+
+    std::filesystem::path folder;
+    std::string header;
+    std::string name;
+    std::string standard;
+    std::string rootFolder;
+    std::set<std::string> units;
+    ling::Texts closure;
+    ling::Texts searchDirectories;
+    ling::Texts arguments;
+};
+
+```
+```getModuleTexts
+static ling::WordLists getModuleTexts (ModuleIncludes& includes, const std::vector<Module>& modules)
+{
+    ling::WordLists moduleTexts;
+
+    for (const auto& unitModule : modules)
+    {
+        for (int index { 0 }; index < unitModule.closure.size(); ++index)
+        {
+            const std::filesystem::path folder (unitModule.closure.get (index));
+            const auto key { getNameWord (unitModule.closure.get (index)) };
+
+            if (not moduleTexts.contains (key))
+            {
+                ling::Texts files;
+                unsigned long long textSize { 0 };
+
+                files.add (getModuleHeader (folder));
+                addReachableFiles (files, 0, includes, folder, ling::Texts {}, unitModule.searchDirectories);
+
+                for (int file { 0 }; file < files.size(); ++file)
+                    textSize += includes.getOrCreateFileIncludes (std::string (files.get (file))).textSize;
+
+                moduleTexts.add (key, textSize);
+
+                for (int file { 0 }; file < files.size(); ++file)
+                    for (const auto testedModule : includes.getOrCreateFileIncludes (std::string (files.get (file))).testedModules)
+                        moduleTexts.add (key, testedModule);
+            }
+        }
+    }
+
+    return moduleTexts;
+}
+
+```
+```usesModules
+static bool usesModules (const Module& unitModule, const ling::Texts& sharedModules, const ling::WordSet& testedModules)
+{
+    bool isUsed { not testedModules.contains (getNameWord (unitModule.name)) };
+
+    for (int index { 0 }; index < sharedModules.size() and isUsed; ++index)
+        isUsed = unitModule.closure.contains (sharedModules.get (index));
+
+    for (int index { 0 }; index < unitModule.closure.size() and isUsed; ++index)
+    {
+        const auto dependency { unitModule.closure.get (index) };
+
+        isUsed = sharedModules.contains (dependency) or not testedModules.contains (getNameWord (std::filesystem::path (dependency).filename().string()));
+    }
+
+    return isUsed;
+}
+
+```
+```hasSameRootHeader
+static bool hasSameRootHeader (const Module& first, const Module& second)
+{
+    const bool isSameRoot { first.rootFolder.compare (second.rootFolder) == 0 and first.standard.compare (second.standard) == 0 };
+
+    return isSameRoot and std::filesystem::path (*first.units.begin()).extension() == std::filesystem::path (*second.units.begin()).extension();
+}
+
+```
+```addModuleHeaders
+static void addModuleHeaders (ling::Texts& headers, ModuleIncludes& includes, const Module& headerModule)
+{
+    ling::Texts closureHeaders;
+    ling::Texts includedFiles;
+
+    for (int index { 0 }; index < headerModule.closure.size(); ++index)
+        closureHeaders.add (getModuleHeader (std::filesystem::path (headerModule.closure.get (index))));
+
+    addModuleFiles (includedFiles, includes, headerModule.header, headerModule.folder, headerModule.closure, headerModule.searchDirectories);
+
+    for (int index { 0 }; index < includedFiles.size(); ++index)
+        if (closureHeaders.contains (includedFiles.get (index)))
+            headers.add (includedFiles.get (index));
+}
+
+```
+```addPrecompiledInclude
+static void addPrecompiledInclude (ling::Pointers& commandLine, const std::string& precompiledHeader, const std::string& wrapper)
+{
+    for (const char* argument : { ToolchainWord::frontendFlag, ToolchainWord::precompiledIncludeFlag, ToolchainWord::frontendFlag, precompiledHeader.c_str(), ToolchainWord::frontendFlag, ToolchainWord::includeFlag, ToolchainWord::frontendFlag, wrapper.c_str() })
+        commandLine.add (argument);
+}
+
+```
+```SharedHeader
+struct SharedHeader
+{
+    SharedHeader (ModuleIncludes& includes, const std::filesystem::path& folder, const std::string& newCacheDirectory, const std::string& juceModulesPath, const std::string& installDirectory, const std::string& sdkPath)
+        : headerModule { folder, juceModulesPath, installDirectory, sdkPath }
+        , cacheDirectory { newCacheDirectory }
+    {
+        if (headerModule.rootFolder.empty())
+            files.add (headerModule.header);
+        else
+            addModuleHeaders (files, includes, headerModule);
+
+        headerCount = files.size();
+        addReachableFiles (files, 0, includes, headerModule.folder, headerModule.closure, headerModule.searchDirectories);
+
+        for (int index { 0 }; index < files.size(); ++index)
+            for (const auto testedModule : includes.getOrCreateFileIncludes (std::string (files.get (index))).testedModules)
+                testedModules.add (testedModule);
+    }
+
+    bool isShared (const Module& unitModule) const
+    {
+        if (headerModule.rootFolder.empty())
+        {
+            ling::Texts sharedModules;
+
+            sharedModules.add (headerModule.folder.string());
+
+            return headerModule.standard.compare (unitModule.standard) == 0 and usesModules (unitModule, sharedModules, testedModules);
+        }
+
+        return hasSameRootHeader (headerModule, unitModule) and usesModules (unitModule, headerModule.closure, testedModules);
+    }
+
+    bool isIncludedBy (const ling::Texts& moduleFiles) const
+    {
+        bool isIncluded { headerCount > 0 };
+
+        for (int index { 0 }; index < headerCount and isIncluded; ++index)
+            isIncluded = moduleFiles.contains (files.get (index));
+
+        return isIncluded;
+    }
+
+    std::string getOrCreateWrapper (std::string_view unitExtension, SharedHeader* rootHeader, const LanguageCallbacks& callbacks)
+    {
+        const bool isObjectiveCpp { unitExtension.compare (ToolchainWord::objectiveCppExtension) == 0 };
+        const std::string wrapper { getCachePath (cacheDirectory, headerModule.header + (isObjectiveCpp ? ToolchainWord::objectiveCppExtension : ToolchainWord::cppExtension)) };
+
+        if (not wrappers.contains (wrapper))
+        {
+            wrappers.add (wrapper);
+            addWrapper (wrapper, rootHeader != nullptr ? rootHeader->getOrCreateWrapper (unitExtension, nullptr, callbacks) : std::string {}, isObjectiveCpp ? ToolchainWord::objectiveCppHeaderFlag : ToolchainWord::cppHeaderFlag, callbacks);
+        }
+
+        return wrapper;
+    }
+
+private:
+    Module headerModule;
+    std::string cacheDirectory;
+    ling::Texts files;
+    int headerCount { 0 };
+    ling::Texts wrappers;
+    ling::WordSet testedModules;
+
+    void addWrapper (const std::string& wrapper, const std::string& rootWrapper, const char* languageFlag, const LanguageCallbacks& callbacks) const
+    {
+        const std::string output { wrapper + ToolchainWord::precompiledSuffix };
+        const std::string rootOutput { rootWrapper + ToolchainWord::precompiledSuffix };
+        const std::string folder { headerModule.folder.string() };
+        std::string text;
+        ling::Texts ownArguments;
+        ling::Pointers commandLine;
+        ling::Pointers dependencies;
+        ling::Pointers prerequisites;
+
+        for (int index { 0 }; index < headerCount; ++index)
+            text += "#include \"" + std::string (files.get (index)) + "\"\n";
+
+        if (ling::File (wrapper.c_str()).loadFileAsString().compare (text) != 0)
+        {
+            std::filesystem::create_directories (cacheDirectory);
+            ling::File (wrapper.c_str()).replaceWithText (text);
+        }
+
+        if (not headerModule.rootFolder.empty())
+            addModuleAvailable (ownArguments, headerModule.name);
+
+        for (int index { 0 }; index < headerModule.arguments.size(); ++index)
+            if (not ownArguments.contains (headerModule.arguments.get (index)))
+                commandLine.add (headerModule.arguments.getPointer (index));
+
+        if (not rootWrapper.empty())
+        {
+            addPrecompiledInclude (commandLine, rootOutput, rootWrapper);
+            prerequisites.add (rootWrapper.c_str());
+        }
+
+        for (const char* argument : { languageFlag, ToolchainWord::frontendFlag, ToolchainWord::instantiateTemplatesFlag, ToolchainWord::frontendFlag, ToolchainWord::precompiledEmitFlag, ToolchainWord::outputFlag, output.c_str(), wrapper.c_str() })
+            commandLine.add (argument);
+
+        for (int index { 0 }; index < files.size(); ++index)
+            dependencies.add (files.getPointer (index));
+
+        callbacks.addUnit (callbacks.context, wrapper.c_str(), folder.c_str(), output.c_str(), commandLine.begin(), commandLine.size(), dependencies.begin(), dependencies.size(), prerequisites.begin(), prerequisites.size());
+    }
+};
+
+```
 ```addModuleUnit
-static void addModuleUnit (const ling::Texts& arguments, const ling::Texts& moduleFiles, const char* directory, const LanguageCallbacks& callbacks)
+static void addModuleUnit (const Module& unitModule, const ling::Texts& moduleFiles, SharedHeader* rootHeader, SharedHeader* sharedHeader, const LanguageCallbacks& callbacks)
 {
     const char* const unitPath { moduleFiles.getPointer (0) };
+    const std::string folder { unitModule.folder.string() };
+    const std::string extension { std::filesystem::path (unitPath).extension().string() };
+    const bool isC { extension.compare (ToolchainWord::cExtension) == 0 };
+    const bool isRootUsed { rootHeader != nullptr and not isC and rootHeader->isIncludedBy (moduleFiles) and isIncludeFirst (unitPath) };
+    const bool isSharedUsed { isRootUsed and sharedHeader != nullptr and sharedHeader->isIncludedBy (moduleFiles) };
+    const std::string rootWrapper { isRootUsed ? rootHeader->getOrCreateWrapper (extension, nullptr, callbacks) : std::string {} };
+    const std::string wrapper { isSharedUsed ? sharedHeader->getOrCreateWrapper (extension, rootHeader, callbacks) : rootWrapper };
+    const std::string precompiledHeader { wrapper + ToolchainWord::precompiledSuffix };
     ling::Pointers commandLine;
     ling::Pointers dependencies;
+    ling::Pointers prerequisites;
 
-    for (int index { 0 }; index < arguments.size(); ++index)
-        commandLine.add (arguments.getPointer (index));
+    for (int index { 0 }; index < unitModule.arguments.size(); ++index)
+        commandLine.add (unitModule.arguments.getPointer (index));
 
-    if (std::filesystem::path (unitPath).extension().string().compare (ToolchainWord::cExtension) == 0)
+    if (isC)
     {
         commandLine.add (ToolchainWord::cLanguageFlag);
         commandLine.add (ToolchainWord::cStandardFlag);
     }
+
+    if (isRootUsed)
+    {
+        addPrecompiledInclude (commandLine, precompiledHeader, wrapper);
+        prerequisites.add (rootWrapper.c_str());
+    }
+
+    if (isSharedUsed)
+        prerequisites.add (wrapper.c_str());
 
     commandLine.add (unitPath);
 
     for (int index { 1 }; index < moduleFiles.size(); ++index)
         dependencies.add (moduleFiles.getPointer (index));
 
-    callbacks.addUnit (callbacks.context, unitPath, directory, "", commandLine.begin(), commandLine.size(), dependencies.begin(), dependencies.size(), nullptr, 0);
+    callbacks.addUnit (callbacks.context, unitPath, folder.c_str(), "", commandLine.begin(), commandLine.size(), dependencies.begin(), dependencies.size(), prerequisites.begin(), prerequisites.size());
+}
+
+```
+```getLargestHeaderModule
+static const Module* getLargestHeaderModule (const std::vector<const Module*>& unitModules, const ling::WordLists& moduleTexts)
+{
+    const Module* largest { nullptr };
+    auto largestSaving { static_cast<unsigned long long> (ToolchainValue::minimumSharedText) };
+
+    for (const auto* headerModule : unitModules)
+    {
+        ling::WordSet testedModules;
+        unsigned long long textSize { 0 };
+
+        for (int index { 0 }; index < headerModule->closure.size(); ++index)
+        {
+            const auto folder { headerModule->closure.get (index) };
+            const auto key { getNameWord (folder) };
+
+            if (folder.compare (headerModule->rootFolder) != 0)
+                textSize += moduleTexts.at (key, 0);
+
+            for (int position { 1 }; position < moduleTexts.getSize (key); ++position)
+                testedModules.add (moduleTexts.at (key, position));
+        }
+
+        if (textSize * unitModules.size() > largestSaving)
+        {
+            const auto userCount { std::count_if (unitModules.begin(), unitModules.end(), [headerModule, &testedModules] (const Module* unitModule) { return hasSameRootHeader (*headerModule, *unitModule) and usesModules (*unitModule, headerModule->closure, testedModules); }) };
+            const auto saving { userCount > 1 ? static_cast<unsigned long long> (userCount - 1) * textSize : 0 };
+
+            if (saving > largestSaving)
+            {
+                largest = headerModule;
+                largestSaving = saving;
+            }
+        }
+    }
+
+    return largest;
+}
+
+```
+```getSharedHeaders
+static std::vector<SharedHeader*> getSharedHeaders (ModuleIncludes& includes, std::map<std::string, SharedHeader>& sharedHeaders, const std::vector<Module>& modules, const std::string& juceModulesPath, const std::string& installDirectory, const std::string& sdkPath, const std::string& cacheDirectory)
+{
+    const auto moduleTexts { getModuleTexts (includes, modules) };
+    std::vector<const Module*> unitModules;
+    std::vector<SharedHeader*> chosenHeaders;
+
+    for (const auto& unitModule : modules)
+        if (not unitModule.rootFolder.empty()) unitModules.push_back (&unitModule);
+
+    for (const auto* headerModule { getLargestHeaderModule (unitModules, moduleTexts) }; headerModule != nullptr; headerModule = getLargestHeaderModule (unitModules, moduleTexts))
+    {
+        auto [headerEntry, isInserted] = sharedHeaders.try_emplace (headerModule->folder.string(), includes, headerModule->folder, cacheDirectory, juceModulesPath, installDirectory, sdkPath);
+        auto& [folder, candidate] { *headerEntry };
+        const auto& sharedHeader { candidate };
+
+        chosenHeaders.push_back (&candidate);
+        unitModules.erase (std::remove_if (unitModules.begin(), unitModules.end(), [headerModule, &sharedHeader] (const Module* unitModule) { return unitModule == headerModule or sharedHeader.isShared (*unitModule); }), unitModules.end());
+    }
+
+    return chosenHeaders;
 }
 
 ```
 ```addModule
-static void addModule (ModuleIncludes& includes, std::string_view declaration, const std::filesystem::path& moduleFolder, const std::set<std::string>& units, const std::string& juceModulesPath, const std::string& installDirectory, const std::string& sdkPath, const char* directory, const LanguageCallbacks& callbacks)
+static void addModule (ModuleIncludes& includes, std::map<std::string, SharedHeader>& sharedHeaders, const std::vector<SharedHeader*>& chosenHeaders, const Module& unitModule, const std::string& juceModulesPath, const std::string& installDirectory, const std::string& sdkPath, const std::string& cacheDirectory, const LanguageCallbacks& callbacks)
 {
-    ling::Texts closure;
-    ling::Texts searchDirectories;
+    const auto chosenHeader { std::find_if (chosenHeaders.begin(), chosenHeaders.end(), [&unitModule] (const SharedHeader* candidate) { return candidate->isShared (unitModule); }) };
+    SharedHeader* const sharedHeader { chosenHeader != chosenHeaders.end() ? *chosenHeader : nullptr };
+    SharedHeader* rootHeader { nullptr };
 
-    addSearchPaths (searchDirectories, declaration, moduleFolder);
-    addModuleClosure (closure, searchDirectories, declaration, moduleFolder.parent_path(), juceModulesPath);
+    if (not unitModule.rootFolder.empty())
+    {
+        auto [rootEntry, isInserted] = sharedHeaders.try_emplace (unitModule.rootFolder, includes, unitModule.rootFolder, cacheDirectory, juceModulesPath, installDirectory, sdkPath);
+        auto& [folder, candidate] { *rootEntry };
 
-    const auto arguments (getModuleArguments (declaration, moduleFolder, getFieldValue (declaration, ToolchainWord::moduleIdField), juceModulesPath, closure, searchDirectories, installDirectory, sdkPath));
+        if (candidate.isShared (unitModule))
+            rootHeader = &candidate;
+    }
 
-    addModuleUnit (arguments, getModuleFiles (units, moduleFolder, closure, includes), directory, callbacks);
+    addModuleUnit (unitModule, getModuleFiles (unitModule.units, unitModule.folder, unitModule.closure, unitModule.searchDirectories, includes), rootHeader, sharedHeader, callbacks);
 
-    for (auto unit { std::next (units.begin()) }; unit != units.end(); ++unit)
+    for (auto unit { std::next (unitModule.units.begin()) }; unit != unitModule.units.end(); ++unit)
     {
         ling::Texts unitFiles;
 
         unitFiles.add (*unit);
-        addReachableFiles (unitFiles, 0, includes, moduleFolder, closure);
-        addModuleUnit (arguments, unitFiles, directory, callbacks);
+        addReachableFiles (unitFiles, 0, includes, unitModule.folder, unitModule.closure, unitModule.searchDirectories);
+        addModuleUnit (unitModule, unitFiles, rootHeader, sharedHeader, callbacks);
     }
 }
 
 ```
+```hasDependencies
+static bool hasDependencies (const ling::Texts& closure)
+{
+    for (int index { 0 }; index < closure.size(); ++index)
+        if (not std::filesystem::exists (std::filesystem::path (closure.get (index)))) return false;
+
+    return true;
+}
+
+```
 ```addModuleUnits
-static void addModuleUnits (const std::string& installDirectory, const std::string& sdkPath, const char* directory, const LanguageCallbacks& callbacks)
+static void addModuleUnits (const std::string& installDirectory, const std::string& sdkPath, const std::string& cacheDirectory, const char* directory, const LanguageCallbacks& callbacks)
 {
     const char* const homeDirectory { std::getenv (static_cast<const char*> (getHomeVariables().getAddress (currentPlatform))) };
     assert (homeDirectory != nullptr);
     const std::string juceModulesPath { (std::filesystem::path (homeDirectory) / static_cast<const char*> (getJuceModulePaths().getAddress (currentPlatform))).string() };
     const auto candidates { getModuleCandidates (directory) };
-    ModuleIncludes includes;
+    std::vector<Module> modules;
+    ling::Texts folderFiles;
+    std::map<std::string, SharedHeader> sharedHeaders;
 
-    for (int candidateIndex { 0 }; candidateIndex < candidates.size(); ++candidateIndex)
-    {
-        const std::filesystem::path moduleFolder (candidates.get (candidateIndex));
-        const std::string headerText { ling::File ((moduleFolder / (moduleFolder.filename().string() + ToolchainWord::headerExtension)).string().c_str()).loadFileAsString() };
+    for (int index { 0 }; index < candidates.size(); ++index)
+        if (Module candidate { std::filesystem::path (candidates.get (index)), juceModulesPath, installDirectory, sdkPath }; not candidate.units.empty())
+            modules.push_back (std::move (candidate));
 
-        addSearchPaths (includes.searchDirectories, getModuleDeclaration (headerText), moduleFolder);
-    }
+    std::stable_sort (modules.begin(), modules.end(), [] (const Module& first, const Module& second) { return first.closure.size() > second.closure.size(); });
+    std::stable_partition (modules.begin(), modules.end(), [] (const Module& unitModule) { return hasDependencies (unitModule.closure); });
 
-    for (int candidateIndex { 0 }; candidateIndex < candidates.size(); ++candidateIndex)
-    {
-        const std::filesystem::path moduleFolder (candidates.get (candidateIndex));
-        const std::string headerText { ling::File ((moduleFolder / (moduleFolder.filename().string() + ToolchainWord::headerExtension)).string().c_str()).loadFileAsString() };
-        const auto declaration { getModuleDeclaration (headerText) };
-        const auto moduleId { getFieldValue (declaration, ToolchainWord::moduleIdField) };
-        const auto units (declaration.empty() ? std::set<std::string> {} : getModuleUnits (moduleFolder, moduleId));
+    for (const auto& unitModule : modules)
+        addFolderFiles (folderFiles, unitModule.folder);
 
-        if (not units.empty())
-            addModule (includes, declaration, moduleFolder, units, juceModulesPath, installDirectory, sdkPath, candidates.getPointer (candidateIndex), callbacks);
-    }
+    ModuleIncludes includes { folderFiles };
+
+    const auto chosenHeaders { getSharedHeaders (includes, sharedHeaders, modules, juceModulesPath, installDirectory, sdkPath, cacheDirectory) };
+
+    for (const auto& unitModule : modules)
+        addModule (includes, sharedHeaders, chosenHeaders, unitModule, juceModulesPath, installDirectory, sdkPath, cacheDirectory, callbacks);
 }
 
 ```
@@ -3198,7 +3968,7 @@ static void addDependencies (const char* const* row, int argumentCount, const ch
         }
         else
         {
-            callbacks.addMessage (callbacks.context, ToolchainWord::toolchainFailed);
+            callbacks.addMessage (callbacks.context, ToolchainWord::compilerManifestNotFound);
         }
     }
 }
@@ -3316,6 +4086,65 @@ static std::string getCachePath (const std::string& cacheDirectory, const std::s
 }
 
 ```
+```PrecompiledHeader
+struct PrecompiledHeader
+{
+    PrecompiledHeader (const LibClang& libclang, TranslationUnit translationUnit, const std::string& newPath, std::filesystem::file_time_type newTime, const char* wrapper, const PrecompiledHeader* baseHeader, bool isTextual)
+        : path { newPath }
+        , time { newTime }
+    {
+        auto* const wrapperFile { libclang.getFile (translationUnit, wrapper) };
+        ling::Words fileWords;
+
+        files.add (wrapper);
+
+        if (wrapperFile != nullptr)
+            fileWords.add (getFileWord (wrapperFile));
+
+        for (int index { 0 }; index < fileWords.size(); ++index)
+        {
+            auto* const file { getSourceFile (fileWords.at (index)) };
+            std::size_t size { 0 };
+            const auto* const text { libclang.getFileContents (translationUnit, file, &size) };
+            const std::string_view contents { text != nullptr ? std::string_view (text, size) : std::string_view {} };
+
+            addReadWords (contents, readWords);
+
+            if (isSelfContained (libclang, translationUnit, file, contents))
+                selfContainedFiles.add (files.get (index));
+
+            applyToInclusions (libclang, translationUnit, file, [this, &libclang, &fileWords, index] (Cursor cursor)
+            {
+                auto* const includedFile { libclang.getIncludedFile (cursor) };
+
+                if (includedFile != nullptr and libclang.isInSystemHeader (libclang.getCursorLocation (cursor)) == 0)
+                {
+                    const auto includedPath { getText (libclang, libclang.getFileName (includedFile)) };
+
+                    if (not includers.contains (includedPath))
+                    {
+                        includers.add (includedPath, static_cast<unsigned long long> (index));
+                        files.add (includedPath);
+                        fileWords.add (getFileWord (includedFile));
+                    }
+                }
+            });
+        }
+
+        if (isTextual and (baseHeader == nullptr or baseHeader->skippedNames.has_value()))
+            skippedNames = getSkippedNames (libclang, translationUnit, files, baseHeader);
+    }
+
+    std::string path;
+    std::filesystem::file_time_type time;
+    ling::Texts files;
+    ling::TextMap includers;
+    ling::Texts selfContainedFiles;
+    std::optional<ling::WordSet> skippedNames;
+    ling::WordSet readWords;
+};
+
+```
 ```indexContext
 struct IndexContext
 {
@@ -3325,10 +4154,15 @@ struct IndexContext
     ling::Words hoverPositions;
     ling::WordMap passings;
     ling::WordLists hoverTexts;
+    ling::WordLists hoverParts;
     ling::WordLists definitionIndices;
     ling::Words definitions;
     ling::WordLists declarationFiles;
     ling::WordMap includers;
+    std::shared_ptr<const PrecompiledHeader> precompiledHeader;
+    std::filesystem::file_time_type headerTime { std::filesystem::file_time_type::min() };
+    ling::WordMap precompiledIncluders;
+    ling::WordMap selfContainedFiles;
     ling::WordLists includeDirectives;
     ling::Words searchDirectories;
     ling::WordMap hoverIndices;
@@ -3351,6 +4185,7 @@ struct IndexContext
     ling::WordLists keptRanges;
     ling::WordMap pathKeys;
     ling::WordMap pathFiles;
+    ling::WordLists macros;
     ling::WordSet ownedContainers;
     ling::WordMap classCursors;
     ling::WordSet populatedBases;
@@ -3380,6 +4215,11 @@ struct IndexContext
         return file != nullptr and isForeign (file);
     }
 
+    bool isPrecompiled (const std::string& path) const
+    {
+        return precompiledHeader != nullptr and precompiledHeader->includers.contains (path);
+    }
+
     unsigned long long getOrCreatePathKey (SourceFile file)
     {
         assert (file != nullptr);
@@ -3388,8 +4228,7 @@ struct IndexContext
 
         if (not pathKeys.contains (fileWord))
         {
-            const auto normalPath { getNormalPath (getText (libclang, libclang.getFileName (file))) };
-            const auto pathKey { ling::Wyhash::hashBytes (normalPath.data(), normalPath.size()) };
+            const auto pathKey { getPathKey (libclang, file) };
 
             pathKeys.add (fileWord, pathKey);
             pathFiles.add (pathKey, fileWord);
@@ -3445,18 +4284,9 @@ struct IndexContext
         return true;
     }
 
-    unsigned long long getSymbolHash (const char* symbol, Cursor entity)
+    static unsigned long long getSymbolHash (const char* symbol)
     {
-        const auto symbolHash { ling::Wyhash::hashBytes (symbol, std::strlen (symbol)) };
-        SourceFile file { nullptr };
-        unsigned offset { 0 };
-
-        if (not keptRanges.isEmpty())
-            libclang.getSpellingLocation (libclang.getCursorLocation (libclang.getCanonicalCursor (entity)), &file, nullptr, nullptr, &offset);
-
-        const auto position { file != nullptr ? getKeptPosition (file, offset) : invalidPosition };
-
-        return position != invalidPosition ? ling::Wyhash::mix (symbolHash, ling::Wyhash::mix (getOrCreatePathKey (file), keptRanges.at (getOrCreatePathKey (file), position))) : symbolHash;
+        return ling::Wyhash::hashBytes (symbol, std::strlen (symbol));
     }
 
     void addFileContents (SourceFile file, TranslationUnit activeUnit)
@@ -3480,10 +4310,13 @@ struct IndexContext
     {
         const auto active { activeUnit != nullptr ? activeUnit : translationUnit };
 
-        if (file != nullptr and active != nullptr and not preprocessedFiles.contains (getFileWord (file)))
+        if (file != nullptr)
         {
-            preprocessedFiles.add (getFileWord (file));
-            addFileContents (file, active);
+            if (not preprocessedFiles.contains (getFileWord (file)))
+                preprocessedFiles.add (getFileWord (file));
+
+            if (active != nullptr)
+                addFileContents (file, active);
         }
     }
 
@@ -3533,7 +4366,7 @@ struct IndexContext
         if (file != nullptr and symbol != nullptr and *symbol != Chars::nullCharacter and not isForeign (file) and isKept (file, offset))
         {
             const auto fileWord { getFileWord (file) };
-            const auto symbolHash { getSymbolHash (symbol, entity) };
+            const auto symbolHash { getSymbolHash (symbol) };
             const auto occurrence { ling::Wyhash::mix (ling::Wyhash::mix (fileWord, static_cast<unsigned long long> (offset)), ling::Wyhash::mix (symbolHash, static_cast<unsigned long long> (role))) };
 
             if (not occurrences.contains (occurrence))
@@ -3548,11 +4381,13 @@ struct IndexContext
                 if (name != nullptr and end > offset and end <= contents.size() and contents.compare (offset, end - offset, name) == 0 and (end == contents.size() or not isIdentifierCharacter (contents.at (end))))
                     nameLength = static_cast<int> (end - offset);
 
+                const int nameStart { nameLength > 0 and contents.at (offset) == static_cast<char> (Chars::tilde) ? 1 : 0 };
+
                 const auto record { recordRows.size() / recordStride };
 
                 records.add (fileWord, static_cast<unsigned long long> (record));
-                recordRows.add (ling::HalfWords::pack (static_cast<int> (offset), nameLength));
-                recordRows.add (ling::HalfWords::pack (static_cast<int> (line), static_cast<int> (column)));
+                recordRows.add (ling::HalfWords::pack (static_cast<int> (offset) + nameStart, nameLength - nameStart));
+                recordRows.add (ling::HalfWords::pack (static_cast<int> (line), static_cast<int> (column) + nameStart));
                 recordRows.add (ling::HalfWords::pack (role, type));
                 recordRows.add (symbolHash);
                 recordRows.add (ling::HalfWords::pack (hoverPosition, 0));
@@ -3588,7 +4423,7 @@ struct IndexContext
             hoverPositions.add (getFileWord (file));
             hoverPositions.add (ling::HalfWords::pack (static_cast<int> (line), static_cast<int> (column)));
             hoverPositions.add (ling::HalfWords::pack (static_cast<int> (offset), addCursor (cursors, cursor)));
-            hoverPositions.add (getSymbolHash (symbol, cursor));
+            hoverPositions.add (getSymbolHash (symbol));
             hoverPositions.add (ling::HalfWords::pack (invalidPosition, 0));
 
             return position;
@@ -3670,6 +4505,13 @@ static std::string getNormalPath (std::string_view path)
 }
 
 ```
+```getPathKey
+static unsigned long long getPathKey (const LibClang& libclang, SourceFile file)
+{
+    return getNameWord (getNormalPath (getText (libclang, libclang.getFileName (file))));
+}
+
+```
 ```addSearchDirectory
 static void addSearchDirectory (IndexContext& context, const std::filesystem::path& workingDirectory, std::string_view value, int group)
 {
@@ -3730,25 +4572,108 @@ static void onInclusion (SourceFile includedFile, SourceLocation* inclusionStack
 
         if (includer != nullptr)
         {
-            const auto contents { context.getOrCreateFileContents (includer) };
-            const std::string_view window { contents.substr (std::min (static_cast<std::size_t> (offset), contents.size()), ToolchainValue::sniffByteCount) };
-            const bool isAngled { not window.empty() and window.front() == Chars::lessThan };
-            const auto closing { window.find (isAngled ? Chars::greaterThan : Chars::doubleQuote, 1) };
-            const int spelledText { context.texts.add (closing == std::string::npos ? std::string_view {} : window.substr (1, closing - 1)) };
+            context.includers.add (getFileWord (includedFile), getFileWord (includer));
 
-            context.includers.set (getFileWord (includedFile), getFileWord (includer));
-            context.includeDirectives.add (getFileWord (includer), getFileWord (includedFile));
-            context.includeDirectives.add (getFileWord (includer), ling::HalfWords::pack (spelledText, isAngled ? 1 : 0));
+            if (not context.isForeign (includer))
+            {
+                const auto contents { context.getOrCreateFileContents (includer) };
+                const auto headerName { getHeaderName (contents.substr (std::min (static_cast<std::size_t> (offset), contents.size()), ToolchainValue::sniffByteCount)) };
+
+                if (not headerName.empty())
+                {
+                    const int spelledText { context.texts.add (headerName.substr (1, headerName.size() - 2)) };
+
+                    context.includeDirectives.add (getFileWord (includer), getFileWord (includedFile));
+                    context.includeDirectives.add (getFileWord (includer), ling::HalfWords::pack (spelledText, headerName.front() == Chars::lessThan ? 1 : 0));
+                }
+            }
         }
     }
 }
 
 ```
-```addIncludes
-static void addIncludes (const LibClang& libclang, IndexContext& context, TranslationUnit translationUnit)
+```onPrecompiledInclusion
+template <typename Function>
+static RangeVisitResult onPrecompiledInclusion (void* clientData, Cursor cursor, SourceRange)
 {
+    (*static_cast<Function*> (clientData)) (cursor);
+
+    return RangeVisitResult::visitContinue;
+}
+
+```
+```applyToInclusions
+template <typename Function>
+static void applyToInclusions (const LibClang& libclang, TranslationUnit translationUnit, SourceFile file, Function function)
+{
+    libclang.findIncludesInFile (translationUnit, file, { &function, onPrecompiledInclusion<Function> });
+}
+
+```
+```getArgumentPosition
+static int getArgumentPosition (const ling::Pointers& commandLine, std::string_view argument, int start)
+{
+    for (int position { start }; position < commandLine.size(); ++position)
+        if (argument.compare (commandLine.at (position)) == 0) return position;
+
+    return commandLine.size();
+}
+
+```
+```getOrCreatePrecompiledHeader
+static std::shared_ptr<const PrecompiledHeader> getOrCreatePrecompiledHeader (const LibClang& libclang, TranslationUnit translationUnit, const std::string& path, std::filesystem::file_time_type time, const char* wrapper, const PrecompiledHeader* baseHeader, bool isTextual)
+{
+    static std::mutex headersMutex;
+    static std::vector<std::shared_ptr<const PrecompiledHeader>> headers;
+
+    const std::scoped_lock<std::mutex> lock { headersMutex };
+    const auto stored { std::find_if (headers.begin(), headers.end(), [&path] (const std::shared_ptr<const PrecompiledHeader>& header) { return header->path.compare (path) == 0; }) };
+
+    if (stored != headers.end() and (*stored)->time == time)
+        return *stored;
+
+    const auto candidate { std::make_shared<const PrecompiledHeader> (libclang, translationUnit, path, time, wrapper, baseHeader, isTextual) };
+
+    if (stored != headers.end())
+        *stored = candidate;
+    else if (time != std::filesystem::file_time_type::min())
+        headers.push_back (candidate);
+
+    return candidate;
+}
+
+```
+```addIncludes
+static void addIncludes (const LibClang& libclang, IndexContext& context, TranslationUnit translationUnit, const ling::Pointers& commandLine)
+{
+    const int valueOffset { static_cast<int> (ToolchainValue::frontendValueOffset) };
+    const int headerPosition { getArgumentPosition (commandLine, ToolchainWord::precompiledIncludeFlag, 0) };
+    const int wrapperPosition { getArgumentPosition (commandLine, ToolchainWord::includeFlag, headerPosition) + valueOffset };
+
     libclang.getInclusions (translationUnit, onInclusion, &context);
     context.addOwnedContainers();
+
+    if (wrapperPosition < commandLine.size())
+        context.precompiledHeader = getOrCreatePrecompiledHeader (libclang, translationUnit, commandLine.at (headerPosition + valueOffset), context.headerTime, commandLine.at (wrapperPosition), nullptr, false);
+}
+
+```
+```getOrCreateIncluder
+static SourceFile getOrCreateIncluder (IndexContext& context, SourceFile file)
+{
+    const auto fileWord { getFileWord (file) };
+
+    if (context.includers.contains (fileWord)) return getSourceFile (context.includers.at (fileWord));
+
+    if (not context.precompiledIncluders.contains (fileWord))
+    {
+        const auto path { getText (context.libclang, context.libclang.getFileName (file)) };
+        auto* const includer { context.isPrecompiled (path) ? context.libclang.getFile (context.translationUnit, context.precompiledHeader->files.getPointer (static_cast<int> (context.precompiledHeader->includers.at (path)))) : nullptr };
+
+        context.precompiledIncluders.add (fileWord, getFileWord (includer));
+    }
+
+    return getSourceFile (context.precompiledIncluders.at (fileWord));
 }
 
 ```
@@ -3763,25 +4688,42 @@ static bool isDirective (std::string_view line, std::string_view word)
 
 ```
 ```isSelfContained
-static bool isSelfContained (IndexContext& context, SourceFile file)
+static bool isSelfContained (const LibClang& libclang, TranslationUnit translationUnit, SourceFile file, std::string_view contents)
 {
     const std::string_view includeWord { ToolchainWord::includeWord };
     bool isDontIncludeMe { false };
-    std::string_view content { context.getOrCreateFileContents (file).substr (0, ToolchainValue::sniffByteCount) };
+    std::string_view content { contents.substr (0, ToolchainValue::sniffByteCount) };
 
     for (int index { 0 }; index < ToolchainValue::sniffLineCount and not content.empty() and not isDontIncludeMe; ++index)
     {
-        const auto line { content.substr (0, std::min (content.find (static_cast<char> (Chars::newline)), content.size())) };
+        const auto line { getDirectiveLine (content, 0) };
 
         content.remove_prefix (std::min (line.size() + 1, content.size()));
 
-        const auto next { content.substr (0, std::min (content.find (static_cast<char> (Chars::newline)), content.size())) };
+        const auto next { getDirectiveLine (content, 0) };
 
         isDontIncludeMe = isDirective (line, ToolchainWord::conditionalDirective) and isDirective (next, ToolchainWord::errorDirective)
                       and std::search (next.begin(), next.end(), includeWord.begin(), includeWord.end(), [] (char first, char second) { return std::tolower (static_cast<unsigned char> (first)) == std::tolower (static_cast<unsigned char> (second)); }) != next.end();
     }
 
-    return context.libclang.isFileMultipleIncludeGuarded (context.translationUnit, file) != 0 and not isDontIncludeMe;
+    return libclang.isFileMultipleIncludeGuarded (translationUnit, file) != 0 and not isDontIncludeMe;
+}
+
+```
+```getOrCreateSelfContained
+static bool getOrCreateSelfContained (IndexContext& context, SourceFile file)
+{
+    const auto fileWord { getFileWord (file) };
+
+    if (not context.selfContainedFiles.contains (fileWord))
+    {
+        const auto path { getText (context.libclang, context.libclang.getFileName (file)) };
+        const bool isPublic { context.isPrecompiled (path) ? context.precompiledHeader->selfContainedFiles.contains (path) : isSelfContained (context.libclang, context.translationUnit, file, context.getOrCreateFileContents (file)) };
+
+        context.selfContainedFiles.add (fileWord, static_cast<unsigned long long> (isPublic ? 1 : 0));
+    }
+
+    return context.selfContainedFiles.at (fileWord) != 0;
 }
 
 ```
@@ -3907,18 +4849,11 @@ static void addPhysicalHeaders (IndexContext& context, ling::Words& headers, Sou
 
     while (file != nullptr)
     {
-        const bool isPublic { isSelfContained (context, file) };
-        SourceFile next { nullptr };
+        const bool isPublic { getOrCreateSelfContained (context, file) };
 
         addHeader ((isPublic ? HeaderHint::publicHeader : 0) | origin | (isComplete ? HeaderHint::complete : 0), file);
         origin = 0;
-
-        if (not (isPublic or file == mainFile) and context.includers.contains (getFileWord (file)))
-        {
-            next = getSourceFile (context.includers.at (getFileWord (file)));
-        }
-
-        file = next;
+        file = isPublic or file == mainFile ? nullptr : getOrCreateIncluder (context, file);
     }
 }
 
@@ -3957,6 +4892,23 @@ static ling::Words getRankedHeaders (const LibClang& libclang, IndexContext& con
     {
         for (int position { 0 }; position < context.declarationFiles.getSize (symbol); position += declarationFileStride)
             addPhysicalHeaders (context, headers, getSourceFile (context.declarationFiles.at (symbol, position)), context.declarationFiles.at (symbol, position + 1) != 0, mainFile);
+
+        const auto addPrecompiledHeaders { [&libclang, &context, &headers, mainFile] (Cursor declaration, bool isComplete)
+        {
+            const auto location { libclang.getCursorLocation (declaration) };
+            SourceFile file { nullptr };
+
+            libclang.getSpellingLocation (location, &file, nullptr, nullptr, nullptr);
+
+            if (file != nullptr and file != mainFile and libclang.isInSystemHeader (location) == 0 and not context.includers.contains (getFileWord (file)))
+                addPhysicalHeaders (context, headers, file, isComplete, mainFile);
+        } };
+
+        if (cursor.type != CursorType::macroDefinition and context.precompiledHeader != nullptr)
+        {
+            addPrecompiledHeaders (libclang.getCanonicalCursor (cursor), definitionTypes[static_cast<int> (cursor.type)] == 0);
+            addPrecompiledHeaders (libclang.getCursorDefinition (cursor), true);
+        }
     }
 
     for (int position { 0 }; position < headers.size(); position += headerStride)
@@ -4225,7 +5177,11 @@ static bool hasArrowOperator (IndexContext& context, Cursor pattern)
 {
     bool hasArrow { false };
 
-    applyToChildren (context.libclang, pattern, [&context, &hasArrow] (Cursor child) { hasArrow = hasArrow or isArrowOperator (context.libclang, child); return ChildVisitResult::visitContinue; });
+    applyToChildren (context.libclang, pattern, [&context, &hasArrow] (Cursor child)
+    {
+        hasArrow = isArrowOperator (context.libclang, child);
+        return hasArrow ? ChildVisitResult::visitBreak : ChildVisitResult::visitContinue;
+    });
 
     return hasArrow;
 }
@@ -4235,9 +5191,9 @@ static bool hasArrowOperator (IndexContext& context, Cursor pattern)
 static ValueType getSmartPointee (IndexContext& context, ValueType type)
 {
     const auto& libclang { context.libclang };
-    const auto pattern { getTemplatePattern (context, libclang.getTypeDeclaration (type)) };
+    const bool hasPointee { libclang.getNumTemplateArguments (type) > 0 and hasArrowOperator (context, getTemplatePattern (context, libclang.getTypeDeclaration (type))) };
 
-    return hasArrowOperator (context, pattern) and libclang.getNumTemplateArguments (type) > 0 ? libclang.getTemplateArgumentType (type, 0) : ValueType { ValueCategory::invalid, {} };
+    return hasPointee ? libclang.getTemplateArgumentType (type, 0) : ValueType { ValueCategory::invalid, {} };
 }
 
 ```
@@ -4256,7 +5212,7 @@ static void reportTypeSymbol (IndexContext& context, int record, Cursor typeCurs
 
         assert (start + count == context.typeSymbols.size());
 
-        context.typeSymbols.add (context.getSymbolHash (usrText, typeCursor));
+        context.typeSymbols.add (IndexContext::getSymbolHash (usrText));
         context.recordRows.set (row, ling::HalfWords::pack (start, count + 1));
     }
 
@@ -4431,7 +5387,7 @@ static void addCompletionRow (IndexContext& context, unsigned long long scope, u
 static void addCompletionRow (IndexContext& context, const IndexDeclarationInfo* declaration, Cursor parent, int type, SourceFile file)
 {
     const auto& libclang { context.libclang };
-    const int flags { libclang.getCXXAccessSpecifier (declaration->cursor) == accessPrivate ? completionPrivateFlag : 0 };
+    const int flags { libclang.getCXXAccessSpecifier (declaration->cursor) == static_cast<int> (AccessSpecifier::cxxPrivate) ? completionPrivateFlag : 0 };
     const auto symbol { ling::Wyhash::hashBytes (declaration->entityInfo->USR, std::strlen (declaration->entityInfo->USR)) };
 
     addCompletionRow (context, getScopeSymbol (libclang, parent), symbol, declaration->entityInfo->name, getInsertText (libclang, declaration->cursor, declaration->entityInfo->name, type), type, flags, file);
@@ -4476,6 +5432,40 @@ static void addCompletionRecord (IndexContext& context, const IndexDeclarationIn
 }
 
 ```
+```addBaseCursor
+static void addBaseCursor (IndexContext& context, unsigned long long symbol, Cursor base)
+{
+    const auto& libclang { context.libclang };
+    const auto definition { libclang.getCursorDefinition (base) };
+
+    if (not context.classCursors.contains (symbol) and libclang.isInvalid (static_cast<int> (definition.type)) == 0 and libclang.isInSystemHeader (libclang.getCursorLocation (definition)) == 0)
+    {
+        context.classCursors.set (symbol, static_cast<unsigned long long> (addCursor (context.cursors, definition)));
+
+        applyToChildren (libclang, definition, [&context, &libclang, symbol] (Cursor child)
+        {
+            if (child.type == CursorType::baseSpecifier)
+            {
+                const auto referenced { libclang.getCursorReferenced (child) };
+                const auto pattern { libclang.getSpecializedCursorTemplate (referenced) };
+                const auto parent { libclang.isInvalid (static_cast<int> (pattern.type)) == 0 ? pattern : referenced };
+                const auto usr { getText (libclang, libclang.getCursorUSR (parent)) };
+
+                if (not usr.empty())
+                {
+                    const auto parentSymbol { ling::Wyhash::hashBytes (usr.data(), usr.size()) };
+
+                    context.completionBases.add (symbol, parentSymbol);
+                    addBaseCursor (context, parentSymbol, parent);
+                }
+            }
+
+            return ChildVisitResult::visitContinue;
+        });
+    }
+}
+
+```
 ```addCompletionBases
 static void addCompletionBases (IndexContext& context, const IndexDeclarationInfo* declaration, SourceFile file)
 {
@@ -4495,7 +5485,12 @@ static void addCompletionBases (IndexContext& context, const IndexDeclarationInf
                                [&context, derived] (const IndexBaseClassInfo* base)
                                {
                                    if (base->base != nullptr)
-                                       context.completionBases.add (derived, ling::Wyhash::hashBytes (base->base->USR, std::strlen (base->base->USR)));
+                                   {
+                                       const auto baseSymbol { ling::Wyhash::hashBytes (base->base->USR, std::strlen (base->base->USR)) };
+
+                                       context.completionBases.add (derived, baseSymbol);
+                                       addBaseCursor (context, baseSymbol, base->base->cursor);
+                                   }
                                });
 
                 if (file == nullptr or not context.isForeign (file))
@@ -4556,7 +5551,7 @@ static void addForeignBaseCompletions (IndexContext& context, unsigned long long
         {
             const int entityType { memberEntityTypes[static_cast<int> (child.type)] };
 
-            if (entityType != 0 and libclang.getCXXAccessSpecifier (child) != accessPrivate)
+            if (entityType != 0 and libclang.getCXXAccessSpecifier (child) != static_cast<int> (AccessSpecifier::cxxPrivate))
             {
                 const auto name { getText (libclang, libclang.getCursorSpelling (child)) };
                 const auto usr { getText (libclang, libclang.getCursorUSR (child)) };
@@ -4626,7 +5621,7 @@ static void onDeclaration (ClientData clientData, const IndexDeclarationInfo* de
 
         context.libclang.getSpellingLocation (location, &file, nullptr, nullptr, nullptr);
 
-        const auto symbolHash { context.getSymbolHash (declaration->entityInfo->USR, declaration->cursor) };
+        const auto symbolHash { IndexContext::getSymbolHash (declaration->entityInfo->USR) };
         const bool isComplete { declaration->isDefinition != 0 or definitionTypes[static_cast<int> (declaration->cursor.type)] == 0 };
 
         context.declarationFiles.add (symbolHash, getFileWord (file));
@@ -4652,7 +5647,9 @@ static void onDeclaration (ClientData clientData, const IndexDeclarationInfo* de
                                {
                                    if (base->base != nullptr)
                                    {
-                                       context.addSymbol (base->loc, base->base->USR, context.libclang.getCursorReferenced (base->cursor), LanguageRole::reference | LanguageRole::base, getEntityType (static_cast<int> (base->base->type)), base->base->name, context.addHover (base->loc, base->base->USR, context.libclang.getCursorReferenced (base->cursor)));
+                                       const auto baseCursor { context.libclang.getCursorReferenced (base->cursor) };
+
+                                       context.addSymbol (base->loc, base->base->USR, baseCursor, LanguageRole::reference | LanguageRole::base, getEntityType (static_cast<int> (base->base->type)), base->base->name, context.addHover (base->loc, base->base->USR, baseCursor));
                                    }
                                });
         }
@@ -4675,18 +5672,19 @@ static void onReference (ClientData clientData, const IndexEntityReferenceInfo* 
         if (file != nullptr and not context.isForeign (file))
         {
             const int role { referenceRoles[static_cast<int> (reference->role) & static_cast<int> (SymbolRole::call)] | (reference->cursor.type == CursorType::usingDeclaration ? LanguageRole::declaration : 0) };
-            const auto referencedCursor { context.libclang.isInvalid (static_cast<int> (context.libclang.getCursorKind (context.libclang.getCursorReferenced (reference->cursor)))) == 0 ? context.libclang.getCursorReferenced (reference->cursor) : reference->referencedEntity->cursor };
+            const auto referenced { context.libclang.getCursorReferenced (reference->cursor) };
+            const auto referencedCursor { context.libclang.isInvalid (static_cast<int> (context.libclang.getCursorKind (referenced))) == 0 ? referenced : reference->referencedEntity->cursor };
             const auto entityCursor { reference->referencedEntity->cursor };
-            const auto memberPattern { context.libclang.getSpecializedCursorTemplate (entityCursor) };
-            const bool isMemberTemplate { (entityCursor.type == CursorType::functionTemplate or entityCursor.type == CursorType::classTemplate) and context.libclang.isInvalid (static_cast<int> (memberPattern.type)) == 0 };
-            const std::string patternSymbol { isMemberTemplate ? getText (context.libclang, context.libclang.getCursorUSR (memberPattern)) : std::string {} };
-            const char* symbol { isMemberTemplate ? patternSymbol.c_str() : reference->referencedEntity->USR };
+            const auto pattern { context.libclang.getSpecializedCursorTemplate (entityCursor) };
+            const bool hasPattern { (entityCursor.type == CursorType::functionTemplate or entityCursor.type == CursorType::classTemplate or entityCursor.type == CursorType::classTemplatePartialSpecialization) and context.libclang.isInvalid (static_cast<int> (pattern.type)) == 0 };
+            const std::string patternSymbol { hasPattern ? getText (context.libclang, context.libclang.getCursorUSR (pattern)) : std::string {} };
+            const char* symbol { hasPattern ? patternSymbol.c_str() : reference->referencedEntity->USR };
 
-            if (context.libclang.getCursorReferenced (reference->cursor).type != CursorType::overloadedDeclarationReference)
+            if (referenced.type != CursorType::overloadedDeclarationReference)
             {
                 const auto record { context.addSymbol (reference->loc, symbol, referencedCursor, role, getEntityType (static_cast<int> (reference->referencedEntity->type)), reference->referencedEntity->name, context.addHover (reference->loc, symbol, referencedCursor)) };
 
-                addTypeDefinition (context, record, context.libclang.getCursorReferenced (reference->cursor));
+                addTypeDefinition (context, record, referenced);
             }
         }
     }
@@ -4770,7 +5768,7 @@ static inline const ling::LookupTable hoverScopes {
 static int getHoverCursorType (const LibClang& libclang, Cursor cursor)
 {
     const int cursorType { libclang.getCursorKind (cursor) };
-    const bool isTemplate { cursorType == static_cast<int> (CursorType::functionTemplate) or cursorType == static_cast<int> (CursorType::classTemplate) };
+    const bool isTemplate { cursorType == static_cast<int> (CursorType::functionTemplate) or cursorType == static_cast<int> (CursorType::classTemplate) or cursorType == static_cast<int> (CursorType::classTemplatePartialSpecialization) };
 
     return isTemplate ? libclang.getTemplateCursorKind (cursor) : cursorType;
 }
@@ -5105,19 +6103,23 @@ static std::string getHoverParameters (IndexContext& context, Cursor cursor)
         const auto canonicalParameter { context.libclang.getArgument (canonical, static_cast<unsigned> (index)) };
         const auto parameterType { context.libclang.getCursorType (parameter) };
         const auto aka { getHoverDesugaredType (context.libclang, parameterType) };
+        const auto canonicalName { getText (context.libclang, context.libclang.getCursorSpelling (canonicalParameter)) };
         auto name { getText (context.libclang, context.libclang.getCursorSpelling (parameter)) };
 
-        if (name.empty()) name = getText (context.libclang, context.libclang.getCursorSpelling (canonicalParameter));
+        if (name.empty()) name = canonicalName;
 
         const auto definitionRange { context.libclang.getCursorExtent (canonicalParameter) };
         SourceFile definitionFile { nullptr };
         unsigned definitionStart { 0 };
         unsigned definitionEnd { 0 };
+        unsigned nameStart { 0 };
 
         context.libclang.getSpellingLocation (context.libclang.getRangeStart (definitionRange), &definitionFile, nullptr, nullptr, &definitionStart);
         context.libclang.getSpellingLocation (context.libclang.getRangeEnd (definitionRange), nullptr, nullptr, nullptr, &definitionEnd);
+        context.libclang.getSpellingLocation (context.libclang.getCursorLocation (canonicalParameter), nullptr, nullptr, nullptr, &nameStart);
 
-        const auto contents { definitionFile != nullptr ? context.getOrCreateFileContents (definitionFile) : std::string_view {} };
+        const bool isEndingAtName { not canonicalName.empty() and definitionEnd == nameStart + canonicalName.size() };
+        const auto contents { definitionFile != nullptr and not isEndingAtName ? context.getOrCreateFileContents (definitionFile) : std::string_view {} };
         const std::string_view definition { definitionEnd <= contents.size() and definitionStart <= definitionEnd ? contents.substr (definitionStart, definitionEnd - definitionStart) : std::string_view {} };
         const auto defaultStart { definition.find (defaultMarker) };
 
@@ -5259,7 +6261,7 @@ static std::string getHoverComment (const LibClang& libclang, Cursor cursor)
 
 ```
 ```getHoverLines
-static std::string getHoverLines (IndexContext& context, Cursor cursor, std::string_view passing)
+static std::string getHoverLines (IndexContext& context, Cursor cursor)
 {
     static const ling::LookupTable hoverTypes {
         {
@@ -5275,7 +6277,6 @@ static std::string getHoverLines (IndexContext& context, Cursor cursor, std::str
     const bool hasResult { isFunction and hoverCursorType != static_cast<int> (CursorType::constructor) and hoverCursorType != static_cast<int> (CursorType::destructor) and hoverCursorType != static_cast<int> (CursorType::conversionFunction) };
     const auto parameters { isFunction ? getHoverParameters (context, cursor) : std::string() };
     const auto type { static_cast<HoverType> (hoverTypes[cursorType]) == HoverType::alias ? context.libclang.getCanonicalType (context.libclang.getTypedefDeclUnderlyingType (cursor)) : context.libclang.getCursorType (cursor) };
-    const auto comment { cursorType == static_cast<int> (CursorType::cursorNamespace) ? std::string() : getHoverComment (context.libclang, cursor) };
     std::string lines;
 
     lines += hasResult ? std::string (HoverLabel::arrow) + space + getHoverType (context.libclang, context.libclang.getCursorResultType (cursor), true) + newline : std::string();
@@ -5283,9 +6284,6 @@ static std::string getHoverLines (IndexContext& context, Cursor cursor, std::str
     lines += static_cast<HoverType> (hoverTypes[cursorType]) == HoverType::none ? std::string() : std::string (HoverLabel::type) + space + getHoverType (context.libclang, type, true) + newline;
     lines += cursorType == static_cast<int> (CursorType::enumerationConstantDeclaration) ? std::string (HoverLabel::value) + space + std::to_string (context.libclang.getEnumConstantDeclValue (cursor)) + newline : std::string();
     lines += getHoverValue (context, cursor);
-    lines += passing.empty() ? std::string() : std::string (passing) + newline;
-    lines += comment.empty() ? std::string() : comment + newline;
-    lines.erase (lines.find_last_not_of (newline) + 1);
 
     return lines;
 }
@@ -5318,20 +6316,53 @@ static std::string getHoverBlock (const LibClang& libclang, Cursor cursor, bool 
 }
 
 ```
-```getHover
-static std::string getHover (IndexContext& context, Cursor cursor, std::string_view passing, std::string_view provider, bool hasDefinition)
+```getOrCreateHoverParts
+static int getOrCreateHoverParts (IndexContext& context, Cursor cursor, bool hasDefinition)
 {
-    const char space { static_cast<char> (Chars::space) };
-    const std::string paragraphBreak { static_cast<char> (Chars::newline), static_cast<char> (Chars::newline) };
+    const auto key { static_cast<unsigned long long> (context.libclang.hashCursor (cursor)) };
+
+    for (int candidate { 0 }; candidate < context.hoverParts.getSize (key); ++candidate)
+    {
+        const auto word { context.hoverParts.at (key, candidate) };
+
+        if (context.libclang.equalCursors (getCursor (context.cursors, ling::HalfWords::unpackFirst (word)), cursor) != 0)
+            return ling::HalfWords::unpackSecond (word);
+    }
+
     const std::string word (getHoverWord (context.libclang, cursor));
     const auto name { getHoverName (context.libclang, cursor) };
-    const auto lines { getHoverLines (context, cursor, passing) };
+    const auto lines { getHoverLines (context, cursor) };
+    const auto comment { context.libclang.getCursorKind (cursor) == static_cast<int> (CursorType::cursorNamespace) ? std::string() : getHoverComment (context.libclang, cursor) };
     const auto block { getHoverBlock (context.libclang, cursor, hasDefinition) };
-    std::string text (word.empty() ? name : word + space + name);
+    const auto parts { context.texts.add (word.empty() ? name : word + static_cast<char> (Chars::space) + name) };
 
-    text += provider.empty() ? std::string() : static_cast<char> (Chars::newline) + std::string (HoverLabel::providedBy) + space + std::string (provider);
+    context.texts.add (lines);
+    context.texts.add (comment);
+    context.texts.add (block);
+    context.hoverParts.add (key, ling::HalfWords::pack (addCursor (context.cursors, cursor), parts));
+
+    return parts;
+}
+
+```
+```getHover
+static std::string getHover (const IndexContext& context, int parts, std::string_view passing, std::string_view provider, bool hasDefinition)
+{
+    const char space { static_cast<char> (Chars::space) };
+    const char newline { static_cast<char> (Chars::newline) };
+    const std::string paragraphBreak { newline, newline };
+    const auto comment { context.texts.get (parts + HoverPart::comment) };
+    const auto block { context.texts.get (parts + HoverPart::block) };
+    std::string lines (context.texts.get (parts + HoverPart::lines));
+    std::string text (context.texts.get (parts + HoverPart::title));
+
+    lines += passing.empty() ? std::string() : std::string (passing) + newline;
+    lines += comment.empty() ? std::string() : std::string (comment) + newline;
+    lines.erase (lines.find_last_not_of (newline) + 1);
+
+    text += provider.empty() ? std::string() : newline + std::string (HoverLabel::providedBy) + space + std::string (provider);
     text += lines.empty() ? std::string() : paragraphBreak + lines;
-    text += (hasDefinition or not block.empty()) ? paragraphBreak + block : std::string();
+    text += hasDefinition or not block.empty() ? paragraphBreak + std::string (block) : std::string();
 
     return text;
 }
@@ -5351,9 +6382,20 @@ static ChildVisitResult onMacro (Cursor cursor, Cursor, ClientData clientData)
 
         libclang.getSpellingLocation (location, &file, nullptr, nullptr, &offset);
 
-        if (file != nullptr and context.preprocessedFiles.contains (getFileWord (file)) and libclang.isInSystemHeader (location) == 0 and not context.isForeign (file) and context.isKept (file, offset))
+        const bool isDefinition { cursor.type == CursorType::macroDefinition };
+        const bool isProjectText { file != nullptr and libclang.isInSystemHeader (location) == 0 };
+
+        if (isProjectText and isDefinition)
         {
-            const bool isDefinition { cursor.type == CursorType::macroDefinition };
+            const auto name { getText (libclang, libclang.getCursorSpelling (cursor)) };
+            const auto nameHash { ling::Wyhash::hashBytes (name.data(), name.size()) };
+
+            context.macros.add (nameHash, getFileWord (file));
+            context.macros.add (nameHash, ling::HalfWords::pack (static_cast<int> (offset), addCursor (context.cursors, cursor)));
+        }
+
+        if (isProjectText and context.preprocessedFiles.contains (getFileWord (file)) and not context.isForeign (file) and context.isKept (file, offset))
+        {
             const auto hoverCursor { isDefinition ? cursor : libclang.getCursorReferenced (cursor) };
             const auto usr { libclang.getCursorUSR (hoverCursor) };
             const auto spelling { libclang.getCursorSpelling (cursor) };
@@ -5364,7 +6406,7 @@ static ChildVisitResult onMacro (Cursor cursor, Cursor, ClientData clientData)
 
             context.addSymbol (location, usrText, hoverCursor, isDefinition ? LanguageRole::declaration : LanguageRole::reference, map::SyntaxTokenType::macro, spellingText, context.addHover (location, usrText, hoverCursor));
 
-            if (isDefinition)
+            if (isDefinition and context.keptRanges.isEmpty())
                 addMacroCompletion (context, cursor.type, usrView, spellingView, file);
 
             libclang.disposeString (spelling);
@@ -5380,6 +6422,160 @@ static ChildVisitResult onMacro (Cursor cursor, Cursor, ClientData clientData)
 static void addMacroSymbols (const LibClang& libclang, IndexContext& context, TranslationUnit translationUnit)
 {
     libclang.visitChildren (libclang.getTranslationUnitCursor (translationUnit), onMacro, &context);
+}
+
+```
+```isContinuedLine
+static bool isContinuedLine (std::string_view line)
+{
+    static constexpr std::string_view trailingSpaces { " \t\r" };
+    const auto last { line.find_last_not_of (trailingSpaces) };
+
+    return last != std::string_view::npos and line.at (last) == static_cast<char> (Chars::backslash);
+}
+
+```
+```getDirectiveText
+static std::string_view getDirectiveText (std::string_view contents, std::size_t start)
+{
+    auto line { getDirectiveLine (contents, static_cast<unsigned> (start)) };
+    auto end { start + line.size() };
+
+    while (end < contents.size() and isContinuedLine (line))
+    {
+        line = getDirectiveLine (contents, static_cast<unsigned> (end + 1));
+        end += line.size() + 1;
+    }
+
+    return contents.substr (start, end - start);
+}
+
+```
+```isMacroDirective
+static bool isMacroDirective (std::string_view line)
+{
+    const auto hash { line.find_first_not_of (horizontalSpaces) };
+
+    if (hash == std::string_view::npos or line.at (hash) != Chars::hash) return false;
+
+    const auto keyword { getDirectiveKeyword (line) };
+
+    return getConditionActions().contains (keyword) or keyword.compare (ToolchainWord::defineDirective) == 0 or keyword.compare (ToolchainWord::undefineDirective) == 0;
+}
+
+```
+```getMacroBodyStart
+static std::size_t getMacroBodyStart (std::string_view directive)
+{
+    const auto keyword { getDirectiveKeyword (getDirectiveLine (directive, 0)) };
+    const auto keywordEnd { static_cast<std::size_t> (keyword.data() - directive.data()) + keyword.size() };
+    const auto nameStart { directive.find_first_not_of (horizontalSpaces, keywordEnd) };
+
+    if (keyword.compare (ToolchainWord::defineDirective) != 0 or nameStart == std::string_view::npos) return keywordEnd;
+
+    auto nameEnd { nameStart };
+
+    while (nameEnd < directive.size() and isIdentifierCharacter (directive.at (nameEnd)))
+        ++nameEnd;
+
+    const bool hasParameters { nameEnd < directive.size() and directive.at (nameEnd) == static_cast<char> (Chars::openParen) };
+
+    return hasParameters ? std::min (directive.find (static_cast<char> (Chars::closeParen), nameEnd), directive.size()) : nameEnd;
+}
+
+```
+```getMacro
+static Cursor getMacro (const IndexContext& context, unsigned long long nameHash, SourceFile file, unsigned offset)
+{
+    int macro { invalidPosition };
+    bool isLocal { false };
+
+    for (int position { 0 }; position < context.macros.getSize (nameHash); position += macroStride)
+    {
+        const auto place { context.macros.at (nameHash, position + 1) };
+        const bool isBefore { context.macros.at (nameHash, position) == getFileWord (file) and static_cast<unsigned> (ling::HalfWords::unpackFirst (place)) < offset };
+
+        if (isBefore or not isLocal) macro = ling::HalfWords::unpackSecond (place);
+
+        isLocal = isLocal or isBefore;
+    }
+
+    assert (macro != invalidPosition);
+
+    return getCursor (context.cursors, macro);
+}
+
+```
+```addDirectiveSymbols
+static void addDirectiveSymbols (const LibClang& libclang, IndexContext& context, SourceFile file, const ling::WordSet& recordedOffsets, std::string_view directive, std::size_t start)
+{
+    const auto bodyStart { getMacroBodyStart (directive) };
+    bool hasMacro { false };
+
+    applyToWords (directive.substr (bodyStart), [&context, &hasMacro] (std::string_view word)
+    {
+        hasMacro = hasMacro or context.macros.contains (ling::Wyhash::hashBytes (word.data(), word.size()));
+    });
+
+    if (hasMacro)
+    {
+        const auto translationUnit { context.translationUnit };
+        const auto range { libclang.getRange (libclang.getLocationForOffset (translationUnit, file, static_cast<unsigned> (start)), libclang.getLocationForOffset (translationUnit, file, static_cast<unsigned> (start + directive.size()))) };
+        SourceToken* tokens { nullptr };
+        unsigned tokenCount { 0 };
+        ling::WordSet declaredNames;
+
+        libclang.tokenize (translationUnit, range, &tokens, &tokenCount);
+
+        for (unsigned index { 0 }; index < tokenCount; ++index)
+        {
+            const auto name { getText (libclang, libclang.getTokenSpelling (translationUnit, tokens[index])) };
+            const auto nameHash { ling::Wyhash::hashBytes (name.data(), name.size()) };
+            const auto location { libclang.getRangeStart (libclang.getTokenExtent (translationUnit, tokens[index])) };
+            unsigned offset { 0 };
+
+            libclang.getSpellingLocation (location, nullptr, nullptr, nullptr, &offset);
+
+            if (offset < start + bodyStart)
+                declaredNames.add (nameHash);
+            else if (context.macros.contains (nameHash) and not declaredNames.contains (nameHash) and not recordedOffsets.contains (offset))
+            {
+                const auto macro { getMacro (context, nameHash, file, offset) };
+                const auto usr { getText (libclang, libclang.getCursorUSR (macro)) };
+
+                context.addSymbol (location, usr.c_str(), macro, LanguageRole::reference, map::SyntaxTokenType::macro, name.c_str(), context.addHover (location, usr.c_str(), macro));
+            }
+        }
+
+        libclang.disposeTokens (translationUnit, tokens, tokenCount);
+    }
+}
+
+```
+```addMacroUses
+static void addMacroUses (const LibClang& libclang, IndexContext& context)
+{
+    context.preprocessedFiles.applyToKeys ([&libclang, &context] (unsigned long long fileWord)
+    {
+        auto* const file { getSourceFile (fileWord) };
+        const auto contents { context.getOrCreateFileContents (file) };
+        ling::WordSet recordedOffsets;
+
+        for (int position { 0 }; position < context.records.getSize (fileWord); ++position)
+            recordedOffsets.add (static_cast<unsigned long long> (ling::HalfWords::unpackFirst (context.recordRows.at (static_cast<int> (context.records.at (fileWord, position)) * recordStride))));
+
+        for (std::size_t start { 0 }; start < contents.size();)
+        {
+            const auto line { getDirectiveLine (contents, static_cast<unsigned> (start)) };
+            const bool isDirectiveLine { isMacroDirective (line) };
+            const auto directive { isDirectiveLine ? getDirectiveText (contents, start) : line };
+
+            if (isDirectiveLine)
+                addDirectiveSymbols (libclang, context, file, recordedOffsets, directive, start);
+
+            start += directive.size() + 1;
+        }
+    });
 }
 
 ```
@@ -5891,6 +7087,27 @@ static void addBindingSymbols (const LibClang& libclang, IndexContext& context, 
 }
 
 ```
+```addPrototypeParameterSymbols
+static void addPrototypeParameterSymbols (const LibClang& libclang, IndexContext& context, Cursor cursor)
+{
+    const auto function { libclang.getCursorSemanticParent (cursor) };
+
+    if (libclang.equalCursors (libclang.getCursorDefinition (function), function) == 0)
+    {
+        const auto name { getText (libclang, libclang.getCursorSpelling (cursor)) };
+
+        if (not name.empty())
+        {
+            const auto location { libclang.getCursorLocation (cursor) };
+            const auto usr { getText (libclang, libclang.getCursorUSR (cursor)) };
+            const auto record { context.addSymbol (location, usr.c_str(), cursor, LanguageRole::declaration, getEntityType (static_cast<int> (IndexEntityType::variable)), name.c_str(), context.addHover (location, usr.c_str(), cursor)) };
+
+            addTypeDefinition (context, record, cursor);
+        }
+    }
+}
+
+```
 ```addTemplateParameterSymbols
 static void addTemplateParameterSymbols (const LibClang& libclang, IndexContext& context, Cursor cursor)
 {
@@ -5950,7 +7167,7 @@ static ChildVisitResult onCursor (Cursor cursor, Cursor, ClientData clientData)
 
     auto& context { *static_cast<IndexContext*> (clientData) };
 
-    if (context.callbacks.shouldExit != nullptr and context.callbacks.shouldExit (context.callbacks.context) != 0)
+    if (context.callbacks.shouldExit (context.callbacks.context) != 0)
         return ChildVisitResult::visitBreak;
 
     const auto& libclang { context.libclang };
@@ -5976,7 +7193,7 @@ static ChildVisitResult onCursor (Cursor cursor, Cursor, ClientData clientData)
         }
     }
 
-    if (isContainer and (file == nullptr or context.ownedContainers.contains (getFileWord (file))))
+    if (file == nullptr or (isContainer and context.ownedContainers.contains (getFileWord (file))))
         return ChildVisitResult::recurse;
 
     return ChildVisitResult::visitContinue;
@@ -6018,7 +7235,9 @@ static int getOrCreateHoverText (const LibClang& libclang, IndexContext& context
             return ling::HalfWords::unpackSecond (word);
     }
 
-    const auto textIndex { context.texts.add (getHover (context, cursor, std::string_view {}, context.texts.get (getOrCreateProvider (libclang, context, cursor, symbol, mainFile)), hasDefinition)) };
+    const auto provider { getOrCreateProvider (libclang, context, cursor, symbol, mainFile) };
+    const auto parts { getOrCreateHoverParts (context, cursor, hasDefinition) };
+    const auto textIndex { context.texts.add (getHover (context, parts, std::string_view {}, context.texts.get (provider), hasDefinition)) };
 
     context.hoverTexts.add (key, ling::HalfWords::pack (addCursor (context.cursors, cursor), textIndex));
 
@@ -6049,8 +7268,9 @@ static void addHovers (const LibClang& libclang, IndexContext& context)
         else
         {
             const auto provider { getOrCreateProvider (libclang, context, cursor, symbol, file) };
+            const auto parts { getOrCreateHoverParts (context, cursor, hasDefinition) };
 
-            textIndex = context.texts.add (getHover (context, cursor, context.getPassing (file, offset), context.texts.get (provider), hasDefinition));
+            textIndex = context.texts.add (getHover (context, parts, context.getPassing (file, offset), context.texts.get (provider), hasDefinition));
         }
 
         context.hoverPositions.set (position + 4, ling::HalfWords::pack (textIndex, invalidPosition));
@@ -6119,7 +7339,8 @@ static void addUnitRecords (const LibClang& libclang, IndexContext& context, con
 {
     addSearchDirectories (context, commandLine, directory);
     addMacroSymbols (libclang, context, translationUnit);
-    addIncludes (libclang, context, translationUnit);
+    addIncludes (libclang, context, translationUnit, commandLine);
+    addMacroUses (libclang, context);
     addCallPassings (libclang, context, translationUnit);
     addHovers (libclang, context);
     addChosenSymbols (libclang, context);
@@ -6160,11 +7381,10 @@ static IndexerCallbacks getIndexerCallbacks()
 }
 
 ```
-```getSkippedRanges
-static ling::WordLists getSkippedRanges (const LibClang& libclang, IndexContext& context)
+```applyToSkippedRanges
+static void applyToSkippedRanges (const LibClang& libclang, TranslationUnit translationUnit, const std::function<void (SourceFile file, SourceRange range, unsigned start, unsigned end)>& function)
 {
-    ling::WordLists ranges;
-    auto* skipped { libclang.getAllSkippedRanges (context.translationUnit) };
+    auto* skipped { libclang.getAllSkippedRanges (translationUnit) };
 
     for (unsigned index { 0 }; index < skipped->count; ++index)
     {
@@ -6177,17 +7397,31 @@ static ling::WordLists getSkippedRanges (const LibClang& libclang, IndexContext&
         libclang.getSpellingLocation (rangeStart, &file, nullptr, nullptr, &start);
         libclang.getSpellingLocation (libclang.getRangeEnd (range), nullptr, nullptr, nullptr, &end);
 
-        if (file != nullptr and libclang.isInSystemHeader (rangeStart) == 0 and not context.isForeign (file))
-            ranges.add (context.getOrCreatePathKey (file), ling::HalfWords::pack (static_cast<int> (start), static_cast<int> (end)));
+        if (file != nullptr and libclang.isInSystemHeader (rangeStart) == 0)
+            function (file, range, start, end);
     }
 
     libclang.disposeSourceRangeList (skipped);
+}
+
+```
+```getSkippedRanges
+static ling::WordLists getSkippedRanges (const LibClang& libclang, IndexContext& context)
+{
+    ling::WordLists ranges;
+
+    applyToSkippedRanges (libclang, context.translationUnit, [&context, &ranges] (SourceFile file, SourceRange, unsigned start, unsigned end)
+    {
+        if (not context.isForeign (file))
+            ranges.add (context.getOrCreatePathKey (file), ling::HalfWords::pack (static_cast<int> (start), static_cast<int> (end)));
+    });
+
     return ranges;
 }
 
 ```
 ```getRemainingRanges
-static ling::WordLists getRemainingRanges (const ling::WordLists& keptRanges, const ling::WordLists& skippedRanges)
+static ling::WordLists getRemainingRanges (IndexContext& context, const ling::WordLists& skippedRanges)
 {
     const auto isInside { [] (unsigned long long inner, unsigned long long outer)
     {
@@ -6195,12 +7429,19 @@ static ling::WordLists getRemainingRanges (const ling::WordLists& keptRanges, co
     } };
     ling::WordLists remaining;
 
-    keptRanges.applyToKeys ([&keptRanges, &skippedRanges, &remaining, &isInside] (unsigned long long pathKey)
+    context.preprocessedFiles.applyToKeys ([&context] (unsigned long long fileWord)
     {
-        for (int keptPosition { 0 }; keptPosition < keptRanges.getSize (pathKey); ++keptPosition)
+        context.getOrCreatePathKey (getSourceFile (fileWord));
+    });
+
+    context.keptRanges.applyToKeys ([&context, &skippedRanges, &remaining, &isInside] (unsigned long long pathKey)
+    {
+        const bool isRead { context.pathFiles.contains (pathKey) };
+
+        for (int keptPosition { 0 }; keptPosition < context.keptRanges.getSize (pathKey); ++keptPosition)
         {
-            const auto kept { keptRanges.at (pathKey, keptPosition) };
-            bool isStillSkipped { false };
+            const auto kept { context.keptRanges.at (pathKey, keptPosition) };
+            bool isStillSkipped { not isRead };
 
             for (int position { 0 }; position < skippedRanges.getSize (pathKey); ++position)
                 isStillSkipped = isStillSkipped or isInside (kept, skippedRanges.at (pathKey, position));
@@ -6219,34 +7460,32 @@ static ling::WordLists getRemainingRanges (const ling::WordLists& keptRanges, co
 }
 
 ```
-```getContextCommandLine
-static ling::Pointers getContextCommandLine (const ling::Pointers& commandLine, const ling::Pointers& flags, bool keepPrecompiled)
+```getTextualCommandLine
+static ling::Pointers getTextualCommandLine (const ling::Pointers& commandLine)
 {
     const std::string_view frontendFlag { ToolchainWord::frontendFlag };
     const std::string_view precompiledIncludeFlag { ToolchainWord::precompiledIncludeFlag };
-    ling::Pointers contextCommandLine;
-    bool hasPrecompiledInclude { false };
+    ling::Pointers textualCommandLine;
 
     for (int position { 0 }; position < commandLine.size(); ++position)
     {
         if (position + 1 < commandLine.size() and frontendFlag.compare (commandLine.at (position)) == 0 and precompiledIncludeFlag.compare (commandLine.at (position + 1)) == 0)
-        {
-            hasPrecompiledInclude = true;
-
-            if (keepPrecompiled)
-                contextCommandLine.add (commandLine.at (position));
-            else
-                position += static_cast<int> (ToolchainValue::precompiledIncludeWidth) - 1;
-        }
+            position += static_cast<int> (ToolchainValue::precompiledIncludeWidth) - 1;
         else
-            contextCommandLine.add (commandLine.at (position));
+            textualCommandLine.add (commandLine.at (position));
     }
 
-    if (keepPrecompiled and hasPrecompiledInclude)
-    {
-        contextCommandLine.add (ToolchainWord::frontendFlag);
-        contextCommandLine.add (ToolchainWord::noValidatePrecompiledFlag);
-    }
+    return textualCommandLine;
+}
+
+```
+```getContextCommandLine
+static ling::Pointers getContextCommandLine (const ling::Pointers& commandLine, const ling::Pointers& flags)
+{
+    ling::Pointers contextCommandLine;
+
+    for (int position { 0 }; position < commandLine.size(); ++position)
+        contextCommandLine.add (commandLine.at (position));
 
     for (int position { 0 }; position < flags.size(); ++position)
         contextCommandLine.add (flags.at (position));
@@ -6264,26 +7503,63 @@ static std::string_view getDirectiveLine (std::string_view contents, unsigned of
 }
 
 ```
-```applyToDirectiveWords
-static void applyToDirectiveWords (std::string_view line, const std::function<void (std::string_view word)>& function)
+```getHeaderName
+static std::string_view getHeaderName (std::string_view text)
+{
+    const bool isAngled { not text.empty() and text.front() == Chars::lessThan };
+    const bool isQuoted { not text.empty() and text.front() == Chars::doubleQuote };
+    const auto closing { isAngled or isQuoted ? text.find (static_cast<char> (isAngled ? Chars::greaterThan : Chars::doubleQuote), 1) : std::string_view::npos };
+
+    return closing == std::string_view::npos ? std::string_view {} : text.substr (0, closing + 1);
+}
+
+```
+```applyToWords
+static void applyToWords (std::string_view text, const std::function<void (std::string_view word)>& function)
 {
     std::size_t position { 0 };
 
-    while (position < line.size())
+    while (position < text.size())
     {
-        if (isIdentifierCharacter (line.at (position)))
+        if (isIdentifierCharacter (text.at (position)))
         {
             const auto start { position };
 
-            while (position < line.size() and isIdentifierCharacter (line.at (position)))
+            while (position < text.size() and isIdentifierCharacter (text.at (position)))
                 ++position;
 
-            if (std::isdigit (static_cast<unsigned char> (line.at (start))) == 0)
-                function (line.substr (start, position - start));
+            if (std::isdigit (static_cast<unsigned char> (text.at (start))) == 0)
+                function (text.substr (start, position - start));
         }
         else
             ++position;
     }
+}
+
+```
+```applyToDirectiveWords
+static void applyToDirectiveWords (std::string_view line, const std::function<void (std::string_view word)>& function)
+{
+    static constexpr std::string_view operatorSeparators { " \t(" };
+    const auto code { line.substr (0, std::min (line.find (Chars::doubleSlash), line.find (Chars::cssCommentOpen))) };
+    std::size_t headerEnd { 0 };
+
+    applyToWords (code, [code, &headerEnd, &function] (std::string_view word)
+    {
+        const auto start { static_cast<std::size_t> (word.data() - code.data()) };
+
+        if (start >= headerEnd)
+        {
+            function (word);
+
+            if (word.compare (ToolchainWord::hasIncludeOperator) == 0)
+            {
+                const auto opening { std::min (code.find_first_not_of (operatorSeparators, start + word.size()), code.size()) };
+
+                headerEnd = opening + getHeaderName (code.substr (opening)).size();
+            }
+        }
+    });
 }
 
 ```
@@ -6329,49 +7605,270 @@ static std::string_view getOpeningDirective (std::string_view contents, unsigned
 }
 
 ```
+```getCommentEnd
+static std::size_t getCommentEnd (std::string_view text, std::size_t position)
+{
+    const std::string_view lineOpening { Chars::doubleSlash };
+    const std::string_view blockOpening { Chars::cssCommentOpen };
+    const std::string_view blockClosing { Chars::cssCommentClose };
+
+    if (text.compare (position, lineOpening.size(), lineOpening) == 0)
+        return std::min (text.find (static_cast<char> (Chars::newline), position), text.size());
+
+    if (text.compare (position, blockOpening.size(), blockOpening) == 0)
+    {
+        const auto closing { text.find (blockClosing, position + blockOpening.size()) };
+
+        return closing == std::string_view::npos ? text.size() : closing + blockClosing.size();
+    }
+
+    return position;
+}
+
+```
+```applyToCodeWords
+static void applyToCodeWords (std::string_view text, const std::function<void (std::string_view word)>& function)
+{
+    std::size_t codeStart { 0 };
+    std::size_t position { 0 };
+
+    while (position < text.size())
+    {
+        const auto slash { std::min (text.find (static_cast<char> (Chars::slash), position), text.size()) };
+        const auto commentEnd { getCommentEnd (text, slash) };
+
+        if (commentEnd > slash)
+        {
+            applyToWords (text.substr (codeStart, slash - codeStart), function);
+            codeStart = commentEnd;
+        }
+
+        position = std::max (commentEnd, slash + 1);
+    }
+
+    applyToWords (text.substr (codeStart), function);
+}
+
+```
+```getKeywordKeys
+static const ling::TextMap& getKeywordKeys()
+{
+    static const auto keywordKeys ([]
+    {
+        ling::TextMap keys;
+
+        for (int key { 0 }; keywords[key] != nullptr; ++key)
+            keys.add (keywords[key], static_cast<unsigned long long> (key));
+
+        return keys;
+    }());
+
+    return keywordKeys;
+}
+
+```
+```getTokens
+static ling::Tokens getTokens (const LibClang& libclang, TranslationUnit translationUnit, SourceRange range, std::string_view contents)
+{
+    static const ling::LookupTable tokenTypes {
+        {
+            { static_cast<int> (SourceTokenType::punctuation), map::SyntaxTokenType::punctuation },
+            { static_cast<int> (SourceTokenType::keyword), map::SyntaxTokenType::identifier },
+            { static_cast<int> (SourceTokenType::identifier), map::SyntaxTokenType::identifier },
+            { static_cast<int> (SourceTokenType::literal), map::SyntaxTokenType::string },
+            { static_cast<int> (SourceTokenType::comment), map::SyntaxTokenType::comment },
+        }
+    };
+    ling::Tokens tokens;
+    SourceToken* sourceTokens { nullptr };
+    unsigned tokenCount { 0 };
+
+    libclang.tokenize (translationUnit, range, &sourceTokens, &tokenCount);
+
+    for (unsigned index { 0 }; index < tokenCount; ++index)
+    {
+        const auto extent { libclang.getTokenExtent (translationUnit, sourceTokens[index]) };
+        const auto type { tokenTypes[libclang.getTokenKind (sourceTokens[index])] };
+        unsigned line { 0 };
+        unsigned start { 0 };
+        unsigned end { 0 };
+
+        libclang.getSpellingLocation (libclang.getRangeStart (extent), nullptr, &line, nullptr, &start);
+        libclang.getSpellingLocation (libclang.getRangeEnd (extent), nullptr, nullptr, nullptr, &end);
+
+        const auto text { contents.substr (start, end - start) };
+        const bool isKeywordText { type == map::SyntaxTokenType::identifier and getKeywordKeys().contains (text) };
+        const auto width { type == map::SyntaxTokenType::punctuation ? 1u : end - start };
+
+        for (unsigned offset { start }; offset < end; offset += width)
+            tokens.add ({ static_cast<int> (offset), static_cast<int> (offset + width), isKeywordText ? map::SyntaxTokenType::keyword : type, isKeywordText ? static_cast<int> (getKeywordKeys().at (text)) : -1, static_cast<int> (line) });
+    }
+
+    libclang.disposeTokens (translationUnit, sourceTokens, tokenCount);
+    return tokens;
+}
+
+```
+```addSkippedNames
+static void addSkippedNames (std::string_view contents, const ling::Tokens& tokens, const ling::WordSet& activeNames, ling::WordSet& skippedNames)
+{
+    CLanguageDocument document { contents, {}, {} };
+
+    document.callbacks.context = &document;
+    document.callbacks.addElement = [] (void* context, int, int, const LanguageToken*, int, int, int, int, int) { return static_cast<CLanguageDocument*> (context)->elements.size() / elementStride; };
+    document.callbacks.addComment = [] (void*, int, const LanguageToken*, int) {};
+    document.callbacks.addParameters = [] (void*, int, const LanguageToken*, int) {};
+    document.callbacks.addMember = [] (void*, int) {};
+    document.callbacks.addLinkEndpoints = [] (void*, int, int) {};
+    addSourceElements (document, tokens.begin(), tokens.size());
+
+    for (int element { 1 }; element < document.elements.size() / elementStride; ++element)
+    {
+        const auto scope { ling::HalfWords::unpackFirst (document.elements.at (element * elementStride)) };
+
+        if ((roles[getElementType (document, element)] & LanguageRole::declaration) != 0 and not isFunctionScope (document, scope))
+        {
+            const auto& name { getLastNameToken (document, element) };
+            const auto nameWord { getNameWord (contents.substr (static_cast<std::size_t> (name.start), static_cast<std::size_t> (name.end - name.start))) };
+
+            if (not activeNames.contains (nameWord))
+                skippedNames.add (nameWord);
+        }
+    }
+}
+
+```
+```addReadWords
+static void addReadWords (std::string_view contents, ling::WordSet& readWords)
+{
+    for (std::size_t start { 0 }; start < contents.size();)
+    {
+        const auto line { getDirectiveLine (contents, static_cast<unsigned> (start)) };
+        const bool isDirectiveLine { isMacroDirective (line) };
+        const auto text { isDirectiveLine ? getDirectiveText (contents, start) : line };
+
+        applyToWords (isDirectiveLine ? text.substr (getMacroBodyStart (text)) : text, [&readWords] (std::string_view word)
+        {
+            readWords.add (getNameWord (word));
+        });
+
+        start += text.size() + 1;
+    }
+}
+
+```
+```getSkippedNames
+static ling::WordSet getSkippedNames (const LibClang& libclang, TranslationUnit translationUnit, const ling::Texts& files, const PrecompiledHeader* baseHeader)
+{
+    const auto getContents { [&libclang, translationUnit] (SourceFile file)
+    {
+        std::size_t size { 0 };
+        const auto* const text { libclang.getFileContents (translationUnit, file, &size) };
+
+        return text != nullptr ? std::string_view (text, size) : std::string_view {};
+    } };
+    ling::WordLists skippedRanges;
+    ling::WordSet headerFiles;
+    ling::WordSet activeNames;
+    ling::WordSet skippedNames;
+
+    applyToSkippedRanges (libclang, translationUnit, [&libclang, &skippedRanges] (SourceFile file, SourceRange, unsigned start, unsigned end)
+    {
+        skippedRanges.add (getPathKey (libclang, file), ling::HalfWords::pack (static_cast<int> (start), static_cast<int> (end)));
+    });
+
+    for (int index { 0 }; index < files.size(); ++index)
+    {
+        const bool isBaseFile { baseHeader != nullptr and baseHeader->files.contains (files.get (index)) };
+        auto* const file { isBaseFile ? nullptr : libclang.getFile (translationUnit, files.getPointer (index)) };
+
+        if (const auto contents { file != nullptr ? getContents (file) : std::string_view {} }; not contents.empty())
+        {
+            const auto pathKey { getPathKey (libclang, file) };
+            const auto addActiveName { [&activeNames] (std::string_view word) { activeNames.add (getNameWord (word)); } };
+            std::size_t activeStart { 0 };
+
+            headerFiles.add (pathKey);
+
+            for (int position { 0 }; position < skippedRanges.getSize (pathKey); ++position)
+            {
+                const auto range { skippedRanges.at (pathKey, position) };
+                const auto activeEnd { std::max (activeStart, static_cast<std::size_t> (ling::HalfWords::unpackFirst (range))) };
+
+                applyToCodeWords (contents.substr (activeStart, activeEnd - activeStart), addActiveName);
+                activeStart = std::max (activeEnd, static_cast<std::size_t> (ling::HalfWords::unpackSecond (range)));
+            }
+
+            applyToCodeWords (contents.substr (std::min (activeStart, contents.size())), addActiveName);
+        }
+    }
+
+    applyToSkippedRanges (libclang, translationUnit, [&libclang, translationUnit, &getContents, &headerFiles, &activeNames, &skippedNames] (SourceFile file, SourceRange range, unsigned, unsigned)
+    {
+        if (headerFiles.contains (getPathKey (libclang, file)))
+        {
+            const auto contents { getContents (file) };
+
+            addSkippedNames (contents, getTokens (libclang, translationUnit, range, contents), activeNames, skippedNames);
+        }
+    });
+
+    if (baseHeader != nullptr)
+    {
+        baseHeader->skippedNames->applyToKeys ([&activeNames, &skippedNames] (unsigned long long nameWord)
+        {
+            if (not activeNames.contains (nameWord))
+                skippedNames.add (nameWord);
+        });
+    }
+
+    return skippedNames;
+}
+
+```
+```usesSkippedName
+static bool usesSkippedName (const IndexContext& context, std::string_view body)
+{
+    const auto* const header { context.precompiledHeader.get() };
+    bool usesName { header != nullptr and not header->skippedNames.has_value() };
+
+    if (header != nullptr and header->skippedNames.has_value())
+    {
+        applyToCodeWords (body, [header, &usesName] (std::string_view word)
+        {
+            usesName = usesName or header->skippedNames->contains (getNameWord (word));
+        });
+    }
+
+    return usesName;
+}
+
+```
 ```addSkippedDirectives
-static bool hasNonIncludeCode (std::string_view body)
+static bool hasNonDirectiveCode (std::string_view body, const ling::TextMap& directives)
 {
     static constexpr std::string_view whitespaces { " \t\r\n\v\f" };
-    static constexpr std::array<std::string_view, 7> skippedDirectives { { "include_next", "include", "import", "pragma", ToolchainWord::endDirective, "else", "elif" } };
 
     for (std::size_t position { body.find_first_not_of (whitespaces) }; position != std::string_view::npos; position = body.find_first_not_of (whitespaces, position))
     {
-        if (body.compare (position, std::string_view (Chars::doubleSlash).size(), Chars::doubleSlash) == 0)
-            position = std::min (body.find (static_cast<char> (Chars::newline), position), body.size());
-        else if (body.compare (position, std::string_view (Chars::cssCommentOpen).size(), Chars::cssCommentOpen) == 0)
-        {
-            const auto close { body.find (Chars::cssCommentClose, position + std::string_view (Chars::cssCommentOpen).size()) };
+        const auto commentEnd { getCommentEnd (body, position) };
+        const auto directive { getDirectiveText (body, position) };
+        const bool isComment { commentEnd > position };
 
-            position = close == std::string_view::npos ? body.size() : close + std::string_view (Chars::cssCommentClose).size();
-        }
-        else if (body.at (position) == Chars::hash)
-        {
-            const auto lineEnd { std::min (body.find (static_cast<char> (Chars::newline), position), body.size()) };
-            const auto line { body.substr (position + 1, lineEnd - (position + 1)) };
-            const auto nameStart { line.find_first_not_of (horizontalSpaces) };
-            const auto tail { nameStart == std::string_view::npos ? std::string_view {} : line.substr (nameStart) };
-
-            if (std::none_of (skippedDirectives.begin(), skippedDirectives.end(), [&tail] (std::string_view directive)
-                { return tail.size() >= directive.size() and tail.compare (0, directive.size(), directive) == 0 and (tail.size() == directive.size() or not isIdentifierCharacter (tail.at (directive.size()))); }))
-                return true;
-
-            position = lineEnd;
-        }
-        else
-        {
+        if (not isComment and (directive.front() != Chars::hash or not directives.contains (getDirectiveKeyword (getDirectiveLine (directive, 0)))))
             return true;
-        }
+
+        position = isComment ? commentEnd : position + directive.size();
     }
 
     return false;
 }
 
-static unsigned addSkippedDirectives (IndexContext& mainContext, const ling::WordLists& keptRanges, ling::Texts& directiveTexts, ling::WordMap& directiveEntries)
+static unsigned addSkippedDirectives (IndexContext& mainContext, const ling::WordLists& keptRanges, ling::Texts& directiveTexts, ling::WordMap& directiveEntries, ling::WordSet& codeRanges, ling::WordSet& textualRanges)
 {
     unsigned platformMask { 0 };
 
-    keptRanges.applyToKeys ([&mainContext, &keptRanges, &directiveTexts, &directiveEntries, &platformMask] (unsigned long long pathKey)
+    keptRanges.applyToKeys ([&mainContext, &keptRanges, &directiveTexts, &directiveEntries, &codeRanges, &textualRanges, &platformMask] (unsigned long long pathKey)
     {
         const auto contents { mainContext.getOrCreateFileContents (getSourceFile (mainContext.pathFiles.at (pathKey))) };
 
@@ -6386,7 +7883,7 @@ static unsigned addSkippedDirectives (IndexContext& mainContext, const ling::Wor
             const auto body { bodyStart < bodyEnd ? contents.substr (bodyStart, bodyEnd - bodyStart) : std::string_view {} };
             const auto keyword { getDirectiveKeyword (line) };
 
-            if (getConditionActions().contains (keyword) and hasNonIncludeCode (body))
+            if (getConditionActions().contains (keyword) and hasNonDirectiveCode (body, getSkippedDirectives()))
             {
                 const auto action { static_cast<ConditionAction> (getConditionActions().at (keyword)) };
                 const auto sourceLine { action == ConditionAction::invert ? getOpeningDirective (contents, start) : line };
@@ -6397,7 +7894,17 @@ static unsigned addSkippedDirectives (IndexContext& mainContext, const ling::Wor
                         platformMask |= 1u << static_cast<unsigned> (getPlatformMacros().at (word));
                 });
 
-                directiveEntries.add (ling::Wyhash::mix (pathKey, range), ling::HalfWords::pack (directiveTexts.add (std::string (sourceLine)), static_cast<int> (action)));
+                const auto rangeKey { ling::Wyhash::mix (pathKey, range) };
+
+                directiveEntries.add (rangeKey, ling::HalfWords::pack (directiveTexts.add (std::string (sourceLine)), static_cast<int> (action)));
+
+                if (hasNonDirectiveCode (body, getMacroDirectives()))
+                {
+                    codeRanges.add (rangeKey);
+
+                    if (usesSkippedName (mainContext, body))
+                        textualRanges.add (rangeKey);
+                }
             }
         }
     });
@@ -6406,59 +7913,88 @@ static unsigned addSkippedDirectives (IndexContext& mainContext, const ling::Wor
 }
 
 ```
-```addConditionFlags
-static void addConditionFlags (ling::Texts& flagTexts, ling::Words& flagIndices, std::string_view line, ConditionAction action)
+```usesPrecompiledHeader
+static bool usesPrecompiledHeader (const ling::Pointers& commandLine)
 {
-    const std::string_view prefix { action == ConditionAction::define ? ToolchainWord::defineFlag : ToolchainWord::undefineFlag };
+    return getArgumentPosition (commandLine, ToolchainWord::precompiledIncludeFlag, 0) < commandLine.size();
+}
+
+```
+```isCommandDefinition
+static bool isCommandDefinition (const ling::Pointers& commandLine, std::string_view word)
+{
+    const std::string_view prefix { ToolchainWord::defineFlag };
+
+    return std::any_of (commandLine.begin(), commandLine.begin() + commandLine.size(), [prefix, word] (const char* argument)
+    {
+        const std::string_view text { argument };
+        const auto end { prefix.size() + word.size() };
+
+        return text.compare (0, prefix.size(), prefix) == 0 and text.size() >= end and text.compare (prefix.size(), word.size(), word) == 0 and (text.size() == end or not isIdentifierCharacter (text.at (end)));
+    });
+}
+
+```
+```addConditionFlags
+static void addConditionFlags (std::map<std::string, ConditionAction>& conditionFlags, std::string_view line, ConditionAction action, const ling::Pointers& commandLine)
+{
     const auto keyword { getDirectiveKeyword (line) };
 
-    applyToDirectiveWords (line, [line, &flagTexts, &flagIndices, prefix, keyword] (std::string_view word)
+    applyToDirectiveWords (line, [line, &conditionFlags, keyword, action, &commandLine] (std::string_view word)
     {
         const auto afterWord { static_cast<std::size_t> (word.data() - line.data()) + word.size() };
         const auto nextToken { line.find_first_not_of (static_cast<char> (Chars::space), afterWord) };
         const bool isFunctionLike { nextToken != std::string_view::npos and line.at (nextToken) == static_cast<char> (Chars::openParen) };
 
-        if (word.data() != keyword.data() and word.at (0) != static_cast<char> (Chars::underscore) and not isFunctionLike and word.compare (ToolchainWord::definedOperator) != 0 and not getPlatformMacros().contains (word) and not getIgnoredConditionMacros().contains (word))
-            flagIndices.add (static_cast<unsigned long long> (flagTexts.add (std::string (prefix) + std::string (word))));
+        if (word.data() != keyword.data() and word.at (0) != static_cast<char> (Chars::underscore) and not isFunctionLike and word.compare (ToolchainWord::definedOperator) != 0 and not getPlatformMacros().contains (word) and not getIgnoredConditionMacros().contains (word) and not getKeywordKeys().contains (word) and (action == ConditionAction::define or isCommandDefinition (commandLine, word)))
+            conditionFlags.insert_or_assign (std::string (word), action);
     });
 }
 
 ```
 ```getConditionFlags
-static ling::Pointers getConditionFlags (const ling::WordLists& keptRanges, const ling::Texts& directiveTexts, const ling::WordMap& directiveEntries, ling::Texts& flagTexts, bool isInverted)
+static ling::Texts getConditionFlags (const ling::WordLists& keptRanges, const ling::Texts& directiveTexts, const ling::WordMap& directiveEntries, const ling::WordSet& codeRanges, bool isInverted, const ling::Pointers& commandLine)
 {
-    ling::Words flagIndices;
-    ling::Pointers flags;
+    std::map<std::string, ConditionAction> conditionFlags;
+    ling::Texts flagTexts;
 
-    keptRanges.applyToKeys ([&keptRanges, &directiveTexts, &directiveEntries, &flagTexts, &flagIndices, isInverted] (unsigned long long pathKey)
+    const auto addRangeFlags { [&keptRanges, &directiveTexts, &directiveEntries, &codeRanges, &conditionFlags, isInverted, &commandLine] (bool hasCode)
     {
-        for (int position { 0 }; position < keptRanges.getSize (pathKey); ++position)
+        keptRanges.applyToKeys ([&keptRanges, &directiveTexts, &directiveEntries, &codeRanges, &conditionFlags, isInverted, &commandLine, hasCode] (unsigned long long pathKey)
         {
-            const auto key { ling::Wyhash::mix (pathKey, keptRanges.at (pathKey, position)) };
-
-            if (directiveEntries.contains (key))
+            for (int position { 0 }; position < keptRanges.getSize (pathKey); ++position)
             {
-                const auto entry { directiveEntries.at (key) };
-                const auto line { directiveTexts.get (ling::HalfWords::unpackFirst (entry)) };
-                const auto action { static_cast<ConditionAction> (ling::HalfWords::unpackSecond (entry)) };
+                const auto key { ling::Wyhash::mix (pathKey, keptRanges.at (pathKey, position)) };
 
-                if (isInverted and action == ConditionAction::invert)
+                if (directiveEntries.contains (key) and codeRanges.contains (key) == hasCode)
                 {
-                    const auto openingKeyword { getDirectiveKeyword (line) };
+                    const auto entry { directiveEntries.at (key) };
+                    const auto line { directiveTexts.get (ling::HalfWords::unpackFirst (entry)) };
+                    const auto action { static_cast<ConditionAction> (ling::HalfWords::unpackSecond (entry)) };
 
-                    if (getConditionActions().contains (openingKeyword))
-                        addConditionFlags (flagTexts, flagIndices, line, static_cast<ConditionAction> (getConditionActions().at (openingKeyword)) == ConditionAction::define ? ConditionAction::undefine : ConditionAction::define);
+                    if (isInverted and action == ConditionAction::invert)
+                    {
+                        const auto openingKeyword { getDirectiveKeyword (line) };
+
+                        if (getConditionActions().contains (openingKeyword))
+                            addConditionFlags (conditionFlags, line, static_cast<ConditionAction> (getConditionActions().at (openingKeyword)) == ConditionAction::define ? ConditionAction::undefine : ConditionAction::define, commandLine);
+                    }
+                    else if (not isInverted and action != ConditionAction::invert)
+                        addConditionFlags (conditionFlags, line, action, commandLine);
                 }
-                else if (not isInverted and action != ConditionAction::invert)
-                    addConditionFlags (flagTexts, flagIndices, line, action);
             }
-        }
-    });
+        });
+    } };
 
-    for (int position { 0 }; position < flagIndices.size(); ++position)
-        flags.add (flagTexts.getPointer (static_cast<int> (flagIndices.at (position))));
+    addRangeFlags (true);
 
-    return flags;
+    if (not conditionFlags.empty())
+        addRangeFlags (false);
+
+    for (const auto& [word, action] : conditionFlags)
+        flagTexts.add (std::string (action == ConditionAction::define ? ToolchainWord::defineFlag : ToolchainWord::undefineFlag) + word);
+
+    return flagTexts;
 }
 
 ```
@@ -6470,7 +8006,15 @@ static int applyToTranslationUnit (const IndexSession& session, const ling::Poin
     auto indexerCallbacks { getIndexerCallbacks() };
     const std::unique_ptr<void, decltype (LibClang::disposeIndexAction)> action { libclang.createIndexAction (session.indexHandle.get()), libclang.disposeIndexAction };
     int result { 0 };
-    const bool usesPrecompiled { std::any_of (commandLine.begin(), commandLine.begin() + commandLine.size(), [] (const char* argument) { return std::string_view (argument).compare (ToolchainWord::precompiledIncludeFlag) == 0; }) };
+    const bool usesPrecompiled { usesPrecompiledHeader (commandLine) };
+    const int headerPosition { getArgumentPosition (commandLine, ToolchainWord::precompiledIncludeFlag, 0) + static_cast<int> (ToolchainValue::frontendValueOffset) };
+
+    if (headerPosition < commandLine.size())
+    {
+        std::error_code timeError;
+
+        context.headerTime = std::filesystem::last_write_time (commandLine.at (headerPosition), timeError);
+    }
 
     if (bufferCount == 0 and not usesPrecompiled)
         result = libclang.indexSourceFileFullArgv (action.get(), &context, &indexerCallbacks, static_cast<unsigned> (sizeof (IndexerCallbacks)), indexOptions, nullptr, commandLine.begin(), commandLine.size(), nullptr, 0, &translationUnit, options);
@@ -6500,6 +8044,41 @@ static int applyToTranslationUnit (const IndexSession& session, const ling::Poin
 }
 
 ```
+```changesHeader
+static bool changesHeader (const ling::Texts& flagTexts, const ling::Pointers& commandLine)
+{
+    for (int position { 0 }; position < flagTexts.size(); ++position)
+        if (isCommandDefinition (commandLine, flagTexts.get (position).substr (std::string_view (ToolchainWord::defineFlag).size()))) return true;
+
+    return false;
+}
+
+```
+```hasTextualRange
+static bool hasTextualRange (const ling::WordLists& keptRanges, const ling::WordSet& textualRanges)
+{
+    bool hasRange { false };
+
+    keptRanges.applyToKeys ([&keptRanges, &textualRanges, &hasRange] (unsigned long long pathKey)
+    {
+        for (int position { 0 }; position < keptRanges.getSize (pathKey); ++position)
+            hasRange = hasRange or textualRanges.contains (ling::Wyhash::mix (pathKey, keptRanges.at (pathKey, position)));
+    });
+
+    return hasRange;
+}
+
+```
+```readsFlagWord
+static bool readsFlagWord (const PrecompiledHeader& precompiledHeader, const ling::Texts& flagTexts)
+{
+    for (int position { 0 }; position < flagTexts.size(); ++position)
+        if (precompiledHeader.readWords.contains (getNameWord (flagTexts.get (position).substr (std::string_view (ToolchainWord::defineFlag).size())))) return true;
+
+    return false;
+}
+
+```
 ```addContextPass
 static ling::WordLists addContextPass (const IndexSession& session, const ling::Pointers& commandLine, const LanguageCallbacks& callbacks, UnsavedFile* unsavedFiles, int bufferCount, ling::WordLists keptRanges)
 {
@@ -6509,43 +8088,57 @@ static ling::WordLists addContextPass (const IndexSession& session, const ling::
 
     context.keptRanges = std::move (keptRanges);
 
-    const int result { applyToTranslationUnit (session, commandLine, unsavedFiles, bufferCount, contextOptions, context, [&libclang, &context, &remaining] (TranslationUnit translationUnit)
+    const int result { applyToTranslationUnit (session, commandLine, unsavedFiles, bufferCount, contextOptions, context, [&libclang, &context, &remaining, &commandLine] (TranslationUnit translationUnit)
     {
-        addIncludes (libclang, context, translationUnit);
+        addMacroSymbols (libclang, context, translationUnit);
+        addIncludes (libclang, context, translationUnit, commandLine);
         addCallPassings (libclang, context, translationUnit);
         addHovers (libclang, context);
         addChosenSymbols (libclang, context);
-        remaining = getRemainingRanges (context.keptRanges, getSkippedRanges (libclang, context));
+        remaining = getRemainingRanges (context, getSkippedRanges (libclang, context));
         return 0;
     }) };
+
+    if (result != 0 and usesPrecompiledHeader (commandLine) and callbacks.shouldExit (callbacks.context) == 0)
+        return addContextPass (session, getTextualCommandLine (commandLine), callbacks, unsavedFiles, bufferCount, std::move (context.keptRanges));
 
     return result == 0 ? std::move (remaining) : std::move (context.keptRanges);
 }
 
 ```
 ```addContextPasses
-static void addContextPasses (const IndexSession& session, const ling::Pointers& commandLine, const LanguageCallbacks& callbacks, UnsavedFile* unsavedFiles, int bufferCount, ling::WordLists keptRanges, const ling::Texts& directiveTexts, const ling::WordMap& directiveEntries, unsigned platformMask)
+static void addContextPasses (const IndexSession& session, const ling::Pointers& commandLine, const LanguageCallbacks& callbacks, UnsavedFile* unsavedFiles, int bufferCount, ling::WordLists keptRanges, const ling::Texts& directiveTexts, const ling::WordMap& directiveEntries, unsigned platformMask, const ling::WordSet& codeRanges, const ling::WordSet& textualRanges, const std::shared_ptr<const PrecompiledHeader>& precompiledHeader)
 {
+    const auto textualCommandLine (getTextualCommandLine (commandLine));
+
     for (const int platform : { platformMac, platformWindows, platformLinux })
     {
-        if (platform != currentPlatform and (platformMask & (1u << static_cast<unsigned> (platform))) != 0 and not keptRanges.isEmpty())
+        if (platform != currentPlatform and (platformMask & (1u << static_cast<unsigned> (platform))) != 0 and not keptRanges.isEmpty() and callbacks.shouldExit (callbacks.context) == 0)
         {
             ling::Pointers flags;
 
             flags.add (static_cast<const char*> (getPlatformTargets().getAddress (platform)));
-            keptRanges = addContextPass (session, getContextCommandLine (commandLine, flags, false), callbacks, unsavedFiles, bufferCount, std::move (keptRanges));
+            keptRanges = addContextPass (session, getContextCommandLine (textualCommandLine, flags), callbacks, unsavedFiles, bufferCount, std::move (keptRanges));
         }
     }
 
     for (const bool isInverted : { false, true })
     {
-        if (not keptRanges.isEmpty())
+        if (not keptRanges.isEmpty() and callbacks.shouldExit (callbacks.context) == 0)
         {
-            ling::Texts flagTexts;
-            const auto flags (getConditionFlags (keptRanges, directiveTexts, directiveEntries, flagTexts, isInverted));
+            const auto flagTexts (getConditionFlags (keptRanges, directiveTexts, directiveEntries, codeRanges, isInverted, commandLine));
 
-            if (flags.size() > 0)
-                keptRanges = addContextPass (session, getContextCommandLine (commandLine, flags, true), callbacks, unsavedFiles, bufferCount, std::move (keptRanges));
+            if (flagTexts.size() > 0)
+            {
+                ling::Pointers flags;
+
+                for (int position { 0 }; position < flagTexts.size(); ++position)
+                    flags.add (flagTexts.getPointer (position));
+
+                const bool keepsHeader { not changesHeader (flagTexts, commandLine) and not (hasTextualRange (keptRanges, textualRanges) and readsFlagWord (*precompiledHeader, flagTexts)) };
+
+                keptRanges = addContextPass (session, getContextCommandLine (keepsHeader ? commandLine : textualCommandLine, flags), callbacks, unsavedFiles, bufferCount, std::move (keptRanges));
+            }
         }
     }
 }
@@ -6569,6 +8162,9 @@ static int indexSource (const IndexSession& session, const ling::Pointers& comma
     ling::WordLists keptRanges;
     ling::Texts directiveTexts;
     ling::WordMap directiveEntries;
+    ling::WordSet textualRanges;
+    ling::WordSet codeRanges;
+    std::shared_ptr<const PrecompiledHeader> precompiledHeader;
     unsigned platformMask { 0 };
 
     {
@@ -6576,7 +8172,7 @@ static int indexSource (const IndexSession& session, const ling::Pointers& comma
 
         assert (callbacks.isForeign != nullptr);
 
-        result = applyToTranslationUnit (session, commandLine, unsavedFiles.get(), bufferCount, options, context, [&libclang, &context, &commandLine, directory, &precompiledPath, &keptRanges, &directiveTexts, &directiveEntries, &platformMask] (TranslationUnit translationUnit)
+        result = applyToTranslationUnit (session, commandLine, unsavedFiles.get(), bufferCount, options, context, [&libclang, &context, &commandLine, directory, &precompiledPath, &keptRanges, &directiveTexts, &directiveEntries, &codeRanges, &textualRanges, &precompiledHeader, &platformMask] (TranslationUnit translationUnit)
         {
             const int saveResult { precompiledPath.empty() ? 0 : libclang.saveTranslationUnit (translationUnit, precompiledPath.c_str(), libclang.defaultSaveOptions (translationUnit)) };
 
@@ -6584,15 +8180,31 @@ static int indexSource (const IndexSession& session, const ling::Pointers& comma
             {
                 addUnitRecords (libclang, context, commandLine, directory, translationUnit);
                 keptRanges = getSkippedRanges (libclang, context);
-                platformMask = addSkippedDirectives (context, keptRanges, directiveTexts, directiveEntries);
+                platformMask = addSkippedDirectives (context, keptRanges, directiveTexts, directiveEntries, codeRanges, textualRanges);
+                precompiledHeader = context.precompiledHeader;
+
+                if (not precompiledPath.empty())
+                {
+                    std::error_code timeError;
+                    const auto headerTime { std::filesystem::last_write_time (precompiledPath, timeError) };
+                    const std::string stem { precompiledPath.substr (0, precompiledPath.size() - std::string_view (ToolchainWord::precompiledSuffix).size()) };
+                    const int wrapperPosition { getArgumentPosition (commandLine, ToolchainWord::includeFlag, 0) + static_cast<int> (ToolchainValue::frontendValueOffset) };
+                    const bool isWrapperUnit { stem.compare (commandLine.at (commandLine.size() - 1)) == 0 };
+                    const char* const wrapper { isWrapperUnit or wrapperPosition >= commandLine.size() ? stem.c_str() : commandLine.at (wrapperPosition) };
+
+                    getOrCreatePrecompiledHeader (libclang, translationUnit, precompiledPath, headerTime, wrapper, context.precompiledHeader.get(), true);
+                }
             }
 
             return saveResult == 0 ? 0 : saveFailure;
         });
     }
 
+    if (result != 0 and usesPrecompiledHeader (commandLine) and callbacks.shouldExit (callbacks.context) == 0)
+        return indexSource (session, getTextualCommandLine (commandLine), callbacks, directory, precompiledPath, bufferPaths, bufferTexts, bufferCount);
+
     if (result == 0 and not keptRanges.isEmpty())
-        addContextPasses (session, commandLine, callbacks, unsavedFiles.get(), bufferCount, std::move (keptRanges), directiveTexts, directiveEntries, platformMask);
+        addContextPasses (session, commandLine, callbacks, unsavedFiles.get(), bufferCount, std::move (keptRanges), directiveTexts, directiveEntries, platformMask, codeRanges, textualRanges, precompiledHeader);
 
     return result;
 }

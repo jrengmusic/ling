@@ -125,6 +125,7 @@ static void printBannerAndHelp()
  * @param rows      The text that receives the row.
  * @param path      The path of the document.
  * @param document  The document to count.
+ * @param index     The index that holds the language of the document.
  */
 static void appendDocument (jam::String& rows, std::string_view path, const jam::Document& document, const Index& index)
 {
@@ -152,6 +153,19 @@ static void appendDocument (jam::String& rows, std::string_view path, const jam:
     jam::Codec::Utf8::appendEncoded (rows, Chars::space);
     rows.append (Id::references);
     jam::Codec::Utf8::appendEncoded (rows, Chars::newline);
+}
+#endif
+
+#if LING_USING_SCHEMA || JAM_USING_PROFILER
+static std::unique_ptr<jam::ConfigDocument> getConfigDocument (const jam::File& manifestFile)
+{
+    const auto text { manifestFile.loadFileAsString() };
+    const auto origin { manifestFile.getFullPathName() };
+
+    if (const auto result { jam::ConfigDocument::isValid (text, origin) }; not result.wasOk())
+        jam::ConsoleApplication::fail (result.getErrorMessage(), EXIT_FAILURE);
+
+    return jam::ConfigDocument::parse (text, origin);
 }
 #endif
 
@@ -325,7 +339,7 @@ private:
     {
         arguments.checkMinNumArguments (commandIndex + 2);
 
-        const auto folder { arguments[commandIndex + 1].resolveAsFile() };
+        const auto folder { arguments[commandIndex + 1].resolveAsExistingFolder() };
 
         for (const auto& fileName : { files::core, files::syntaxTree, files::lsp, files::languageInterface })
         {
@@ -364,6 +378,8 @@ private:
 
     void runToolRelay (const jam::ArgumentList& arguments)
     {
+        arguments.checkMinNumArguments (manifestIndex + 1);
+
         const auto manifestFile { getExistingManifestFile (arguments, manifestIndex) };
         const auto toolchainArgument { getToolchainArgument (arguments, manifestIndex) };
 
@@ -387,7 +403,7 @@ private:
             if (arguments.size() == expectedCount)
             {
 #if LING_USING_SCHEMA
-                const auto document { jam::ConfigDocument::parse (manifestFile.loadFileAsString(), manifestFile.getFullPathName()) };
+                const auto document { getConfigDocument (manifestFile) };
                 const auto folder { manifestFile.getParentDirectory() };
                 const auto result { document->getTables (Id::stdioClient).size() > 0
                                         ? StdioClientProbe::run (*document, folder)
@@ -402,7 +418,7 @@ private:
                 model.getProperties().addListener (this);
                 manifest = std::make_unique<Manifest> (model);
 
-                const auto document { jam::ConfigDocument::parse (manifestFile.loadFileAsString(), manifestFile.getFullPathName()) };
+                const auto document { getConfigDocument (manifestFile) };
                 const auto profilerTable { document->getProperties (Id::manifest).getChildWithName (jam::Identifier::toType (Id::profiler)) };
 
                 model.getProperties().setProperty (Id::toolchainArgument, profilerTable.getProperty (jam::Identifier::toType (Id::argument)));
@@ -452,6 +468,8 @@ private:
      */
     void runOperation (const jam::ArgumentList& arguments)
     {
+        arguments.checkMinNumArguments (manifestIndex + 1);
+
         const auto manifestFile { getExistingManifestFile (arguments, manifestIndex) };
         const auto toolchainArgument { getToolchainArgument (arguments, manifestIndex) };
         const int index { manifestIndex + 1 + (toolchainArgument.isNotEmpty() ? 1 : 0) };

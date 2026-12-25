@@ -61,11 +61,6 @@ int Words::size() const
     return implementation->words.size();
 }
 
-void Words::resize (int newSize)
-{
-    implementation->words.resize (newSize);
-}
-
 const unsigned long long* Words::begin() const
 {
     return implementation->words.data();
@@ -268,11 +263,6 @@ void TextMap::add (std::string_view key, unsigned long long word)
     implementation->map.try_emplace (jam::String { key }, word);
 }
 
-void TextMap::set (std::string_view key, unsigned long long word)
-{
-    implementation->map.set (jam::String { key }, word);
-}
-
 bool TextMap::contains (std::string_view key) const
 {
     return implementation->map.contains (key);
@@ -297,7 +287,7 @@ void TextMap::applyToEntries (const std::function<void (std::string_view key, un
 struct Texts::Implementation
 {
     jam::Array<jam::String> texts;
-    jam::HashSet<jam::String> present;
+    jam::HashSet<unsigned long long> present;
 };
 
 Texts::Texts()
@@ -311,15 +301,14 @@ Texts::~Texts() = default;
 
 int Texts::add (std::string_view text)
 {
-    jam::String value { text };
-    implementation->present.emplace (value);
-    implementation->texts.add (std::move (value));
+    implementation->present.emplace (jam::Wyhash::hashBytes (text.data(), text.size()));
+    implementation->texts.add (jam::String { text });
     return implementation->texts.size() - 1;
 }
 
 bool Texts::contains (std::string_view text) const
 {
-    return implementation->present.contains (text);
+    return implementation->present.contains (jam::Wyhash::hashBytes (text.data(), text.size()));
 }
 
 std::string_view Texts::get (int index) const
@@ -497,27 +486,17 @@ unsigned long long Wyhash::mix (unsigned long long first, unsigned long long sec
 
 std::optional<std::string> Subprocess::getOutput (std::string_view commandLine, const char* workingDirectory)
 {
-    jam::WaitableEvent finished;
-    int exitCode { -1 };
-    std::string output;
+    jam::ChildProcess process;
 
-    jam::Subprocess subprocess;
-    subprocess.launch (jam::ChildProcess::getArguments (commandLine),
-                       jam::File { std::string_view { workingDirectory } },
-                       [&finished, &exitCode] (int processExitCode, const jam::String&)
-                       {
-                           exitCode = processExitCode;
-                           finished.signal();
-                       },
-                       [&output] (std::string_view chunk, bool)
-                       {
-                           output.append (chunk);
-                       });
+    if (process.start (jam::ChildProcess::getArguments (commandLine), jam::File { std::string_view { workingDirectory } }))
+    {
+        const auto output { process.readAllProcessOutput() };
 
-    finished.wait();
+        process.waitForProcessToFinish (jam::ChildProcess::waitForever);
 
-    if (exitCode == 0)
-        return output;
+        if (process.getExitCode() == 0)
+            return std::string { output.view() };
+    }
 
     return std::nullopt;
 }
@@ -554,5 +533,11 @@ File::~File() = default;
 std::string File::loadFileAsString() const
 {
     return std::string { implementation->file.loadFileAsString().view() };
+}
+
+void File::replaceWithText (std::string_view text) const
+{
+    [[maybe_unused]] const auto result { implementation->file.replaceWithText (text) };
+    EXPECT (result.wasOk());
 }
 }

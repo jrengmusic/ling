@@ -29,7 +29,7 @@ namespace text
 struct Diagnostics
 {
     static constexpr const char* const failNotFound             { "not found"                                                       };///< A file argument that does not exist.
-    static constexpr const char* const failFileOutside          { "file outside the project"                                        };///< A request for a file that no unit and no glob row holds.
+    static constexpr const char* const failFileOutside          { "file outside the project"                                        };///< A request for a file that is not a unit and that no unit depends on.
     static constexpr const char* const failFlagUnknown          { "unknown flag"                                                    };///< Not --help or --version, or a rejected argument after the manifest.
     static constexpr const char* const failIndexAlias           { "unknown index alias"                                             };///< A manifest table cell whose alias ## index does not declare.
     static constexpr const char* const failPatternColumn        { "pattern column not declared"                                     };///< A root, glob, or binary table lacks a required header column.
@@ -48,9 +48,10 @@ struct Diagnostics
     static constexpr const char* const failSwapWrite            { "swap file not written"                                           };///< A swap file that was not written or did not replace its target.
     static constexpr const char* const failLanguageLoad         { "language library did not load"                                   };///< A language library that does not open or has no entry.
     static constexpr const char* const failLanguageParse        { "file did not parse"                                              };///< A file that its language did not parse.
-    static constexpr const char* const failDocumentLoad         { "no current syntax tree - the file or its swap file changed"      };///< A file whose stored syntax tree does not match its text.
+    static constexpr const char* const failDocumentLoad         { "no current syntax tree - the file changed"                       };///< A file whose stored syntax tree does not match its text.
     static constexpr const char* const failUnitIndex            { "unit index failed"                                               };///< A unit whose index call returned nonzero.
     static constexpr const char* const failConstructionNotFound { "no language folder holds a construction file"                    };///< No folder of the language folder holds construction.md.
+    static constexpr const char* const failExtensionsNotFound   { "no extensions table in the construction file"                    };///< A construction.md with no ## extensions table or with an empty one.
     static constexpr const char* const failNoDaemon             { "no daemon for manifest"                                          };///< A manifest whose daemon exited with no indexable files.
 };
 /** @brief ling code action titles. */

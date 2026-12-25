@@ -39,7 +39,6 @@ namespace Id
     const jam::Identifier codeAction           { "codeAction" };
     const jam::Identifier column               { "column" };
     const jam::Identifier completion           { "completion" };
-    const jam::Identifier completions          { "completions" };
     const jam::Identifier conditional          { "conditional" };
     const jam::Identifier connection           { "connection" };
     const jam::Identifier connections          { "connections" };
@@ -50,13 +49,11 @@ namespace Id
     const jam::Identifier documentHighlight    { "documentHighlight" };
     const jam::Identifier documentSymbol       { "documentSymbol" };
     const jam::Identifier documents            { "documents" };
-    const jam::Identifier endColumn            { "endColumn" };
     const jam::Identifier extension            { "extension" };
     const jam::Identifier extensions           { "extensions" };
     const jam::Identifier family               { "family" };
     const jam::Identifier files                { "files" };
     const jam::Identifier findReferences       { "findReferences" };
-    const jam::Identifier fixIts               { "fixIts" };
     const jam::Identifier flag                 { "flag" };
     const jam::Identifier function             { "function" };
     const jam::Identifier getFiles             { "getFiles" };
@@ -64,12 +61,9 @@ namespace Id
     const jam::Identifier goToImplementation   { "goToImplementation" };
     const jam::Identifier help                 { "help" };
     const jam::Identifier hover                { "hover" };
-    const jam::Identifier hovers               { "hovers" };
     const jam::Identifier impact               { "impact" };
     const jam::Identifier incomingCalls        { "incomingCalls" };
-    const jam::Identifier initialized          { "initialized" };
     const jam::Identifier inlayHint            { "inlayHint" };
-    const jam::Identifier inlayHints           { "inlayHints" };
     const jam::Identifier inner                { "inner" };
     const jam::Identifier isIndexed            { "isIndexed" };
     const jam::Identifier isInitialized        { "isInitialized" };
@@ -83,14 +77,10 @@ namespace Id
     const jam::Identifier loop                 { "loop" };
     const jam::Identifier mcp                  { "mcp" };
     const jam::Identifier modificationTime     { "modificationTime" };
-    const jam::Identifier module               { "module" };
-    const jam::Identifier nameLength           { "nameLength" };
     const jam::Identifier newName              { "newName" };
     const jam::Identifier outgoingCalls        { "outgoingCalls" };
-    const jam::Identifier outline              { "outline" };
     const jam::Identifier output               { "output" };
-    const jam::Identifier paddingLeft          { "paddingLeft" };
-    const jam::Identifier paddingRight         { "paddingRight" };
+    const jam::Identifier parsedSize           { "parsedSize" };
     const jam::Identifier pendingJobCount      { "pendingJobCount" };
     const jam::Identifier port                 { "port" };
     const jam::Identifier positionEncoding     { "positionEncoding" };
@@ -98,14 +88,12 @@ namespace Id
     const jam::Identifier prerequisites        { "prerequisites" };
     const jam::Identifier profiler             { "profiler" };
     const jam::Identifier publishDiagnostics   { "publishDiagnostics" };
-    const jam::Identifier qualifierLength      { "qualifierLength" };
     const jam::Identifier query                { "query" };
     const jam::Identifier references           { "references" };
     const jam::Identifier removeBuffer         { "removeBuffer" };
     const jam::Identifier rename               { "rename" };
     const jam::Identifier request              { "request" };
     const jam::Identifier result               { "result" };
-    const jam::Identifier role                 { "role" };
     const jam::Identifier roots                { "roots" };
     const jam::Identifier runIndexJob          { "runIndexJob" };
     const jam::Identifier runParseJob          { "runParseJob" };
@@ -117,8 +105,6 @@ namespace Id
     const jam::Identifier semanticTokensRange  { "semanticTokensRange" };
     const jam::Identifier setBuffer            { "setBuffer" };
     const jam::Identifier setDocuments         { "setDocuments" };
-    const jam::Identifier severity             { "severity" };
-    const jam::Identifier snippet              { "snippet" };
     const jam::Identifier sourceGlob           { "source_glob" };
     const jam::Identifier stdioClient          { "stdio_client" };
     const jam::Identifier streams              { "streams" };
@@ -126,7 +112,6 @@ namespace Id
     const jam::Identifier swap                 { "swap" };
     const jam::Identifier switchSourceHeader   { "switchSourceHeader" };
     const jam::Identifier symbol               { "symbol" };
-    const jam::Identifier symbols              { "symbols" };
     const jam::Identifier syntactic            { "syntactic" };
     const jam::Identifier textObject           { "textObject" };
     const jam::Identifier tier                 { "tier" };
@@ -135,7 +120,6 @@ namespace Id
     const jam::Identifier toolchainArgument    { "toolchainArgument" };
     const jam::Identifier total                { "total" };
     const jam::Identifier typeDefinition       { "typeDefinition" };
-    const jam::Identifier typeSymbols          { "typeSymbols" };
     const jam::Identifier workspaceSymbol      { "workspaceSymbol" };
 
 /**______________________________END OF NAMESPACE______________________________*/

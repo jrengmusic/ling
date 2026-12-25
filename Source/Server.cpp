@@ -56,7 +56,7 @@ void Server::Workspace::addConnection (Connection& connection, jam::Properties& 
     stopTimer();
     state.appendChild (connectionState);
 
-    if (hasEmptyFiles())
+    if (model.hasEmptyFiles())
     {
         connection.sendMessage (getNoPortNotification());
     }
@@ -78,18 +78,11 @@ void Server::Workspace::removeConnection (jam::Properties& connectionState)
         startTimer (jam::PropertyConvert::toInt (model.getProperties().getProperty (Id::timeout)));
 }
 
-bool Server::Workspace::hasEmptyFiles() const
-{
-    const auto files { model.getTree (Id::files) };
-
-    return files.isValid() and files.hasProperty (Id::buildFiles) and files.getNumChildren() == 0 and not files.hasProperty (Id::message);
-}
-
 void Server::Workspace::childAdded (jam::Properties& parentTree, jam::Properties& childWhichHasBeenAdded)
 {
     if (parentTree == model.getProperties() and childWhichHasBeenAdded.hasType (jam::Identifier::toType (Id::files)))
     {
-        if (hasEmptyFiles())
+        if (model.hasEmptyFiles())
             owner.broadcast (state, getNoPortNotification());
 
         if (state.getNumChildren() == 0)

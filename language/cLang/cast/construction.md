@@ -139,7 +139,30 @@
 | Chars::nullCharacter | false |
 | Chars::asterisk      | true  |
 | Chars::ampersand     | true  |
-| Chars::greaterThan   | true  |
+
+## expressionKeywords
+
+| key                             | value |
+| ------------------------------- | ----- |
+| map::CppKeyword::tokenAlignas   | false |
+| map::CppKeyword::tokenAlignof   | true  |
+| map::CppKeyword::tokenAnd       | true  |
+| map::CppKeyword::tokenAnd_eq    | true  |
+| map::CppKeyword::tokenBitand    | true  |
+| map::CppKeyword::tokenBitor     | true  |
+| map::CppKeyword::tokenCompl     | true  |
+| map::CppKeyword::tokenCo_await  | true  |
+| map::CppKeyword::tokenCo_return | true  |
+| map::CppKeyword::tokenCo_yield  | true  |
+| map::CppKeyword::tokenNew       | true  |
+| map::CppKeyword::tokenNot       | true  |
+| map::CppKeyword::tokenNot_eq    | true  |
+| map::CppKeyword::tokenOr        | true  |
+| map::CppKeyword::tokenOr_eq     | true  |
+| map::CppKeyword::tokenSizeof    | true  |
+| map::CppKeyword::tokenTemplate  | true  |
+| map::CppKeyword::tokenXor       | true  |
+| map::CppKeyword::tokenXor_eq    | true  |
 
 ## roles
 
@@ -309,6 +332,7 @@
 | key   | value |
 | ----- | ----- |
 | `cpp` | `h`   |
+| `cc`  | `h`   |
 | `c`   | `h`   |
 | `cxx` | `h`   |
 | `mm`  | `h`   |
@@ -318,6 +342,7 @@
 | key |
 | --- |
 | cpp |
+| cc  |
 | c   |
 | h   |
 | cxx |
@@ -341,6 +366,7 @@
 | includeWord               | `includ`                                                  |
 | outputFlag                | `-o`                                                      |
 | precompiledEmitFlag       | `-emit-pch`                                               |
+| instantiateTemplatesFlag  | `-fpch-instantiate-templates`                             |
 | compilerManifestCommand   | `cmake`                                                   |
 | flagBuildDirectory        | `-B`                                                      |
 | compilerManifest          | `compile_commands.json`                                   |
@@ -356,7 +382,6 @@
 | frontendFlag              | `-Xclang`                                                 |
 | includeFlag               | `-include`                                                |
 | precompiledIncludeFlag    | `-include-pch`                                            |
-| noValidatePrecompiledFlag | `-fno-validate-pch`                                       |
 | outputPrefix              | `/Fo`                                                     |
 | clangDriverPrefix         | `/clang:`                                                 |
 | clangClDriver             | `clang-cl`                                                |
@@ -367,7 +392,6 @@
 | compilerManifestNotFound  | `no build found - build the project so ling can index it` |
 | compilerManifestInvalid   | `compiler manifest is not valid - rebuild the project`    |
 | dependenciesNotFound      | `dependencies not found - rebuild the project`            |
-| toolchainFailed           | `no build found - build the project so ling can index it` |
 | moduleDeclarationBegin    | `BEGIN_JUCE_MODULE_DECLARATION`                           |
 | moduleDeclarationEnd      | `END_JUCE_MODULE_DECLARATION`                             |
 | jamModuleDeclarationBegin | `BEGIN_JAM_MODULE_DECLARATION`                            |
@@ -382,6 +406,7 @@
 | defineFlag                | `-D`                                                      |
 | undefineFlag              | `-U`                                                      |
 | definedOperator           | `defined`                                                 |
+| hasIncludeOperator        | `__has_include`                                           |
 | endDirective              | `endif`                                                   |
 | moduleSettingsDefine      | `-DJUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1`                |
 | juceModulePrefix          | `juce_`                                                   |
@@ -390,22 +415,31 @@
 | headerExtension           | `.h`                                                      |
 | cExtension                | `.c`                                                      |
 | cLanguageFlag             | `-xc`                                                     |
+| defineDirective           | `define`                                                  |
+| undefineDirective         | `undef`                                                   |
+| moduleAvailableMarker     | `MODULE_AVAILABLE_`                                       |
+| cppExtension              | `.cpp`                                                    |
+| objectiveCppExtension     | `.mm`                                                     |
+| cppHeaderFlag             | `-xc++-header`                                            |
+| objectiveCppHeaderFlag    | `-xobjective-c++-header`                                  |
 | cStandardFlag             | `-std=gnu11`                                              |
 | dependencySeparators      | `, `                                                      |
 
 ## toolchainValues
 
-| name                    | value |
-| ----------------------- | ----- |
-| sniffLineCount          | 100   |
-| sniffByteCount          | 10000 |
-| hexThreshold            | 10    |
-| initializerTokenLimit   | 200   |
-| parameterHintType       | 2     |
-| typeHintType            | 1     |
-| typeNameLimit           | 32    |
-| reportedSeverity        | 2     |
-| precompiledIncludeWidth | 4     |
+| name                    | value   |
+| ----------------------- | ------- |
+| sniffLineCount          | 100     |
+| sniffByteCount          | 10000   |
+| hexThreshold            | 10      |
+| initializerTokenLimit   | 200     |
+| parameterHintType       | 2       |
+| typeHintType            | 1       |
+| typeNameLimit           | 32      |
+| reportedSeverity        | 2       |
+| precompiledIncludeWidth | 4       |
+| frontendValueOffset     | 2       |
+| minimumSharedText       | 2000000 |
 
 ## libclangSymbols
 
@@ -437,6 +471,8 @@
 | getCXXClassDeclInfo           | `clang_index_getCXXClassDeclInfo`                 | const IndexClassDeclarationInfo\* (const IndexDeclarationInfo\* declaration)                                                                                                                                                                                                                                                                      |
 | indexLocSourceLocation        | `clang_indexLoc_getCXSourceLocation`              | SourceLocation (IndexLocation location)                                                                                                                                                                                                                                                                                                           |
 | getFileName                   | `clang_getFileName`                               | OwnedString (SourceFile file)                                                                                                                                                                                                                                                                                                                     |
+| getFile                       | `clang_getFile`                                   | SourceFile (TranslationUnit translationUnit, const char\* fileName)                                                                                                                                                                                                                                                                               |
+| getLocationForOffset          | `clang_getLocationForOffset`                      | SourceLocation (TranslationUnit translationUnit, SourceFile file, unsigned offset)                                                                                                                                                                                                                                                                |
 | getCString                    | `clang_getCString`                                | const char\* (OwnedString string)                                                                                                                                                                                                                                                                                                                 |
 | disposeString                 | `clang_disposeString`                             | void (OwnedString string)                                                                                                                                                                                                                                                                                                                         |
 | disposeIndex                  | `clang_disposeIndex`                              | void (Index index)                                                                                                                                                                                                                                                                                                                                |
@@ -445,6 +481,7 @@
 | visitChildren                 | `clang_visitChildren`                             | unsigned (Cursor parent, CursorVisitor visitor, ClientData clientData)                                                                                                                                                                                                                                                                            |
 | getCursorLocation             | `clang_getCursorLocation`                         | SourceLocation (Cursor cursor)                                                                                                                                                                                                                                                                                                                    |
 | getCursorReferenced           | `clang_getCursorReferenced`                       | Cursor (Cursor cursor)                                                                                                                                                                                                                                                                                                                            |
+| getCursorDefinition           | `clang_getCursorDefinition`                       | Cursor (Cursor cursor)                                                                                                                                                                                                                                                                                                                            |
 | getCursorUSR                  | `clang_getCursorUSR`                              | OwnedString (Cursor cursor)                                                                                                                                                                                                                                                                                                                       |
 | getSpellingLocation           | `clang_getSpellingLocation`                       | void (SourceLocation location, SourceFile\* file, unsigned\* line, unsigned\* column, unsigned\* offset)                                                                                                                                                                                                                                          |
 | getCursorSpelling             | `clang_getCursorSpelling`                         | OwnedString (Cursor cursor)                                                                                                                                                                                                                                                                                                                       |
@@ -486,6 +523,8 @@
 | getModifiedType               | `clang_Type_getModifiedType`                      | ValueType (ValueType type)                                                                                                                                                                                                                                                                                                                        |
 | equalTypes                    | `clang_equalTypes`                                | unsigned (ValueType first, ValueType second)                                                                                                                                                                                                                                                                                                      |
 | getInclusions                 | `clang_getInclusions`                             | void (TranslationUnit translationUnit, InclusionVisitor visitor, ClientData clientData)                                                                                                                                                                                                                                                           |
+| getIncludedFile               | `clang_getIncludedFile`                           | SourceFile (Cursor cursor)                                                                                                                                                                                                                                                                                                                        |
+| findIncludesInFile            | `clang_findIncludesInFile`                        | int (TranslationUnit translationUnit, SourceFile file, CursorAndRangeVisitor visitor)                                                                                                                                                                                                                                                             |
 | isFileMultipleIncludeGuarded  | `clang_isFileMultipleIncludeGuarded`              | unsigned (TranslationUnit translationUnit, SourceFile file)                                                                                                                                                                                                                                                                                       |
 | isInlineNamespace             | `clang_Cursor_isInlineNamespace`                  | unsigned (Cursor cursor)                                                                                                                                                                                                                                                                                                                          |
 | isInvalid                     | `clang_isInvalid`                                 | unsigned (int type)                                                                                                                                                                                                                                                                                                                               |
@@ -502,6 +541,7 @@
 | tokenize                      | `clang_tokenize`                                  | void (TranslationUnit translationUnit, SourceRange range, SourceToken\*\* tokens, unsigned\* tokenCount)                                                                                                                                                                                                                                          |
 | disposeTokens                 | `clang_disposeTokens`                             | void (TranslationUnit translationUnit, SourceToken\* tokens, unsigned tokenCount)                                                                                                                                                                                                                                                                 |
 | getTokenSpelling              | `clang_getTokenSpelling`                          | OwnedString (TranslationUnit translationUnit, SourceToken token)                                                                                                                                                                                                                                                                                  |
+| getTokenKind                  | `clang_getTokenKind`                              | int (SourceToken token)                                                                                                                                                                                                                                                                                                                           |
 | getRangeStart                 | `clang_getRangeStart`                             | SourceLocation (SourceRange range)                                                                                                                                                                                                                                                                                                                |
 | getRangeEnd                   | `clang_getRangeEnd`                               | SourceLocation (SourceRange range)                                                                                                                                                                                                                                                                                                                |
 | getExpansionLocation          | `clang_getExpansionLocation`                      | void (SourceLocation location, SourceFile\* file, unsigned\* line, unsigned\* column, unsigned\* offset)                                                                                                                                                                                                                                          |
@@ -652,6 +692,7 @@
 | --------------------------------------- | ----- |
 | `-fparse-all-comments`                  | 0     |
 | `-fretain-comments-from-system-headers` | 0     |
+| `-ferror-limit=0`                       | 0     |
 
 ## platformMacros
 
@@ -675,7 +716,6 @@
 | `juce_graphics_Sheenbidi.c`                   | 1     |
 | `juce_audio_processors_headless_ara.cpp`      | 1     |
 | `juce_audio_processors_headless_lv2_libs.cpp` | 1     |
-| `jam_freetype.mm`                             | 1     |
 | `juce_core_CompilationTime.cpp`               | 1     |
 
 ## ignoredConditionMacros
@@ -704,6 +744,36 @@
 | `elif`   | 1     |
 | `ifndef` | 2     |
 | `else`   | 3     |
+
+## skippedDirectives
+
+| key            | value |
+| -------------- | ----- |
+| `include_next` | 1     |
+| `include`      | 1     |
+| `import`       | 1     |
+| `pragma`       | 1     |
+| `error`        | 1     |
+| `warning`      | 1     |
+| `endif`        | 1     |
+| `else`         | 1     |
+| `elif`         | 1     |
+
+## macroDirectives
+
+| key       | value |
+| --------- | ----- |
+| `define`  | 1     |
+| `undef`   | 1     |
+| `if`      | 1     |
+| `ifdef`   | 1     |
+| `ifndef`  | 1     |
+| `elif`    | 1     |
+| `else`    | 1     |
+| `endif`   | 1     |
+| `pragma`  | 1     |
+| `error`   | 1     |
+| `warning` | 1     |
 
 ## hoverWords
 
@@ -842,21 +912,22 @@
 
 ## cursorRecords
 
-| key                                        | value                       |
-| ------------------------------------------ | --------------------------- |
-| CursorType::unexposedExpression            | nullptr                     |
-| CursorType::unexposedDeclaration           | addBindingSymbols           |
-| CursorType::variableDeclaration            | addVariableTypeHint         |
-| CursorType::functionDeclaration            | addFunctionReturnHint       |
-| CursorType::cxxMethod                      | addFunctionReturnHint       |
-| CursorType::lambdaExpression               | addLambdaReturnHint         |
-| CursorType::templateTypeParameter          | addTemplateParameterSymbols |
-| CursorType::nonTypeTemplateParameter       | addTemplateParameterSymbols |
-| CursorType::templateTemplateParameter      | addTemplateParameterSymbols |
-| CursorType::typeReference                  | addTemplateParameterSymbols |
-| CursorType::templateReference              | addTemplateParameterSymbols |
-| CursorType::declarationReferenceExpression | addTemplateParameterSymbols |
-| CursorType::callExpression                 | addCallRecords              |
+| key                                        | value                        |
+| ------------------------------------------ | ---------------------------- |
+| CursorType::unexposedExpression            | nullptr                      |
+| CursorType::unexposedDeclaration           | addBindingSymbols            |
+| CursorType::variableDeclaration            | addVariableTypeHint          |
+| CursorType::parameterDeclaration           | addPrototypeParameterSymbols |
+| CursorType::functionDeclaration            | addFunctionReturnHint        |
+| CursorType::cxxMethod                      | addFunctionReturnHint        |
+| CursorType::lambdaExpression               | addLambdaReturnHint          |
+| CursorType::templateTypeParameter          | addTemplateParameterSymbols  |
+| CursorType::nonTypeTemplateParameter       | addTemplateParameterSymbols  |
+| CursorType::templateTemplateParameter      | addTemplateParameterSymbols  |
+| CursorType::typeReference                  | addTemplateParameterSymbols  |
+| CursorType::templateReference              | addTemplateParameterSymbols  |
+| CursorType::declarationReferenceExpression | addTemplateParameterSymbols  |
+| CursorType::callExpression                 | addCallRecords               |
 
 ## typeFamilies
 

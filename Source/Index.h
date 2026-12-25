@@ -52,6 +52,16 @@ class Index
 {
 public:
     /**
+     * @brief One place of a symbol: the index of its path in `paths`, and its record.
+     *
+     * The record stays in the symbol file of its unit, so a place holds no copy. The pointer is valid until the symbols of
+     * the unit change, so use it only inside one request.
+     */
+    using Occurrence = std::pair<int, const SymbolDocument::SymbolRecord*>;
+    /** @brief Places of one symbol, sorted by path and position. The order lets `applyToOccurrences()` find the places of one file with a binary search. */
+    using Occurrences = jam::Array<Occurrence>;
+
+    /**
      * @struct UnitOwners
      * @brief Decides which unit gives the symbols of a header.
      *
@@ -317,7 +327,7 @@ public:
      * @param occurrence  Path index and record.
      * @return Element and index of its name token, or `{ nullptr, -1 }` when the tree is not available.
      */
-    std::pair<const jam::Document::Element*, int> getElement (const std::pair<int, const SymbolDocument::SymbolRecord*>& occurrence) const;
+    std::pair<const jam::Document::Element*, int> getElement (const Occurrence& occurrence) const;
 
     /**
      * @brief Tells whether a place comes before another one, by the path and then by the position.
@@ -487,19 +497,18 @@ public:
      * @param occurrence  Path index and record, from `declarations` or `references`.
      * @return The declaration, or `nullptr` for a place outside each declaration. The index owns it.
      */
-    const SymbolDocument::DeclarationEntry* getDeclaration (const std::pair<int, const SymbolDocument::SymbolRecord*>& occurrence) const;
+    const SymbolDocument::DeclarationEntry* getDeclaration (const Occurrence& occurrence) const;
     /**
-     * @brief Tells whether the text of a declaration uses a symbol.
+     * @brief Returns the symbols that the declaration around a place uses, so that a query can test one declaration for many symbols.
      *
-     * Each declaration has a sorted list of the symbols that it uses. A binary search in it replaces a set of the
-     * declarations that a query has already seen.
+     * The index job stores the list, so the test needs no syntax tree.
      *
-     * @param pathIndex    Path of the file with the declaration.
-     * @param declaration  Result of `getDeclaration()`.
-     * @param symbol       Symbol to look for.
-     * @return `true` when at least one use is in the declaration.
+     * @param occurrence  Path index and record, from `declarations` or `references`.
+     * @return Symbol numbers, sorted and with no duplicate, for a binary search. Empty for a place outside each declaration.
+     *         The span is valid until the symbols of the unit change.
+     * @see getDeclaration
      */
-    bool hasUse (int pathIndex, const SymbolDocument::DeclarationEntry& declaration, int64_t symbol) const;
+    jam::Span<const int64_t> getUses (const Occurrence& occurrence) const;
 
     /**
      * @brief Calls a function for each symbol record on one name of the text.
@@ -546,7 +555,7 @@ public:
      * @param function     Called for each place.
      */
     template<typename Function>
-    void applyToOccurrences (const jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>& occurrences,
+    void applyToOccurrences (const Occurrences& occurrences,
                              jam::Range<int> range,
                              const Function& function) const
     {
@@ -568,7 +577,7 @@ public:
      * @param function     Called for each place.
      */
     template<typename Function>
-    void applyToOccurrences (const jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>& occurrences,
+    void applyToOccurrences (const Occurrences& occurrences,
                              const Function& function) const
     {
         applyToOccurrences (occurrences, jam::Range<int> { 0, occurrences.size() }, function);
@@ -583,7 +592,7 @@ public:
      * @param function     Called for each place.
      */
     template<typename Function>
-    void applyToOccurrences (const jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>& occurrences,
+    void applyToOccurrences (const Occurrences& occurrences,
                              int pathIndex,
                              const Function& function) const
     {
@@ -683,10 +692,10 @@ public:
      *
      * The pointers go into `symbolDocuments`. Remove the entries of a document before the document.
      */
-    jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>> declarations;
+    jam::HashMap<int64_t, Occurrences> declarations;
 
     /** @brief Uses of each symbol that are not a declaration, sorted by path and position. The pointers go into `symbolDocuments`. */
-    jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>> references;
+    jam::HashMap<int64_t, Occurrences> references;
 
     /** @brief Members of each scope symbol. `SymbolDocument::noSymbol` is the global scope. */
     jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::CompletionRecord*>>> completions;
@@ -700,9 +709,6 @@ public:
     /** @brief Owner of each file. The index jobs share the current table. */
     std::shared_ptr<const UnitOwners> unitOwners { std::make_shared<const UnitOwners>() };
 
-    /** @brief Maps a full path to its row in the `files` tree. */
-    jam::HashMap<jam::String, int> pathRows;
-
     /** @brief Maps a file name without its extension to its rows. It finds the source file of a header. */
     jam::HashMap<jam::String, jam::Array<int>> stemRows;
 
@@ -712,6 +718,14 @@ public:
      * An edit of a header makes some units stale. This list finds them without a search in the dependencies of each unit.
      */
     jam::Array<jam::Array<int>> unitRows;
+
+    /**
+     * @brief For each row of the `files` tree, the index of its path in `paths`.
+     *
+     * The readiness of a project and the test for changed files go over all rows. This list saves them the search for the
+     * path of each row. `addPathRows()` builds it.
+     */
+    jam::Array<int> rowPaths;
 
     /**
      * @brief Reads a list of row indices from a property without a copy.
@@ -731,11 +745,25 @@ public:
     static jam::Span<const int> getIntSpan (const jam::PropertyValue& value) noexcept;
 
     /**
+     * @brief Reads the time of a file from the disk, so that a request does not get an answer from an old text.
+     *
+     * The function reads `rowPaths` and `paths` and changes nothing. Workers can call it at the same time, while the message
+     * thread waits for them and adds no path.
+     *
+     * @param rowIndex  Row of the file in the `files` tree.
+     * @return Time in milliseconds, to compare with `Id::modificationTime` of the row.
+     */
+    int64_t getModificationTime (int rowIndex) const;
+
+    /**
      * @struct DocumentJob
-     * @brief Reads one syntax tree from its swap file, on a worker or on the message thread.
+     * @brief Gets the syntax tree of one file from the disk, on a worker or on the message thread.
      *
      * It holds a copy of each input, so a worker does not read the model or the index. `addCachedDocument()` takes the
      * result on the message thread.
+     *
+     * The swap file is only a faster source for the tree. When it is absent or damaged, the job parses the source file and
+     * writes the swap file again, so a damaged cache does not take the answer from the user.
      */
     struct DocumentJob final : jam::ThreadPoolJob
     {
@@ -758,20 +786,23 @@ public:
                      int64_t languageHashToUse,
                      int familyToUse);
 
-        /** @brief Reads the tree. A second call has no effect, so the caller can run a job that the pool did not start. */
+        /**
+         * @brief Reads the tree, or parses the source file when its swap file is not usable.
+         *
+         * A second call has no effect, so the caller can run a job that the pool did not start. There is no tree when the
+         * text on the disk does not have the hash `hash`, because the stored positions belong to another text.
+         */
         JobStatus runJob() override;
-        /** @brief Returns the tree, or `nullptr` when the source file changed or its swap file is not valid. */
-        std::unique_ptr<jam::Document> getDocument();
 
         int pathIndex;///< Index of the path in `paths`.
         jam::File file;///< Source file.
-        jam::File swapFile;///< Swap file of the syntax tree.
+        jam::File swapFile;///< Swap file of the syntax tree. The job writes it again when it is not usable.
         std::shared_ptr<const Language> language;///< Language that reads the tree.
         int64_t hash;///< Hash that the source file must have.
         int64_t languageHash;///< Hash of the language library.
         int family;///< Family number of the language.
-        std::unique_ptr<jam::Document> document;///< Result of the read.
-        jam::Result result { jam::Result::ok() };///< Failure of the read, for the message to the user.
+        std::unique_ptr<jam::Document> document;///< Result, or `nullptr` when the file changed or cannot be parsed.
+        jam::Result result { jam::Result::ok() };///< Failure of the parse or of the write, for the message to the user.
         bool isFinished { false };///< Prevents a second read. The end of the wait in the pool orders the access.
     };
 
@@ -859,7 +890,7 @@ private:
     void removeSymbolFile (int pathIndex, int64_t sourceHash);
 
     /** @brief Removes the places of one symbol in one file from `declarations` or `references`, and the symbol after its last place. */
-    void removeOccurrences (jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& symbols,
+    void removeOccurrences (jam::HashMap<int64_t, Occurrences>& symbols,
                             int64_t symbol,
                             int pathIndex);
 
@@ -873,9 +904,9 @@ private:
     void addSymbols (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file);
 
     /** @brief Inserts the places of one file, one block for each symbol, so that each list stays sorted by path. */
-    void addOccurrences (jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& symbols,
+    void addOccurrences (jam::HashMap<int64_t, Occurrences>& symbols,
                          int pathIndex,
-                         const jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::SymbolRecord*>>>& blocks);
+                         const jam::HashMap<int64_t, Occurrences>& blocks);
 
     /**
      * @brief Returns the index of a path, and gives the path an index when it is new.
@@ -899,10 +930,12 @@ private:
     void runDocumentJobs (jam::ThreadPool& pool, const jam::Array<std::unique_ptr<DocumentJob>>& jobs) const;
 
     /**
-     * @brief Takes the tree of a finished job into memory. A failure goes to `failedDocuments`, and its text to the user.
+     * @brief Takes the tree of a finished job into memory, and shows a failure of the job to the user.
      *
-     * A failure also removes the time of the file from its row. The next request then sees a stale file and parses it again,
-     * so a damaged swap file repairs itself.
+     * A job with no tree means that the file changed or cannot be parsed. Its path goes into `failedDocuments`, and its row
+     * loses the time of the file. The next request then sees a stale file and parses it again.
+     *
+     * @param job  Finished job. The function takes its tree.
      */
     void addCachedDocument (DocumentJob& job) const;
     /** @brief Keeps a tree that the disk also has, and marks it as used now. */

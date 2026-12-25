@@ -1,0 +1,766 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="struct_processor_1_1_file_times_job" kind="struct" language="C++" prot="private" final="yes">
+    <compoundname>Processor::FileTimesJob</compoundname>
+    <basecompoundref refid="classjam_1_1ThreadPoolJob" prot="public" virt="non-virtual">jam::ThreadPoolJob</basecompoundref>
+    <sectiondef kind="public-static-attrib">
+      <memberdef kind="variable" id="struct_processor_1_1_file_times_job_1ae5f9a121bcc8e746ef6d0bc4556f0338" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>int</type>
+        <definition>int Processor::FileTimesJob::maximumRowCount</definition>
+        <argsstring></argsstring>
+        <name>maximumRowCount</name>
+        <qualifiedname>Processor::FileTimesJob::maximumRowCount</qualifiedname>
+        <initializer>{ 128 }</initializer>
+        <briefdescription>
+<para>Rows of one job. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>A smaller number gives more work to the pool, and a larger one leaves workers without work at the end. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Processor.h" line="608" column="30" bodyfile="Processor.h" bodystart="608" bodyend="608"/>
+        <referencedby refid="class_processor_1af4ad9c4831adc660a610b6a223175a60" compoundref="_processor_8cpp" startline="1597" endline="1645">Processor::addParseJobs</referencedby>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="struct_processor_1_1_file_times_job_1a3416091874a9d0e148d072f83c244a2f" prot="public" static="no" mutable="no">
+        <type>const <ref refid="class_index" kindref="compound">Index</ref> &amp;</type>
+        <definition>const Index&amp; Processor::FileTimesJob::index</definition>
+        <argsstring></argsstring>
+        <name>index</name>
+        <qualifiedname>Processor::FileTimesJob::index</qualifiedname>
+        <briefdescription>
+<para><ref refid="class_index" kindref="compound">Index</ref> with the path of each row. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Processor.h" line="610" column="21" bodyfile="Processor.h" bodystart="610" bodyend="-1"/>
+        <referencedby refid="struct_processor_1_1_file_times_job_1a696662f88a6e34961c2e8bbacf915939" compoundref="_processor_8cpp" startline="2097" endline="2102">FileTimesJob</referencedby>
+        <referencedby refid="struct_processor_1_1_file_times_job_1acf78bf8580bd1f22baf13290374b9660" compoundref="_processor_8cpp" startline="2104" endline="2111">runJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_processor_1_1_file_times_job_1aafb5a763842443e4dc72dc8b90473223" prot="public" static="no" mutable="no">
+        <type><ref refid="classjam_1_1Range" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Range</ref>&lt; int &gt;</type>
+        <definition>jam::Range&lt;int&gt; Processor::FileTimesJob::rows</definition>
+        <argsstring></argsstring>
+        <name>rows</name>
+        <qualifiedname>Processor::FileTimesJob::rows</qualifiedname>
+        <briefdescription>
+<para>Rows to read. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Processor.h" line="611" column="20" bodyfile="Processor.h" bodystart="611" bodyend="-1"/>
+        <referencedby refid="struct_processor_1_1_file_times_job_1a696662f88a6e34961c2e8bbacf915939" compoundref="_processor_8cpp" startline="2097" endline="2102">FileTimesJob</referencedby>
+        <referencedby refid="struct_processor_1_1_file_times_job_1acf78bf8580bd1f22baf13290374b9660" compoundref="_processor_8cpp" startline="2104" endline="2111">runJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_processor_1_1_file_times_job_1ad509bc7cdeadf2e2bf23bdf0a9412387" prot="public" static="no" mutable="no">
+        <type><ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; int64_t &gt;</type>
+        <definition>jam::Array&lt;int64_t&gt; Processor::FileTimesJob::modificationTimes</definition>
+        <argsstring></argsstring>
+        <name>modificationTimes</name>
+        <qualifiedname>Processor::FileTimesJob::modificationTimes</qualifiedname>
+        <briefdescription>
+<para>Time of each row in milliseconds, in the order of <computeroutput><ref refid="struct_processor_1_1_file_times_job_1aafb5a763842443e4dc72dc8b90473223" kindref="member">rows</ref></computeroutput>. Empty before the run. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Processor.h" line="612" column="20" bodyfile="Processor.h" bodystart="612" bodyend="-1"/>
+        <referencedby refid="struct_processor_1_1_file_times_job_1acf78bf8580bd1f22baf13290374b9660" compoundref="_processor_8cpp" startline="2104" endline="2111">runJob</referencedby>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="struct_processor_1_1_file_times_job_1a696662f88a6e34961c2e8bbacf915939" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>Processor::FileTimesJob::FileTimesJob</definition>
+        <argsstring>(const Index &amp;indexToUse, jam::Range&lt; int &gt; rowsToUse)</argsstring>
+        <name>FileTimesJob</name>
+        <qualifiedname>Processor::FileTimesJob::FileTimesJob</qualifiedname>
+        <param>
+          <type>const <ref refid="class_index" kindref="compound">Index</ref> &amp;</type>
+          <declname>indexToUse</declname>
+        </param>
+        <param>
+          <type><ref refid="classjam_1_1Range" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Range</ref>&lt; int &gt;</type>
+          <declname>rowsToUse</declname>
+        </param>
+        <briefdescription>
+<para>Creates a job for some rows of the <computeroutput><ref refid="namespacefiles" kindref="compound">files</ref></computeroutput> tree. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>indexToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para><ref refid="class_index" kindref="compound">Index</ref> with the path of each row. It must outlive the job, and its paths must not change while the job runs. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>rowsToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Rows to read, at most <computeroutput><ref refid="struct_processor_1_1_file_times_job_1ae5f9a121bcc8e746ef6d0bc4556f0338" kindref="member">maximumRowCount</ref></computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Processor.h" line="603" column="9" bodyfile="Processor.cpp" bodystart="2097" bodyend="2102"/>
+        <references refid="struct_processor_1_1_file_times_job_1a3416091874a9d0e148d072f83c244a2f" compoundref="_processor_8h" startline="610">index</references>
+        <references refid="struct_processor_1_1_file_times_job_1aafb5a763842443e4dc72dc8b90473223" compoundref="_processor_8h" startline="611">rows</references>
+        <references refid="classjam_1_1ThreadPoolJob_1ac50c3a9e3b65faaa925856f8cef7733c">jam::ThreadPoolJob::ThreadPoolJob</references>
+      </memberdef>
+      <memberdef kind="function" id="struct_processor_1_1_file_times_job_1acf78bf8580bd1f22baf13290374b9660" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type><ref refid="classjam_1_1ThreadPoolJob_1a40cb1126144dcdc4c73edc4cf0b7dc46" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">JobStatus</ref></type>
+        <definition>jam::ThreadPoolJob::JobStatus Processor::FileTimesJob::runJob</definition>
+        <argsstring>() override</argsstring>
+        <name>runJob</name>
+        <qualifiedname>Processor::FileTimesJob::runJob</qualifiedname>
+        <reimplements refid="classjam_1_1ThreadPoolJob_1ad560d7729a21da54f064927db92af93e">runJob</reimplements>
+        <briefdescription>
+<para>Reads the times. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>A second call has no effect, so the caller can run a job that a worker possibly completed. </para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Processor.h" line="605" column="19" bodyfile="Processor.cpp" bodystart="2104" bodyend="2111"/>
+        <references refid="class_index_1a0f41831e9c54fdfb68b97935a99392e9" compoundref="_index_8cpp" startline="562" endline="565">Index::getModificationTime</references>
+        <references refid="struct_processor_1_1_file_times_job_1a3416091874a9d0e148d072f83c244a2f" compoundref="_processor_8h" startline="610">index</references>
+        <references refid="struct_processor_1_1_file_times_job_1ad509bc7cdeadf2e2bf23bdf0a9412387" compoundref="_processor_8h" startline="612">modificationTimes</references>
+        <references refid="struct_processor_1_1_file_times_job_1aafb5a763842443e4dc72dc8b90473223" compoundref="_processor_8h" startline="611">rows</references>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Reads the disk times of a part of the file rows, so that the freshness test of a project uses all workers. </para>
+    </briefdescription>
+    <detaileddescription>
+<para>A request about the project tests each file for a change. One thread would read thousands of times, one after the other, while the user waits.</para>
+<para>The caller waits for the result, and workers can be busy with long index jobs. So the caller does the work that no worker started: it takes each job out of the pool and runs it. For a job that a worker completed, that second run has no effect.</para>
+<para><programlisting filename=".cpp"><codeline><highlight class="normal"><ref refid="struct_processor_1_1_file_times_job_1a696662f88a6e34961c2e8bbacf915939" kindref="member">FileTimesJob</ref><sp/>job<sp/>{<sp/><ref refid="struct_processor_1_1_file_times_job_1a3416091874a9d0e148d072f83c244a2f" kindref="member">index</ref>,<sp/>jam::Range&lt;int&gt;<sp/>{<sp/>0,<sp/><ref refid="struct_processor_1_1_file_times_job_1ae5f9a121bcc8e746ef6d0bc4556f0338" kindref="member">FileTimesJob::maximumRowCount</ref><sp/>}<sp/>};</highlight></codeline>
+<codeline><highlight class="normal"></highlight></codeline>
+<codeline><highlight class="normal"><ref refid="class_processor_1a2d316a15a5049f469f457531798a0f61" kindref="member">pool</ref>.addJob<sp/>(&amp;job,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">);</highlight></codeline>
+<codeline><highlight class="normal"><ref refid="class_processor_1a2d316a15a5049f469f457531798a0f61" kindref="member">pool</ref>.removeJob<sp/>(&amp;job,<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal">,<sp/><ref refid="classjam_1_1ThreadPoolJobs_1a77f6d91bf256fe7460f3591ce70f38c9" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::ThreadPoolJobs&lt;FileTimesJob&gt;::waitForJob</ref>);</highlight></codeline>
+<codeline><highlight class="normal">job.runJob();</highlight></codeline>
+<codeline><highlight class="normal">readTimes<sp/>(job.modificationTimes);</highlight></codeline>
+</programlisting></para>
+<para><simplesect kind="see"><para><ref refid="class_processor_1af4ad9c4831adc660a610b6a223175a60" kindref="member">addParseJobs</ref>, <ref refid="class_index_1a0f41831e9c54fdfb68b97935a99392e9" kindref="member">Index::getModificationTime</ref> </para>
+</simplesect>
+</para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>Processor::FileTimesJob</label>
+        <link refid="struct_processor_1_1_file_times_job"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>jam::ThreadPoolJob</label>
+        <link refid="classjam_1_1ThreadPoolJob" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="7">
+        <label>Index</label>
+        <link refid="class_index"/>
+        <childnode refid="8" relation="usage">
+          <edgelabel>model</edgelabel>
+        </childnode>
+        <childnode refid="47" relation="usage">
+          <edgelabel>paths</edgelabel>
+        </childnode>
+        <childnode refid="53" relation="usage">
+          <edgelabel>cachedDocuments</edgelabel>
+          <edgelabel>sourceHashes</edgelabel>
+        </childnode>
+        <childnode refid="54" relation="usage">
+          <edgelabel>languages</edgelabel>
+        </childnode>
+        <childnode refid="55" relation="usage">
+          <edgelabel>loadedLanguages</edgelabel>
+        </childnode>
+        <childnode refid="56" relation="usage">
+          <edgelabel>declarations</edgelabel>
+          <edgelabel>references</edgelabel>
+        </childnode>
+        <childnode refid="57" relation="usage">
+          <edgelabel>completions</edgelabel>
+        </childnode>
+        <childnode refid="58" relation="usage">
+          <edgelabel>symbolDocuments</edgelabel>
+        </childnode>
+        <childnode refid="59" relation="usage">
+          <edgelabel>symbolFiles</edgelabel>
+        </childnode>
+        <childnode refid="60" relation="usage">
+          <edgelabel>unitOwners</edgelabel>
+        </childnode>
+        <childnode refid="64" relation="usage">
+          <edgelabel>stemRows</edgelabel>
+        </childnode>
+        <childnode refid="65" relation="usage">
+          <edgelabel>unitRows</edgelabel>
+        </childnode>
+        <childnode refid="66" relation="usage">
+          <edgelabel>pathOrder</edgelabel>
+          <edgelabel>rowPaths</edgelabel>
+        </childnode>
+        <childnode refid="67" relation="usage">
+          <edgelabel>documents</edgelabel>
+        </childnode>
+        <childnode refid="68" relation="usage">
+          <edgelabel>failedDocuments</edgelabel>
+        </childnode>
+      </node>
+      <node id="61">
+        <label>Index::UnitOwners</label>
+        <link refid="struct_index_1_1_unit_owners"/>
+        <childnode refid="37" relation="usage">
+          <edgelabel>rows</edgelabel>
+        </childnode>
+        <childnode refid="62" relation="usage">
+          <edgelabel>files</edgelabel>
+        </childnode>
+        <childnode refid="63" relation="usage">
+          <edgelabel>roots</edgelabel>
+        </childnode>
+      </node>
+      <node id="8">
+        <label>LINGModel</label>
+        <link refid="class_l_i_n_g_model"/>
+        <childnode refid="9" relation="public-inheritance">
+        </childnode>
+        <childnode refid="36" relation="private-inheritance">
+        </childnode>
+        <childnode refid="37" relation="usage">
+          <edgelabel>pathRows</edgelabel>
+        </childnode>
+        <childnode refid="38" relation="usage">
+          <edgelabel>propertiesListener</edgelabel>
+        </childnode>
+        <childnode refid="39" relation="usage">
+          <edgelabel>watcher</edgelabel>
+        </childnode>
+      </node>
+      <node id="38">
+        <label>LINGModel::PropertiesListener</label>
+        <link refid="struct_l_i_n_g_model_1_1_properties_listener"/>
+        <childnode refid="10" relation="public-inheritance">
+        </childnode>
+        <childnode refid="8" relation="usage">
+          <edgelabel>owner</edgelabel>
+        </childnode>
+      </node>
+      <node id="1">
+        <label>Processor::FileTimesJob</label>
+        <link refid="struct_processor_1_1_file_times_job"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+        <childnode refid="7" relation="usage">
+          <edgelabel>index</edgelabel>
+        </childnode>
+        <childnode refid="69" relation="usage">
+          <edgelabel>rows</edgelabel>
+        </childnode>
+        <childnode refid="70" relation="usage">
+          <edgelabel>modificationTimes</edgelabel>
+        </childnode>
+      </node>
+      <node id="33">
+        <label>jam::Array&lt; Bucket &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="44">
+        <label>jam::Array&lt; ListenerClass * &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="49">
+        <label>jam::Array&lt; char &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="66">
+        <label>jam::Array&lt; int &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="70">
+        <label>jam::Array&lt; int64_t &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="65">
+        <label>jam::Array&lt; jam::Array&lt; int &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="63">
+        <label>jam::Array&lt; jam::File &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="50">
+        <label>jam::Array&lt; jam::Union&lt; int32_t, int32_t &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="55">
+        <label>jam::Array&lt; std::shared_ptr&lt; const Language &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="46">
+        <label>jam::Array&lt; std::unique_ptr&lt; ObjectClass &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="34" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="11">
+        <label>jam::AsyncUpdater</label>
+        <link refid="classjam_1_1AsyncUpdater" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="6" relation="usage">
+          <edgelabel>pending</edgelabel>
+          <edgelabel>queued</edgelabel>
+        </childnode>
+        <childnode refid="11" relation="usage">
+          <edgelabel>firstQueuedUpdater</edgelabel>
+          <edgelabel>nextUpdater</edgelabel>
+        </childnode>
+        <childnode refid="12" relation="usage">
+          <edgelabel>lastTriggeredUpdater</edgelabel>
+        </childnode>
+      </node>
+      <node id="40">
+        <label>jam::CriticalSection</label>
+        <link refid="classjam_1_1CriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="41" relation="usage">
+          <edgelabel>mutex</edgelabel>
+        </childnode>
+      </node>
+      <node id="34">
+        <label>jam::DummyCriticalSection</label>
+        <link refid="classjam_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="39">
+        <label>jam::FileWatcher</label>
+        <link refid="classjam_1_1FileWatcher" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="11" relation="private-inheritance">
+        </childnode>
+        <childnode refid="13" relation="private-inheritance">
+        </childnode>
+        <childnode refid="40" relation="usage">
+          <edgelabel>pendingLock</edgelabel>
+        </childnode>
+        <childnode refid="42" relation="usage">
+          <edgelabel>pendingEvents</edgelabel>
+        </childnode>
+        <childnode refid="43" relation="usage">
+          <edgelabel>listeners</edgelabel>
+        </childnode>
+        <childnode refid="45" relation="usage">
+          <edgelabel>sources</edgelabel>
+        </childnode>
+      </node>
+      <node id="36">
+        <label>jam::FileWatcher::Listener</label>
+        <link refid="classjam_1_1FileWatcher_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="35">
+        <label>jam::FixedSizeFunction&lt; Function::pointerCapacity, void()&gt;</label>
+        <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="30">
+        <label>jam::FixedSizeFunction&lt; attachmentCallbackCapacity, void(const PropertyValue &amp;)&gt;</label>
+        <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="68">
+        <label>jam::HashMap&lt; Key, void, HashFn, KeyEqual, Bucket, false &gt;&lt; int &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="53">
+        <label>jam::HashMap&lt; int, int64_t &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="62">
+        <label>jam::HashMap&lt; int, jam::Array&lt; int &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="59">
+        <label>jam::HashMap&lt; int, std::pair&lt; int, const SymbolDocument::FileEntry * &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="54">
+        <label>jam::HashMap&lt; int, std::shared_ptr&lt; const Language &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="58">
+        <label>jam::HashMap&lt; int, std::unique_ptr&lt; SymbolDocument &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="67">
+        <label>jam::HashMap&lt; int, std::unique_ptr&lt; jam::Document &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="56">
+        <label>jam::HashMap&lt; int64_t, jam::Array&lt; Occurrence &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="57">
+        <label>jam::HashMap&lt; int64_t, jam::Array&lt; std::pair&lt; int, const SymbolDocument::CompletionRecord * &gt; &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="42">
+        <label>jam::HashMap&lt; jam::File, Event &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="32">
+        <label>jam::HashMap&lt; jam::Identifier, jam::HashMap&lt; jam::Identifier, int &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="37">
+        <label>jam::HashMap&lt; jam::String, int &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="64">
+        <label>jam::HashMap&lt; jam::String, jam::Array&lt; int &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="52">
+        <label>jam::HashMap&lt; jam::Union&lt; int32_t, int32_t &gt;, int, jam::Strings::CaseFoldHash, jam::Strings::CaseFoldEqual &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="51">
+        <label>jam::HashMap&lt; jam::Union&lt; int32_t, int32_t &gt;, int, jam::Strings::TransparentHash, jam::Strings::TransparentEqual &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="33" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="22">
+        <label>jam::Identifier</label>
+        <link refid="classjam_1_1Identifier" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="22" relation="usage">
+          <edgelabel>null</edgelabel>
+        </childnode>
+        <childnode refid="3" relation="usage">
+          <edgelabel>entry</edgelabel>
+        </childnode>
+      </node>
+      <node id="43">
+        <label>jam::ListenerList&lt; jam::FileWatcher::Listener &gt;</label>
+        <link refid="classjam_1_1ListenerList" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="44" relation="usage">
+          <edgelabel>listeners</edgelabel>
+        </childnode>
+      </node>
+      <node id="9">
+        <label>jam::Model</label>
+        <link refid="classjam_1_1Model" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="10" relation="private-inheritance">
+        </childnode>
+        <childnode refid="11" relation="private-inheritance">
+        </childnode>
+        <childnode refid="13" relation="private-inheritance">
+        </childnode>
+        <childnode refid="16" relation="usage">
+          <edgelabel>properties</edgelabel>
+        </childnode>
+        <childnode refid="18" relation="usage">
+          <edgelabel>parameters</edgelabel>
+        </childnode>
+      </node>
+      <node id="18">
+        <label>jam::Model::ModelParameters</label>
+        <link refid="classjam_1_1Model_1_1ModelParameters" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="19" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="45">
+        <label>jam::Owner&lt; Source &gt;</label>
+        <link refid="classjam_1_1Owner" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="46" relation="usage">
+          <edgelabel>entries</edgelabel>
+        </childnode>
+      </node>
+      <node id="19">
+        <label>jam::Parameters</label>
+        <link refid="classjam_1_1Parameters" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="20" relation="usage">
+          <edgelabel>slots</edgelabel>
+        </childnode>
+        <childnode refid="31" relation="usage">
+          <edgelabel>processorDirty</edgelabel>
+          <edgelabel>treeDirty</edgelabel>
+        </childnode>
+        <childnode refid="32" relation="usage">
+          <edgelabel>slotIndexMap</edgelabel>
+        </childnode>
+        <childnode refid="35" relation="usage">
+          <edgelabel>onDirty</edgelabel>
+        </childnode>
+      </node>
+      <node id="29">
+        <label>jam::Parameters::Attachment</label>
+        <link refid="classjam_1_1Parameters_1_1Attachment" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="11" relation="private-inheritance">
+        </childnode>
+        <childnode refid="19" relation="usage">
+          <edgelabel>parameters</edgelabel>
+        </childnode>
+        <childnode refid="30" relation="usage">
+          <edgelabel>onChange</edgelabel>
+        </childnode>
+      </node>
+      <node id="21">
+        <label>jam::Parameters::Slot</label>
+        <link refid="structjam_1_1Parameters_1_1Slot" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="22" relation="usage">
+          <edgelabel>group</edgelabel>
+          <edgelabel>id</edgelabel>
+        </childnode>
+        <childnode refid="23" relation="usage">
+          <edgelabel>rawValue</edgelabel>
+        </childnode>
+        <childnode refid="24" relation="usage">
+          <edgelabel>textRing</edgelabel>
+        </childnode>
+        <childnode refid="26" relation="usage">
+          <edgelabel>writeCursor</edgelabel>
+        </childnode>
+        <childnode refid="27" relation="usage">
+          <edgelabel>attachments</edgelabel>
+        </childnode>
+      </node>
+      <node id="16">
+        <label>jam::Properties</label>
+        <link refid="classjam_1_1Properties" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="17" relation="usage">
+          <edgelabel>object</edgelabel>
+        </childnode>
+      </node>
+      <node id="10">
+        <label>jam::Properties::Listener</label>
+        <link refid="classjam_1_1Properties_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="69">
+        <label>jam::Range&lt; int &gt;</label>
+        <link refid="classjam_1_1Range" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="17">
+        <label>jam::SharedObject&lt; Data &gt;</label>
+        <link refid="classjam_1_1SharedObject" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="3">
+        <label>jam::String</label>
+        <link refid="classjam_1_1String" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="4" relation="usage">
+          <edgelabel>storage</edgelabel>
+        </childnode>
+      </node>
+      <node id="47">
+        <label>jam::Strings</label>
+        <link refid="classjam_1_1Strings" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="48" relation="usage">
+          <edgelabel>arena</edgelabel>
+        </childnode>
+        <childnode refid="50" relation="usage">
+          <edgelabel>spans</edgelabel>
+        </childnode>
+        <childnode refid="51" relation="usage">
+          <edgelabel>exactPositions</edgelabel>
+        </childnode>
+        <childnode refid="52" relation="usage">
+          <edgelabel>foldedPositions</edgelabel>
+        </childnode>
+      </node>
+      <node id="2">
+        <label>jam::ThreadPoolJob</label>
+        <link refid="classjam_1_1ThreadPoolJob" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>name</edgelabel>
+        </childnode>
+        <childnode refid="6" relation="usage">
+          <edgelabel>exitRequested</edgelabel>
+          <edgelabel>running</edgelabel>
+        </childnode>
+      </node>
+      <node id="13">
+        <label>jam::Timer</label>
+        <link refid="classjam_1_1Timer" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="14" relation="usage">
+          <edgelabel>nextTimerKey</edgelabel>
+        </childnode>
+        <childnode refid="15" relation="usage">
+          <edgelabel>timerThreadInstancePointer</edgelabel>
+        </childnode>
+      </node>
+      <node id="20">
+        <label>std::array&lt; jam::Parameters::Slot, maxParameters &gt;</label>
+        <childnode refid="21" relation="usage">
+          <edgelabel>elements</edgelabel>
+        </childnode>
+      </node>
+      <node id="27">
+        <label>std::array&lt; std::atomic&lt; jam::Parameters::Attachment * &gt;, maxAttachmentsPerSlot &gt;</label>
+        <childnode refid="28" relation="usage">
+          <edgelabel>elements</edgelabel>
+        </childnode>
+      </node>
+      <node id="31">
+        <label>std::array&lt; std::atomic&lt; uint64_t &gt;, 2 &gt;</label>
+        <childnode refid="14" relation="usage">
+          <edgelabel>elements</edgelabel>
+        </childnode>
+      </node>
+      <node id="15">
+        <label>std::atomic&lt; TimerThread * &gt;</label>
+      </node>
+      <node id="6">
+        <label>std::atomic&lt; bool &gt;</label>
+      </node>
+      <node id="25">
+        <label>std::atomic&lt; char &gt;</label>
+      </node>
+      <node id="23">
+        <label>std::atomic&lt; int64_t &gt;</label>
+      </node>
+      <node id="12">
+        <label>std::atomic&lt; jam::AsyncUpdater * &gt;</label>
+        <childnode refid="11" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="28">
+        <label>std::atomic&lt; jam::Parameters::Attachment * &gt;</label>
+        <childnode refid="29" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="26">
+        <label>std::atomic&lt; uint32_t &gt;</label>
+      </node>
+      <node id="14">
+        <label>std::atomic&lt; uint64_t &gt;</label>
+      </node>
+      <node id="5">
+        <label>std::basic_string&lt; Char &gt;</label>
+      </node>
+      <node id="41">
+        <label>std::recursive_mutex</label>
+      </node>
+      <node id="60">
+        <label>std::shared_ptr&lt; const Index::UnitOwners &gt;</label>
+        <childnode refid="61" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="4">
+        <label>std::string</label>
+        <childnode refid="5" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="48">
+        <label>std::unique_ptr&lt; jam::Array&lt; char &gt; &gt;</label>
+        <childnode refid="49" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="24">
+        <label>std::unique_ptr&lt; std::atomic&lt; char &gt;[]&gt;</label>
+        <childnode refid="25" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="Processor.h" line="594" column="5" bodyfile="Processor.h" bodystart="595" bodyend="613"/>
+    <listofallmembers>
+      <member refid="classjam_1_1ThreadPoolJob_1a378bd03c344ad2ba405fddd456102449" prot="private" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>exitRequested</name></member>
+      <member refid="struct_processor_1_1_file_times_job_1a696662f88a6e34961c2e8bbacf915939" prot="public" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>FileTimesJob</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a531641b3473007e072937fb96883f919" prot="public" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>getCurrentThreadPoolJob</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a5ca0c7c590ddb8ee2848274b4176e0e9" prot="public" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>getJobName</name></member>
+      <member refid="struct_processor_1_1_file_times_job_1a3416091874a9d0e148d072f83c244a2f" prot="public" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>index</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1aabb4a4e88a5b4e46c7093ee6705d4bc5" prot="public" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>isRunning</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a40cb1126144dcdc4c73edc4cf0b7dc46" prot="public" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>JobStatus</name></member>
+      <member refid="struct_processor_1_1_file_times_job_1ae5f9a121bcc8e746ef6d0bc4556f0338" prot="public" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>maximumRowCount</name></member>
+      <member refid="struct_processor_1_1_file_times_job_1ad509bc7cdeadf2e2bf23bdf0a9412387" prot="public" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>modificationTimes</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a9be7f200407a286c46d99e04e6222ba2" prot="private" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>name</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a5211e77a00b66a2b8d03e53f7dc865ac" prot="public" virt="virtual"><scope>Processor::FileTimesJob</scope><name>onExitSignaled</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a05236912c3442e864236b77a6b21cfe2" prot="public" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>operator=</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ad978f905653af23ea4c9671ebac33008" prot="public" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>operator=</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a31a81ffc36973bf21f0978b11dc1add2" prot="public" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>resetJobShouldExit</name></member>
+      <member refid="struct_processor_1_1_file_times_job_1aafb5a763842443e4dc72dc8b90473223" prot="public" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>rows</name></member>
+      <member refid="struct_processor_1_1_file_times_job_1acf78bf8580bd1f22baf13290374b9660" prot="public" virt="virtual"><scope>Processor::FileTimesJob</scope><name>runJob</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a87669334bbf45ab3477823f1451e3568" prot="private" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>running</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a1ac7c18a13a4939aca469fa2789a354f" prot="public" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>setJobName</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ad718aa61133588e70d663a143c52916f" prot="public" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>setRunning</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a594227a32bbb43a5c20200e1b9d1861c" prot="public" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>shouldExit</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a7110a6bb21651982ddf32054d0c878c1" prot="public" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>signalJobShouldExit</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ac50c3a9e3b65faaa925856f8cef7733c" prot="public" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>ThreadPoolJob</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ad65336770eee2ac6a714fc704c0e27d5" prot="public" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>ThreadPoolJob</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a1a10843e07795f187452b0c350613dcd" prot="public" virt="non-virtual"><scope>Processor::FileTimesJob</scope><name>ThreadPoolJob</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ab67b34f923aadbbb2b72bd8141138206" prot="public" virt="virtual"><scope>Processor::FileTimesJob</scope><name>~ThreadPoolJob</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

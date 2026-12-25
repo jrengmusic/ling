@@ -145,8 +145,6 @@ private:
     bool hasOpenBuffer (const jam::Properties& unit) const;
     /** @brief Returns the row of the unit that owns a file, or an invalid tree when no unit owns it. */
     jam::Properties getUnit (std::string_view path) const;
-    /** @brief Returns the index in `Index::paths` of the file of a row. The tables of the index use it as the key, not the row, because a new `files` tree changes the rows. */
-    int getPathIndex (const jam::Properties& row) const;
     /**
      * @brief Returns the compiler arguments of a unit in one block, with a null character after each one.
      *
@@ -192,7 +190,8 @@ private:
     /**
      * @brief Tells whether an answer to a request would be correct now.
      *
-     * The class text gives the rule for each type of command.
+     * The class text gives the rule for each type of command. A project with no files is never ready: the daemon tells its
+     * clients that there is nothing to ask (`LINGModel::hasEmptyFiles()`).
      *
      * @param request  Row with the command and the file.
      */
@@ -229,12 +228,17 @@ private:
      */
     bool isOutside (const jam::Properties& request) const;
     /**
-     * @brief Returns how far a request looks: one file or the project.
+     * @brief Returns how far a request looks, so that a question about one file does not wait for the project.
      *
-     * The table `map::Readiness` holds the scope of each command. A command that follows a symbol to its definition looks at
-     * the project, because the definition can be in a unit that the file does not include.
+     * The table `map::Readiness` holds the scope of each command:
      *
-     * @return `Id::file` or `Id::files`. A file without a row gives `Id::files`, because no row holds its readiness.
+     * - `Id::file`: the unit that owns the file.
+     * - `Id::dependencies`: that unit, and the owner of each file that it includes. A completion needs it, because the unit
+     *   that owns an included header holds the members of its types.
+     * - `Id::files`: the project. A command that follows a symbol to its definition or to its uses needs it, because these
+     *   can be in a unit that the file does not include.
+     *
+     * @return Scope of the command. A file without a row gives `Id::files`, because no row holds its readiness.
      */
     jam::Identifier getScope (const jam::Properties& request) const;
     /** @brief Returns the rows of the units in the scope of a request. It is the one source for what a request needs. A file outside the project needs none. */
@@ -270,7 +274,12 @@ private:
 
     /** @brief Runs the function of `childEvents` for a new row: files, a request, a language or a toolchain. */
     void childAdded (jam::Properties& parentTree, jam::Properties& childWhichHasBeenAdded) override;
-    /** @brief Ends the need for units when a request or its connection goes away. */
+    /**
+     * @brief Ends the need for units when a request or its connection goes away.
+     *
+     * An editor that ends without a close notification leaves its open buffers. A removed connection therefore also
+     * gives up its buffers, and ling reads these files from the disk again.
+     */
     void childRemoved (jam::Properties& parentTree, jam::Properties& childWhichHasBeenRemoved, int indexFromWhichChildWasRemoved) override;
     /**
      * @brief Removes `Id::isRequested` from each unit that no request and no waiting job needs.
@@ -476,10 +485,13 @@ private:
          */
         struct FileRow
         {
+            /** @brief Family number of a file whose extension no language knows. */
+            static constexpr int noFamily { -1 };
+
             /** @brief Full path of the file. */
             jam::String path;
-            /** @brief Family number of the language, or `-1` when no language knows the extension. Such a file gets no job. */
-            int family { -1 };
+            /** @brief Family number of the language, or `noFamily` when no language knows the extension. Such a file gets no job. */
+            int family { noFamily };
             /** @brief Working folder of the compiler. */
             jam::String directory;
             /** @brief Build output of the unit. Other units can need it, such as a precompiled header. */
@@ -490,6 +502,10 @@ private:
             jam::Array<int> dependencies;
             /** @brief Rows of the units whose output this unit reads. They must be indexed first. */
             jam::Array<int> prerequisites;
+            /** @brief Size of the file in bytes, from the time when the row was made. */
+            int64_t size { 0 };
+            /** @brief Result of `getParsedSize()` for a unit, or zero for a file that is no unit. */
+            int64_t parsedSize { 0 };
         };
 
         /**
@@ -523,8 +539,20 @@ private:
         jam::Array<int> getOrCreatePathIndices (const char* const* filePaths, int filePathCount, int family);
         /** @brief Returns the row of each path inside the roots. A system header gets no row, because ling does not index it as a file of the project. */
         jam::Array<int> getOrCreateDependencyIndices (const char* const* filePaths, int filePathCount, int family);
-        /** @brief Tells whether a file belongs to the project. */
-        bool isWithinRoots (const jam::File& file) const;
+        /**
+         * @brief Returns the number of bytes that the compiler reads for a unit, as an estimate of the time of its index job.
+         *
+         * `addIndexJobs()` starts the longest job first. A long job that starts last keeps one worker busy while all others
+         * have no work.
+         *
+         * A file that a prerequisite already includes does not count, because the compiler takes it from the precompiled
+         * output of that prerequisite.
+         *
+         * @param unit  Entry of `fileRows`. Call the function after the last `addUnit()`, because it reads the sizes of the
+         *              other entries.
+         * @return Size of the unit and of the included files that it reads as text, in bytes.
+         */
+        int64_t getParsedSize (const FileRow& unit) const;
 
         Processor& owner;///< Processor that gets the result.
         jam::Array<char> arguments;///< Commands of the toolchain table.
@@ -542,6 +570,49 @@ private:
     };
 
     /**
+     * @struct FileTimesJob
+     * @brief Reads the disk times of a part of the file rows, so that the freshness test of a project uses all workers.
+     *
+     * A request about the project tests each file for a change. One thread would read thousands of times, one after the
+     * other, while the user waits.
+     *
+     * The caller waits for the result, and workers can be busy with long index jobs. So the caller does the work that no
+     * worker started: it takes each job out of the pool and runs it. For a job that a worker completed, that second run
+     * has no effect.
+     *
+     * @code{.cpp}
+     * FileTimesJob job { index, jam::Range<int> { 0, FileTimesJob::maximumRowCount } };
+     *
+     * pool.addJob (&job, false);
+     * pool.removeJob (&job, false, jam::ThreadPoolJobs<FileTimesJob>::waitForJob);
+     * job.runJob();
+     * readTimes (job.modificationTimes);
+     * @endcode
+     *
+     * @see addParseJobs, Index::getModificationTime
+     */
+    struct FileTimesJob final : public jam::ThreadPoolJob
+    {
+        /**
+         * @brief Creates a job for some rows of the `files` tree.
+         *
+         * @param indexToUse  Index with the path of each row. It must outlive the job, and its paths must not change while
+         *                    the job runs.
+         * @param rowsToUse   Rows to read, at most `maximumRowCount`.
+         */
+        FileTimesJob (const Index& indexToUse, jam::Range<int> rowsToUse);
+        /** @brief Reads the times. A second call has no effect, so the caller can run a job that a worker possibly completed. */
+        JobStatus runJob() override;
+
+        /** @brief Rows of one job. A smaller number gives more work to the pool, and a larger one leaves workers without work at the end. */
+        static constexpr int maximumRowCount { 128 };
+
+        const Index& index;///< Index with the path of each row.
+        jam::Range<int> rows;///< Rows to read.
+        jam::Array<int64_t> modificationTimes;///< Time of each row in milliseconds, in the order of `rows`. Empty before the run.
+    };
+
+    /**
      * @brief Prepares an index job for a unit. `addIndexJobs()` starts it.
      *
      * A job that runs for the same unit gets the exit signal, because its text is old. The new job starts after its end.
@@ -550,8 +621,9 @@ private:
     /**
      * @brief Starts each waiting index job whose prerequisites are indexed, and requests the prerequisites of the others.
      *
-     * The unit that a request needs starts first, then a unit that others need, then the unit with the most includes. While
-     * a parse is not complete and all units are requested, only a prerequisite starts: the parse of each file is short, and
+     * The unit that a request needs starts first, then a unit that others need, then the unit with the largest
+     * `Id::parsedSize`, because a long job that starts last keeps one worker busy while the others have no work. While a
+     * parse is not complete and all units are requested, only a prerequisite starts: the parse of each file is short, and
      * an early answer needs all of them.
      */
     void addIndexJobs();
@@ -581,12 +653,50 @@ private:
     void handleAsyncUpdate() override;
     /** @brief Parses a file again after its text changed on the disk or in the editor. */
     void setFile (const jam::Properties& file);
-    /** @brief Stores the text of an open file. From now on ling reads this text, and not the disk. */
+    /**
+     * @brief Stores the text of an open file. From now on ling reads this text, and not the disk.
+     *
+     * The path also goes on the connection. The text stays while at least one connection has the file open, so two
+     * editors with the same file do not take the text from each other. A file outside the project gives a message to the
+     * user, because no request about it can have an answer.
+     *
+     * @param request  Row with the file and `Id::text`. Its parent must be the connection.
+     */
     void setBuffer (jam::Properties& request);
-    /** @brief Forgets the text of a closed file. ling reads the disk again. */
+    /**
+     * @brief Closes a file for one connection.
+     *
+     * ling reads the disk again only when no other connection has the file open.
+     *
+     * @param request  Row with the file. Its parent must be the connection.
+     */
     void removeBuffer (jam::Properties& request);
     /** @brief Starts the parse after a buffer change, and ends the request. An editor sends a notification and gets no answer; another client gets null. */
     void setBufferChange (jam::Properties& request);
+    /**
+     * @brief Returns the files that a connection has open, so that the end of the connection can close them.
+     *
+     * @param connection  Row of the connection. It can be a row that the model already removed.
+     * @return Full paths. Empty for a client that opened no file.
+     */
+    static jam::Strings getBufferPaths (const jam::Properties& connection);
+    /**
+     * @brief Removes the text of a file when no connection has the file open.
+     *
+     * First remove the path from the connection, or the connection from the model. Then call `sendFileChangeMessage()`, so
+     * that ling parses the text on the disk.
+     *
+     * @param path  Full path of the file.
+     */
+    void removeUnusedBuffer (std::string_view path);
+    /**
+     * @brief Reports a file as changed, so that a buffer change and a disk change start the same work.
+     *
+     * The message is the one that `LINGModel` sends for a change on the disk. The listener is `setFile()`.
+     *
+     * @param path  Full path of the file. A file with no row has no effect.
+     */
+    void sendFileChangeMessage (std::string_view path);
     /** @brief Parses each file of a language again, because a new library can give another tree. */
     void setLanguageHash (const jam::Properties& languageRow);
     /**
@@ -610,10 +720,12 @@ private:
      * The function tests the times for a difference and not for an order, because a checkout of an old revision can give a
      * file an older time. A file with a parse in progress is not stale: `addDocument()` compares the time after that parse.
      *
-     * @param file      Row of the file.
-     * @param rowIndex  Index of that row in the `files` tree.
+     * @param file              Row of the file.
+     * @param rowIndex          Index of that row in the `files` tree.
+     * @param modificationTime  Time of the file on the disk in milliseconds, from `Index::getModificationTime()`. The caller
+     *                          reads it, so that a request about the project can read all times on the workers.
      */
-    bool isFileStale (const jam::Properties& file, int rowIndex) const;
+    bool isFileStale (const jam::Properties& file, int rowIndex, int64_t modificationTime) const;
     /** @brief Tells whether the symbols of a unit belong to other inputs than the present ones, or whether an owned file lost its symbols. */
     bool isUnitStale (const jam::Properties& unit, int unitIndex) const;
     /**
@@ -633,7 +745,7 @@ private:
     std::unique_ptr<UnitsJob> getUnitsJob (const jam::Properties& toolchain);
     /** @brief Makes the `files` tree from a finished search. */
     void setUnitsJobs();
-    /** @brief Replaces the `files` tree of the model. The model then calls `addJobs()` as a listener. */
+    /** @brief Replaces the `files` tree of the model, and shows its message to the user. The model then calls `addJobs()` as a listener. */
     void setFiles (const jam::Properties& files);
 
     /** @brief Model of the project. All persistent state is there. */

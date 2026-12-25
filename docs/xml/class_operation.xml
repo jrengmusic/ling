@@ -214,7 +214,7 @@
         </inbodydescription>
         <location file="Operation.h" line="73" column="10" bodyfile="Operation.cpp" bodystart="51" bodyend="74"/>
         <references refid="structjam_1_1Codec_1_1Utf8_1afe3e6c129b8bd5270b985fbe4c953f5b">jam::Codec::Utf8::appendEncoded</references>
-        <references refid="class_query_1a2c571f5680b49031d21f195688b73598" compoundref="_query_8h" startline="310" endline="314">Query::appendJsonRpc</references>
+        <references refid="class_query_1a2c571f5680b49031d21f195688b73598" compoundref="_query_8h" startline="317" endline="321">Query::appendJsonRpc</references>
         <references refid="structjam_1_1JsonWriter_1ac7861349480f661f90bf327872686ef5">jam::JsonWriter::appendKey</references>
         <references refid="structjam_1_1JsonWriter_1a99b2a4cccc6a5dcc6e7699577ef256fc">jam::JsonWriter::appendNull</references>
         <references refid="structjam_1_1JsonWriter_1af7e36be58d2d47daf877904d7c6d77e1">jam::JsonWriter::appendObject</references>
@@ -222,7 +222,7 @@
         <references refid="structjam_1_1Instance_1ad5d2bbb58e37d8d260b428b334823140">jam::Instance&lt; ApplicationBase &gt;::getInstance</references>
         <references refid="class_client_1a02c9b37369068c3ea4ff21e30c07d9d5" compoundref="_client_8cpp" startline="166" endline="169">Client::hasNoPort</references>
         <references refid="structlsp_1_1_member_1a7d93bc5b332cdf72fc94c5c7272b7cca" compoundref="_lsp_8h" startline="94" endline="94">lsp::Member::id</references>
-        <references refid="namespace_id_1afbb8f26af52259e838d3da266aab92e4" compoundref="_generated_8cpp" startline="95" endline="95">Id::port</references>
+        <references refid="namespace_id_1afbb8f26af52259e838d3da266aab92e4" compoundref="_generated_8cpp" startline="85" endline="85">Id::port</references>
         <references refid="class_client_1afa6715bb27ba35b02bc7b93d42067aa9" compoundref="_client_8cpp" startline="93" endline="102">Client::propertyChanged</references>
         <references refid="classjam_1_1ApplicationBase_1ab5159fb9a9266b49a81140feb4f21678">jam::ApplicationBase::quit</references>
         <references refid="structlsp_1_1_member_1ae9bfa39d11b9fef5e326242f2fef977e" compoundref="_lsp_8h" startline="89" endline="89">lsp::Member::result</references>
@@ -305,7 +305,7 @@
         <childnode refid="14" relation="usage">
           <edgelabel>toolchainArgument</edgelabel>
         </childnode>
-        <childnode refid="50" relation="usage">
+        <childnode refid="51" relation="usage">
           <edgelabel>watcher</edgelabel>
         </childnode>
       </node>
@@ -317,13 +317,16 @@
         <childnode refid="22" relation="private-inheritance">
         </childnode>
         <childnode refid="49" relation="usage">
-          <edgelabel>propertiesListener</edgelabel>
+          <edgelabel>pathRows</edgelabel>
         </childnode>
         <childnode refid="50" relation="usage">
+          <edgelabel>propertiesListener</edgelabel>
+        </childnode>
+        <childnode refid="51" relation="usage">
           <edgelabel>watcher</edgelabel>
         </childnode>
       </node>
-      <node id="49">
+      <node id="50">
         <label>LINGModel::PropertiesListener</label>
         <link refid="struct_l_i_n_g_model_1_1_properties_listener"/>
         <childnode refid="23" relation="public-inheritance">
@@ -337,7 +340,7 @@
         <link refid="class_operation"/>
         <childnode refid="2" relation="public-inheritance">
         </childnode>
-        <childnode refid="56" relation="usage">
+        <childnode refid="57" relation="usage">
           <edgelabel>request</edgelabel>
         </childnode>
       </node>
@@ -347,7 +350,7 @@
         <childnode refid="21" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="53">
+      <node id="54">
         <label>jam::Array&lt; ListenerClass * &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="21" relation="public-inheritance">
@@ -359,7 +362,7 @@
         <childnode refid="21" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="55">
+      <node id="56">
         <label>jam::Array&lt; std::unique_ptr&lt; ObjectClass &gt; &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="21" relation="public-inheritance">
@@ -398,7 +401,7 @@
           <edgelabel>fullPath</edgelabel>
         </childnode>
       </node>
-      <node id="50">
+      <node id="51">
         <label>jam::FileWatcher</label>
         <link refid="classjam_1_1FileWatcher" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="4" relation="private-inheritance">
@@ -408,13 +411,13 @@
         <childnode refid="18" relation="usage">
           <edgelabel>pendingLock</edgelabel>
         </childnode>
-        <childnode refid="51" relation="usage">
+        <childnode refid="52" relation="usage">
           <edgelabel>pendingEvents</edgelabel>
         </childnode>
-        <childnode refid="52" relation="usage">
+        <childnode refid="53" relation="usage">
           <edgelabel>listeners</edgelabel>
         </childnode>
-        <childnode refid="54" relation="usage">
+        <childnode refid="55" relation="usage">
           <edgelabel>sources</edgelabel>
         </childnode>
       </node>
@@ -430,7 +433,7 @@
         <label>jam::FixedSizeFunction&lt; attachmentCallbackCapacity, void(const PropertyValue &amp;)&gt;</label>
         <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
-      <node id="51">
+      <node id="52">
         <label>jam::HashMap&lt; jam::File, Event &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="47" relation="usage">
@@ -439,6 +442,13 @@
       </node>
       <node id="46">
         <label>jam::HashMap&lt; jam::Identifier, jam::HashMap&lt; jam::Identifier, int &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="47" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="49">
+        <label>jam::HashMap&lt; jam::String, int &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="47" relation="usage">
           <edgelabel>buckets</edgelabel>
@@ -486,20 +496,20 @@
           <edgelabel>connectedHostName</edgelabel>
         </childnode>
       </node>
-      <node id="52">
+      <node id="53">
         <label>jam::ListenerList&lt; jam::FileWatcher::Listener &gt;</label>
         <link refid="classjam_1_1ListenerList" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="53" relation="usage">
+        <childnode refid="54" relation="usage">
           <edgelabel>listeners</edgelabel>
         </childnode>
       </node>
-      <node id="56">
+      <node id="57">
         <label>jam::MemoryBlock</label>
         <link refid="classjam_1_1MemoryBlock" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="57" relation="usage">
+        <childnode refid="58" relation="usage">
           <edgelabel>buffer</edgelabel>
         </childnode>
-        <childnode refid="58" relation="usage">
+        <childnode refid="59" relation="usage">
           <edgelabel>base64Characters</edgelabel>
         </childnode>
       </node>
@@ -532,10 +542,10 @@
           <edgelabel>native</edgelabel>
         </childnode>
       </node>
-      <node id="54">
+      <node id="55">
         <label>jam::Owner&lt; Source &gt;</label>
         <link refid="classjam_1_1Owner" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="55" relation="usage">
+        <childnode refid="56" relation="usage">
           <edgelabel>entries</edgelabel>
         </childnode>
       </node>
@@ -678,7 +688,7 @@
       <node id="16">
         <label>std::basic_string&lt; Char &gt;</label>
       </node>
-      <node id="59">
+      <node id="60">
         <label>std::basic_string_view&lt; Char &gt;</label>
       </node>
       <node id="19">
@@ -689,9 +699,9 @@
         <childnode refid="16" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="58">
+      <node id="59">
         <label>std::string_view</label>
-        <childnode refid="59" relation="public-inheritance">
+        <childnode refid="60" relation="public-inheritance">
         </childnode>
       </node>
       <node id="11">
@@ -724,7 +734,7 @@
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
-      <node id="57">
+      <node id="58">
         <label>std::unique_ptr&lt; std::byte[]&gt;</label>
       </node>
     </collaborationgraph>

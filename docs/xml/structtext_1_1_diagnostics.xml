@@ -19,7 +19,7 @@
         <inbodydescription>
         </inbodydescription>
         <location file="generated/Text.h" line="31" column="39" bodyfile="generated/Text.h" bodystart="31" bodyend="31"/>
-        <referencedby refid="_main_8cpp_1a1ebe78636f0fa10c524178045b8bfcbe" compoundref="_main_8cpp" startline="176" endline="184">getExistingManifestFile</referencedby>
+        <referencedby refid="_main_8cpp_1a1ebe78636f0fa10c524178045b8bfcbe" compoundref="_main_8cpp" startline="190" endline="198">getExistingManifestFile</referencedby>
       </memberdef>
       <memberdef kind="variable" id="structtext_1_1_diagnostics_1add658b28c0260216de12debd315528a8" prot="public" static="yes" constexpr="yes" mutable="no">
         <type>const char *const</type>
@@ -29,15 +29,15 @@
         <qualifiedname>text::Diagnostics::failFileOutside</qualifiedname>
         <initializer>{ &quot;file outside the project&quot;                                        }</initializer>
         <briefdescription>
-<para>A request for a file that no unit and no glob row holds. </para>
+<para>A request for a file that is not a unit and that no unit depends on. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
         <location file="generated/Text.h" line="32" column="39" bodyfile="generated/Text.h" bodystart="32" bodyend="32"/>
-        <referencedby refid="class_processor_1a512e28568949e450fd27f5f381738dcb" compoundref="_processor_8cpp" startline="354" endline="372">Processor::getRequestError</referencedby>
-        <referencedby refid="class_processor_1a430f6d649f41fa62c9f683fdbefd6a4c" compoundref="_processor_8cpp" startline="946" endline="968">Processor::setBuffer</referencedby>
+        <referencedby refid="class_processor_1a512e28568949e450fd27f5f381738dcb" compoundref="_processor_8cpp" startline="364" endline="382">Processor::getRequestError</referencedby>
+        <referencedby refid="class_processor_1a430f6d649f41fa62c9f683fdbefd6a4c" compoundref="_processor_8cpp" startline="969" endline="996">Processor::setBuffer</referencedby>
       </memberdef>
       <memberdef kind="variable" id="structtext_1_1_diagnostics_1a54030ad642dee1157d22d8255503812d" prot="public" static="yes" constexpr="yes" mutable="no">
         <type>const char *const</type>
@@ -54,7 +54,7 @@
         <inbodydescription>
         </inbodydescription>
         <location file="generated/Text.h" line="33" column="39" bodyfile="generated/Text.h" bodystart="33" bodyend="33"/>
-        <referencedby refid="class_application_1abb3a20e50d092b10dd0cdf55b1d43ddc" compoundref="_main_8cpp" startline="374" endline="420">Application::runManifest</referencedby>
+        <referencedby refid="class_application_1abb3a20e50d092b10dd0cdf55b1d43ddc" compoundref="_main_8cpp" startline="390" endline="436">Application::runManifest</referencedby>
       </memberdef>
       <memberdef kind="variable" id="structtext_1_1_diagnostics_1ac473315f9e668883ee677f2a45cf90fa" prot="public" static="yes" constexpr="yes" mutable="no">
         <type>const char *const</type>
@@ -295,7 +295,6 @@
         </inbodydescription>
         <location file="generated/Text.h" line="47" column="39" bodyfile="generated/Text.h" bodystart="47" bodyend="47"/>
         <referencedby refid="struct_swap_validator_1a4dd34faa0a529eb6f271de588081117c" compoundref="_swap_validator_8cpp" startline="3" endline="29">SwapValidator::addRules</referencedby>
-        <referencedby refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" compoundref="_index_8cpp" startline="214" endline="235">Index::DocumentJob::getDocument</referencedby>
       </memberdef>
       <memberdef kind="variable" id="structtext_1_1_diagnostics_1afd5ad4b495053becd9fcab65cdf80ec7" prot="public" static="yes" constexpr="yes" mutable="no">
         <type>const char *const</type>
@@ -312,9 +311,9 @@
         <inbodydescription>
         </inbodydescription>
         <location file="generated/Text.h" line="48" column="39" bodyfile="generated/Text.h" bodystart="48" bodyend="48"/>
-        <referencedby refid="class_index_1abc77587bc2c22b42d401866e3f402e03" compoundref="_index_8cpp" startline="522" endline="540">Index::addBindings</referencedby>
+        <referencedby refid="class_index_1abc77587bc2c22b42d401866e3f402e03" compoundref="_index_8cpp" startline="518" endline="536">Index::addBindings</referencedby>
         <referencedby refid="class_index_1adbf094fe3ac9ffe9fadc42651cbb73ca" compoundref="_index_8cpp" startline="118" endline="128">Index::writeSwapFile</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1a1b79243c6ccae9cd242902fc77e85f37" compoundref="_symbol_document_8cpp" startline="586" endline="601">SymbolDocument::Builder::writeSwapFile</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1a1b79243c6ccae9cd242902fc77e85f37" compoundref="_symbol_document_8cpp" startline="740" endline="755">SymbolDocument::Builder::writeSwapFile</referencedby>
       </memberdef>
       <memberdef kind="variable" id="structtext_1_1_diagnostics_1a80e033dff73412d55aebca931f7dc490" prot="public" static="yes" constexpr="yes" mutable="no">
         <type>const char *const</type>
@@ -331,7 +330,7 @@
         <inbodydescription>
         </inbodydescription>
         <location file="generated/Text.h" line="49" column="39" bodyfile="generated/Text.h" bodystart="49" bodyend="49"/>
-        <referencedby refid="class_processor_1a525a04580889538c01d4f10f70876925" compoundref="_processor_8cpp" startline="729" endline="772">Processor::setLanguage</referencedby>
+        <referencedby refid="class_processor_1a525a04580889538c01d4f10f70876925" compoundref="_processor_8cpp" startline="739" endline="789">Processor::setLanguage</referencedby>
       </memberdef>
       <memberdef kind="variable" id="structtext_1_1_diagnostics_1a592e63682b3f319b9d9e68c575b81486" prot="public" static="yes" constexpr="yes" mutable="no">
         <type>const char *const</type>
@@ -356,7 +355,7 @@
         <argsstring></argsstring>
         <name>failDocumentLoad</name>
         <qualifiedname>text::Diagnostics::failDocumentLoad</qualifiedname>
-        <initializer>{ &quot;no current syntax tree - the file or its swap file changed&quot;      }</initializer>
+        <initializer>{ &quot;no current syntax tree - the file changed&quot;                       }</initializer>
         <briefdescription>
 <para>A file whose stored syntax tree does not match its text. </para>
         </briefdescription>
@@ -382,8 +381,8 @@
         <inbodydescription>
         </inbodydescription>
         <location file="generated/Text.h" line="52" column="39" bodyfile="generated/Text.h" bodystart="52" bodyend="52"/>
-        <referencedby refid="struct_processor_1_1_index_job_1ad8bd4707275cd5baeb7eaf01f854d830" compoundref="_processor_8cpp" startline="1345" endline="1350">Processor::IndexJob::addMessage</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1155" endline="1199">Processor::IndexJob::addSymbols</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ad8bd4707275cd5baeb7eaf01f854d830" compoundref="_processor_8cpp" startline="1408" endline="1413">Processor::IndexJob::addMessage</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1210" endline="1254">Processor::IndexJob::addSymbols</referencedby>
       </memberdef>
       <memberdef kind="variable" id="structtext_1_1_diagnostics_1a442b409b3191ecf2bcb010d552a89610" prot="public" static="yes" constexpr="yes" mutable="no">
         <type>const char *const</type>
@@ -400,7 +399,24 @@
         <inbodydescription>
         </inbodydescription>
         <location file="generated/Text.h" line="53" column="39" bodyfile="generated/Text.h" bodystart="53" bodyend="53"/>
-        <referencedby refid="class_processor_1ab00c859ab19953604870768ae8b054bc" compoundref="_processor_8cpp" startline="907" endline="938">Processor::addLanguages</referencedby>
+        <referencedby refid="class_processor_1ab00c859ab19953604870768ae8b054bc" compoundref="_processor_8cpp" startline="938" endline="961">Processor::addLanguages</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="structtext_1_1_diagnostics_1a0345d449b27cb1f7b8c841eb2db0180a" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>const char *const</type>
+        <definition>const char* const text::Diagnostics::failExtensionsNotFound</definition>
+        <argsstring></argsstring>
+        <name>failExtensionsNotFound</name>
+        <qualifiedname>text::Diagnostics::failExtensionsNotFound</qualifiedname>
+        <initializer>{ &quot;no extensions table in the construction file&quot;                    }</initializer>
+        <briefdescription>
+<para>A construction.md with no ## extensions table or with an empty one. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="generated/Text.h" line="54" column="39" bodyfile="generated/Text.h" bodystart="54" bodyend="54"/>
+        <referencedby refid="class_processor_1a525a04580889538c01d4f10f70876925" compoundref="_processor_8cpp" startline="739" endline="789">Processor::setLanguage</referencedby>
       </memberdef>
       <memberdef kind="variable" id="structtext_1_1_diagnostics_1a5d307f29e65661f3e1813f3657057216" prot="public" static="yes" constexpr="yes" mutable="no">
         <type>const char *const</type>
@@ -416,7 +432,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="generated/Text.h" line="54" column="39" bodyfile="generated/Text.h" bodystart="54" bodyend="54"/>
+        <location file="generated/Text.h" line="55" column="39" bodyfile="generated/Text.h" bodystart="55" bodyend="55"/>
         <referencedby refid="class_tool_client_1aca5d5ad9199cfcad80ffd650145ae91a" compoundref="_tool_client_8cpp" startline="78" endline="84">ToolClient::sendNoDaemonError</referencedby>
       </memberdef>
     </sectiondef>
@@ -425,7 +441,7 @@
     </briefdescription>
     <detaileddescription>
     </detaileddescription>
-    <location file="generated/Text.h" line="29" column="1" bodyfile="generated/Text.h" bodystart="30" bodyend="55"/>
+    <location file="generated/Text.h" line="29" column="1" bodyfile="generated/Text.h" bodystart="30" bodyend="56"/>
     <listofallmembers>
       <member refid="structtext_1_1_diagnostics_1a55e37fb591698c4d4551ec8e70eb81b9" prot="public" virt="non-virtual"><scope>text::Diagnostics</scope><name>failBuildManifestInvalid</name></member>
       <member refid="structtext_1_1_diagnostics_1a442b409b3191ecf2bcb010d552a89610" prot="public" virt="non-virtual"><scope>text::Diagnostics</scope><name>failConstructionNotFound</name></member>
@@ -434,6 +450,7 @@
       <member refid="structtext_1_1_diagnostics_1a917b125ae6e7f9b56f438fc8a195cdd4" prot="public" virt="non-virtual"><scope>text::Diagnostics</scope><name>failDaemonStart</name></member>
       <member refid="structtext_1_1_diagnostics_1a204d1ed64e1ddb8a0febcd742369a763" prot="public" virt="non-virtual"><scope>text::Diagnostics</scope><name>failDaemonTimeout</name></member>
       <member refid="structtext_1_1_diagnostics_1acca481d389e33e0774865f0a7a9e648f" prot="public" virt="non-virtual"><scope>text::Diagnostics</scope><name>failDocumentLoad</name></member>
+      <member refid="structtext_1_1_diagnostics_1a0345d449b27cb1f7b8c841eb2db0180a" prot="public" virt="non-virtual"><scope>text::Diagnostics</scope><name>failExtensionsNotFound</name></member>
       <member refid="structtext_1_1_diagnostics_1add658b28c0260216de12debd315528a8" prot="public" virt="non-virtual"><scope>text::Diagnostics</scope><name>failFileOutside</name></member>
       <member refid="structtext_1_1_diagnostics_1a54030ad642dee1157d22d8255503812d" prot="public" virt="non-virtual"><scope>text::Diagnostics</scope><name>failFlagUnknown</name></member>
       <member refid="structtext_1_1_diagnostics_1ac473315f9e668883ee677f2a45cf90fa" prot="public" virt="non-virtual"><scope>text::Diagnostics</scope><name>failIndexAlias</name></member>

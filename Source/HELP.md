@@ -34,15 +34,16 @@ language for the units of that folder, with no toolchain rows.
 
 When a workspace has zero units and no failure text, the daemon sends a `ling/noPort` notification
 to its connected clients, and they disconnect. Then the LSP server answers each operation with a
-null result, and ling --mcp answers with a tool error (no daemon for manifest: <manifest>).
+null result, and ling --mcp answers with a tool error (no daemon for manifest: <manifest>). A
+command line operation prints a response with `result` null and exits 0.
 
 When the unit list has a failure text, for example `no build found`, `workspaceSymbol` and each
 request for a file outside the project get error `-32803` with that text.
 
-A file is outside the project when no unit and no glob row holds it. A request for such a file waits
-only for the unit list. The command line and `ling --mcp` get error `-32803` with the text
-`<path>: file outside the project`. An editor gets an empty answer, and one `window/showMessage`
-with that text when it opens the file.
+A file is outside the project when it is not a unit and no unit depends on it. A request for such a
+file waits only for the unit list. The command line and `ling --mcp` get error `-32803` with the
+text `<path>: file outside the project`. An editor gets an empty answer, and one
+`window/showMessage` with that text when it opens the file.
 
 `ling --mcp` sends each request that names a file to the workspace of the manifest above that file.
 That manifest has the file name of the command line manifest. When no folder above the file holds
@@ -67,11 +68,13 @@ text in the index. It parses each changed file again before it answers, so the a
 present text on the disk. A new unit list comes from the build files. The daemon reads them again
 when the file watcher reports a change. See daemon.
 
-A request that needs the syntax tree of a file gets error `-32801` when the swap file of that file
-is damaged, or when the file changes after the request arrives, and the daemon does not hold the
-tree in memory. The error message is
-`<path>: no current syntax tree - the file or its swap file changed`. Send the request again: the
-daemon parses the file again before it answers.
+A request that needs the syntax tree of a file gets error `-32801` when the file changes after the
+request arrives and the daemon does not hold the tree in memory. The error message is
+`<path>: no current syntax tree - the file changed`. Send the request again: the daemon parses the
+changed file before it answers.
+
+When the swap file of a syntax tree is damaged or missing, the daemon parses the file again, writes
+its swap file, and answers the request.
 
 The daemon writes its port file when it starts. The port file holds the local port of the daemon.
 
@@ -80,6 +83,10 @@ The port file path is <cache>/<daemon name>.port. <cache> is ~/.cache/ling. On W
 
 The project name is a hash of the manifest path and the word. The daemon name is a hash of the ling
 build.
+
+The swap file of a syntax tree is `<root>/.cache/ling/<relative path>.swap`. The symbols of a unit
+are in `<root>/.cache/ling/<project name>/<relative path>.symbols`. A file outside all roots has its
+swap file in `<cache>/<project name>/`.
 
 Each daemon name runs one daemon. A second `ling daemon` with the same name exits at once.
 
@@ -116,29 +123,29 @@ On a terminal, `ling` clears the screen first.
 A wrong argument prints `ling: <that argument>: <message>` on stderr. Each other failure prints
 `ling: <first argument>: <message>` on stderr.
 
-| Message                                                      | Cause                                                                                                                |
-| :----------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
-| `daemon did not start`                                       | The server or the operation cannot start the daemon.                                                                 |
-| `daemon connection lost`                                     | The connection to the daemon ends before the answer.                                                                 |
-| `<word>: toolchain argument not declared`                    | No row of the `## toolchain` table holds the word in its `argument` column.                                          |
-| `language library did not load`                              | A language library does not open, or has no entry.                                                                   |
-| `file did not parse`                                         | The language does not parse the file.                                                                                |
-| `unit index failed: <cause>`                                 | The index pass of a unit returns a nonzero value. The language sends the cause, for example "libclang did not load". |
-| `swap file not written: <path>`                              | ling does not write a swap file, or the swap file does not replace its target.                                       |
-| `no language folder holds a construction file`               | No folder of the language folders holds `construction.md`.                                                           |
-| `no build found - build the project so ling can index it`    | The selected lane has no `compile_commands.json` or no `.ninja_deps`.                                                |
-| `compile_commands.json is not valid - rebuild the project`   | The `compile_commands.json` of the selected lane is not valid JSON.                                                  |
-| `toolchain column not declared`                              | A `## toolchain` table lacks the `command` or the `flag` column.                                                     |
-| `toolchain build directory flag missing`                     | A `ninja` row has no `-C` folder.                                                                                    |
-| `pattern column not declared`                                | A `## root`, `## source glob`, `## layout glob`, or `## binary` table lacks a necessary column.                      |
-| `pattern value is empty`                                     | A row of one of these tables has an empty necessary cell.                                                            |
-| `unknown index alias: <alias>`                               | The `## index` table does not hold the alias of a cell.                                                              |
-| `daemon timeout must be a positive integer`                  | The `timeout` value is not a positive integer.                                                                       |
-| `daemon coalesce must be a positive integer`                 | The `coalesce` value is not a positive integer.                                                                      |
-| `swap record incomplete`                                     | A record of a swap file lacks a field.                                                                               |
-| `no daemon for manifest: <manifest>`                         | The workspace of the manifest has zero units.                                                                        |
-| `no current syntax tree - the file or its swap file changed` | The text of the file or its swap file changed, and the daemon does not hold the syntax tree of that text in memory.  |
-| `<path>: file outside the project`                           | No unit and no glob row of the project holds the file. An editor gets an empty answer and this text one time.        |
+| Message                                                    | Cause                                                                                                                |
+| :--------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
+| `daemon did not start`                                     | The server or the operation cannot start the daemon.                                                                 |
+| `daemon connection lost`                                   | The connection to the daemon ends before the answer.                                                                 |
+| `<word>: toolchain argument not declared`                  | No row of the `## toolchain` table holds the word in its `argument` column.                                          |
+| `language library did not load`                            | A language library does not open, or has no entry.                                                                   |
+| `file did not parse`                                       | The language does not parse the file.                                                                                |
+| `unit index failed: <cause>`                               | The index pass of a unit returns a nonzero value. The language sends the cause, for example "libclang did not load". |
+| `swap file not written: <path>`                            | ling does not write a swap file, or the swap file does not replace its target. The cause can follow the path.        |
+| `no language folder holds a construction file`             | No folder of the language folders holds `construction.md`.                                                           |
+| `no build found - build the project so ling can index it`  | The selected lane has no `compile_commands.json` or no `.ninja_deps`.                                                |
+| `compile_commands.json is not valid - rebuild the project` | The `compile_commands.json` of the selected lane is not valid JSON.                                                  |
+| `toolchain column not declared`                            | A `## toolchain` table lacks the `command` or the `flag` column.                                                     |
+| `toolchain build directory flag missing`                   | A `ninja` row has no `-C` folder.                                                                                    |
+| `pattern column not declared`                              | A `## root`, `## source glob`, `## layout glob`, or `## binary` table lacks a necessary column.                      |
+| `pattern value is empty`                                   | A row of one of these tables has an empty necessary cell.                                                            |
+| `unknown index alias: <alias>`                             | The `## index` table does not hold the alias of a cell.                                                              |
+| `daemon timeout must be a positive integer`                | The `timeout` value is not a positive integer.                                                                       |
+| `daemon coalesce must be a positive integer`               | The `coalesce` value is not a positive integer.                                                                      |
+| `<path>: no extensions table in the construction file`     | The `construction.md` of a language folder has no `## extensions` table, or the table is empty.                      |
+| `no daemon for manifest: <manifest>`                       | The workspace of the manifest has zero units.                                                                        |
+| `no current syntax tree - the file changed`                | The text of the file changed, and the daemon does not hold the syntax tree of that text in memory.                   |
+| `<path>: file outside the project`                         | The file is not a unit, and no unit depends on it. An editor gets an empty answer and this text one time.            |
 
 ## Methods
 
@@ -165,17 +172,17 @@ position, unless the row says otherwise.
 | `textDocument/declaration`          | goToDefinition       | `uri`, `position`                         | The same answer as `textDocument/definition`.                                                                                                                                                                         |
 | `textDocument/typeDefinition`       | typeDefinition       | `uri`, `position`                         | Array of `Location`: one for each type of the element. It is the definition of the type, or its first declaration when the index holds no definition. Not sorted by path. The order follows the types of the element. |
 | `textDocument/references`           | findReferences       | `uri`, `position`                         | Array of `Location`: each declaration of the symbol, then each reference to it.                                                                                                                                       |
-| `textDocument/documentHighlight`    | documentHighlight    | `uri`, `position`                         | Array of `{range, kind}` for the references in the same file. `kind` is always 1 (Text).                                                                                                                              |
-| `textDocument/rename`               | rename               | `uri`, `position`, `newName`              | `WorkspaceEdit`: `changes` maps the URI of each file to its `TextEdit` array. `null` when no reference exists.                                                                                                        |
+| `textDocument/documentHighlight`    | documentHighlight    | `uri`, `position`                         | Array of `{range, kind}`: each declaration of the symbol in the same file, then each reference in it. `kind` is always 1 (Text).                                                                                      |
+| `textDocument/rename`               | rename               | `uri`, `position`, `newName`              | `WorkspaceEdit`: `changes` maps the URI of each file to its `TextEdit` array. `null` when the position names no symbol.                                                                                               |
 | `textDocument/codeAction`           | codeAction           | `uri`, `range`                            | Array of `CodeAction`: one for each fix-it that overlaps the range. Each has the title `apply fix-it`, the kind `quickfix`, and `edit.changes`.                                                                       |
 | `textDocument/hover`                | hover                | `uri`, `position`                         | `Hover`: `contents` with `kind` `plaintext` and `value`, and `range`. `null` when the element has no hover text. The definition text is read from the source of its declaration.                                      |
 | `textDocument/documentSymbol`       | documentSymbol       | `uri`                                     | Nested array of `DocumentSymbol`: `name`, `kind`, `range`, `selectionRange`, and `children`. Not sorted by path. The order follows the tree.                                                                          |
 | `workspace/symbol`                  | workspaceSymbol      | `query`                                   | Array of `SymbolInformation`: `name`, `kind`, and `location`. The best fuzzy score comes first.                                                                                                                       |
-| `textDocument/completion`           | completion           | `uri`, `position`                         | Array of `CompletionItem`: `label`, `kind`, `insertText`, and `insertTextFormat`. The position is the cursor after the typed name. Empty when the name has no reference role.                                         |
-| `textDocument/implementation`       | goToImplementation   | `uri`, `position`                         | Array of `Location`. For a class, each derived class. For a member, the members with the same name in the derived classes.                                                                                            |
+| `textDocument/completion`           | completion           | `uri`, `position`                         | Array of `CompletionItem`: `label`, `kind`, `insertText`, and `insertTextFormat`. The position is the cursor in or after the typed name. Empty when no name of the scope starts with the typed text.                  |
+| `textDocument/implementation`       | goToImplementation   | `uri`, `position`                         | Array of `Location`. For a class, each derived class. For a member, the members with the same name in the derived classes. Not sorted by path. Each derived class comes before the classes that derive from it.       |
 | `textDocument/prepareCallHierarchy` | prepareCallHierarchy | `uri`, `position`                         | Array of `CallHierarchyItem`: the function declarations at the position.                                                                                                                                              |
 | `callHierarchy/incomingCalls`       | incomingCalls        | `item.uri`, `item.selectionRange.start`   | Array of `{from, fromRanges}`: each declaration that calls the item, and the call ranges.                                                                                                                             |
-| `callHierarchy/outgoingCalls`       | outgoingCalls        | `item.uri`, `item.selectionRange.start`   | Array of `{to, fromRanges}`: one entry for each call in the item, in document order. `fromRanges` holds the range of that call.                                                                                       |
+| `callHierarchy/outgoingCalls`       | outgoingCalls        | `item.uri`, `item.selectionRange.start`   | Array of `{to, fromRanges}`: for each call in the item, in document order, one entry for each declaration of the called function. `fromRanges` holds the range of that call.                                          |
 | `textDocument/inlayHint`            | inlayHint            | `uri`                                     | Array of `{position, label, kind, paddingLeft, paddingRight}`. The labels come from the language library.                                                                                                             |
 | `textDocument/semanticTokens/full`  | semanticTokens       | `uri`                                     | `{data}`: five integers for each token of the file. The integers are the line delta, the start delta, the length, the type index, and the modifier bits.                                                              |
 | `textDocument/semanticTokens/range` | semanticTokensRange  | `uri`, `range`                            | The same shape as `textDocument/semanticTokens/full`, for the tokens in the range.                                                                                                                                    |
@@ -194,7 +201,8 @@ methods above, except `switchSourceHeader` and `ling/textObject`. The server ans
 
 Each operation word is a command of the command line. Its answer is the result of its method in the
 Methods table. The `diagnostics` and `impact` words have no method. The `diagnostics` answer is the
-diagnostics of the file. The `impact` answer is `{tier, affected, total}`. `affected` is an array of
+diagnostics of the file, in the order of the compiler. The `impact` answer is
+`{tier, affected, total}`. `affected` is an array of
 `{name, kind, uri, range, selectionRange, depth}` and holds the first 64 declarations. `total` is
 the count of all declarations in two hops. A declaration that ling cannot find in the current text
 of its file is in `total` but not in `affected`.
@@ -243,6 +251,9 @@ The stdout of an operation is one JSON-RPC response: `jsonrpc` is `2.0`, `id` is
 | `typeDefinition`       | `textDocument/typeDefinition`                    | position  |                                                                                |
 | `impact`               | none                                             | position  | 2-hop callers and referencing declarations. `affected` holds the first 64.     |
 
+The buffer text of a file belongs to its connection. When the connection ends, the daemon removes
+the buffer text, and the file parses from disk again.
+
 The words `rename`, `codeAction`, `diagnostics`, `publishDiagnostics`, `inlayHint`, `completion`,
 `typeDefinition`, and `hover` wait until the files that they need are indexed. The words
 `switchSourceHeader`, `selectionRange`, `textObject`, `semanticTokens`, `semanticTokensRange`,
@@ -252,17 +263,22 @@ compiler unit in its scope is indexed. After that, it also waits for the index.
 
 - `goToDefinition`, `typeDefinition`, `prepareCallHierarchy`, `outgoingCalls`, `findReferences`,
   `goToImplementation`, `impact`, `incomingCalls`, `rename`, and `workspaceSymbol` need every file.
+- `completion` needs the file, the unit that indexes it, and the units that index the files that
+  this unit includes.
 - Each other operation needs the file and the unit that indexes it.
 - A file outside the project needs no other file. See Server.
 
-A compiler does not read the text in an `#if` region that no command selects. The declarations in
-that text come from the parse. `workspaceSymbol` and `documentSymbol` show them together with the
-symbols of the compiler.
+The command of a unit does not select each `#if` region. The C and C++ library then runs extra
+passes: one for each other platform that the condition names, and up to two that set or clear the
+macros of the condition. A region that one of these passes reads gives compiler symbols. The
+declarations of each other region come from the parse. `workspaceSymbol` and `documentSymbol` show
+them together with the symbols of the compiler.
 
 ## Manifest
 
-ling reads these tables of the manifest. A cell that starts with `@` names a row of the `## index`
-table. The text `${CMAKE_CURRENT_SOURCE_DIR}` stands for the folder of the manifest.
+ling reads these tables of the manifest. In the `value` column of `root`, `layout glob`, and
+`binary`, and in the `path` column of `source glob`, a cell that starts with `@` names a row of the
+`## index` table. The text `${CMAKE_CURRENT_SOURCE_DIR}` stands for the folder of the manifest.
 
 ### index
 
@@ -271,9 +287,8 @@ The `## index` table maps each alias in the `alias` column to a value in the `sy
 ### root
 
 The `## root` table has the columns `name`, `value`, and `description`. Each row names a folder
-whose files ling keeps when a unit depends on them. A cell that starts with `@` resolves through
-`## index`. Without the `## root` table, ling keeps only the dependencies below the project folder.
-The units that the languages list are always indexed.
+whose files ling keeps when a unit depends on them. Without the `## root` table, ling keeps only the
+dependencies below the project folder. The units that the languages list are always indexed.
 
 ### toolchain
 
@@ -342,7 +357,7 @@ The built-in languages parse each file. They do not run the index pass.
 
 A language folder holds the files of one language. ling finds each folder in
 `~/.config/ling/language/` that holds `construction.md`. The example language folder of this project
-is `language/cLang/`.
+is `language/cLang/cast/`.
 
 | File                      | Role                                                                   |
 | :------------------------ | :--------------------------------------------------------------------- |

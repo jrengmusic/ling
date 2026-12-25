@@ -17,9 +17,14 @@ void LINGModel::PropertiesListener::childAdded (jam::Properties&, jam::Propertie
 {
     if (childWhichHasBeenAdded.hasType (jam::Identifier::toType (Id::files)))
     {
-        for (const auto& row : childWhichHasBeenAdded)
+        owner.pathRows.clear();
+
+        for (int rowIndex { 0 }; rowIndex < childWhichHasBeenAdded.getNumChildren(); ++rowIndex)
         {
-            const auto folder { jam::File { jam::PropertyConvert::toString (row.getProperty (Id::path)) }.getParentDirectory() };
+            const auto path { jam::PropertyConvert::toString (childWhichHasBeenAdded.getChild (rowIndex).getProperty (Id::path)) };
+            const auto folder { jam::File { path }.getParentDirectory() };
+
+            owner.pathRows.try_emplace (jam::String { path }, rowIndex);
 
             if (folder.isDirectory())
                 owner.watcher.addFolder (folder);
@@ -106,10 +111,10 @@ uint64_t LINGModel::getBuildHash()
 
 uint64_t LINGModel::getExecutableHash()
 {
-    const jam::MemoryMappedFile executable { jam::File::getSpecialLocation (jam::File::SpecialLocationType::currentExecutableFile), jam::MemoryMappedFile::AccessMode::readOnly };
+    const auto executable { jam::File::getSpecialLocation (jam::File::SpecialLocationType::currentExecutableFile) };
 
-    EXPECT (executable.getData() != nullptr);
-    return jam::Wyhash::hashBytes (executable.getData(), executable.getSize());
+    EXPECT (executable.existsAsFile());
+    return jam::Wyhash::fold (static_cast<uint64_t> (executable.getSize()), static_cast<uint64_t> (executable.getLastModificationTime().toMilliseconds()));
 }
 
 jam::String LINGModel::getDaemonName (uint64_t buildHash)
@@ -162,6 +167,39 @@ jam::Array<jam::File> LINGModel::getOrCreateLanguageDirectories()
     return getLanguageDirectories();
 }
 
+jam::Strings LINGModel::getLanguageExtensions (const jam::File& languageFolder)
+{
+    static constexpr std::string_view headingMarker { "\n## " };
+
+    const auto file { languageFolder.getChildFile (files::languageConstruction) };
+    const auto text { file.loadFileAsString() };
+    const auto source { text.view() };
+    jam::String heading { headingMarker.substr (1) };
+
+    heading.append (Id::extensions.toStringView());
+
+    const auto isHeading { [source, &heading] (size_t position)
+    {
+        const auto line { source.substr (position, source.find (static_cast<char> (Chars::newline), position) - position) };
+
+        return (position == 0 or source.at (position - 1) == static_cast<char> (Chars::newline)) and jam::String::trim (line).compare (heading.view()) == 0;
+    } };
+    auto start { source.find (heading.view()) };
+
+    while (start != std::string_view::npos and not isHeading (start))
+        start = source.find (heading.view(), start + heading.size());
+
+    if (start != std::string_view::npos)
+    {
+        const auto end { source.find (headingMarker, start) };
+
+        if (const auto construction { jam::MarkdownDocument::parse (source.substr (start, end - start), file.getFullPathName()) }; construction != nullptr)
+            return construction->getTableRowKeys (Id::extensions);
+    }
+
+    return {};
+}
+
 jam::File LINGModel::getLanguageLibrary (const jam::File& languageFolder)
 {
 #if JAM_WINDOWS
@@ -198,6 +236,13 @@ jam::File LINGModel::getManifestFile (const jam::File& folder, std::string_view 
 jam::Properties LINGModel::getTree (const jam::Identifier& name) const
 {
     return getProperties().getChildWithName (jam::Identifier::toType (name));
+}
+
+bool LINGModel::hasEmptyFiles() const
+{
+    const auto files { getTree (Id::files) };
+
+    return files.isValid() and files.hasProperty (Id::buildFiles) and files.getNumChildren() == 0 and not files.hasProperty (Id::message);
 }
 
 jam::File LINGModel::getSwapFile (const jam::File& file, std::string_view extension) const
@@ -277,11 +322,10 @@ void LINGModel::fileChanged (const jam::File& file, jam::FileWatcher::Event)
     {
         languageRow.sendPropertyChangeMessage (Id::path);
     }
-    else
+    else if (const auto rowEntry { pathRows.find (path) }; rowEntry != pathRows.end())
     {
-        auto row { files.getChildWithProperty (Id::path, path) };
+        const auto& [rowPath, rowIndex] { *rowEntry };
 
-        if (row.isValid())
-            row.sendPropertyChangeMessage (Id::path);
+        files.getChild (rowIndex).sendPropertyChangeMessage (Id::path);
     }
 }

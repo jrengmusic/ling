@@ -271,7 +271,7 @@ public:
      * `Query::impact()` asks which declarations use a symbol. This entry gives the answer from the index alone. The name is
      * only a position, because the text and the syntax tree already hold the rest.
      *
-     * The uses of an entry are sorted and have no duplicate, so `Index::hasUse()` finds one with a binary search.
+     * The uses of an entry are sorted and have no duplicate, so `Query` finds one with a binary search.
      */
     struct DeclarationEntry
     {
@@ -293,8 +293,12 @@ public:
      * 1. `getOrCreateFile()`, then the `add` functions.
      * 2. `sortAndDeduplicate()`, one time, after the last record of the front end.
      * 3. `Language::addDeclarations()` for each file with a syntax tree. It can add records of its own, and then it puts that
-     *    file in order again. A parse adds its declarations in step 1, and then calls only `addUses()` here.
-     * 4. `writeSwapFile()` for a document on the disk, or `buildInMemory()`.
+     *    file in order again. It also collects the names for step 4.
+     * 4. `addNamedSymbols()`, one time, after step 3 of the last file. A name can have its declaration in any file.
+     * 5. `addUses()` for each file, after its last record.
+     * 6. `writeSwapFile()` for a document on the disk, or `buildInMemory()`.
+     *
+     * A parse sees one file and gives each record its declaration in step 1. It has no steps 3 and 4.
      *
      * @code{.cpp}
      * SymbolDocument::Builder builder;
@@ -303,6 +307,8 @@ public:
      * builder.addSymbol (file, symbol, 12, 5, 7, jam::LanguageRole::declaration, type, jam::LanguageCallbacks::noHover, nullptr, 0, SymbolDocument::noDeclaration);
      * builder.sortAndDeduplicate();
      * language.addDeclarations (builder, file, *document, path);
+     * builder.addNamedSymbols();
+     * builder.addUses (file);
      *
      * const auto symbols { builder.buildInMemory (hash, languageHash, family) };
      * @endcode
@@ -350,28 +356,33 @@ public:
         int addHover (int fileIndex, std::string_view text, std::string_view definitionPath, int32_t line, int32_t column, int32_t endLine, int32_t endColumn);
 
         /**
-         * @brief Appends one inlay hint to a file entry.
+         * @brief Adds a label that the editor shows in the text.
          *
-         * @param fileIndex     File index returned by getOrCreateFile().
-         * @param line          1-based anchor line.
-         * @param column        1-based anchor column.
-         * @param label         Hint display text.
+         * A front end can visit one place more than one time. Add each label as it comes: `sortAndDeduplicate()` keeps one
+         * of the equal ones.
+         *
+         * @param fileIndex     File from `getOrCreateFile()`.
+         * @param line          Line, from 1.
+         * @param column        Byte column, from 1. The label comes before this character.
+         * @param label         Text of the label.
          * @param type          LSP inlay hint kind.
-         * @param paddingLeft   True to request padding before the label.
-         * @param paddingRight  True to request padding after the label.
+         * @param paddingLeft   Asks the editor for a space before the label.
+         * @param paddingRight  Asks the editor for a space after the label.
          */
         void addInlayHint (int fileIndex, int32_t line, int32_t column, std::string_view label, int32_t type, bool paddingLeft, bool paddingRight);
 
         /**
-         * @brief Appends one diagnostic entry to a file.
+         * @brief Adds an error or a warning of the compiler.
          *
-         * @param fileIndex  File index returned by getOrCreateFile().
-         * @param line       1-based start line.
-         * @param column     1-based start column.
-         * @param endLine    1-based end line.
-         * @param endColumn  1-based end column.
+         * `sortAndDeduplicate()` does not change these entries, so the user sees them in the order of the compiler.
+         *
+         * @param fileIndex  File from `getOrCreateFile()`.
+         * @param line       First line, from 1.
+         * @param column     First byte column, from 1.
+         * @param endLine    Last line, from 1.
+         * @param endColumn  Last byte column, from 1.
          * @param severity   LSP diagnostic severity.
-         * @param message    Diagnostic message text.
+         * @param message    Text of the compiler.
          */
         void addDiagnostic (int fileIndex, int32_t line, int32_t column, int32_t endLine, int32_t endColumn, int32_t severity, std::string_view message);
 
@@ -392,26 +403,31 @@ public:
         int addOutline (int fileIndex, int32_t line, int32_t column, int32_t endLine, int32_t endColumn, int32_t nameLength, int32_t qualifierLength, int32_t type, int32_t parent);
 
         /**
-         * @brief Appends one completion candidate to a file entry.
+         * @brief Adds a member that the editor can offer inside a scope.
          *
-         * @param fileIndex    File index returned by getOrCreateFile().
-         * @param scopeSymbol  Enclosing scope symbol identifier, or noSymbol.
-         * @param symbol       Candidate symbol identifier.
-         * @param label        Display label for completion filtering.
-         * @param snippet      Inserted text or LSP snippet.
-         * @param type         Completion item kind index.
+         * The builder does not remove equal entries. The caller tests the pair of scope and symbol first, so the text of an
+         * equal entry never enters the pool.
+         *
+         * @param fileIndex    File from `getOrCreateFile()`.
+         * @param scopeSymbol  Symbol of the class or namespace, or `noSymbol` for the global scope.
+         * @param symbol       Symbol of the member.
+         * @param label        Text that the editor shows, and that the typed prefix must match.
+         * @param snippet      Text that the editor inserts.
+         * @param type         Token type that the language reports. `Language::getCompletionType()` gives the LSP number.
          */
         void addCompletion (int fileIndex, int64_t scopeSymbol, int64_t symbol, std::string_view label, std::string_view snippet, int32_t type);
 
         /**
-         * @brief Appends one fix-it text edit to a file entry.
+         * @brief Adds a correction that the compiler proposes for a diagnostic.
          *
-         * @param fileIndex  File index returned by getOrCreateFile().
-         * @param line       1-based start line.
-         * @param column     1-based start column.
-         * @param endLine    1-based end line.
-         * @param endColumn  1-based end column.
-         * @param text       Replacement text.
+         * `sortAndDeduplicate()` keeps one of the equal ones.
+         *
+         * @param fileIndex  File from `getOrCreateFile()`.
+         * @param line       First line of the replaced text, from 1.
+         * @param column     First byte column, from 1.
+         * @param endLine    Last line, from 1.
+         * @param endColumn  Byte column after the last replaced character, from 1.
+         * @param text       New text.
          */
         void addFixIt (int fileIndex, int32_t line, int32_t column, int32_t endLine, int32_t endColumn, std::string_view text);
 
@@ -435,17 +451,86 @@ public:
         jam::Span<const SymbolRecord> getSymbols (int fileIndex) const;
 
         /**
-         * @brief Tells whether a record names a position.
+         * @brief Returns the records of the name that covers a position, so that a language can find what the compiler said about an element.
          *
-         * `Language::addDeclarations()` uses it to find a declaration that only the text parser knows, such as one in a
-         * region that `#if` removes. A binary search finds the record, so call it after `sortAndDeduplicate()`.
+         * The tree and the compiler can start one name at different columns. The function therefore accepts each position
+         * inside the name.
+         *
+         * @pre The records of the file are in order. Refer to `sortAndDeduplicate()`.
          *
          * @param fileIndex  File from `getOrCreateFile()`.
          * @param line       Line, from 1.
          * @param column     Byte column, from 1.
-         * @return `true` when the name of a record holds the position.
+         * @return Records with one start position, or an empty span when no name covers the position. The next `addSymbol()`
+         *         or `sortAndDeduplicate()` makes the span invalid.
          */
-        bool hasSymbol (int fileIndex, int32_t line, int32_t column) const;
+        jam::Span<const SymbolRecord> getSymbols (int fileIndex, int32_t line, int32_t column) const;
+
+        /**
+         * @brief Tells whether a name is defined in another file, so that a link inside this file adds nothing to what the compiler said.
+         *
+         * The definition path of the hover text gives the answer.
+         *
+         * @param fileIndex  File of the record, from `getOrCreateFile()`.
+         * @param record     Record of that file.
+         * @return `false` also for a record with no hover text and for one whose hover text has no definition.
+         */
+        bool isDefinedOutside (int fileIndex, const SymbolRecord& record) const;
+
+        /**
+         * @brief Registers a declaration at file scope as a target for the names that the compiler did not connect.
+         *
+         * A compiler gives no record for a name in an `#if` region that no command selects, or in the body of a macro that
+         * no unit uses. A search for the uses of a declaration would then miss these places. The builder connects such a
+         * name to a declaration with the same text.
+         *
+         * This works in two steps, because a name can come before its declaration or in another file. `addName()`,
+         * `addInnerName()` and `addNamedUse()` collect the names of all files, and then `addNamedSymbols()` connects them.
+         *
+         * @code{.cpp}
+         * builder.addName (header, declarationIndex, "bufferSize");
+         * builder.addNamedUse (source, "bufferSize", 12, 5, jam::LanguageRole::reference, SymbolDocument::noDeclaration);
+         * builder.addNamedSymbols();
+         * @endcode
+         *
+         * @param fileIndex    File from `getOrCreateFile()`.
+         * @param symbolIndex  Index of the declaration in `getSymbols()`. The records of the file must keep their order until
+         *                     `addNamedSymbols()`.
+         * @param name         Name with no scope. The builder keeps only its hash.
+         */
+        void addName (int fileIndex, int symbolIndex, std::string_view name);
+        /**
+         * @brief Registers the name of a declaration that is not at file scope, which makes the name ambiguous.
+         *
+         * The text alone does not tell whether a use means the member of a class or the declaration at file scope. A wrong
+         * connection is worse than none, so `addNamedSymbols()` connects no use of such a name.
+         *
+         * @param name  Name with no scope.
+         */
+        void addInnerName (std::string_view name);
+        /**
+         * @brief Registers a use that has no record of the compiler.
+         *
+         * It gets no record now, because its declaration can still be missing. A name with no declaration never gets one.
+         *
+         * @param fileIndex    File from `getOrCreateFile()`.
+         * @param name         Name with no scope. Leave out a member access: its class decides the declaration.
+         * @param line         Line, from 1.
+         * @param column       Byte column, from 1.
+         * @param role         Bits from `jam::LanguageRole` for the record.
+         * @param declaration  Index from `addDeclaration()` of the declaration around the use, or `noDeclaration`.
+         */
+        void addNamedUse (int fileIndex, std::string_view name, int32_t line, int32_t column, int32_t role, int32_t declaration);
+        /**
+         * @brief Gives each registered use the symbol of the declaration with its name.
+         *
+         * A declaration in the same file comes before one in another file. A name with more than one declaration, such as an
+         * overloaded function, gets a record for each of them.
+         *
+         * Call it one time, after the names of all files are registered, and before `addUses()`: the new records are uses
+         * of the declaration around them.
+         */
+        void addNamedSymbols();
 
         /**
          * @brief Returns the outline of a file, so that a language can add an entry below one that the compiler gave.
@@ -554,7 +639,9 @@ public:
     private:
         /**
          * @struct FileBuilder
-         * @brief Per-file accumulator holding the path slice and every record table of one file during `Builder` construction.
+         * @brief The records of one file, while the front end jumps between the files of the unit.
+         *
+         * A document needs the records of a file next to each other. One set of tables for each file gives that order.
          */
         struct FileBuilder
         {
@@ -568,20 +655,45 @@ public:
             jam::Array<OutlineEntry> outlines;
             jam::Array<FixItEntry> fixIts;
             jam::Array<DeclarationEntry> declarations;
+            jam::Array<SymbolRecord> namedUses;///< Uses from `addNamedUse()`. The member `symbol` holds the hash of the name.
+            jam::Array<SymbolRecord> namedSymbols;///< Records from `addNamedSymbols()`. They wait here, because `names` holds indices of `symbols`.
         };
 
-        /** @brief Appends `text` to the string pool and returns its `(offset, length)` pair. */
+        /** @brief Returns the key of a name in `names` and `innerNames`. A number needs no copy of the text. */
+        static int64_t getNameHash (std::string_view name) noexcept;
+        /**
+         * @brief Returns the declarations at file scope with one name.
+         *
+         * @pre `names` is sorted.
+         *
+         * @param name       Result of `getNameHash()`.
+         * @param fileIndex  File of the use. When this file has declarations of the name, only these are in the result.
+         * @return Entries of `names`.
+         */
+        jam::Span<const std::tuple<int64_t, int, int>> getNames (int64_t name, int fileIndex) const;
+        /**
+         * @brief Collects the new records of one file in `namedSymbols`.
+         *
+         * It does not add them to `symbols`, because an index in `names` must stay correct until the last file is complete.
+         *
+         * @param fileIndex  File from `getOrCreateFile()`.
+         */
+        void addNamedSymbols (int fileIndex);
+
+        /** @brief Copies a text into the pool, because a record can hold only an offset. Returns the offset and the length. */
         std::pair<uint32_t, uint32_t> addString (std::string_view text);
-        /** @brief Returns the string-pool view of `length` bytes at `offset`. */
+        /** @brief Returns a text of the pool. The next `addString()` makes the view invalid. */
         std::string_view getString (uint32_t offset, uint32_t length) const noexcept;
-        /** @brief Serializes all accumulated sections into an aligned binary `SymbolDocument` buffer. */
+        /** @brief Returns the bytes of the document. The file and the memory have one layout, so both ways to finish use it. */
         jam::MemoryBlock serialize (int64_t hash, int64_t languageHash, int family, Tier tier) const;
 
-        jam::Array<FileBuilder> files;
-        jam::Array<int64_t> typeSymbols;
-        jam::Array<int64_t> uses;
-        jam::String stringPool;
-        jam::HashMap<jam::String, int> pathIndices;
+        jam::Array<FileBuilder> files;///< Files in the order of their first record.
+        jam::Array<int64_t> typeSymbols;///< Type symbols of all records. A record holds its range.
+        jam::Array<int64_t> uses;///< Used symbols of all declarations. A declaration holds its range.
+        jam::String stringPool;///< Text of all records, one after the other.
+        jam::HashMap<jam::String, int> pathIndices;///< File index for each path that the front end gave.
+        jam::Array<std::tuple<int64_t, int, int>> names;///< Declarations at file scope: hash of the name, file, and index in its records.
+        jam::HashSet<int64_t> innerNames;///< Hash of each name that has a declaration outside the file scope.
     };
 
     /**
@@ -717,7 +829,7 @@ private:
     /** @brief First bytes of each symbol file: `LING` in ASCII. */
     static constexpr uint32_t fileMagic { 0x4c494e47 };
     /** @brief Version of the layout. Increase it with each change of a record, so that older files are not read. */
-    static constexpr uint32_t currentFormatVersion { 4 };
+    static constexpr uint32_t currentFormatVersion { 5 };
     /** @brief Alignment of each table, the largest alignment of a record. The reader can then use the records in place. */
     static constexpr uint64_t sectionAlignment { 8 };
 

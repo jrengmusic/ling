@@ -17,8 +17,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="291" column="19" bodyfile="LINGModel.h" bodystart="291" bodyend="-1"/>
-        <referencedby refid="struct_l_i_n_g_model_1_1_properties_listener_1a8e7c0d5fbb7f158695ad7af774717510" compoundref="_l_i_n_g_model_8cpp" startline="16" endline="48">childAdded</referencedby>
+        <location file="LINGModel.h" line="322" column="19" bodyfile="LINGModel.h" bodystart="322" bodyend="-1"/>
+        <referencedby refid="struct_l_i_n_g_model_1_1_properties_listener_1a8e7c0d5fbb7f158695ad7af774717510" compoundref="_l_i_n_g_model_8cpp" startline="16" endline="53">childAdded</referencedby>
         <referencedby refid="struct_l_i_n_g_model_1_1_properties_listener_1a2a7ef2dbfd358dd56f3543ca424429df" compoundref="_l_i_n_g_model_8cpp" startline="3" endline="6">PropertiesListener</referencedby>
         <referencedby refid="struct_l_i_n_g_model_1_1_properties_listener_1a43f5d12c6c25e911e42338704858d4d6" compoundref="_l_i_n_g_model_8cpp" startline="8" endline="14">propertyChanged</referencedby>
       </memberdef>
@@ -51,9 +51,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="274" column="18" bodyfile="LINGModel.cpp" bodystart="3" bodyend="6"/>
-        <references refid="class_l_i_n_g_model_1a027340bbc7ee3868a010942469b1f1ec" compoundref="_l_i_n_g_model_8cpp" startline="50" endline="68">LINGModel::LINGModel</references>
-        <references refid="struct_l_i_n_g_model_1_1_properties_listener_1ae262ec5f14ee981cd6c5a5a7c816cbd8" compoundref="_l_i_n_g_model_8h" startline="291">owner</references>
+        <location file="LINGModel.h" line="305" column="18" bodyfile="LINGModel.cpp" bodystart="3" bodyend="6"/>
+        <references refid="class_l_i_n_g_model_1a027340bbc7ee3868a010942469b1f1ec" compoundref="_l_i_n_g_model_8cpp" startline="55" endline="73">LINGModel::LINGModel</references>
+        <references refid="struct_l_i_n_g_model_1_1_properties_listener_1ae262ec5f14ee981cd6c5a5a7c816cbd8" compoundref="_l_i_n_g_model_8h" startline="322">owner</references>
       </memberdef>
       <memberdef kind="function" id="struct_l_i_n_g_model_1_1_properties_listener_1a43f5d12c6c25e911e42338704858d4d6" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
         <type>void</type>
@@ -95,14 +95,14 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="281" column="14" bodyfile="LINGModel.cpp" bodystart="8" bodyend="14"/>
+        <location file="LINGModel.h" line="312" column="14" bodyfile="LINGModel.cpp" bodystart="8" bodyend="14"/>
         <references refid="classjam_1_1FileWatcher_1a60a643e13426d36f114e4f1337ba4a77">jam::FileWatcher::addFolder</references>
         <references refid="namespace_id_1a57b99ddc518202612767cddd6275b4c8" compoundref="_generated_8cpp" startline="38" endline="38">Id::coalesce</references>
-        <references refid="class_l_i_n_g_model_1a17b9cb0005f4c3bbdafe4f898c13fc13" compoundref="_l_i_n_g_model_8cpp" startline="179" endline="182">LINGModel::getProjectDirectory</references>
-        <references refid="struct_l_i_n_g_model_1_1_properties_listener_1ae262ec5f14ee981cd6c5a5a7c816cbd8" compoundref="_l_i_n_g_model_8h" startline="291">owner</references>
+        <references refid="class_l_i_n_g_model_1a17b9cb0005f4c3bbdafe4f898c13fc13" compoundref="_l_i_n_g_model_8cpp" startline="217" endline="220">LINGModel::getProjectDirectory</references>
+        <references refid="struct_l_i_n_g_model_1_1_properties_listener_1ae262ec5f14ee981cd6c5a5a7c816cbd8" compoundref="_l_i_n_g_model_8h" startline="322">owner</references>
         <references refid="namespacejam_1_1PropertyConvert_1ac1effb6715a1a1b4aaa2929806a42933">jam::PropertyConvert::toInt</references>
         <references refid="namespacejam_1_1PropertyConvert_1a12114cddf02ac961ec61511249b5b155">jam::PropertyConvert::toString</references>
-        <references refid="class_l_i_n_g_model_1a6d57b2fd0f06f0e9de14fa929bc8b104" compoundref="_l_i_n_g_model_8h" startline="309">LINGModel::watcher</references>
+        <references refid="class_l_i_n_g_model_1a6d57b2fd0f06f0e9de14fa929bc8b104" compoundref="_l_i_n_g_model_8h" startline="340">LINGModel::watcher</references>
       </memberdef>
       <memberdef kind="function" id="struct_l_i_n_g_model_1_1_properties_listener_1a8e7c0d5fbb7f158695ad7af774717510" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
         <type>void</type>
@@ -144,15 +144,17 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="288" column="14" bodyfile="LINGModel.cpp" bodystart="16" bodyend="48"/>
+        <location file="LINGModel.h" line="319" column="14" bodyfile="LINGModel.cpp" bodystart="16" bodyend="53"/>
         <references refid="namespace_id_1ab8e67f2b054d2218ded055a750205a20" compoundref="_generated_8cpp" startline="34" endline="34">Id::buildFiles</references>
-        <references refid="namespace_id_1a6c5bc8be826c33c9f1d4db3eac4a32d4" compoundref="_generated_8cpp" startline="57" endline="57">Id::files</references>
+        <references refid="namespace_id_1a6c5bc8be826c33c9f1d4db3eac4a32d4" compoundref="_generated_8cpp" startline="55" endline="55">Id::files</references>
+        <references refid="classjam_1_1Properties_1a6a5ac0d603c18532ef457eb5843d2ea7">jam::Properties::getChild</references>
+        <references refid="classjam_1_1Properties_1a338bdba447612e977b39f9252b344825">jam::Properties::getNumChildren</references>
         <references refid="structjam_1_1File_1a4a75d2bc5ad52d5b96a2734a94846cb3">jam::File::getParentDirectory</references>
         <references refid="classjam_1_1Properties_1ac64d3d821ee2f156309487b44e5020f7">jam::Properties::getProperty</references>
         <references refid="classjam_1_1Properties_1a920518c5f58177700936f66941097e0f">jam::Properties::hasProperty</references>
         <references refid="classjam_1_1Properties_1a550442a68dc8ce71e86f51e69e64df41">jam::Properties::hasType</references>
-        <references refid="namespace_id_1aa54eee5f354ac1f26a7663f8855a42af" compoundref="_generated_8cpp" startline="80" endline="80">Id::language</references>
-        <references refid="struct_l_i_n_g_model_1_1_properties_listener_1ae262ec5f14ee981cd6c5a5a7c816cbd8" compoundref="_l_i_n_g_model_8h" startline="291">owner</references>
+        <references refid="namespace_id_1aa54eee5f354ac1f26a7663f8855a42af" compoundref="_generated_8cpp" startline="74" endline="74">Id::language</references>
+        <references refid="struct_l_i_n_g_model_1_1_properties_listener_1ae262ec5f14ee981cd6c5a5a7c816cbd8" compoundref="_l_i_n_g_model_8h" startline="322">owner</references>
         <references refid="namespacejam_1_1PropertyConvert_1a12114cddf02ac961ec61511249b5b155">jam::PropertyConvert::toString</references>
         <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
       </memberdef>
@@ -182,10 +184,13 @@
         </childnode>
         <childnode refid="34" relation="private-inheritance">
         </childnode>
+        <childnode refid="35" relation="usage">
+          <edgelabel>pathRows</edgelabel>
+        </childnode>
         <childnode refid="1" relation="usage">
           <edgelabel>propertiesListener</edgelabel>
         </childnode>
-        <childnode refid="35" relation="usage">
+        <childnode refid="36" relation="usage">
           <edgelabel>watcher</edgelabel>
         </childnode>
       </node>
@@ -204,13 +209,13 @@
         <childnode refid="32" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="40">
+      <node id="41">
         <label>jam::Array&lt; ListenerClass * &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="32" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="42">
+      <node id="43">
         <label>jam::Array&lt; std::unique_ptr&lt; ObjectClass &gt; &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="32" relation="public-inheritance">
@@ -231,10 +236,10 @@
           <edgelabel>lastTriggeredUpdater</edgelabel>
         </childnode>
       </node>
-      <node id="36">
+      <node id="37">
         <label>jam::CriticalSection</label>
         <link refid="classjam_1_1CriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="37" relation="usage">
+        <childnode refid="38" relation="usage">
           <edgelabel>mutex</edgelabel>
         </childnode>
       </node>
@@ -242,23 +247,23 @@
         <label>jam::DummyCriticalSection</label>
         <link refid="classjam_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
-      <node id="35">
+      <node id="36">
         <label>jam::FileWatcher</label>
         <link refid="classjam_1_1FileWatcher" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="5" relation="private-inheritance">
         </childnode>
         <childnode refid="8" relation="private-inheritance">
         </childnode>
-        <childnode refid="36" relation="usage">
+        <childnode refid="37" relation="usage">
           <edgelabel>pendingLock</edgelabel>
         </childnode>
-        <childnode refid="38" relation="usage">
+        <childnode refid="39" relation="usage">
           <edgelabel>pendingEvents</edgelabel>
         </childnode>
-        <childnode refid="39" relation="usage">
+        <childnode refid="40" relation="usage">
           <edgelabel>listeners</edgelabel>
         </childnode>
-        <childnode refid="41" relation="usage">
+        <childnode refid="42" relation="usage">
           <edgelabel>sources</edgelabel>
         </childnode>
       </node>
@@ -274,7 +279,7 @@
         <label>jam::FixedSizeFunction&lt; attachmentCallbackCapacity, void(const PropertyValue &amp;)&gt;</label>
         <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
-      <node id="38">
+      <node id="39">
         <label>jam::HashMap&lt; jam::File, Event &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="31" relation="usage">
@@ -283,6 +288,13 @@
       </node>
       <node id="30">
         <label>jam::HashMap&lt; jam::Identifier, jam::HashMap&lt; jam::Identifier, int &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="31" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="35">
+        <label>jam::HashMap&lt; jam::String, int &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="31" relation="usage">
           <edgelabel>buckets</edgelabel>
@@ -298,10 +310,10 @@
           <edgelabel>entry</edgelabel>
         </childnode>
       </node>
-      <node id="39">
+      <node id="40">
         <label>jam::ListenerList&lt; jam::FileWatcher::Listener &gt;</label>
         <link refid="classjam_1_1ListenerList" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="40" relation="usage">
+        <childnode refid="41" relation="usage">
           <edgelabel>listeners</edgelabel>
         </childnode>
       </node>
@@ -327,10 +339,10 @@
         <childnode refid="14" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="41">
+      <node id="42">
         <label>jam::Owner&lt; Source &gt;</label>
         <link refid="classjam_1_1Owner" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="42" relation="usage">
+        <childnode refid="43" relation="usage">
           <edgelabel>entries</edgelabel>
         </childnode>
       </node>
@@ -466,7 +478,7 @@
       <node id="20">
         <label>std::basic_string&lt; Char &gt;</label>
       </node>
-      <node id="37">
+      <node id="38">
         <label>std::recursive_mutex</label>
       </node>
       <node id="19">
@@ -481,7 +493,7 @@
         </childnode>
       </node>
     </collaborationgraph>
-    <location file="LINGModel.h" line="267" column="5" bodyfile="LINGModel.h" bodystart="268" bodyend="292"/>
+    <location file="LINGModel.h" line="298" column="5" bodyfile="LINGModel.h" bodystart="299" bodyend="323"/>
     <listofallmembers>
       <member refid="struct_l_i_n_g_model_1_1_properties_listener_1a8e7c0d5fbb7f158695ad7af774717510" prot="public" virt="virtual"><scope>LINGModel::PropertiesListener</scope><name>childAdded</name></member>
       <member refid="classjam_1_1Properties_1_1Listener_1ac9f554b0fc03a0bfce47479e858c0edc" prot="public" virt="virtual"><scope>LINGModel::PropertiesListener</scope><name>childOrderChanged</name></member>

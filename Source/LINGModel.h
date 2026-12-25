@@ -48,7 +48,7 @@ public:
      */
     LINGModel();
 
-    /** @brief Stops the file watcher and the tree listener. */
+    /** @brief Stops the file watcher and the tree listener before the trees go away, so that no late event reaches them. */
     ~LINGModel() override;
 
     /**
@@ -95,18 +95,23 @@ public:
      * @brief Returns the hash of the build that runs in this process.
      *
      * It names the daemon, and it is the version of the built-in languages in each swap file. The first call reads the
-     * whole executable, and later calls return the same value, so an install cannot rename a daemon that runs.
+     * file information of the executable, and later calls return the same value, so an install cannot rename a daemon
+     * that runs.
      *
-     * @return Hash of the bytes of the executable at the first call.
+     * @return Result of `getExecutableHash()` at the first call.
+     * @see getExecutableHash
      */
     static uint64_t getBuildHash();
     /**
      * @brief Returns the hash of the executable that is on the disk now.
      *
      * It differs from `getBuildHash()` after an install. A client that outlives the install must find the daemon of the
-     * new build, because the client starts its daemon from this file. Each call reads the whole executable.
+     * new build, because the client starts its daemon from this file.
      *
-     * @return Hash of the bytes of the executable.
+     * The hash covers the size and the modification time, and not the bytes. Each client calls the function before each
+     * connection, and a read of the complete executable would delay the first answer.
+     *
+     * @return Hash of the size and the modification time of the executable.
      */
     static uint64_t getExecutableHash();
     /**
@@ -161,6 +166,18 @@ public:
      * @return Sorted folders.
      */
     static jam::Array<jam::File> getOrCreateLanguageDirectories();
+
+    /**
+     * @brief Returns the file extensions that a language folder claims, so that a file gets its language before a library loads.
+     *
+     * The construction file of a language is large, and only its `extensions` table is necessary here. The function
+     * parses that section and no other one, because this read is a part of each start of the daemon.
+     *
+     * @param languageFolder  Folder of the language, from `getLanguageDirectories()`.
+     * @return Extensions without the dot. Empty when the construction file has no `extensions` section. The language then
+     *         gets no file, so the caller must report it.
+     */
+    static jam::Strings getLanguageExtensions (const jam::File& languageFolder);
 
     /**
      * @brief Returns the path of the language library in a language folder.
@@ -226,6 +243,17 @@ public:
     jam::Properties getTree (const jam::Identifier& name) const;
 
     /**
+     * @brief Tells whether the search for the units ended with no error and found no file.
+     *
+     * Such a project has no answer to any request, and no later event changes that. The daemon therefore tells its
+     * clients that it has no port for them, and a client does not wait. A search that failed gives `false`: its message
+     * is the answer to the requests.
+     *
+     * @return `true` only after the end of the search. `false` while the search runs.
+     */
+    bool hasEmptyFiles() const;
+
+    /**
      * @brief Returns the path of a swap file for a source file.
      *
      * A swap file goes into the cache folder of the root that holds the source, so that two projects with the same
@@ -261,6 +289,9 @@ public:
      * @return `true` when a root is or holds the file, and also when `roots` is empty.
      */
     static bool isWithinRoots (const jam::Array<jam::File>& roots, const jam::File& file);
+
+    /** @brief Maps a full path to its row in the `files` tree. */
+    jam::HashMap<jam::String, int> pathRows;
 
 private:
     /** @brief Adds a folder to the watcher when a path enters the tree. */

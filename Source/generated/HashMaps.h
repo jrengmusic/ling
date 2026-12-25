@@ -29,7 +29,7 @@ extern const jam::HashMap<jam::String, jam::String> banner;
 
 //==============================================================================
 
-/** @brief The tree whose Id::isIndexed each operation waits for: the file row or the files child. */
+/** @brief The tree whose Id::isIndexed each operation waits for: the file row, the file row with the units that own its dependencies, or the files child. */
 struct Readiness : public jam::HashMap<jam::Identifier, jam::Identifier>
 {
     Readiness() : jam::HashMap<jam::Identifier, jam::Identifier> {
@@ -42,7 +42,7 @@ struct Readiness : public jam::HashMap<jam::Identifier, jam::Identifier>
     { Id::goToDefinition,       Id::files },
     { Id::findReferences,       Id::files },
     { Id::workspaceSymbol,      Id::files },
-    { Id::completion,           Id::file },
+    { Id::completion,           Id::dependencies },
     { Id::goToImplementation,   Id::files },
     { Id::prepareCallHierarchy, Id::files },
     { Id::incomingCalls,        Id::files },

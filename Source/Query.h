@@ -74,6 +74,9 @@ public:
      * ling changes no file. The answer is a `WorkspaceEdit`, and the client applies it. The answer is `null` when the
      * position has no symbol.
      *
+     * A constructor has the name of its class. At a constructor name, the class gets the new name, because a new name for the
+     * constructor alone does not compile.
+     *
      * The processor holds this request until the index is complete, because a use that is not in the index would keep the
      * old name. For the same reason the answer is an error, and no edit, when ling cannot read the tree of one of the files.
      * The error names the file.
@@ -216,9 +219,12 @@ public:
     /**
      * @brief Answers with the names that can complete a name before the cursor.
      *
-     * The cursor is after the last typed character, so the lookup reads the character before it. Only the names of the
-     * correct scope are in the answer: the members of the object before a dot, the names of the scope before `::`, or
-     * the names of all scopes around the position.
+     * The cursor is after the last typed character, so the lookup reads the character before it. The prefix is the part of
+     * the name before the cursor. The text after the cursor does not limit the answer, because the user can go back into a
+     * name to change its end.
+     *
+     * Only the names of the correct scope are in the answer: the members of the object before a dot, the names of the scope
+     * before `::`, or the names of all scopes around the position.
      *
      * @param request  Request row with a file and the position of the cursor.
      * @param index    Index of the project.
@@ -228,7 +234,8 @@ public:
     /**
      * @brief Answers with the classes that derive from a class, or with the members that have the same name in them.
      *
-     * The answer includes the classes that derive indirectly.
+     * The answer includes the classes that derive indirectly. Each implementation is in the answer one time, also when more
+     * than one declaration at the position leads to it.
      *
      * @param request  Request row with a file and a position.
      * @param index    Index of the project.
@@ -460,24 +467,6 @@ private:
     static jam::File getCounterpart (const jam::File& file, const Index& index);
 
     /**
-     * @brief Calls @p function for each SymbolRecord covering @p tokenIndex of @p element, preferring exact name matches.
-     *
-     * @tparam Function   Callable taking (const SymbolDocument::SymbolRecord&).
-     * @param pathIndex   Path index of @p document in @p index.
-     * @param document    Parsed document containing @p element.
-     * @param element     Element whose token symbol records are visited.
-     * @param tokenIndex  Index inside @p element's Id::nameTokens.
-     * @param function    Callable invoked for each matching symbol record.
-     * @param index       The index that holds the documents and the symbol maps.
-     */
-    template <typename Function>
-    void applyToSymbols (int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Function& function, const Index& index) const
-    {
-        for (const auto& record : index.getNameRecords (pathIndex, document, element, tokenIndex))
-            function (record);
-    }
-
-    /**
      * @brief Calls @p function for each declaration occurrence of @p symbol in index.declarations.
      *
      * @tparam Function  Callable taking (int pathIndex, const jam::Document&, const jam::Document::Element&, int tokenIndex).
@@ -512,13 +501,9 @@ private:
     {
         jam::HashSet<int64_t> seenSymbols;
 
-        applyToSymbols (pathIndex, document, element, tokenIndex, [this, &function, &index, &seenSymbols] (const SymbolDocument::SymbolRecord& record)
-        {
+        for (const auto& record : index.getNameRecords (pathIndex, document, element, tokenIndex))
             if (const auto [seenEntry, isAdded] { seenSymbols.insert (record.symbol) }; isAdded)
-            {
                 applyToSymbolDeclarations (record.symbol, function, index);
-            }
-        }, index);
     }
 
     /**
@@ -868,7 +853,7 @@ private:
             {
                 const auto userIndex { getOccurrencePath (occurrence) };
 
-                if (const auto* user { index.getDeclaration (occurrence) }; user != nullptr and not isAffected (symbols.first (symbolIndex), userIndex, *user, index))
+                if (const auto* user { index.getDeclaration (occurrence) }; user != nullptr and (symbolIndex == 0 or not isAffected (symbols.first (symbolIndex), index.getUses (occurrence))))
                     function (userIndex, *user);
             }
         }
@@ -893,7 +878,7 @@ private:
         {
             const auto uses { index.getSymbolDocument (userIndex).getUses (user) };
 
-            if (not isAffected (symbols, userIndex, user, index)
+            if (not isAffected (symbols, uses)
                 and std::none_of (uses.begin(), std::lower_bound (uses.begin(), uses.end(), affected.symbol), [symbols, &index] (int64_t symbol)
                 {
                     return getAffectedDeclaration (symbols, symbol, index) != nullptr;
@@ -970,10 +955,10 @@ private:
     using Matches = jam::Array<std::tuple<int, int, const jam::Document::Element*>>;
 
     /** @brief A single indexed symbol occurrence pairing a path index with its SymbolRecord. */
-    using Occurrence = std::pair<int, const SymbolDocument::SymbolRecord*>;
+    using Occurrence = Index::Occurrence;
 
     /** @brief Ordered list of indexed symbol occurrences. */
-    using Occurrences = jam::Array<Occurrence>;
+    using Occurrences = Index::Occurrences;
 
     /**
      * @brief Returns the occurrence slice stored under @p symbol in @p map, or an empty slice when absent.
@@ -1012,6 +997,23 @@ private:
     static const SymbolDocument::SymbolRecord* getHoverRecord (jam::Span<const SymbolDocument::SymbolRecord> records);
 
     /**
+     * @brief Tells whether an earlier step of the same answer already covers a place.
+     *
+     * One name can have more than one symbol, and a command looks up the places of each one. A place that names two of them
+     * would then be in the answer two times. A command passes the symbols that it completed, and leaves out the place when
+     * the result is `true`. It thus needs no list of the places in the answer.
+     *
+     * @param pathIndex   Path of the file.
+     * @param document    Tree of the file.
+     * @param element     Element that holds the name.
+     * @param tokenIndex  Index of the name token of the element.
+     * @param symbols     Records of the symbols that the command completed. Empty for the first symbol.
+     * @param index       Index of the project.
+     * @return `true` when a record of the name has one of the symbols.
+     */
+    static bool hasSymbol (int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, jam::Span<const SymbolDocument::SymbolRecord> symbols, const Index& index);
+
+    /**
      * @brief Orders two occurrences by ascending path byte order, then by (line, column).
      *
      * @param index  The index providing path comparison and ordering.
@@ -1022,46 +1024,54 @@ private:
     static bool isOccurrenceBefore (const Index& index, const Occurrence& left, const Occurrence& right);
 
     /**
-     * @brief Appends a TextEdit JSON object replacing @p occurrence's name token with @p newName.
+     * @brief Writes the edit that gives one place the new name.
      *
-     * @param edits       JSON array buffer receiving the edit object.
-     * @param index       The index holding stored documents.
-     * @param occurrence  Target occurrence to rename.
-     * @param newName     Replacement identifier text.
-     * @param encoding    Negotiated LSP position encoding.
+     * The edit replaces the text of the record, and not the token of the tree. One token can hold more than the name of the
+     * symbol, and the rest of it must stay.
+     *
+     * @pre The tree of the file is available. `rename()` tests this with `getMissingOccurrence()`.
+     *
+     * @param edits       Array that receives the edit.
+     * @param index       Index of the project.
+     * @param occurrence  Place of the symbol. A place with no name in the tree or with no name length gets no edit.
+     * @param newName     New name.
+     * @param encoding    Position encoding of the client.
      */
     static void appendOccurrenceEdit (jam::MemoryBlock& edits, const Index& index, const Occurrence& occurrence, std::string_view newName, std::string_view encoding);
 
     /**
-     * @brief Resolves a call-site @p occurrence to its AST call element and name-token index.
+     * @brief Finds the call at a place of a symbol, because a call hierarchy leaves out the uses that are no call.
      *
-     * Requires the element to have jam::LanguageRole::call and an enclosing parent below root.
+     * A call outside each declaration has no caller, so it does not count.
      *
-     * @param index       The index holding documents and language roles.
-     * @param occurrence  Reference occurrence to inspect.
-     * @return Matching (callElement, tokenIndex), or `{ nullptr, -1 }` when not a valid call site.
+     * @param index           Index of the project.
+     * @param occurrence      Use of the function.
+     * @param earlierSymbols  Records of the symbols whose calls are already in the answer. Refer to `hasSymbol()`.
+     * @return Element of the call and index of its name token, or `{ nullptr, -1 }` when the place is no call for the answer.
      */
-    static std::pair<const jam::Document::Element*, int> getCallReference (const Index& index, const Occurrence& occurrence);
+    static std::pair<const jam::Document::Element*, int> getCallReference (const Index& index, const Occurrence& occurrence, jam::Span<const SymbolDocument::SymbolRecord> earlierSymbols);
 
     /**
-     * @brief Returns the enclosing caller element for a call-site @p occurrence, or nullptr if invalid.
+     * @brief Finds the element that makes a call, as the start of a run of calls with one caller.
      *
-     * @param index       The index holding documents and language roles.
-     * @param occurrence  Reference occurrence to inspect.
-     * @return Parent element enclosing the call, or nullptr.
+     * @param index           Index of the project.
+     * @param occurrence      Use of the function.
+     * @param earlierSymbols  Records of the symbols whose calls are already in the answer. Refer to `hasSymbol()`.
+     * @return Element around the call, or `nullptr` when the place is no call for the answer.
      */
-    static const jam::Document::Element* getCaller (const Index& index, const Occurrence& occurrence);
+    static const jam::Document::Element* getCaller (const Index& index, const Occurrence& occurrence, jam::Span<const SymbolDocument::SymbolRecord> earlierSymbols);
 
     /**
      * @brief Tells whether a declaration uses one of the symbols.
      *
-     * @param symbols      Records of the symbols.
-     * @param pathIndex    File of the declaration.
-     * @param declaration  Declaration entry of that file.
-     * @param index        Index of the project.
+     * It does one binary search for each symbol, so the blast radius of a symbol needs no list of the declarations that it
+     * already counted.
+     *
+     * @param symbols  Records of the symbols.
+     * @param uses     Symbols that the declaration uses, from `Index::getUses()`. They are sorted.
      * @return `true` when it uses at least one.
      */
-    static bool isAffected (jam::Span<const SymbolDocument::SymbolRecord> symbols, int pathIndex, const SymbolDocument::DeclarationEntry& declaration, const Index& index);
+    static bool isAffected (jam::Span<const SymbolDocument::SymbolRecord> symbols, jam::Span<const int64_t> uses);
 
     /**
      * @brief Finds the first declaration of a symbol that uses one of the other symbols.
@@ -1090,41 +1100,47 @@ private:
     static void appendAffected (jam::MemoryBlock& entries, std::string_view path, const jam::Document& document, const jam::Document::Element& declaration, int depth, const Index& index, std::string_view encoding);
 
     /**
-     * @brief Groups incoming call references to @p symbol by contiguous caller runs and appends CallHierarchyIncomingCall entries.
+     * @brief Writes the callers of one symbol, one entry for each caller.
      *
-     * @param entries   JSON array buffer receiving CallHierarchyIncomingCall objects.
-     * @param symbol    Target function symbol identifier.
-     * @param index     The index holding references and documents.
-     * @param encoding  Negotiated LSP position encoding.
+     * The uses of a symbol are sorted by position, so the calls of one caller are next to each other. One pass finds each
+     * run, and the function keeps no list of the callers.
+     *
+     * @param entries         Array that receives the callers.
+     * @param symbol          Symbol of the function.
+     * @param earlierSymbols  Records of the same name whose calls are already in the answer. Refer to `hasSymbol()`.
+     * @param index           Index of the project.
+     * @param encoding        Position encoding of the client.
      */
-    static void appendIncomingRuns (jam::MemoryBlock& entries, int64_t symbol, const Index& index, std::string_view encoding);
+    static void appendIncomingRuns (jam::MemoryBlock& entries, int64_t symbol, jam::Span<const SymbolDocument::SymbolRecord> earlierSymbols, const Index& index, std::string_view encoding);
 
     /**
-     * @brief Appends one CallHierarchyIncomingCall object for a contiguous run of calls inside @p caller.
+     * @brief Writes one caller and the ranges of its calls.
      *
-     * @param entries     JSON array buffer receiving the object.
-     * @param index       The index holding paths and documents.
-     * @param references  Reference occurrences for the target symbol.
-     * @param runStart    Starting index of the run in @p references.
-     * @param caller      Enclosing caller element shared by the run.
-     * @param encoding    Negotiated LSP position encoding.
-     * @return Index in @p references immediately after the run.
+     * @param entries         Array that receives the caller.
+     * @param index           Index of the project.
+     * @param references      Uses of the function.
+     * @param runStart        First call of the run in `references`.
+     * @param caller          Result of `getCaller()` for that call.
+     * @param earlierSymbols  Records of the same name whose calls are already in the answer. Refer to `hasSymbol()`.
+     * @param encoding        Position encoding of the client.
+     * @return Position in `references` after the run, where the next search starts.
      */
-    static int appendIncomingRun (jam::MemoryBlock& entries, const Index& index, const Occurrences& references, int runStart, const jam::Document::Element& caller, std::string_view encoding);
+    static int appendIncomingRun (jam::MemoryBlock& entries, const Index& index, const Occurrences& references, int runStart, const jam::Document::Element& caller, jam::Span<const SymbolDocument::SymbolRecord> earlierSymbols, std::string_view encoding);
 
     /**
-     * @brief Appends LSP Range objects for consecutive call references belonging to @p caller starting at @p runStart.
+     * @brief Writes the range of each call in a run, and finds the end of the run in the same pass.
      *
-     * @param ranges      JSON array buffer receiving Range objects.
-     * @param index       The index holding documents and language roles.
-     * @param references  Reference occurrences for the target symbol.
-     * @param runStart    Starting index of the run in @p references.
-     * @param caller      Enclosing caller element bounding the run.
-     * @param document    Parsed document owning @p caller.
-     * @param encoding    Negotiated LSP position encoding.
-     * @return First index after @p caller's run, or @p references.size().
+     * @param ranges          Array that receives the ranges.
+     * @param index           Index of the project.
+     * @param references      Uses of the function.
+     * @param runStart        First call of the run in `references`.
+     * @param caller          Element that makes the calls. A call of another element ends the run.
+     * @param document        Tree of the file with the caller.
+     * @param earlierSymbols  Records of the same name whose calls are already in the answer. Refer to `hasSymbol()`.
+     * @param encoding        Position encoding of the client.
+     * @return Position in `references` after the run.
      */
-    static int appendCallRanges (jam::MemoryBlock& ranges, const Index& index, const Occurrences& references, int runStart, const jam::Document::Element& caller, const jam::Document& document, std::string_view encoding);
+    static int appendCallRanges (jam::MemoryBlock& ranges, const Index& index, const Occurrences& references, int runStart, const jam::Document::Element& caller, const jam::Document& document, jam::Span<const SymbolDocument::SymbolRecord> earlierSymbols, std::string_view encoding);
 
     /**
      * @brief Appends sibling DocumentSymbol entries whose outline parent equals @p parentIndex.

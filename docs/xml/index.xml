@@ -38,6 +38,8 @@
     <member refid="class_symbol_document_1_1_builder_1a65f1e2154b00ddd08640ee70f5b6d61d" kind="variable"><name>uses</name></member>
     <member refid="class_symbol_document_1_1_builder_1ae731d5660b1846d9d9fbb79e61e0acfb" kind="variable"><name>stringPool</name></member>
     <member refid="class_symbol_document_1_1_builder_1a155bf590b7665d152b78fe12515093ff" kind="variable"><name>pathIndices</name></member>
+    <member refid="class_symbol_document_1_1_builder_1a39391a87e3120ea320499dba1ecad2f2" kind="variable"><name>names</name></member>
+    <member refid="class_symbol_document_1_1_builder_1ac8f8f976b54d4ca0f384bbc3bcf2b87e" kind="variable"><name>innerNames</name></member>
     <member refid="class_symbol_document_1_1_builder_1a69dbcd989fa1c2b7d521101c268ed9cb" kind="function"><name>getOrCreateFile</name></member>
     <member refid="class_symbol_document_1_1_builder_1a47e363168577c8fde56a9a4d7ed4dc21" kind="function"><name>addSymbol</name></member>
     <member refid="class_symbol_document_1_1_builder_1a65b60de78ff24eee90d0ced66ed7b1c5" kind="function"><name>addHover</name></member>
@@ -48,7 +50,12 @@
     <member refid="class_symbol_document_1_1_builder_1a33262f598987946a90b60043c260751b" kind="function"><name>addFixIt</name></member>
     <member refid="class_symbol_document_1_1_builder_1a3444f3e9ef273919655efb03b0f4274f" kind="function"><name>addDeclaration</name></member>
     <member refid="class_symbol_document_1_1_builder_1af3592d415f888636934bcc317cfa83ec" kind="function"><name>getSymbols</name></member>
-    <member refid="class_symbol_document_1_1_builder_1ad79540cd40aa9c5dc50b5e4280699213" kind="function"><name>hasSymbol</name></member>
+    <member refid="class_symbol_document_1_1_builder_1aa380acc197ec80622f1203140f2f85c6" kind="function"><name>getSymbols</name></member>
+    <member refid="class_symbol_document_1_1_builder_1a5375e7bbc29cc70af89a85ef3022c32e" kind="function"><name>isDefinedOutside</name></member>
+    <member refid="class_symbol_document_1_1_builder_1ace0d302ac1791cfe307e3bbe044dea37" kind="function"><name>addName</name></member>
+    <member refid="class_symbol_document_1_1_builder_1ab24e45c021cf18cd5bf44b3fdf068a09" kind="function"><name>addInnerName</name></member>
+    <member refid="class_symbol_document_1_1_builder_1a48a42a02cbe0b82fe7c207186c5cef0e" kind="function"><name>addNamedUse</name></member>
+    <member refid="class_symbol_document_1_1_builder_1a8642708c708460fb8da4161ab493a9c7" kind="function"><name>addNamedSymbols</name></member>
     <member refid="class_symbol_document_1_1_builder_1a5bff8bd16d62a0045652f954000092af" kind="function"><name>getOutlines</name></member>
     <member refid="class_symbol_document_1_1_builder_1ac0e0d7a030c4a47ffc198cc2020e579f" kind="function"><name>setDeclaration</name></member>
     <member refid="class_symbol_document_1_1_builder_1acca111c8ea1a4efbffd08532729b53e7" kind="function"><name>addUses</name></member>
@@ -59,6 +66,9 @@
     <member refid="class_symbol_document_1_1_builder_1a86b8a69fda4ea68a88bff337926a2a2e" kind="function"><name>sortAndDeduplicate</name></member>
     <member refid="class_symbol_document_1_1_builder_1a1b79243c6ccae9cd242902fc77e85f37" kind="function"><name>writeSwapFile</name></member>
     <member refid="class_symbol_document_1_1_builder_1a07d75298bd826155b819103528d7c16b" kind="function"><name>buildInMemory</name></member>
+    <member refid="class_symbol_document_1_1_builder_1abc0fc155de3da3843466d16d75978601" kind="function"><name>getNameHash</name></member>
+    <member refid="class_symbol_document_1_1_builder_1a61d359028e123eb73f61b8a25537c906" kind="function"><name>getNames</name></member>
+    <member refid="class_symbol_document_1_1_builder_1a2a3f89da004a533bf2354a5ff3a0de71" kind="function"><name>addNamedSymbols</name></member>
     <member refid="class_symbol_document_1_1_builder_1a5713595af80e4af9d39434cabe39b629" kind="function"><name>addString</name></member>
     <member refid="class_symbol_document_1_1_builder_1a3964cd694db39abc49d9f6174ea98ca6" kind="function"><name>getString</name></member>
     <member refid="class_symbol_document_1_1_builder_1aff38fe5b00bf36bc375a692710a8e62e" kind="function"><name>serialize</name></member>
@@ -220,6 +230,7 @@
     <member refid="structtext_1_1_diagnostics_1acca481d389e33e0774865f0a7a9e648f" kind="variable"><name>failDocumentLoad</name></member>
     <member refid="structtext_1_1_diagnostics_1a83d689bacb25dd23510f0a605cc89263" kind="variable"><name>failUnitIndex</name></member>
     <member refid="structtext_1_1_diagnostics_1a442b409b3191ecf2bcb010d552a89610" kind="variable"><name>failConstructionNotFound</name></member>
+    <member refid="structtext_1_1_diagnostics_1a0345d449b27cb1f7b8c841eb2db0180a" kind="variable"><name>failExtensionsNotFound</name></member>
     <member refid="structtext_1_1_diagnostics_1a5d307f29e65661f3e1813f3657057216" kind="variable"><name>failNoDaemon</name></member>
   </compound>
   <compound refid="structlsp_1_1_diagnostic_severity" kind="struct"><name>lsp::DiagnosticSeverity</name>
@@ -246,7 +257,6 @@
     <member refid="struct_index_1_1_document_job_1a0a0c99752bc88aa620bd01a26c1a4104" kind="variable"><name>isFinished</name></member>
     <member refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" kind="function"><name>DocumentJob</name></member>
     <member refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" kind="function"><name>runJob</name></member>
-    <member refid="struct_index_1_1_document_job_1a43164a9ffdc6a1151402d79cdd3dfba5" kind="function"><name>getDocument</name></member>
   </compound>
   <compound refid="struct_index_1_1_document_scope" kind="struct"><name>Index::DocumentScope</name>
     <member refid="struct_index_1_1_document_scope_1a4e65ec51d9f90f2638e64e1b2ae3c275" kind="variable"><name>index</name></member>
@@ -278,6 +288,8 @@
     <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1a30275e47041cf67ed7501c0f6782625e" kind="variable"><name>outlines</name></member>
     <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1a06350309c0a98a8d27cef057976aa594" kind="variable"><name>fixIts</name></member>
     <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1aa7b822390e0e3899604f7aa6db04ef84" kind="variable"><name>declarations</name></member>
+    <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1a9762aa5c2bbc6a72b2209f7e94c22d8d" kind="variable"><name>namedUses</name></member>
+    <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1a1796f3199f03cf5291b57fe1d818ab99" kind="variable"><name>namedSymbols</name></member>
   </compound>
   <compound refid="struct_symbol_document_1_1_file_entry" kind="struct"><name>SymbolDocument::FileEntry</name>
     <member refid="struct_symbol_document_1_1_file_entry_1a2ecb53e26dc91f7262893d794dbda514" kind="variable"><name>pathOffset</name></member>
@@ -300,6 +312,7 @@
     <member refid="struct_symbol_document_1_1_file_entry_1a950274ba60ca21111b780ec8d5f0d891" kind="variable"><name>declarationsCount</name></member>
   </compound>
   <compound refid="struct_processor_1_1_units_job_1_1_file_row" kind="struct"><name>Processor::UnitsJob::FileRow</name>
+    <member refid="struct_processor_1_1_units_job_1_1_file_row_1a8d7898b7fa8ca63e59ec7ff178492258" kind="variable"><name>noFamily</name></member>
     <member refid="struct_processor_1_1_units_job_1_1_file_row_1adde33e3cec5d1f46bd5ace1ecca2f79b" kind="variable"><name>path</name></member>
     <member refid="struct_processor_1_1_units_job_1_1_file_row_1a8ea9a2c8d68387cd2ed151d99dae264a" kind="variable"><name>family</name></member>
     <member refid="struct_processor_1_1_units_job_1_1_file_row_1a170389a81de3eb76d755d8568a39f4f3" kind="variable"><name>directory</name></member>
@@ -307,6 +320,16 @@
     <member refid="struct_processor_1_1_units_job_1_1_file_row_1aed33252dd204c868a7ee2ef764f4dc31" kind="variable"><name>arguments</name></member>
     <member refid="struct_processor_1_1_units_job_1_1_file_row_1a745e0b480909410a5a55bc55c8d2d05b" kind="variable"><name>dependencies</name></member>
     <member refid="struct_processor_1_1_units_job_1_1_file_row_1a66428d816a1bdbdf1fc525101a540777" kind="variable"><name>prerequisites</name></member>
+    <member refid="struct_processor_1_1_units_job_1_1_file_row_1abd5b5f9ab79a3260dfc2c720a1de0680" kind="variable"><name>size</name></member>
+    <member refid="struct_processor_1_1_units_job_1_1_file_row_1a2cd8633ea2a881e27d08c0ee9e6f7873" kind="variable"><name>parsedSize</name></member>
+  </compound>
+  <compound refid="struct_processor_1_1_file_times_job" kind="struct"><name>Processor::FileTimesJob</name>
+    <member refid="struct_processor_1_1_file_times_job_1ae5f9a121bcc8e746ef6d0bc4556f0338" kind="variable"><name>maximumRowCount</name></member>
+    <member refid="struct_processor_1_1_file_times_job_1a3416091874a9d0e148d072f83c244a2f" kind="variable"><name>index</name></member>
+    <member refid="struct_processor_1_1_file_times_job_1aafb5a763842443e4dc72dc8b90473223" kind="variable"><name>rows</name></member>
+    <member refid="struct_processor_1_1_file_times_job_1ad509bc7cdeadf2e2bf23bdf0a9412387" kind="variable"><name>modificationTimes</name></member>
+    <member refid="struct_processor_1_1_file_times_job_1a696662f88a6e34961c2e8bbacf915939" kind="function"><name>FileTimesJob</name></member>
+    <member refid="struct_processor_1_1_file_times_job_1acf78bf8580bd1f22baf13290374b9660" kind="function"><name>runJob</name></member>
   </compound>
   <compound refid="struct_symbol_document_1_1_fix_it_entry" kind="struct"><name>SymbolDocument::FixItEntry</name>
     <member refid="struct_symbol_document_1_1_fix_it_entry_1a383cbc67fefd135a337cee8a036c7ef8" kind="variable"><name>line</name></member>
@@ -382,20 +405,22 @@
     <member refid="class_html_language_1a01ede92cd4062c3273b169d496107dc6" kind="function"><name>getSymbol</name></member>
   </compound>
   <compound refid="class_index" kind="class"><name>Index</name>
+    <member refid="class_index_1a6f793517985f5faa2c268561ef30cd42" kind="typedef"><name>Occurrence</name></member>
+    <member refid="class_index_1a55f7a350d04a4f81b2397281e1146ab5" kind="typedef"><name>Occurrences</name></member>
     <member refid="class_index_1a33e05434186de020be55979b9682e00a" kind="variable"><name>model</name></member>
     <member refid="class_index_1a787b5943f55b59f85d657a2a0513f0c0" kind="variable"><name>paths</name></member>
     <member refid="class_index_1aefc3168b83446ba28bd722fd88723b5f" kind="variable"><name>sourceHashes</name></member>
     <member refid="class_index_1a34f7d8149c93e526ee9b67253bd9ead6" kind="variable"><name>languages</name></member>
     <member refid="class_index_1aa0267000c8bb9fe8552dd1c12f09ba85" kind="variable"><name>loadedLanguages</name></member>
-    <member refid="class_index_1a59548ee8ef36a0542eaca5c7b50fa8b5" kind="variable"><name>declarations</name></member>
-    <member refid="class_index_1a5fd72b8a85de0c200ab7fe5d5d7a159d" kind="variable"><name>references</name></member>
+    <member refid="class_index_1a4e598b684b71f63aa7a7fc33e49a8e7f" kind="variable"><name>declarations</name></member>
+    <member refid="class_index_1a37bcb2899bb61921bcc0e3be5696bd10" kind="variable"><name>references</name></member>
     <member refid="class_index_1a77d0c83472c6da70ad4dcc1b189c196e" kind="variable"><name>completions</name></member>
     <member refid="class_index_1a47930ebefc4c543825088ac19e5b2b6c" kind="variable"><name>symbolDocuments</name></member>
     <member refid="class_index_1a3423d676022aa03008833a02664e2fc6" kind="variable"><name>symbolFiles</name></member>
     <member refid="class_index_1a70b78124f5619abe7ea93b9710de1b93" kind="variable"><name>unitOwners</name></member>
-    <member refid="class_index_1a92dcc2f5d1c4fb2647ebcfa70f5c488e" kind="variable"><name>pathRows</name></member>
     <member refid="class_index_1a7ea853e63792730d2eabc430a7ac0870" kind="variable"><name>stemRows</name></member>
     <member refid="class_index_1a3430e23c7e8588727e72fbf20f2d63c7" kind="variable"><name>unitRows</name></member>
+    <member refid="class_index_1a6c2044a23b54542be21ef7c80de76884" kind="variable"><name>rowPaths</name></member>
     <member refid="class_index_1a567ae54ad5c330c59b83e6c481b10764" kind="variable"><name>pathOrder</name></member>
     <member refid="class_index_1a1d10723d8567a12de9a23328dcc8a6e5" kind="variable"><name>documents</name></member>
     <member refid="class_index_1a9ed66669b7a73730b130ab9182012f36" kind="variable"><name>cachedDocuments</name></member>
@@ -417,7 +442,7 @@
     <member refid="class_index_1abc77587bc2c22b42d401866e3f402e03" kind="function"><name>addBindings</name></member>
     <member refid="class_index_1ad5e073ba84bada090eae4d565c8b5373" kind="function"><name>addPathRows</name></member>
     <member refid="class_index_1a8ebb0a5627690b37ffa0b8f1a8627285" kind="function"><name>addUnitRows</name></member>
-    <member refid="class_index_1afa2139387c86ea9c55e8f9fa75ec857b" kind="function"><name>getElement</name></member>
+    <member refid="class_index_1aa96309b8485cf4ef219c174dff82ab77" kind="function"><name>getElement</name></member>
     <member refid="class_index_1a8602d4c1bbac49890d2f79912efec6e0" kind="function"><name>isOccurrenceBefore</name></member>
     <member refid="class_index_1a54ecdbc2f2343b63b7854466ce514dc3" kind="function"><name>getSymbolDocument</name></member>
     <member refid="class_index_1ab8cf46aa1ca4aa9d4d261a6cf7ef0ba0" kind="function"><name>getTier</name></member>
@@ -428,12 +453,13 @@
     <member refid="class_index_1add3bf8091d535d5e7f1a298f348af068" kind="function"><name>getSymbolType</name></member>
     <member refid="class_index_1a436400c0b64bf0fe98e38ab7b1aae249" kind="function"><name>getRecords</name></member>
     <member refid="class_index_1acdedf64081a3ca53f6ed14555331b520" kind="function"><name>getNameRecords</name></member>
-    <member refid="class_index_1a0f3136e939478efb5e09dd829bfb5a8f" kind="function"><name>getDeclaration</name></member>
-    <member refid="class_index_1a5c680660a9dc62d3e11cd2becf7afe90" kind="function"><name>hasUse</name></member>
+    <member refid="class_index_1a254e5f7af770469314d112a53c8b670c" kind="function"><name>getDeclaration</name></member>
+    <member refid="class_index_1a7111350bd2b4282b1f25d93d27ad5b60" kind="function"><name>getUses</name></member>
     <member refid="class_index_1a924b6ebadfa81d64f25c7e08e275bd06" kind="function"><name>applyToRecords</name></member>
-    <member refid="class_index_1afd986c26f1eef17dd7b7875cfb67a70d" kind="function"><name>applyToOccurrences</name></member>
-    <member refid="class_index_1a91d42f3944f4b9579875ad32f8fefe28" kind="function"><name>applyToOccurrences</name></member>
-    <member refid="class_index_1a2b65707dd49051adfefa1f6fcc4f01cb" kind="function"><name>applyToOccurrences</name></member>
+    <member refid="class_index_1aceb41a0d43f74527210886b8d2e184a0" kind="function"><name>applyToOccurrences</name></member>
+    <member refid="class_index_1a39a56ba5ca8716c19fc2de23837e8c76" kind="function"><name>applyToOccurrences</name></member>
+    <member refid="class_index_1a91268991cee5f1e432583664d92b1c78" kind="function"><name>applyToOccurrences</name></member>
+    <member refid="class_index_1a0f41831e9c54fdfb68b97935a99392e9" kind="function"><name>getModificationTime</name></member>
     <member refid="class_index_1a1500107357de90b630efc76fe219de6b" kind="function"><name>getDocumentJob</name></member>
     <member refid="class_index_1aaebb7eefa43438f19373e3e2c79a3fd0" kind="function"><name>getCharacter</name></member>
     <member refid="class_index_1a055fadc58aac326d941a937ad098b5ab" kind="function"><name>getCharacter</name></member>
@@ -453,11 +479,11 @@
     <member refid="class_index_1a0ecb3fc5d2fd51a19309796afb0a3a20" kind="function"><name>removeBindings</name></member>
     <member refid="class_index_1a2257c6e1804af58d06b860f55d1fae38" kind="function"><name>removeSymbols</name></member>
     <member refid="class_index_1adfd3c07a56502f25342a39c05aaa2e7f" kind="function"><name>removeSymbolFile</name></member>
-    <member refid="class_index_1a27b9603ed7c6a24c6ffb8aa752feb634" kind="function"><name>removeOccurrences</name></member>
+    <member refid="class_index_1a72abc10060991004e8c3b32eeb24a992" kind="function"><name>removeOccurrences</name></member>
     <member refid="class_index_1aa47fa08dfa76c8e7a09023e474bf8863" kind="function"><name>removeCompletions</name></member>
     <member refid="class_index_1a1b235a0fbfaf240cc47a498d597eb62b" kind="function"><name>addCompletions</name></member>
     <member refid="class_index_1ac19cde19cea8e9b6df9881fd05ab9bfc" kind="function"><name>addSymbols</name></member>
-    <member refid="class_index_1a9a33225bc4693e8f5920734e28a1a244" kind="function"><name>addOccurrences</name></member>
+    <member refid="class_index_1a73bc310f2e063ace6bff4f653e26920f" kind="function"><name>addOccurrences</name></member>
     <member refid="class_index_1a7c8714122ea626cf85be4b9dc8a41890" kind="function"><name>getOrCreatePathIndex</name></member>
     <member refid="class_index_1a18f557af1bca1f7e0d59c63bbe077488" kind="function"><name>runDocumentJobs</name></member>
     <member refid="class_index_1ac53a94acd0bde4c30a5da4c4ee361361" kind="function"><name>addCachedDocument</name></member>
@@ -550,13 +576,17 @@
     <member refid="class_language_1a414266e1b97a234ae6db671a68256fcd" kind="function"><name>addDeclarations</name></member>
     <member refid="class_language_1ae0d1a868b9cd6179e2bb96486f3619dc" kind="function"><name>getLastTokenIndex</name></member>
     <member refid="class_language_1af66cfdf1ed247e5881035954967012ee" kind="function"><name>getElement</name></member>
-    <member refid="class_language_1a0026a6938444b1b0091aed1c33646b8f" kind="function"><name>getElement</name></member>
     <member refid="class_language_1af9a8b1075a25992d4e67e4c046c7f8e8" kind="function"><name>getParsed</name></member>
     <member refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" kind="function"><name>addOutlines</name></member>
     <member refid="class_language_1a30f365850f07926eec953242ea9e0781" kind="function"><name>addSyntacticSymbols</name></member>
+    <member refid="class_language_1a1788c093c1bda8931470a23182adeec1" kind="function"><name>addLinkedSymbols</name></member>
+    <member refid="class_language_1a6774ea1d9a2b1880da3e3976d1002715" kind="function"><name>addNamedUses</name></member>
     <member refid="class_language_1aae4d4a6898b9523508debdaac468310b" kind="function"><name>addDeclarationEntries</name></member>
     <member refid="class_language_1a2b1996ec298e120ba9f5d93faad3fddf" kind="function"><name>addRecords</name></member>
     <member refid="class_language_1a8d315cb188ba0415dadaf2b9385037b8" kind="function"><name>addOutline</name></member>
+    <member refid="class_language_1ad15fe1fe0375dc04dde5aeaee453d42a" kind="function"><name>getLinkedElement</name></member>
+    <member refid="class_language_1a49f9e63d21ed131f429ef5eff679449c" kind="function"><name>getLinkedDeclaration</name></member>
+    <member refid="class_language_1ada69414f13ef179a0dd191ae7401779b" kind="function"><name>getSymbols</name></member>
     <member refid="class_language_1a3d718457f05a26ed1c5385ff713271d0" kind="function"><name>getParentDeclaration</name></member>
     <member refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" kind="function"><name>getParentIndex</name></member>
     <member refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" kind="function"><name>getDeclarationIndex</name></member>
@@ -598,12 +628,14 @@
     <member refid="class_l_i_n_g_model_1a98c415ab589e5c16c6e98d1a8f0859a5" kind="variable"><name>defaultTimeoutMs</name></member>
     <member refid="class_l_i_n_g_model_1a1c57527a53635e5f4efbcb6d27aa843e" kind="variable"><name>coalesceMs</name></member>
     <member refid="class_l_i_n_g_model_1a674f52534ba5188acf86da725adb3077" kind="variable"><name>defaultCoalesceMs</name></member>
+    <member refid="class_l_i_n_g_model_1a2083a3e9a19a140dbc507192785bcaeb" kind="variable"><name>pathRows</name></member>
     <member refid="class_l_i_n_g_model_1a86ac59c047419523034fe6c38f2050f6" kind="variable"><name>propertiesListener</name></member>
     <member refid="class_l_i_n_g_model_1a6d57b2fd0f06f0e9de14fa929bc8b104" kind="variable"><name>watcher</name></member>
     <member refid="class_l_i_n_g_model_1a027340bbc7ee3868a010942469b1f1ec" kind="function"><name>LINGModel</name></member>
     <member refid="class_l_i_n_g_model_1afff28d2c8c5257adb25d3f40345e1fb8" kind="function"><name>~LINGModel</name></member>
     <member refid="class_l_i_n_g_model_1a7cf7258f013fcbccc469d3d697f5afa0" kind="function"><name>setMessage</name></member>
     <member refid="class_l_i_n_g_model_1a411fc8cf82928a87d0af7b52640b02e9" kind="function"><name>getTree</name></member>
+    <member refid="class_l_i_n_g_model_1a055b77230b0b31892a514cee80299922" kind="function"><name>hasEmptyFiles</name></member>
     <member refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" kind="function"><name>getSwapFile</name></member>
     <member refid="class_l_i_n_g_model_1a801e5e7e08c49d3344de2cd857fc0e19" kind="function"><name>getOrCreateSwapFile</name></member>
     <member refid="class_l_i_n_g_model_1a4093bd2465a3c37aeb3e0dc419c31a5b" kind="function"><name>getDefaultThreads</name></member>
@@ -615,6 +647,7 @@
     <member refid="class_l_i_n_g_model_1a08502041cbed9bfe93dbbea32e10d17c" kind="function"><name>getConfigDirectory</name></member>
     <member refid="class_l_i_n_g_model_1a2b7273ba432d51bc957c13e7b9b2d4ed" kind="function"><name>getLanguageDirectories</name></member>
     <member refid="class_l_i_n_g_model_1a712513cd362aaa423a691682035a5b70" kind="function"><name>getOrCreateLanguageDirectories</name></member>
+    <member refid="class_l_i_n_g_model_1afe29ca7f5cb37dbaf2e725175e186952" kind="function"><name>getLanguageExtensions</name></member>
     <member refid="class_l_i_n_g_model_1a621cd6583a60d6da9dc0190e4fec2486" kind="function"><name>getLanguageLibrary</name></member>
     <member refid="class_l_i_n_g_model_1a8350b9ca49e20832694688d9ca1b822e" kind="function"><name>getCacheDirectory</name></member>
     <member refid="class_l_i_n_g_model_1a17b9cb0005f4c3bbdafe4f898c13fc13" kind="function"><name>getProjectDirectory</name></member>
@@ -870,7 +903,6 @@
     <member refid="class_processor_1abe94ba2fb5345a598c64301a011c8d72" kind="function"><name>hasIndexJob</name></member>
     <member refid="class_processor_1a65cd754fc834652993463b93a4405706" kind="function"><name>hasOpenBuffer</name></member>
     <member refid="class_processor_1adc0f981aee8d22e57aa7967686ecba28" kind="function"><name>getUnit</name></member>
-    <member refid="class_processor_1ad65f3cefbb29b3797f746f8363b0bc0b" kind="function"><name>getPathIndex</name></member>
     <member refid="class_processor_1a1c8c8b4a6648d979807d80f69be3f84d" kind="function"><name>getArguments</name></member>
     <member refid="class_processor_1abf441db72ff21dea5b7d06f7dd7b4a86" kind="function"><name>getUnitHash</name></member>
     <member refid="class_processor_1ac9967d19c784427b2093a21febbab2f8" kind="function"><name>getLanguageHash</name></member>
@@ -913,10 +945,12 @@
     <member refid="class_processor_1a430f6d649f41fa62c9f683fdbefd6a4c" kind="function"><name>setBuffer</name></member>
     <member refid="class_processor_1aa98836023ca6c6b6013d14af21139258" kind="function"><name>removeBuffer</name></member>
     <member refid="class_processor_1af7108f42a682287194397ed2c8967b92" kind="function"><name>setBufferChange</name></member>
+    <member refid="class_processor_1aa9608c5aac78434f7ffd969da9c66577" kind="function"><name>removeUnusedBuffer</name></member>
+    <member refid="class_processor_1a323214a917d989c76bb445b1452eb1da" kind="function"><name>sendFileChangeMessage</name></member>
     <member refid="class_processor_1ab0d61200b9ac29641e9a8b8323e02de9" kind="function"><name>setLanguageHash</name></member>
     <member refid="class_processor_1a525a04580889538c01d4f10f70876925" kind="function"><name>setLanguage</name></member>
     <member refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" kind="function"><name>addDocument</name></member>
-    <member refid="class_processor_1a40975b3f56c083788d69bede1fa3bdb5" kind="function"><name>isFileStale</name></member>
+    <member refid="class_processor_1ad036cd81058dbef787ff32c9a371489c" kind="function"><name>isFileStale</name></member>
     <member refid="class_processor_1aff4fc54cca8e5f1a12175ded4e000693" kind="function"><name>isUnitStale</name></member>
     <member refid="class_processor_1ae300641e426f4ab271bec16175dbc708" kind="function"><name>updateUnitOnEdit</name></member>
     <member refid="class_processor_1abf0bbb797d13002db872460f570b964d" kind="function"><name>addUnitsJob</name></member>
@@ -928,6 +962,7 @@
     <member refid="class_processor_1a9d07b2f719083e72392ce499ae0bc6eb" kind="function"><name>getUnitStamp</name></member>
     <member refid="class_processor_1a849d30fdcae48a2538905863b87e630a" kind="function"><name>isStrictCommand</name></member>
     <member refid="class_processor_1a5d5c45de3e44afce0141d011abb9f83c" kind="function"><name>isSyntaxCommand</name></member>
+    <member refid="class_processor_1ae8e470173112690c1d7e04d8e6ea06fc" kind="function"><name>getBufferPaths</name></member>
   </compound>
   <compound refid="structtext_1_1_progress" kind="struct"><name>text::Progress</name>
     <member refid="structtext_1_1_progress_1a6f31311cca3d4fafa241a3ab46702ec7" kind="variable"><name>progressToken</name></member>
@@ -942,8 +977,8 @@
   </compound>
   <compound refid="class_query" kind="class"><name>Query</name>
     <member refid="class_query_1a8c367b5b39b118b9e5bd1d480a50a8fd" kind="typedef"><name>Matches</name></member>
-    <member refid="class_query_1a0bd2113d0ad4b77e7aa3ce72386398e0" kind="typedef"><name>Occurrence</name></member>
-    <member refid="class_query_1a3285b67c42aabfb57a2d69e1bbf0714a" kind="typedef"><name>Occurrences</name></member>
+    <member refid="class_query_1aec7fb638ab36f798863caf24134b8f01" kind="typedef"><name>Occurrence</name></member>
+    <member refid="class_query_1ad5937a43a74164b06d8f89c4c0ddbe85" kind="typedef"><name>Occurrences</name></member>
     <member refid="class_query_1a01f72228ea89d98816ae2c8216bae8c1" kind="variable"><name>fileIndex</name></member>
     <member refid="class_query_1a0c45a9787f1c03e375f1e4ef1ecf565f" kind="variable"><name>lineIndex</name></member>
     <member refid="class_query_1aede37ebfa89aaec9caff7b920cec8e76" kind="variable"><name>columnIndex</name></member>
@@ -993,16 +1028,17 @@
     <member refid="class_query_1af021705d4825c3e9a8dd452cc6224987" kind="function"><name>getOccurrencePath</name></member>
     <member refid="class_query_1a238ef314613f6a1ca635972f0394b213" kind="function"><name>getMissingOccurrence</name></member>
     <member refid="class_query_1a62424c9450855c6d3d8db67fb2d05b0d" kind="function"><name>getHoverRecord</name></member>
+    <member refid="class_query_1a36e58fa8e3b56ddb9a7c26d16992bae0" kind="function"><name>hasSymbol</name></member>
     <member refid="class_query_1a340f09fcd330434cecc021cd3658acae" kind="function"><name>isOccurrenceBefore</name></member>
     <member refid="class_query_1ad18469309fba069845058b950d4b3717" kind="function"><name>appendOccurrenceEdit</name></member>
-    <member refid="class_query_1a2aecfea5c86360c928e8c7a072f85b8e" kind="function"><name>getCallReference</name></member>
-    <member refid="class_query_1a0eeb4bff743812f48c434c198be7defd" kind="function"><name>getCaller</name></member>
-    <member refid="class_query_1a12d555993a41a9577fdd788d46675175" kind="function"><name>isAffected</name></member>
+    <member refid="class_query_1af86b82c638e5a069f1d95369ab6d4fe2" kind="function"><name>getCallReference</name></member>
+    <member refid="class_query_1ac48d81a626a2ff82e2d9469c63e1dc5b" kind="function"><name>getCaller</name></member>
+    <member refid="class_query_1aebed1e0b701ac8df1ab08d1b8fed5e34" kind="function"><name>isAffected</name></member>
     <member refid="class_query_1ae1e9dc1e330f6312a0c06d0c0dce05fc" kind="function"><name>getAffectedDeclaration</name></member>
     <member refid="class_query_1a200aa2dbe6af31f1d75177aa9e4adedb" kind="function"><name>appendAffected</name></member>
-    <member refid="class_query_1a484998b908224ef017c7a22649fd3631" kind="function"><name>appendIncomingRuns</name></member>
-    <member refid="class_query_1a9e92ccd6027cc9884ee9d42bed2cc7ad" kind="function"><name>appendIncomingRun</name></member>
-    <member refid="class_query_1a94aff24b90b5c7a7568c8eb6affe8362" kind="function"><name>appendCallRanges</name></member>
+    <member refid="class_query_1a85aad72b5f01a4ffe618e2fd39d9238e" kind="function"><name>appendIncomingRuns</name></member>
+    <member refid="class_query_1a84bcbb3335247c205f103b8ba67744cd" kind="function"><name>appendIncomingRun</name></member>
+    <member refid="class_query_1a897afc0e2d27bdfc648c8bad456c9d04" kind="function"><name>appendCallRanges</name></member>
     <member refid="class_query_1a3029b6a9306d77747e20732c8d2c59c9" kind="function"><name>appendOutlines</name></member>
     <member refid="class_query_1a597b68cc1cce0ad705e19340c277444f" kind="function"><name>appendOutline</name></member>
     <member refid="class_query_1a0544f954afb47914b15ee7cc9019ea45" kind="function"><name>appendFileCodeActions</name></member>
@@ -1035,7 +1071,6 @@
     <member refid="class_query_1ada473a372be26e34033ecb45b9e4a02a" kind="function"><name>appendTextEdit</name></member>
     <member refid="class_query_1ace6812f9d13002f3a0f42a9217574d71" kind="function"><name>appendWorkspaceEdit</name></member>
     <member refid="class_query_1a521b7b4137ab1448e8103cb0b87a6bf2" kind="function"><name>appendChanges</name></member>
-    <member refid="class_query_1a6d00da6f79dc4da87a354e6a6826d935" kind="function"><name>applyToSymbols</name></member>
     <member refid="class_query_1ab2f4649872c5d9ab9d722a2d46efb0a5" kind="function"><name>applyToSymbolDeclarations</name></member>
     <member refid="class_query_1a1af630e950e748883bd8aace09b6e235" kind="function"><name>applyToDeclarations</name></member>
     <member refid="class_query_1aeee6ea867ed4a19086496c2a0fa48b62" kind="function"><name>applyToScopeSymbols</name></member>
@@ -1305,7 +1340,7 @@
     <member refid="struct_processor_1_1_units_job_1a2ae820a22696f596002fca9ae274b15b" kind="function"><name>getOrCreatePathIndex</name></member>
     <member refid="struct_processor_1_1_units_job_1a065366ec7253d0c414f23fc6e718be36" kind="function"><name>getOrCreatePathIndices</name></member>
     <member refid="struct_processor_1_1_units_job_1a43c6a8835d3ce53549b142956907bcb4" kind="function"><name>getOrCreateDependencyIndices</name></member>
-    <member refid="struct_processor_1_1_units_job_1a71e1e76b5ad0a4f938aee9c43c648fc6" kind="function"><name>isWithinRoots</name></member>
+    <member refid="struct_processor_1_1_units_job_1accdaef6d55d8ca3a0f2248e1b30160c1" kind="function"><name>getParsedSize</name></member>
     <member refid="struct_processor_1_1_units_job_1a86d6fe31b73afad0c55074f206402a6e" kind="function"><name>addUnit</name></member>
     <member refid="struct_processor_1_1_units_job_1a17b052542b3c325b10c483116663cfb9" kind="function"><name>addBuildFile</name></member>
     <member refid="struct_processor_1_1_units_job_1ac94c3078a33c91876adcc76888ec1926" kind="function"><name>addMessage</name></member>
@@ -1335,7 +1370,6 @@
     <member refid="class_server_1_1_workspace_1a5508e9eaf72dcb4e47ab9667612c4fec" kind="function"><name>hasConnection</name></member>
     <member refid="class_server_1_1_workspace_1a7a1c46f3984afb9c1ded3ebef3ac1ef9" kind="function"><name>addConnection</name></member>
     <member refid="class_server_1_1_workspace_1ab9f2132a4df2fe46d018a80a0d415bf2" kind="function"><name>removeConnection</name></member>
-    <member refid="class_server_1_1_workspace_1a2f048a6ba7b153db63ea12f315fae653" kind="function"><name>hasEmptyFiles</name></member>
     <member refid="class_server_1_1_workspace_1ab9f1f963e3ed892c1180dc8df70ab8ea" kind="function"><name>childAdded</name></member>
     <member refid="class_server_1_1_workspace_1af3d1fd0f9f4530e02a6d9f554dddc618" kind="function"><name>timerCallback</name></member>
   </compound>
@@ -1397,7 +1431,6 @@
     <member refid="namespace_id_1a57984aba53bccd0580f2ae2ad7c549ef" kind="variable"><name>codeAction</name></member>
     <member refid="namespace_id_1affe38c1f7b0e3f939fc3d2dc68a29f81" kind="variable"><name>column</name></member>
     <member refid="namespace_id_1a4adac00dac588352f7c9f74f3e3854f2" kind="variable"><name>completion</name></member>
-    <member refid="namespace_id_1abb1dfe6744a1c55172b05322a65fb55f" kind="variable"><name>completions</name></member>
     <member refid="namespace_id_1a4d6bc2abd79dc4031e11a39825957f12" kind="variable"><name>conditional</name></member>
     <member refid="namespace_id_1ae1e964cdb26640331913af589b9c1e97" kind="variable"><name>connection</name></member>
     <member refid="namespace_id_1a607a309b5b20d59fb6c163201e104346" kind="variable"><name>connections</name></member>
@@ -1408,13 +1441,11 @@
     <member refid="namespace_id_1a4489964ec942be056abea0efe55579fc" kind="variable"><name>documentHighlight</name></member>
     <member refid="namespace_id_1aa3e01590f63e2a41d47f990e7c38c83f" kind="variable"><name>documentSymbol</name></member>
     <member refid="namespace_id_1af0c594fe6f68eeb0a2a0ab68b041b66e" kind="variable"><name>documents</name></member>
-    <member refid="namespace_id_1ab2138c867cdc4f9718e7e3b84a7c5f97" kind="variable"><name>endColumn</name></member>
     <member refid="namespace_id_1a4b1b9540d1e5a9740e1ee25c5f91d389" kind="variable"><name>extension</name></member>
     <member refid="namespace_id_1aedf28cac88cd3ee026ade5b869a42233" kind="variable"><name>extensions</name></member>
     <member refid="namespace_id_1afa4ee82fe737334ab9a7442aa5ad4b11" kind="variable"><name>family</name></member>
     <member refid="namespace_id_1a6c5bc8be826c33c9f1d4db3eac4a32d4" kind="variable"><name>files</name></member>
     <member refid="namespace_id_1a6bad90a0f04bf86f768d2d279599db46" kind="variable"><name>findReferences</name></member>
-    <member refid="namespace_id_1aa3a7c4fdfe599e7f9e06af676938c473" kind="variable"><name>fixIts</name></member>
     <member refid="namespace_id_1aa5c4c6670158309b648010e074dae0ef" kind="variable"><name>flag</name></member>
     <member refid="namespace_id_1a1007fefe16fd1377e0f1175ad1a5a613" kind="variable"><name>function</name></member>
     <member refid="namespace_id_1ae12a2dbc413280693111cac004c8c9a7" kind="variable"><name>getFiles</name></member>
@@ -1422,12 +1453,9 @@
     <member refid="namespace_id_1ab89b5a9cec29a2aa18e92251b558a612" kind="variable"><name>goToImplementation</name></member>
     <member refid="namespace_id_1ab97c334bff11570642e7e668f29b30af" kind="variable"><name>help</name></member>
     <member refid="namespace_id_1a2d56787c0b9a4b5dccd8cc0ae7ed8fa8" kind="variable"><name>hover</name></member>
-    <member refid="namespace_id_1a5bab6afcdb7a4f71d4d501e74a617523" kind="variable"><name>hovers</name></member>
     <member refid="namespace_id_1a7a3c2f6d3dfa0f028879baef392ab3ad" kind="variable"><name>impact</name></member>
     <member refid="namespace_id_1a2e110b79ea5f3da1f7021b39bda56f01" kind="variable"><name>incomingCalls</name></member>
-    <member refid="namespace_id_1a89f0f43acb8db2c582ad84444861e29e" kind="variable"><name>initialized</name></member>
     <member refid="namespace_id_1a3cc7902b54de4ee8e7c32ad2ba2addda" kind="variable"><name>inlayHint</name></member>
-    <member refid="namespace_id_1a9b7ffc77f94310d3e366b55078fdb291" kind="variable"><name>inlayHints</name></member>
     <member refid="namespace_id_1a2852771d9a9962a471b0dfd3b214bef3" kind="variable"><name>inner</name></member>
     <member refid="namespace_id_1a2e070a16b668a411c08f5a04db47c168" kind="variable"><name>isIndexed</name></member>
     <member refid="namespace_id_1a8efc8d23a901294a30702e2f5ac990e2" kind="variable"><name>isInitialized</name></member>
@@ -1441,13 +1469,10 @@
     <member refid="namespace_id_1a099dfc986530a3a921a5e34a26e69a8a" kind="variable"><name>loop</name></member>
     <member refid="namespace_id_1a88d85cff7335d25cb4b4e0ec7cf63286" kind="variable"><name>mcp</name></member>
     <member refid="namespace_id_1aae9988200a9276d7fd5326d39b5b9334" kind="variable"><name>modificationTime</name></member>
-    <member refid="namespace_id_1aace28d9c99601f4401a260fa512af0c4" kind="variable"><name>nameLength</name></member>
     <member refid="namespace_id_1a975707797533108d9b10d380cb7e08a9" kind="variable"><name>newName</name></member>
     <member refid="namespace_id_1ac46390f62838ebfa906d8aa095f94b58" kind="variable"><name>outgoingCalls</name></member>
-    <member refid="namespace_id_1a29fd4b1e9c04df4295f563d974641212" kind="variable"><name>outline</name></member>
     <member refid="namespace_id_1a5b287d40a6a804d4820bf11914ae771d" kind="variable"><name>output</name></member>
-    <member refid="namespace_id_1ab0ae0f0d6f2542ab75886a96a087287e" kind="variable"><name>paddingLeft</name></member>
-    <member refid="namespace_id_1a1ea1d48bb900253d5d8cc7ac772dd9fd" kind="variable"><name>paddingRight</name></member>
+    <member refid="namespace_id_1a0117a1e4333d3f6e23d1e6a40395f94f" kind="variable"><name>parsedSize</name></member>
     <member refid="namespace_id_1a88c49309f77e3bf92bec317545ae3105" kind="variable"><name>pendingJobCount</name></member>
     <member refid="namespace_id_1afbb8f26af52259e838d3da266aab92e4" kind="variable"><name>port</name></member>
     <member refid="namespace_id_1a8e307fa6da850b44162b85d711b2410a" kind="variable"><name>positionEncoding</name></member>
@@ -1455,14 +1480,12 @@
     <member refid="namespace_id_1a170b9a5f561546345e2a80658a629ab6" kind="variable"><name>prerequisites</name></member>
     <member refid="namespace_id_1a69b2a131ef88bc181dc8e549e30b9d8c" kind="variable"><name>profiler</name></member>
     <member refid="namespace_id_1a980bed481da372994f63f2baa954707e" kind="variable"><name>publishDiagnostics</name></member>
-    <member refid="namespace_id_1a9552ca5b2c7b83dd94e1a4eb4a7ad846" kind="variable"><name>qualifierLength</name></member>
     <member refid="namespace_id_1aa4b657ae6db45321f915ff34ee634920" kind="variable"><name>query</name></member>
     <member refid="namespace_id_1a6d6d2b0aadf92c56e69c053a90cfc52e" kind="variable"><name>references</name></member>
     <member refid="namespace_id_1a9e2d3fea69f85fb0fe97b062aa8b26b0" kind="variable"><name>removeBuffer</name></member>
     <member refid="namespace_id_1afbd87bb3c633728c4b2c13a338871214" kind="variable"><name>rename</name></member>
     <member refid="namespace_id_1a073a8d017d6039f04ec4eb9fb639c1b1" kind="variable"><name>request</name></member>
     <member refid="namespace_id_1a857123a4ebc1323926e5881b03834837" kind="variable"><name>result</name></member>
-    <member refid="namespace_id_1ae9a8d9885fe0f807997f2576c3cef33c" kind="variable"><name>role</name></member>
     <member refid="namespace_id_1a582770bcc6deb4efc16cde4047fd1615" kind="variable"><name>roots</name></member>
     <member refid="namespace_id_1a9c0c5de18e361cd63b339d66c89ea71d" kind="variable"><name>runIndexJob</name></member>
     <member refid="namespace_id_1a3b15d5a5bc311edf760f9581cc3ffc93" kind="variable"><name>runParseJob</name></member>
@@ -1474,8 +1497,6 @@
     <member refid="namespace_id_1a30699c46c7ae1ef0e787ff50605c5e7a" kind="variable"><name>semanticTokensRange</name></member>
     <member refid="namespace_id_1a034b77a0085fa159a93ad87fd591f671" kind="variable"><name>setBuffer</name></member>
     <member refid="namespace_id_1ab02b2f812316c16b3f6fde7895475c43" kind="variable"><name>setDocuments</name></member>
-    <member refid="namespace_id_1a8273cb15992b58d52df4b6764c39f2df" kind="variable"><name>severity</name></member>
-    <member refid="namespace_id_1a740ee61db96c2e17f1c811f854f08b57" kind="variable"><name>snippet</name></member>
     <member refid="namespace_id_1ac67aee490c0cf8ac8df585dc7797610f" kind="variable"><name>sourceGlob</name></member>
     <member refid="namespace_id_1a86e9f5c83da8943e34ff29f57415b9d0" kind="variable"><name>stdioClient</name></member>
     <member refid="namespace_id_1a5a3f2107766c7bedede89d42b5c65113" kind="variable"><name>streams</name></member>
@@ -1483,7 +1504,6 @@
     <member refid="namespace_id_1a9823f03b79941c695580347e6c46c480" kind="variable"><name>swap</name></member>
     <member refid="namespace_id_1a20e3738b5bbd0752dc406284348d8067" kind="variable"><name>switchSourceHeader</name></member>
     <member refid="namespace_id_1a719c9938d51415cacd95edfc038a1256" kind="variable"><name>symbol</name></member>
-    <member refid="namespace_id_1a6b0a119b17950e722ea637f0df14f6b2" kind="variable"><name>symbols</name></member>
     <member refid="namespace_id_1a8adc8bb0c0da2e6ca45440a5ee1f8575" kind="variable"><name>syntactic</name></member>
     <member refid="namespace_id_1aab98b09dc19f72544a1aebcef090f35d" kind="variable"><name>textObject</name></member>
     <member refid="namespace_id_1a7e8d206be933ce196279819a49e03b4f" kind="variable"><name>tier</name></member>
@@ -1492,9 +1512,7 @@
     <member refid="namespace_id_1a3551a5cff3df87c66f119854225528f1" kind="variable"><name>toolchainArgument</name></member>
     <member refid="namespace_id_1a9b2022f3721822c675596a0b8df56a51" kind="variable"><name>total</name></member>
     <member refid="namespace_id_1a59c1ab7ba86cf349beeb01c03ed22320" kind="variable"><name>typeDefinition</name></member>
-    <member refid="namespace_id_1a02880a52468b2fa29a74eb77f1245f6c" kind="variable"><name>typeSymbols</name></member>
     <member refid="namespace_id_1abc2933af3a19559668a6763b671de877" kind="variable"><name>workspaceSymbol</name></member>
-    <member refid="namespace_id_1a2cc616caa853c37b02fb7f66d45deb15" kind="variable"><name>module</name></member>
   </compound>
   <compound refid="namespacelsp" kind="namespace"><name>lsp</name>
   </compound>

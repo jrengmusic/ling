@@ -48,7 +48,7 @@
         <inbodydescription>
         </inbodydescription>
         <location file="languages/JsonLanguage.h" line="35" column="15" bodyfile="languages/JsonLanguage.cpp" bodystart="3" bodyend="6"/>
-        <references refid="class_language_1af9a8b1075a25992d4e67e4c046c7f8e8" compoundref="_language_8cpp" startline="164" endline="172">Language::getParsed</references>
+        <references refid="class_language_1af9a8b1075a25992d4e67e4c046c7f8e8" compoundref="_language_8cpp" startline="300" endline="308">Language::getParsed</references>
         <references refid="structjam_1_1JsonLanguageDocument_1a33c0915771c3959896ad8ca7eec0c9f4">jam::JsonLanguageDocument::parse</references>
       </memberdef>
       <memberdef kind="function" id="class_json_language_1ade5fc1586302357eecb7a4349dba9595" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
@@ -103,7 +103,7 @@
     <detaileddescription>
 <para>Each key is a declaration. <computeroutput><ref refid="structmap_1_1_json_elements" kindref="compound">map::JsonElements</ref></computeroutput> states this, and <computeroutput>map::JsonTokenType</computeroutput> states the color of each token. It uses <computeroutput><ref refid="structjam_1_1JsonLanguageDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonLanguageDocument</ref></computeroutput> and not <computeroutput><ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref></computeroutput>, because an editor needs a tree with a range for each element.</para>
 <para><programlisting filename=".cpp"><codeline><highlight class="keyword">const</highlight><highlight class="normal"><sp/>JsonLanguage<sp/>json<sp/>{<sp/></highlight><highlight class="stringliteral">&quot;json&quot;</highlight><highlight class="normal"><sp/>};</highlight></codeline>
-<codeline><highlight class="normal"></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>[document,<sp/><ref refid="namespace_id_1a6b0a119b17950e722ea637f0df14f6b2" kindref="member">symbols</ref>]<sp/>{<sp/>json.<ref refid="class_json_language_1a507a367e299725444076b9eefa9ac095" kindref="member">parse</ref><sp/>(text,<sp/>path)<sp/>};</highlight></codeline>
+<codeline><highlight class="normal"></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>[document,<sp/>symbols]<sp/>{<sp/>json.<ref refid="class_json_language_1a507a367e299725444076b9eefa9ac095" kindref="member">parse</ref><sp/>(text,<sp/>path)<sp/>};</highlight></codeline>
 </programlisting></para>
 <para><simplesect kind="see"><para><ref refid="class_built_in_language" kindref="compound">BuiltInLanguage</ref> </para>
 </simplesect>
@@ -167,6 +167,8 @@
     <listofallmembers>
       <member refid="class_language_1aae4d4a6898b9523508debdaac468310b" prot="protected" virt="non-virtual"><scope>JsonLanguage</scope><name>addDeclarationEntries</name></member>
       <member refid="class_language_1a414266e1b97a234ae6db671a68256fcd" prot="public" virt="non-virtual"><scope>JsonLanguage</scope><name>addDeclarations</name></member>
+      <member refid="class_language_1a1788c093c1bda8931470a23182adeec1" prot="protected" virt="non-virtual"><scope>JsonLanguage</scope><name>addLinkedSymbols</name></member>
+      <member refid="class_language_1a6774ea1d9a2b1880da3e3976d1002715" prot="protected" virt="non-virtual"><scope>JsonLanguage</scope><name>addNamedUses</name></member>
       <member refid="class_built_in_language_1abddb3a8263dcc83d95d0ad4872830230" prot="private" virt="virtual"><scope>JsonLanguage</scope><name>addOutline</name></member>
       <member refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" prot="protected" virt="non-virtual"><scope>JsonLanguage</scope><name>addOutlines</name></member>
       <member refid="class_built_in_language_1ae2c200bac7e3a472437a9eff51f856bf" prot="private" virt="virtual"><scope>JsonLanguage</scope><name>addRecords</name></member>
@@ -178,10 +180,11 @@
       <member refid="class_built_in_language_1a3d31cb43e4b7f1e81bfa3963cb5c250e" prot="public" virt="virtual"><scope>JsonLanguage</scope><name>getCounterparts</name></member>
       <member refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" prot="protected" virt="non-virtual"><scope>JsonLanguage</scope><name>getDeclarationIndex</name></member>
       <member refid="class_language_1af66cfdf1ed247e5881035954967012ee" prot="public" virt="non-virtual"><scope>JsonLanguage</scope><name>getElement</name></member>
-      <member refid="class_language_1a0026a6938444b1b0091aed1c33646b8f" prot="public" virt="non-virtual"><scope>JsonLanguage</scope><name>getElement</name></member>
       <member refid="class_built_in_language_1ace52a9601451c2bf4531db93a34fb7b5" prot="private" virt="non-virtual"><scope>JsonLanguage</scope><name>getElements</name></member>
       <member refid="class_built_in_language_1a693da5c2b5fe2b0c6daf1ef2e8e60bb8" prot="private" virt="non-virtual"><scope>JsonLanguage</scope><name>getKey</name></member>
       <member refid="class_language_1ae0d1a868b9cd6179e2bb96486f3619dc" prot="public" virt="non-virtual"><scope>JsonLanguage</scope><name>getLastTokenIndex</name></member>
+      <member refid="class_language_1a49f9e63d21ed131f429ef5eff679449c" prot="protected" virt="non-virtual"><scope>JsonLanguage</scope><name>getLinkedDeclaration</name></member>
+      <member refid="class_language_1ad15fe1fe0375dc04dde5aeaee453d42a" prot="protected" virt="non-virtual"><scope>JsonLanguage</scope><name>getLinkedElement</name></member>
       <member refid="class_built_in_language_1ae7783d5130cef8225840860854496301" prot="protected" virt="non-virtual"><scope>JsonLanguage</scope><name>getLinkSymbol</name></member>
       <member refid="class_language_1a3d718457f05a26ed1c5385ff713271d0" prot="protected" virt="non-virtual"><scope>JsonLanguage</scope><name>getParentDeclaration</name></member>
       <member refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" prot="protected" virt="non-virtual"><scope>JsonLanguage</scope><name>getParentIndex</name></member>
@@ -191,6 +194,7 @@
       <member refid="class_built_in_language_1ad8d40c7f33c66c9998dcedca99160c65" prot="protected" virt="virtual"><scope>JsonLanguage</scope><name>getSymbol</name></member>
       <member refid="class_built_in_language_1a551d1514713a7b7219daac3367785209" prot="protected" virt="non-virtual"><scope>JsonLanguage</scope><name>getSymbolHash</name></member>
       <member refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" prot="public" virt="non-virtual"><scope>JsonLanguage</scope><name>getSymbols</name></member>
+      <member refid="class_language_1ada69414f13ef179a0dd191ae7401779b" prot="protected" virt="non-virtual"><scope>JsonLanguage</scope><name>getSymbols</name></member>
       <member refid="class_built_in_language_1afaa4de8cb0889d305a658a8171d654a5" prot="public" virt="virtual"><scope>JsonLanguage</scope><name>getSymbolType</name></member>
       <member refid="class_built_in_language_1a2a9dee54dbdf570fe2538a151ccd32ac" prot="public" virt="virtual"><scope>JsonLanguage</scope><name>hasIndex</name></member>
       <member refid="class_built_in_language_1aa221b4be556c9066437170b575592d4e" prot="public" virt="virtual"><scope>JsonLanguage</scope><name>hasRole</name></member>

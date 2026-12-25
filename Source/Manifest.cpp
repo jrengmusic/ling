@@ -288,11 +288,8 @@ void Manifest::addPatternRows (jam::Properties& toolchain, const jam::MarkdownDo
         for (const auto* row : manifest.getTableRows (*table))
             toolchain.appendChild (getPatternRow (Id::sourceGlob, getFolder (manifest, manifest.getTableValue (*row, Id::path), project).getChildFile (jam::String::toFileExtension (manifest.getTableValue (*row, Id::extension))).getFullPathName()));
 
-    for (const auto* table : manifest.getTables (Id::layoutGlob))
-        for (const auto* row : manifest.getTableRows (*table))
-            toolchain.appendChild (getPatternRow (Id::layoutGlob, getFolder (manifest, manifest.getTableValue (*row, Id::value), project).getFullPathName()));
-
-    for (const auto* table : manifest.getTables (Id::binary))
-        for (const auto* row : manifest.getTableRows (*table))
-            toolchain.appendChild (getPatternRow (Id::binary, getFolder (manifest, manifest.getTableValue (*row, Id::value), project).getFullPathName()));
+    for (const auto& pattern : { Id::layoutGlob, Id::binary })
+        for (const auto* table : manifest.getTables (pattern))
+            for (const auto* row : manifest.getTableRows (*table))
+                toolchain.appendChild (getPatternRow (pattern, getFolder (manifest, manifest.getTableValue (*row, Id::value), project).getFullPathName()));
 }

@@ -3,6 +3,25 @@
   <compounddef id="struct_processor_1_1_units_job_1_1_file_row" kind="struct" language="C++" prot="public">
     <compoundname>Processor::UnitsJob::FileRow</compoundname>
     <includes refid="_processor_8h" local="no">Processor.h</includes>
+    <sectiondef kind="public-static-attrib">
+      <memberdef kind="variable" id="struct_processor_1_1_units_job_1_1_file_row_1a8d7898b7fa8ca63e59ec7ff178492258" prot="public" static="yes" constexpr="yes" mutable="no">
+        <type>int</type>
+        <definition>int Processor::UnitsJob::FileRow::noFamily</definition>
+        <argsstring></argsstring>
+        <name>noFamily</name>
+        <qualifiedname>Processor::UnitsJob::FileRow::noFamily</qualifiedname>
+        <initializer>{ -1 }</initializer>
+        <briefdescription>
+<para>Family number of a file whose extension no language knows. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Processor.h" line="489" column="34" bodyfile="Processor.h" bodystart="489" bodyend="489"/>
+        <referencedby refid="struct_processor_1_1_units_job_1a86d6fe31b73afad0c55074f206402a6e" compoundref="_processor_8cpp" startline="2002" endline="2023">Processor::UnitsJob::addUnit</referencedby>
+      </memberdef>
+    </sectiondef>
     <sectiondef kind="public-attrib">
       <memberdef kind="variable" id="struct_processor_1_1_units_job_1_1_file_row_1adde33e3cec5d1f46bd5ace1ecca2f79b" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
@@ -17,7 +36,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="480" column="25" bodyfile="Processor.h" bodystart="480" bodyend="-1"/>
+        <location file="Processor.h" line="492" column="25" bodyfile="Processor.h" bodystart="492" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_units_job_1_1_file_row_1a8ea9a2c8d68387cd2ed151d99dae264a" prot="public" static="no" mutable="no">
         <type>int</type>
@@ -25,16 +44,16 @@
         <argsstring></argsstring>
         <name>family</name>
         <qualifiedname>Processor::UnitsJob::FileRow::family</qualifiedname>
-        <initializer>{ -1 }</initializer>
+        <initializer>{ <ref refid="struct_processor_1_1_units_job_1_1_file_row_1a8d7898b7fa8ca63e59ec7ff178492258" kindref="member">noFamily</ref> }</initializer>
         <briefdescription>
-<para>Family number of the language, or <computeroutput>-1</computeroutput> when no language knows the extension. </para>
+<para>Family number of the language, or <computeroutput><ref refid="struct_processor_1_1_units_job_1_1_file_row_1a8d7898b7fa8ca63e59ec7ff178492258" kindref="member">noFamily</ref></computeroutput> when no language knows the extension. </para>
         </briefdescription>
         <detaileddescription>
 <para>Such a file gets no job. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="482" column="17" bodyfile="Processor.h" bodystart="482" bodyend="482"/>
+        <location file="Processor.h" line="494" column="17" bodyfile="Processor.h" bodystart="494" bodyend="494"/>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_units_job_1_1_file_row_1a170389a81de3eb76d755d8568a39f4f3" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
@@ -49,7 +68,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="484" column="25" bodyfile="Processor.h" bodystart="484" bodyend="-1"/>
+        <location file="Processor.h" line="496" column="25" bodyfile="Processor.h" bodystart="496" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_units_job_1_1_file_row_1a68cd2bce300c7cd87169b2e47f8203e4" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
@@ -65,7 +84,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="486" column="25" bodyfile="Processor.h" bodystart="486" bodyend="-1"/>
+        <location file="Processor.h" line="498" column="25" bodyfile="Processor.h" bodystart="498" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_units_job_1_1_file_row_1aed33252dd204c868a7ee2ef764f4dc31" prot="public" static="no" mutable="no">
         <type>std::optional&lt; <ref refid="classjam_1_1Strings" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Strings</ref> &gt;</type>
@@ -80,7 +99,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="488" column="27" bodyfile="Processor.h" bodystart="488" bodyend="-1"/>
+        <location file="Processor.h" line="500" column="27" bodyfile="Processor.h" bodystart="500" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_units_job_1_1_file_row_1a745e0b480909410a5a55bc55c8d2d05b" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; int &gt;</type>
@@ -95,7 +114,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="490" column="24" bodyfile="Processor.h" bodystart="490" bodyend="-1"/>
+        <location file="Processor.h" line="502" column="24" bodyfile="Processor.h" bodystart="502" bodyend="-1"/>
+        <referencedby refid="struct_processor_1_1_units_job_1accdaef6d55d8ca3a0f2248e1b30160c1" compoundref="_processor_8cpp" startline="2081" endline="2095">Processor::UnitsJob::getParsedSize</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_processor_1_1_units_job_1_1_file_row_1a66428d816a1bdbdf1fc525101a540777" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; int &gt;</type>
@@ -111,7 +131,41 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Processor.h" line="492" column="24" bodyfile="Processor.h" bodystart="492" bodyend="-1"/>
+        <location file="Processor.h" line="504" column="24" bodyfile="Processor.h" bodystart="504" bodyend="-1"/>
+        <referencedby refid="struct_processor_1_1_units_job_1accdaef6d55d8ca3a0f2248e1b30160c1" compoundref="_processor_8cpp" startline="2081" endline="2095">Processor::UnitsJob::getParsedSize</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_processor_1_1_units_job_1_1_file_row_1abd5b5f9ab79a3260dfc2c720a1de0680" prot="public" static="no" mutable="no">
+        <type>int64_t</type>
+        <definition>int64_t Processor::UnitsJob::FileRow::size</definition>
+        <argsstring></argsstring>
+        <name>size</name>
+        <qualifiedname>Processor::UnitsJob::FileRow::size</qualifiedname>
+        <initializer>{ 0 }</initializer>
+        <briefdescription>
+<para>Size of the file in bytes, from the time when the row was made. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Processor.h" line="506" column="21" bodyfile="Processor.h" bodystart="506" bodyend="506"/>
+        <referencedby refid="struct_processor_1_1_units_job_1accdaef6d55d8ca3a0f2248e1b30160c1" compoundref="_processor_8cpp" startline="2081" endline="2095">Processor::UnitsJob::getParsedSize</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="struct_processor_1_1_units_job_1_1_file_row_1a2cd8633ea2a881e27d08c0ee9e6f7873" prot="public" static="no" mutable="no">
+        <type>int64_t</type>
+        <definition>int64_t Processor::UnitsJob::FileRow::parsedSize</definition>
+        <argsstring></argsstring>
+        <name>parsedSize</name>
+        <qualifiedname>Processor::UnitsJob::FileRow::parsedSize</qualifiedname>
+        <initializer>{ 0 }</initializer>
+        <briefdescription>
+<para>Result of <computeroutput><ref refid="struct_processor_1_1_units_job_1accdaef6d55d8ca3a0f2248e1b30160c1" kindref="member">getParsedSize()</ref></computeroutput> for a unit, or zero for a file that is no unit. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Processor.h" line="508" column="21" bodyfile="Processor.h" bodystart="508" bodyend="508"/>
       </memberdef>
     </sectiondef>
     <briefdescription>
@@ -160,15 +214,18 @@
         </childnode>
       </node>
     </collaborationgraph>
-    <location file="Processor.h" line="477" column="9" bodyfile="Processor.h" bodystart="478" bodyend="493"/>
+    <location file="Processor.h" line="486" column="9" bodyfile="Processor.h" bodystart="487" bodyend="509"/>
     <listofallmembers>
       <member refid="struct_processor_1_1_units_job_1_1_file_row_1aed33252dd204c868a7ee2ef764f4dc31" prot="public" virt="non-virtual"><scope>Processor::UnitsJob::FileRow</scope><name>arguments</name></member>
       <member refid="struct_processor_1_1_units_job_1_1_file_row_1a745e0b480909410a5a55bc55c8d2d05b" prot="public" virt="non-virtual"><scope>Processor::UnitsJob::FileRow</scope><name>dependencies</name></member>
       <member refid="struct_processor_1_1_units_job_1_1_file_row_1a170389a81de3eb76d755d8568a39f4f3" prot="public" virt="non-virtual"><scope>Processor::UnitsJob::FileRow</scope><name>directory</name></member>
       <member refid="struct_processor_1_1_units_job_1_1_file_row_1a8ea9a2c8d68387cd2ed151d99dae264a" prot="public" virt="non-virtual"><scope>Processor::UnitsJob::FileRow</scope><name>family</name></member>
+      <member refid="struct_processor_1_1_units_job_1_1_file_row_1a8d7898b7fa8ca63e59ec7ff178492258" prot="public" virt="non-virtual"><scope>Processor::UnitsJob::FileRow</scope><name>noFamily</name></member>
       <member refid="struct_processor_1_1_units_job_1_1_file_row_1a68cd2bce300c7cd87169b2e47f8203e4" prot="public" virt="non-virtual"><scope>Processor::UnitsJob::FileRow</scope><name>output</name></member>
+      <member refid="struct_processor_1_1_units_job_1_1_file_row_1a2cd8633ea2a881e27d08c0ee9e6f7873" prot="public" virt="non-virtual"><scope>Processor::UnitsJob::FileRow</scope><name>parsedSize</name></member>
       <member refid="struct_processor_1_1_units_job_1_1_file_row_1adde33e3cec5d1f46bd5ace1ecca2f79b" prot="public" virt="non-virtual"><scope>Processor::UnitsJob::FileRow</scope><name>path</name></member>
       <member refid="struct_processor_1_1_units_job_1_1_file_row_1a66428d816a1bdbdf1fc525101a540777" prot="public" virt="non-virtual"><scope>Processor::UnitsJob::FileRow</scope><name>prerequisites</name></member>
+      <member refid="struct_processor_1_1_units_job_1_1_file_row_1abd5b5f9ab79a3260dfc2c720a1de0680" prot="public" virt="non-virtual"><scope>Processor::UnitsJob::FileRow</scope><name>size</name></member>
     </listofallmembers>
   </compounddef>
 </doxygen>

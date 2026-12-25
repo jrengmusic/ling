@@ -48,7 +48,7 @@
         <inbodydescription>
         </inbodydescription>
         <location file="languages/HtmlLanguage.h" line="35" column="15" bodyfile="languages/HtmlLanguage.cpp" bodystart="3" bodyend="6"/>
-        <references refid="class_language_1af9a8b1075a25992d4e67e4c046c7f8e8" compoundref="_language_8cpp" startline="164" endline="172">Language::getParsed</references>
+        <references refid="class_language_1af9a8b1075a25992d4e67e4c046c7f8e8" compoundref="_language_8cpp" startline="300" endline="308">Language::getParsed</references>
         <references refid="structjam_1_1HtmlDocument_1a1c0e8ec5802662dcd3edd8fa8a350a59">jam::HtmlDocument::parse</references>
       </memberdef>
       <memberdef kind="function" id="class_html_language_1a9e2c1011f5dc02aaaeed34253f3a88b2" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
@@ -164,7 +164,7 @@
     <detaileddescription>
 <para>The tag and the <computeroutput>id</computeroutput> value of an element are declarations, and the <computeroutput>href</computeroutput> value is a reference. <computeroutput><ref refid="structmap_1_1_html_elements" kindref="compound">map::HtmlElements</ref></computeroutput> states this, and <computeroutput>map::HtmlTokenType</computeroutput> states the color of each token.</para>
 <para><programlisting filename=".cpp"><codeline><highlight class="keyword">const</highlight><highlight class="normal"><sp/>HtmlLanguage<sp/>html<sp/>{<sp/></highlight><highlight class="stringliteral">&quot;html&quot;</highlight><highlight class="normal"><sp/>};</highlight></codeline>
-<codeline><highlight class="normal"></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>[document,<sp/><ref refid="namespace_id_1a6b0a119b17950e722ea637f0df14f6b2" kindref="member">symbols</ref>]<sp/>{<sp/>html.<ref refid="class_html_language_1ada07dfd75fc976e55bb46d16aac316cf" kindref="member">parse</ref><sp/>(text,<sp/>path)<sp/>};</highlight></codeline>
+<codeline><highlight class="normal"></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>[document,<sp/>symbols]<sp/>{<sp/>html.<ref refid="class_html_language_1ada07dfd75fc976e55bb46d16aac316cf" kindref="member">parse</ref><sp/>(text,<sp/>path)<sp/>};</highlight></codeline>
 </programlisting></para>
 <para><simplesect kind="see"><para><ref refid="class_built_in_language" kindref="compound">BuiltInLanguage</ref> </para>
 </simplesect>
@@ -228,6 +228,8 @@
     <listofallmembers>
       <member refid="class_language_1aae4d4a6898b9523508debdaac468310b" prot="protected" virt="non-virtual"><scope>HtmlLanguage</scope><name>addDeclarationEntries</name></member>
       <member refid="class_language_1a414266e1b97a234ae6db671a68256fcd" prot="public" virt="non-virtual"><scope>HtmlLanguage</scope><name>addDeclarations</name></member>
+      <member refid="class_language_1a1788c093c1bda8931470a23182adeec1" prot="protected" virt="non-virtual"><scope>HtmlLanguage</scope><name>addLinkedSymbols</name></member>
+      <member refid="class_language_1a6774ea1d9a2b1880da3e3976d1002715" prot="protected" virt="non-virtual"><scope>HtmlLanguage</scope><name>addNamedUses</name></member>
       <member refid="class_built_in_language_1abddb3a8263dcc83d95d0ad4872830230" prot="private" virt="virtual"><scope>HtmlLanguage</scope><name>addOutline</name></member>
       <member refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" prot="protected" virt="non-virtual"><scope>HtmlLanguage</scope><name>addOutlines</name></member>
       <member refid="class_built_in_language_1ae2c200bac7e3a472437a9eff51f856bf" prot="private" virt="virtual"><scope>HtmlLanguage</scope><name>addRecords</name></member>
@@ -239,10 +241,11 @@
       <member refid="class_built_in_language_1a3d31cb43e4b7f1e81bfa3963cb5c250e" prot="public" virt="virtual"><scope>HtmlLanguage</scope><name>getCounterparts</name></member>
       <member refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" prot="protected" virt="non-virtual"><scope>HtmlLanguage</scope><name>getDeclarationIndex</name></member>
       <member refid="class_language_1af66cfdf1ed247e5881035954967012ee" prot="public" virt="non-virtual"><scope>HtmlLanguage</scope><name>getElement</name></member>
-      <member refid="class_language_1a0026a6938444b1b0091aed1c33646b8f" prot="public" virt="non-virtual"><scope>HtmlLanguage</scope><name>getElement</name></member>
       <member refid="class_built_in_language_1ace52a9601451c2bf4531db93a34fb7b5" prot="private" virt="non-virtual"><scope>HtmlLanguage</scope><name>getElements</name></member>
       <member refid="class_built_in_language_1a693da5c2b5fe2b0c6daf1ef2e8e60bb8" prot="private" virt="non-virtual"><scope>HtmlLanguage</scope><name>getKey</name></member>
       <member refid="class_language_1ae0d1a868b9cd6179e2bb96486f3619dc" prot="public" virt="non-virtual"><scope>HtmlLanguage</scope><name>getLastTokenIndex</name></member>
+      <member refid="class_language_1a49f9e63d21ed131f429ef5eff679449c" prot="protected" virt="non-virtual"><scope>HtmlLanguage</scope><name>getLinkedDeclaration</name></member>
+      <member refid="class_language_1ad15fe1fe0375dc04dde5aeaee453d42a" prot="protected" virt="non-virtual"><scope>HtmlLanguage</scope><name>getLinkedElement</name></member>
       <member refid="class_built_in_language_1ae7783d5130cef8225840860854496301" prot="protected" virt="non-virtual"><scope>HtmlLanguage</scope><name>getLinkSymbol</name></member>
       <member refid="class_language_1a3d718457f05a26ed1c5385ff713271d0" prot="protected" virt="non-virtual"><scope>HtmlLanguage</scope><name>getParentDeclaration</name></member>
       <member refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" prot="protected" virt="non-virtual"><scope>HtmlLanguage</scope><name>getParentIndex</name></member>
@@ -252,6 +255,7 @@
       <member refid="class_html_language_1a01ede92cd4062c3273b169d496107dc6" prot="protected" virt="virtual"><scope>HtmlLanguage</scope><name>getSymbol</name></member>
       <member refid="class_built_in_language_1a551d1514713a7b7219daac3367785209" prot="protected" virt="non-virtual"><scope>HtmlLanguage</scope><name>getSymbolHash</name></member>
       <member refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" prot="public" virt="non-virtual"><scope>HtmlLanguage</scope><name>getSymbols</name></member>
+      <member refid="class_language_1ada69414f13ef179a0dd191ae7401779b" prot="protected" virt="non-virtual"><scope>HtmlLanguage</scope><name>getSymbols</name></member>
       <member refid="class_built_in_language_1afaa4de8cb0889d305a658a8171d654a5" prot="public" virt="virtual"><scope>HtmlLanguage</scope><name>getSymbolType</name></member>
       <member refid="class_built_in_language_1a2a9dee54dbdf570fe2538a151ccd32ac" prot="public" virt="virtual"><scope>HtmlLanguage</scope><name>hasIndex</name></member>
       <member refid="class_built_in_language_1aa221b4be556c9066437170b575592d4e" prot="public" virt="virtual"><scope>HtmlLanguage</scope><name>hasRole</name></member>

@@ -77,7 +77,7 @@
         <inbodydescription>
         </inbodydescription>
         <location file="Language.h" line="51" column="23"/>
-        <referencedby refid="struct_processor_1_1_index_job_1ae083778784f7ea26306edfbd51b291e6" compoundref="_processor_8cpp" startline="1228" endline="1241">Processor::IndexJob::setDocument</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ae083778784f7ea26306edfbd51b291e6" compoundref="_processor_8cpp" startline="1288" endline="1301">Processor::IndexJob::setDocument</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_language_1ac8f2d61abef30daca5a2ca3bbcba6a55" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type><ref refid="classjam_1_1Result" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref></type>
@@ -307,7 +307,7 @@
         <inbodydescription>
         </inbodydescription>
         <location file="Language.h" line="96" column="18"/>
-        <referencedby refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="141" endline="162">getSymbols</referencedby>
+        <referencedby refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="277" endline="298">getSymbols</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_language_1a43b8120736963690a482aae116019105" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>int</type>
@@ -459,8 +459,11 @@
         <inbodydescription>
         </inbodydescription>
         <location file="Language.h" line="121" column="18"/>
-        <referencedby refid="class_language_1aae4d4a6898b9523508debdaac468310b" compoundref="_language_8cpp" startline="29" endline="53">addDeclarationEntries</referencedby>
-        <referencedby refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="141" endline="162">getSymbols</referencedby>
+        <referencedby refid="class_language_1aae4d4a6898b9523508debdaac468310b" compoundref="_language_8cpp" startline="19" endline="43">addDeclarationEntries</referencedby>
+        <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="45" endline="72">addDeclarations</referencedby>
+        <referencedby refid="class_language_1a1788c093c1bda8931470a23182adeec1" compoundref="_language_8cpp" startline="165" endline="213">addLinkedSymbols</referencedby>
+        <referencedby refid="class_language_1a6774ea1d9a2b1880da3e3976d1002715" compoundref="_language_8cpp" startline="248" endline="268">addNamedUses</referencedby>
+        <referencedby refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="277" endline="298">getSymbols</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_language_1a44c383aa2124008873c41b9d2d9a8861" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>int</type>
@@ -657,17 +660,21 @@
         <inbodydescription>
         </inbodydescription>
         <location file="Language.h" line="163" column="26"/>
-        <references refid="class_language_1aae4d4a6898b9523508debdaac468310b" compoundref="_language_8cpp" startline="29" endline="53">addDeclarationEntries</references>
-        <references refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="55" endline="72">addDeclarations</references>
+        <references refid="class_language_1aae4d4a6898b9523508debdaac468310b" compoundref="_language_8cpp" startline="19" endline="43">addDeclarationEntries</references>
+        <references refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="45" endline="72">addDeclarations</references>
+        <references refid="class_language_1a1788c093c1bda8931470a23182adeec1" compoundref="_language_8cpp" startline="165" endline="213">addLinkedSymbols</references>
+        <references refid="class_language_1a6774ea1d9a2b1880da3e3976d1002715" compoundref="_language_8cpp" startline="248" endline="268">addNamedUses</references>
         <references refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" compoundref="_language_8cpp" startline="74" endline="93">addOutlines</references>
-        <references refid="class_language_1a30f365850f07926eec953242ea9e0781" compoundref="_language_8cpp" startline="95" endline="139">addSyntacticSymbols</references>
-        <references refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" compoundref="_language_8cpp" startline="193" endline="205">getDeclarationIndex</references>
+        <references refid="class_language_1a30f365850f07926eec953242ea9e0781" compoundref="_language_8cpp" startline="95" endline="163">addSyntacticSymbols</references>
+        <references refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" compoundref="_language_8cpp" startline="329" endline="341">getDeclarationIndex</references>
         <references refid="class_language_1af66cfdf1ed247e5881035954967012ee" compoundref="_language_8cpp" startline="10" endline="17">getElement</references>
         <references refid="class_language_1ae0d1a868b9cd6179e2bb96486f3619dc" compoundref="_language_8cpp" startline="5" endline="8">getLastTokenIndex</references>
-        <references refid="class_language_1a3d718457f05a26ed1c5385ff713271d0" compoundref="_language_8cpp" startline="174" endline="183">getParentDeclaration</references>
-        <references refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" compoundref="_language_8cpp" startline="185" endline="191">getParentIndex</references>
-        <references refid="class_language_1af9a8b1075a25992d4e67e4c046c7f8e8" compoundref="_language_8cpp" startline="164" endline="172">getParsed</references>
-        <references refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="141" endline="162">getSymbols</references>
+        <references refid="class_language_1a49f9e63d21ed131f429ef5eff679449c" compoundref="_language_8cpp" startline="232" endline="246">getLinkedDeclaration</references>
+        <references refid="class_language_1ad15fe1fe0375dc04dde5aeaee453d42a" compoundref="_language_8cpp" startline="215" endline="230">getLinkedElement</references>
+        <references refid="class_language_1a3d718457f05a26ed1c5385ff713271d0" compoundref="_language_8cpp" startline="310" endline="319">getParentDeclaration</references>
+        <references refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" compoundref="_language_8cpp" startline="321" endline="327">getParentIndex</references>
+        <references refid="class_language_1af9a8b1075a25992d4e67e4c046c7f8e8" compoundref="_language_8cpp" startline="300" endline="308">getParsed</references>
+        <references refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="277" endline="298">getSymbols</references>
       </memberdef>
       <memberdef kind="function" id="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type>std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt;</type>
@@ -711,22 +718,26 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="175" column="21" bodyfile="Language.cpp" bodystart="141" bodyend="162"/>
-        <references refid="class_language_1aae4d4a6898b9523508debdaac468310b" compoundref="_language_8cpp" startline="29" endline="53">addDeclarationEntries</references>
+        <location file="Language.h" line="175" column="21" bodyfile="Language.cpp" bodystart="277" bodyend="298"/>
+        <references refid="class_language_1aae4d4a6898b9523508debdaac468310b" compoundref="_language_8cpp" startline="19" endline="43">addDeclarationEntries</references>
         <references refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" compoundref="_language_8cpp" startline="74" endline="93">addOutlines</references>
         <references refid="class_language_1a2b1996ec298e120ba9f5d93faad3fddf">addRecords</references>
-        <references refid="class_symbol_document_1_1_builder_1acca111c8ea1a4efbffd08532729b53e7" compoundref="_symbol_document_8cpp" startline="354" endline="383">SymbolDocument::Builder::addUses</references>
-        <references refid="class_symbol_document_1_1_builder_1a07d75298bd826155b819103528d7c16b" compoundref="_symbol_document_8cpp" startline="603" endline="606">SymbolDocument::Builder::buildInMemory</references>
+        <references refid="class_symbol_document_1_1_builder_1acca111c8ea1a4efbffd08532729b53e7" compoundref="_symbol_document_8cpp" startline="508" endline="537">SymbolDocument::Builder::addUses</references>
+        <references refid="class_symbol_document_1_1_builder_1a07d75298bd826155b819103528d7c16b" compoundref="_symbol_document_8cpp" startline="757" endline="760">SymbolDocument::Builder::buildInMemory</references>
         <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560a312e669975fd2c712a8ae31e760279d8">jam::LanguageRole::declaration</references>
         <references refid="class_language_1ae0d1a868b9cd6179e2bb96486f3619dc" compoundref="_language_8cpp" startline="5" endline="8">getLastTokenIndex</references>
         <references refid="class_symbol_document_1_1_builder_1a69dbcd989fa1c2b7d521101c268ed9cb" compoundref="_symbol_document_8cpp" startline="159" endline="178">SymbolDocument::Builder::getOrCreateFile</references>
         <references refid="class_language_1a373e97c0fb11550d40cfa069fba7222b">hasIndex</references>
         <references refid="class_language_1aba611040df762266ca041ca011ec57e2">hasRole</references>
         <references refid="class_symbol_document_1a8bb2261f0ec460b0a73bdd8a4e83c7e1af58be26fe4fada09b9c13d8bbd453c25" compoundref="_symbol_document_8h" startline="56">SymbolDocument::semantic</references>
-        <references refid="class_symbol_document_1_1_builder_1a582e6a33c6d08b73b75081d73d877577" compoundref="_symbol_document_8cpp" startline="410" endline="414">SymbolDocument::Builder::sortAndDeduplicate</references>
+        <references refid="class_symbol_document_1_1_builder_1a582e6a33c6d08b73b75081d73d877577" compoundref="_symbol_document_8cpp" startline="564" endline="568">SymbolDocument::Builder::sortAndDeduplicate</references>
         <references refid="class_symbol_document_1a8bb2261f0ec460b0a73bdd8a4e83c7e1ada931a8c2716e8abd753197076c180be" compoundref="_symbol_document_8h" startline="54">SymbolDocument::syntactic</references>
+        <referencedby refid="class_language_1a1788c093c1bda8931470a23182adeec1" compoundref="_language_8cpp" startline="165" endline="213">addLinkedSymbols</referencedby>
+        <referencedby refid="class_language_1a6774ea1d9a2b1880da3e3976d1002715" compoundref="_language_8cpp" startline="248" endline="268">addNamedUses</referencedby>
+        <referencedby refid="class_language_1a30f365850f07926eec953242ea9e0781" compoundref="_language_8cpp" startline="95" endline="163">addSyntacticSymbols</referencedby>
         <referencedby refid="class_language_1af51c53af97c565556532896ff42d59d4">getCounterparts</referencedby>
-        <referencedby refid="class_language_1af9a8b1075a25992d4e67e4c046c7f8e8" compoundref="_language_8cpp" startline="164" endline="172">getParsed</referencedby>
+        <referencedby refid="class_language_1a49f9e63d21ed131f429ef5eff679449c" compoundref="_language_8cpp" startline="232" endline="246">getLinkedDeclaration</referencedby>
+        <referencedby refid="class_language_1af9a8b1075a25992d4e67e4c046c7f8e8" compoundref="_language_8cpp" startline="300" endline="308">getParsed</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_language_1a414266e1b97a234ae6db671a68256fcd" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -754,7 +765,13 @@
 <para>Connects the records of the compiler to the declarations of the syntax tree, and adds what the compiler skipped. </para>
         </briefdescription>
         <detaileddescription>
-<para>A compiler library reports where a name is, and not in which declaration. The tree of the file knows that. The tree also holds the text that no compiler command reads. Refer to <computeroutput><ref refid="class_language_1a30f365850f07926eec953242ea9e0781" kindref="member">addSyntacticSymbols()</ref></computeroutput>. Call the function for each file of a unit after <computeroutput><ref refid="class_symbol_document_1_1_builder_1a582e6a33c6d08b73b75081d73d877577" kindref="member">SymbolDocument::Builder::sortAndDeduplicate()</ref></computeroutput>, and before the write.</para>
+<para>A compiler library reports where a name is, and not in which declaration. The tree of the file knows that. The tree also holds the text that no compiler command reads. The function adds from it:<itemizedlist>
+<listitem><para>The declarations that the compiler skipped. Refer to <computeroutput><ref refid="class_language_1a30f365850f07926eec953242ea9e0781" kindref="member">addSyntacticSymbols()</ref></computeroutput>.</para>
+</listitem><listitem><para>The uses that the tree itself connects to a declaration of the file. Refer to <computeroutput><ref refid="class_language_1a1788c093c1bda8931470a23182adeec1" kindref="member">addLinkedSymbols()</ref></computeroutput>.</para>
+</listitem><listitem><para>The names for <computeroutput><ref refid="class_symbol_document_1_1_builder_1a8642708c708460fb8da4161ab493a9c7" kindref="member">SymbolDocument::Builder::addNamedSymbols()</ref></computeroutput>, which connects the rest over all files of the unit.</para>
+</listitem></itemizedlist>
+</para>
+<para>Call the function for each file of a unit after <computeroutput><ref refid="class_symbol_document_1_1_builder_1a582e6a33c6d08b73b75081d73d877577" kindref="member">SymbolDocument::Builder::sortAndDeduplicate()</ref></computeroutput>. Call <computeroutput>addNamedSymbols()</computeroutput> of the builder after the last file.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>builder</parametername>
@@ -792,14 +809,24 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="221" column="10" bodyfile="Language.cpp" bodystart="55" bodyend="72"/>
-        <references refid="class_language_1aae4d4a6898b9523508debdaac468310b" compoundref="_language_8cpp" startline="29" endline="53">addDeclarationEntries</references>
-        <references refid="class_language_1a30f365850f07926eec953242ea9e0781" compoundref="_language_8cpp" startline="95" endline="139">addSyntacticSymbols</references>
-        <references refid="class_symbol_document_1_1_builder_1acca111c8ea1a4efbffd08532729b53e7" compoundref="_symbol_document_8cpp" startline="354" endline="383">SymbolDocument::Builder::addUses</references>
-        <references refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" compoundref="_language_8cpp" startline="193" endline="205">getDeclarationIndex</references>
+        <location file="Language.h" line="214" column="10" bodyfile="Language.cpp" bodystart="45" bodyend="72"/>
+        <references refid="class_language_1aae4d4a6898b9523508debdaac468310b" compoundref="_language_8cpp" startline="19" endline="43">addDeclarationEntries</references>
+        <references refid="class_symbol_document_1_1_builder_1ab24e45c021cf18cd5bf44b3fdf068a09" compoundref="_symbol_document_8cpp" startline="383" endline="386">SymbolDocument::Builder::addInnerName</references>
+        <references refid="class_language_1a1788c093c1bda8931470a23182adeec1" compoundref="_language_8cpp" startline="165" endline="213">addLinkedSymbols</references>
+        <references refid="class_symbol_document_1_1_builder_1ace0d302ac1791cfe307e3bbe044dea37" compoundref="_symbol_document_8cpp" startline="378" endline="381">SymbolDocument::Builder::addName</references>
+        <references refid="class_language_1a6774ea1d9a2b1880da3e3976d1002715" compoundref="_language_8cpp" startline="248" endline="268">addNamedUses</references>
+        <references refid="class_language_1a30f365850f07926eec953242ea9e0781" compoundref="_language_8cpp" startline="95" endline="163">addSyntacticSymbols</references>
+        <references refid="classjam_1_1Array_1a24ad4d6d1444205b79eff834a15e39c7">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::at</references>
+        <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560ac562d4fa0aba2c84af004f41fc74223e">jam::LanguageRole::constructor</references>
+        <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560a312e669975fd2c712a8ae31e760279d8">jam::LanguageRole::declaration</references>
+        <references refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" compoundref="_language_8cpp" startline="329" endline="341">getDeclarationIndex</references>
         <references refid="class_language_1af66cfdf1ed247e5881035954967012ee" compoundref="_language_8cpp" startline="10" endline="17">getElement</references>
+        <references refid="class_language_1ae0d1a868b9cd6179e2bb96486f3619dc" compoundref="_language_8cpp" startline="5" endline="8">getLastTokenIndex</references>
+        <references refid="class_language_1a3d718457f05a26ed1c5385ff713271d0" compoundref="_language_8cpp" startline="310" endline="319">getParentDeclaration</references>
         <references refid="class_symbol_document_1_1_builder_1af3592d415f888636934bcc317cfa83ec" compoundref="_symbol_document_8cpp" startline="321" endline="324">SymbolDocument::Builder::getSymbols</references>
-        <references refid="class_symbol_document_1_1_builder_1ac0e0d7a030c4a47ffc198cc2020e579f" compoundref="_symbol_document_8cpp" startline="349" endline="352">SymbolDocument::Builder::setDeclaration</references>
+        <references refid="structjam_1_1Document_1a87bb9275594c8b0da70139d14782597d">jam::Document::getView</references>
+        <references refid="class_language_1aba611040df762266ca041ca011ec57e2">hasRole</references>
+        <references refid="class_symbol_document_1_1_builder_1ac0e0d7a030c4a47ffc198cc2020e579f" compoundref="_symbol_document_8cpp" startline="503" endline="506">SymbolDocument::Builder::setDeclaration</references>
         <referencedby refid="class_language_1af51c53af97c565556532896ff42d59d4">getCounterparts</referencedby>
       </memberdef>
     </sectiondef>
@@ -836,18 +863,19 @@
         </inbodydescription>
         <location file="Language.h" line="185" column="16" bodyfile="Language.cpp" bodystart="5" bodyend="8"/>
         <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
+        <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="45" endline="72">addDeclarations</referencedby>
         <referencedby refid="class_library_language_1a08410023df8affb8f980fd64a626aa39" compoundref="_library_language_8cpp" startline="87" endline="130">LibraryLanguage::addRecords</referencedby>
-        <referencedby refid="class_query_1a200aa2dbe6af31f1d75177aa9e4adedb" compoundref="_query_8cpp" startline="1442" endline="1452">Query::appendAffected</referencedby>
-        <referencedby refid="class_query_1a9e92ccd6027cc9884ee9d42bed2cc7ad" compoundref="_query_8cpp" startline="1331" endline="1353">Query::appendIncomingRun</referencedby>
-        <referencedby refid="class_query_1a3a261e7b37b8bb0b422e931832505655" compoundref="_query_8h" startline="776" endline="802">Query::applyToImplementations</referencedby>
+        <referencedby refid="class_query_1a200aa2dbe6af31f1d75177aa9e4adedb" compoundref="_query_8cpp" startline="1492" endline="1502">Query::appendAffected</referencedby>
+        <referencedby refid="class_query_1a84bcbb3335247c205f103b8ba67744cd" compoundref="_query_8cpp" startline="1379" endline="1401">Query::appendIncomingRun</referencedby>
+        <referencedby refid="class_query_1a3a261e7b37b8bb0b422e931832505655" compoundref="_query_8h" startline="761" endline="787">Query::applyToImplementations</referencedby>
         <referencedby refid="class_language_1af51c53af97c565556532896ff42d59d4">getCounterparts</referencedby>
-        <referencedby refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" compoundref="_language_8cpp" startline="193" endline="205">getDeclarationIndex</referencedby>
-        <referencedby refid="class_query_1a2ae4ab02c14df0ad3aaf29d3b46fe8a9" compoundref="_query_8cpp" startline="1188" endline="1233">Query::getMatches</referencedby>
-        <referencedby refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="141" endline="162">getSymbols</referencedby>
+        <referencedby refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" compoundref="_language_8cpp" startline="329" endline="341">getDeclarationIndex</referencedby>
+        <referencedby refid="class_query_1a2ae4ab02c14df0ad3aaf29d3b46fe8a9" compoundref="_query_8cpp" startline="1231" endline="1276">Query::getMatches</referencedby>
+        <referencedby refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="277" endline="298">getSymbols</referencedby>
         <referencedby refid="class_built_in_language_1afaa4de8cb0889d305a658a8171d654a5" compoundref="_built_in_language_8h" startline="161" endline="167">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getSymbolType</referencedby>
         <referencedby refid="class_built_in_language_1aa221b4be556c9066437170b575592d4e" compoundref="_built_in_language_8h" startline="141" endline="153">BuiltInLanguage&lt; Elements, TokenTypes &gt;::hasRole</referencedby>
-        <referencedby refid="class_query_1ae75e21288ac81e436aa0f11511ca37b5" compoundref="_query_8cpp" startline="1387" endline="1419">Query::outgoingCalls</referencedby>
-        <referencedby refid="class_query_1a21687a112249c6880a2cb57ca485a0f1" compoundref="_query_8cpp" startline="1235" endline="1265">Query::workspaceSymbol</referencedby>
+        <referencedby refid="class_query_1ae75e21288ac81e436aa0f11511ca37b5" compoundref="_query_8cpp" startline="1435" endline="1467">Query::outgoingCalls</referencedby>
+        <referencedby refid="class_query_1a21687a112249c6880a2cb57ca485a0f1" compoundref="_query_8cpp" startline="1278" endline="1308">Query::workspaceSymbol</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_language_1af66cfdf1ed247e5881035954967012ee" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>std::pair&lt; const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> *, int &gt;</type>
@@ -908,65 +936,16 @@
         <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
         <references refid="structjam_1_1Document_1a7ec2df70adcd89d33231128f9e6de07e">jam::Document::getNameToken</references>
         <references refid="structjam_1_1Document_1a966cfaa5879ae37235b7408bba9b857c">jam::Document::getSource</references>
-        <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="55" endline="72">addDeclarations</referencedby>
+        <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="45" endline="72">addDeclarations</referencedby>
         <referencedby refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" compoundref="_language_8cpp" startline="74" endline="93">addOutlines</referencedby>
-        <referencedby refid="class_query_1ad18469309fba069845058b950d4b3717" compoundref="_query_8cpp" startline="289" endline="301">Query::appendOccurrenceEdit</referencedby>
-        <referencedby refid="class_index_1afd986c26f1eef17dd7b7875cfb67a70d" compoundref="_index_8h" startline="549" endline="561">Index::applyToOccurrences</referencedby>
-        <referencedby refid="class_query_1a4d1f3f7e9389b1c3e1a3739fc021c5df" compoundref="_query_8h" startline="651" endline="669">Query::applyToPosition</referencedby>
-        <referencedby refid="class_query_1a2aecfea5c86360c928e8c7a072f85b8e" compoundref="_query_8cpp" startline="1297" endline="1310">Query::getCallReference</referencedby>
+        <referencedby refid="class_query_1ad18469309fba069845058b950d4b3717" compoundref="_query_8cpp" startline="289" endline="303">Query::appendOccurrenceEdit</referencedby>
+        <referencedby refid="class_index_1aceb41a0d43f74527210886b8d2e184a0" compoundref="_index_8h" startline="558" endline="570">Index::applyToOccurrences</referencedby>
+        <referencedby refid="class_query_1a4d1f3f7e9389b1c3e1a3739fc021c5df" compoundref="_query_8h" startline="636" endline="654">Query::applyToPosition</referencedby>
+        <referencedby refid="class_query_1af86b82c638e5a069f1d95369ab6d4fe2" compoundref="_query_8cpp" startline="1345" endline="1358">Query::getCallReference</referencedby>
         <referencedby refid="class_language_1af51c53af97c565556532896ff42d59d4">getCounterparts</referencedby>
-        <referencedby refid="class_index_1afa2139387c86ea9c55e8f9fa75ec857b" compoundref="_index_8cpp" startline="678" endline="686">Index::getElement</referencedby>
-        <referencedby refid="class_language_1a0026a6938444b1b0091aed1c33646b8f" compoundref="_language_8cpp" startline="19" endline="27">getElement</referencedby>
-        <referencedby refid="class_query_1a2ae4ab02c14df0ad3aaf29d3b46fe8a9" compoundref="_query_8cpp" startline="1188" endline="1233">Query::getMatches</referencedby>
-        <referencedby refid="class_query_1a043ba52f01a7a551c696c4daf07072fb" compoundref="_query_8cpp" startline="1454" endline="1490">Query::impact</referencedby>
-      </memberdef>
-      <memberdef kind="function" id="class_language_1a0026a6938444b1b0091aed1c33646b8f" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type>std::pair&lt; const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> *, int &gt;</type>
-        <definition>std::pair&lt; const jam::Document::Element *, int &gt; Language::getElement</definition>
-        <argsstring>(const jam::Document &amp;document, const SymbolDocument::SymbolRecord &amp;record)</argsstring>
-        <name>getElement</name>
-        <qualifiedname>Language::getElement</qualifiedname>
-        <param>
-          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
-          <declname>document</declname>
-        </param>
-        <param>
-          <type>const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref> &amp;</type>
-          <declname>record</declname>
-        </param>
-        <briefdescription>
-<para>Finds the name of a record. </para>
-        </briefdescription>
-        <detaileddescription>
-<para>The compiler starts the name of a destructor at the <computeroutput>~</computeroutput>, and the grammar starts the token after it. When no token is at the start of the record, the function uses the last byte of the name, which both of them have.</para>
-<para><parameterlist kind="param"><parameteritem>
-<parameternamelist>
-<parametername>document</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>Tree of the file. </para>
-</parameterdescription>
-</parameteritem>
-<parameteritem>
-<parameternamelist>
-<parametername>record</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>Record of the same text. </para>
-</parameterdescription>
-</parameteritem>
-</parameterlist>
-<simplesect kind="return"><para>Element and index in its <computeroutput>Id::nameTokens</computeroutput>, or <computeroutput>{ nullptr, -1 }</computeroutput> when no name is there. </para>
-</simplesect>
-</para>
-        </detaileddescription>
-        <inbodydescription>
-        </inbodydescription>
-        <location file="Language.h" line="207" column="22" bodyfile="Language.cpp" bodystart="19" bodyend="27"/>
-        <references refid="struct_symbol_document_1_1_symbol_record_1a23f80aa4ab77331e0b1ab7c731c1a091" compoundref="_symbol_document_8h" startline="158" endline="158">SymbolDocument::SymbolRecord::column</references>
-        <references refid="class_language_1af66cfdf1ed247e5881035954967012ee" compoundref="_language_8cpp" startline="10" endline="17">getElement</references>
-        <references refid="struct_symbol_document_1_1_symbol_record_1a4e9b806e44148a09ed9f03a4f66ab813" compoundref="_symbol_document_8h" startline="157" endline="157">SymbolDocument::SymbolRecord::line</references>
-        <references refid="struct_symbol_document_1_1_symbol_record_1a4651689f905e2c60d53b6d2c41800203" compoundref="_symbol_document_8h" startline="159" endline="159">SymbolDocument::SymbolRecord::nameLength</references>
+        <referencedby refid="class_index_1aa96309b8485cf4ef219c174dff82ab77" compoundref="_index_8cpp" startline="679" endline="687">Index::getElement</referencedby>
+        <referencedby refid="class_query_1a2ae4ab02c14df0ad3aaf29d3b46fe8a9" compoundref="_query_8cpp" startline="1231" endline="1276">Query::getMatches</referencedby>
+        <referencedby refid="class_query_1a043ba52f01a7a551c696c4daf07072fb" compoundref="_query_8cpp" startline="1504" endline="1540">Query::impact</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="protected-func">
@@ -1012,8 +991,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="231" column="15" bodyfile="Language.cpp" bodystart="164" bodyend="172"/>
-        <references refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="141" endline="162">getSymbols</references>
+        <location file="Language.h" line="224" column="15" bodyfile="Language.cpp" bodystart="300" bodyend="308"/>
+        <references refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="277" endline="298">getSymbols</references>
         <referencedby refid="class_language_1af51c53af97c565556532896ff42d59d4">getCounterparts</referencedby>
         <referencedby refid="class_css_language_1abf5da1361d823bf9eaf160244b5e0307" compoundref="_css_language_8cpp" startline="3" endline="6">CssLanguage::parse</referencedby>
         <referencedby refid="class_html_language_1ada07dfd75fc976e55bb46d16aac316cf" compoundref="_html_language_8cpp" startline="3" endline="6">HtmlLanguage::parse</referencedby>
@@ -1087,14 +1066,14 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="244" column="10" bodyfile="Language.cpp" bodystart="74" bodyend="93"/>
+        <location file="Language.h" line="237" column="10" bodyfile="Language.cpp" bodystart="74" bodyend="93"/>
         <references refid="class_language_1a8d315cb188ba0415dadaf2b9385037b8">addOutline</references>
         <references refid="class_language_1af66cfdf1ed247e5881035954967012ee" compoundref="_language_8cpp" startline="10" endline="17">getElement</references>
-        <references refid="class_symbol_document_1_1_builder_1a5bff8bd16d62a0045652f954000092af" compoundref="_symbol_document_8cpp" startline="344" endline="347">SymbolDocument::Builder::getOutlines</references>
+        <references refid="class_symbol_document_1_1_builder_1a5bff8bd16d62a0045652f954000092af" compoundref="_symbol_document_8cpp" startline="498" endline="501">SymbolDocument::Builder::getOutlines</references>
         <references refid="classjam_1_1HashMap_1a06a10b00d36b054d25a908695c1ebc95">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::try_emplace</references>
-        <referencedby refid="class_language_1a30f365850f07926eec953242ea9e0781" compoundref="_language_8cpp" startline="95" endline="139">addSyntacticSymbols</referencedby>
+        <referencedby refid="class_language_1a30f365850f07926eec953242ea9e0781" compoundref="_language_8cpp" startline="95" endline="163">addSyntacticSymbols</referencedby>
         <referencedby refid="class_language_1af51c53af97c565556532896ff42d59d4">getCounterparts</referencedby>
-        <referencedby refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="141" endline="162">getSymbols</referencedby>
+        <referencedby refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="277" endline="298">getSymbols</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_language_1a30f365850f07926eec953242ea9e0781" prot="protected" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -1179,18 +1158,170 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="265" column="10" bodyfile="Language.cpp" bodystart="95" bodyend="139"/>
+        <location file="Language.h" line="258" column="10" bodyfile="Language.cpp" bodystart="95" bodyend="163"/>
+        <references refid="classjam_1_1Array_1a11f82d383b72419d9e9624cbe63f7767">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::add</references>
         <references refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" compoundref="_language_8cpp" startline="74" endline="93">addOutlines</references>
         <references refid="class_language_1a2b1996ec298e120ba9f5d93faad3fddf">addRecords</references>
         <references refid="classjam_1_1HashMap_1a6c08063e0f8c4e80854ec2342e804a3e">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::contains</references>
         <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
+        <references refid="class_language_1a49f9e63d21ed131f429ef5eff679449c" compoundref="_language_8cpp" startline="232" endline="246">getLinkedDeclaration</references>
+        <references refid="class_language_1a3d718457f05a26ed1c5385ff713271d0" compoundref="_language_8cpp" startline="310" endline="319">getParentDeclaration</references>
+        <references refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="277" endline="298">getSymbols</references>
+        <references refid="classjam_1_1HashMap_1afad29892ca1366afdf8b50becee73dce">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::insert</references>
+        <references refid="class_symbol_document_1_1_builder_1a582e6a33c6d08b73b75081d73d877577" compoundref="_symbol_document_8cpp" startline="564" endline="568">SymbolDocument::Builder::sortAndDeduplicate</references>
+        <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="45" endline="72">addDeclarations</referencedby>
+        <referencedby refid="class_language_1af51c53af97c565556532896ff42d59d4">getCounterparts</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_language_1a1788c093c1bda8931470a23182adeec1" prot="protected" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void Language::addLinkedSymbols</definition>
+        <argsstring>(SymbolDocument::Builder &amp;builder, int fileIndex, const jam::Document &amp;document) const</argsstring>
+        <name>addLinkedSymbols</name>
+        <qualifiedname>Language::addLinkedSymbols</qualifiedname>
+        <param>
+          <type><ref refid="class_symbol_document_1_1_builder" kindref="compound">SymbolDocument::Builder</ref> &amp;</type>
+          <declname>builder</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>fileIndex</declname>
+        </param>
+        <param>
+          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <declname>document</declname>
+        </param>
+        <briefdescription>
+<para>Adds the uses that the syntax tree connects to a declaration of the same file. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>The parser can connect a name to its declarations, and the element of the name then holds them in <computeroutput>Id::to</computeroutput>. A place that the compiler did not read has no record, but this link is still correct. The place becomes a use of the declaration.</para>
+<para>A record of the compiler knows more than a link. The function adds nothing where such a record has another type than the declaration, a declaration of its own in this file, or a definition in another file.</para>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>builder</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Holds the records, in order, and receives the new ones. The file is in order again at the end. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>fileIndex</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>File in <computeroutput>builder</computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>document</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Tree of the file. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Language.h" line="274" column="10" bodyfile="Language.cpp" bodystart="165" bodyend="213"/>
+        <references refid="classjam_1_1Array_1a11f82d383b72419d9e9624cbe63f7767">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::add</references>
+        <references refid="class_symbol_document_1_1_builder_1a47e363168577c8fde56a9a4d7ed4dc21" compoundref="_symbol_document_8cpp" startline="180" endline="201">SymbolDocument::Builder::addSymbol</references>
+        <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560a312e669975fd2c712a8ae31e760279d8">jam::LanguageRole::declaration</references>
         <references refid="structjam_1_1Document_1ab310233c0713dd798d14927d6bb3e35f">jam::Document::getColumnNumber</references>
         <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
-        <references refid="class_language_1a3d718457f05a26ed1c5385ff713271d0" compoundref="_language_8cpp" startline="174" endline="183">getParentDeclaration</references>
-        <references refid="class_symbol_document_1_1_builder_1ad79540cd40aa9c5dc50b5e4280699213" compoundref="_symbol_document_8cpp" startline="326" endline="342">SymbolDocument::Builder::hasSymbol</references>
+        <references refid="class_language_1a49f9e63d21ed131f429ef5eff679449c" compoundref="_language_8cpp" startline="232" endline="246">getLinkedDeclaration</references>
+        <references refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="277" endline="298">getSymbols</references>
+        <references refid="class_symbol_document_1_1_builder_1af3592d415f888636934bcc317cfa83ec" compoundref="_symbol_document_8cpp" startline="321" endline="324">SymbolDocument::Builder::getSymbols</references>
+        <references refid="class_language_1aba611040df762266ca041ca011ec57e2">hasRole</references>
         <references refid="classjam_1_1HashMap_1afad29892ca1366afdf8b50becee73dce">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::insert</references>
-        <references refid="class_symbol_document_1_1_builder_1a582e6a33c6d08b73b75081d73d877577" compoundref="_symbol_document_8cpp" startline="410" endline="414">SymbolDocument::Builder::sortAndDeduplicate</references>
-        <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="55" endline="72">addDeclarations</referencedby>
+        <references refid="classjam_1_1Array_1a4bfdd699e0fa66a471c234797aac5fe1">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::isEmpty</references>
+        <references refid="class_symbol_document_1a38f1218c26d80b32c72594ae4fdeed46" compoundref="_symbol_document_8h" startline="43" endline="43">SymbolDocument::noDeclaration</references>
+        <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560ad7df63664e092d445c3779e56fc8a1bb">jam::LanguageRole::reference</references>
+        <references refid="class_symbol_document_1_1_builder_1a582e6a33c6d08b73b75081d73d877577" compoundref="_symbol_document_8cpp" startline="564" endline="568">SymbolDocument::Builder::sortAndDeduplicate</references>
+        <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="45" endline="72">addDeclarations</referencedby>
+        <referencedby refid="class_language_1af51c53af97c565556532896ff42d59d4">getCounterparts</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_language_1a6774ea1d9a2b1880da3e3976d1002715" prot="protected" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void Language::addNamedUses</definition>
+        <argsstring>(SymbolDocument::Builder &amp;builder, int fileIndex, const jam::Document &amp;document, const jam::HashMap&lt; const jam::Document::Element *, int &gt; &amp;declarationIndices) const</argsstring>
+        <name>addNamedUses</name>
+        <qualifiedname>Language::addNamedUses</qualifiedname>
+        <param>
+          <type><ref refid="class_symbol_document_1_1_builder" kindref="compound">SymbolDocument::Builder</ref> &amp;</type>
+          <declname>builder</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>fileIndex</declname>
+        </param>
+        <param>
+          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <declname>document</declname>
+        </param>
+        <param>
+          <type>const <ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> *, int &gt; &amp;</type>
+          <declname>declarationIndices</declname>
+        </param>
+        <briefdescription>
+<para>Gives the builder each use that neither the compiler nor the tree connects to a declaration. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>The declaration can be in another file, and this function sees one tree. It therefore only registers the name with <computeroutput><ref refid="class_symbol_document_1_1_builder_1a48a42a02cbe0b82fe7c207186c5cef0e" kindref="member">SymbolDocument::Builder::addNamedUse()</ref></computeroutput>.</para>
+<para>A qualified name and a member access are left out, because their scope decides the declaration and the text of the name does not.</para>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>builder</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Holds the records of the compiler, in order, and receives the names. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>fileIndex</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>File in <computeroutput>builder</computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>document</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Tree of the file. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>declarationIndices</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Result of <computeroutput><ref refid="class_language_1aae4d4a6898b9523508debdaac468310b" kindref="member">addDeclarationEntries()</ref></computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Language.h" line="290" column="10" bodyfile="Language.cpp" bodystart="248" bodyend="268"/>
+        <references refid="class_symbol_document_1_1_builder_1a48a42a02cbe0b82fe7c207186c5cef0e" compoundref="_symbol_document_8cpp" startline="388" endline="400">SymbolDocument::Builder::addNamedUse</references>
+        <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560aabe35d8b1f9ede12d4e5cd592dc74854">jam::LanguageRole::base</references>
+        <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560ad7ae813d2336970559fe3dc2d8dc94ba">jam::LanguageRole::call</references>
+        <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
+        <references refid="structjam_1_1Document_1ab310233c0713dd798d14927d6bb3e35f">jam::Document::getColumnNumber</references>
+        <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
+        <references refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" compoundref="_language_8cpp" startline="321" endline="327">getParentIndex</references>
+        <references refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="277" endline="298">getSymbols</references>
+        <references refid="structjam_1_1Document_1a87bb9275594c8b0da70139d14782597d">jam::Document::getView</references>
+        <references refid="class_language_1aba611040df762266ca041ca011ec57e2">hasRole</references>
+        <references refid="structjam_1_1Document_1_1Element_1a8e69a3ac2200de8e1c0445a1a3bd938e">jam::Document::Element::isType</references>
+        <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560ad7df63664e092d445c3779e56fc8a1bb">jam::LanguageRole::reference</references>
+        <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="45" endline="72">addDeclarations</referencedby>
         <referencedby refid="class_language_1af51c53af97c565556532896ff42d59d4">getCounterparts</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_language_1aae4d4a6898b9523508debdaac468310b" prot="protected" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
@@ -1247,7 +1378,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="295" column="18" bodyfile="Language.cpp" bodystart="29" bodyend="53"/>
+        <location file="Language.h" line="354" column="18" bodyfile="Language.cpp" bodystart="19" bodyend="43"/>
         <references refid="class_symbol_document_1_1_builder_1a3444f3e9ef273919655efb03b0f4274f" compoundref="_symbol_document_8cpp" startline="307" endline="319">SymbolDocument::Builder::addDeclaration</references>
         <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560a312e669975fd2c712a8ae31e760279d8">jam::LanguageRole::declaration</references>
         <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
@@ -1255,9 +1386,9 @@
         <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
         <references refid="class_language_1aba611040df762266ca041ca011ec57e2">hasRole</references>
         <references refid="classjam_1_1HashMap_1a06a10b00d36b054d25a908695c1ebc95">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::try_emplace</references>
-        <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="55" endline="72">addDeclarations</referencedby>
+        <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="45" endline="72">addDeclarations</referencedby>
         <referencedby refid="class_language_1af51c53af97c565556532896ff42d59d4">getCounterparts</referencedby>
-        <referencedby refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="141" endline="162">getSymbols</referencedby>
+        <referencedby refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="277" endline="298">getSymbols</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_language_1a2b1996ec298e120ba9f5d93faad3fddf" prot="protected" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>void</type>
@@ -1356,9 +1487,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="323" column="18"/>
-        <referencedby refid="class_language_1a30f365850f07926eec953242ea9e0781" compoundref="_language_8cpp" startline="95" endline="139">addSyntacticSymbols</referencedby>
-        <referencedby refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="141" endline="162">getSymbols</referencedby>
+        <location file="Language.h" line="382" column="18"/>
+        <referencedby refid="class_language_1a30f365850f07926eec953242ea9e0781" compoundref="_language_8cpp" startline="95" endline="163">addSyntacticSymbols</referencedby>
+        <referencedby refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="277" endline="298">getSymbols</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_language_1a8d315cb188ba0415dadaf2b9385037b8" prot="protected" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>void</type>
@@ -1444,11 +1575,193 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="334" column="18"/>
+        <location file="Language.h" line="393" column="18"/>
         <referencedby refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" compoundref="_language_8cpp" startline="74" endline="93">addOutlines</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="protected-static-func">
+      <memberdef kind="function" id="class_language_1ad15fe1fe0375dc04dde5aeaee453d42a" prot="protected" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> *</type>
+        <definition>const jam::Document::Element * Language::getLinkedElement</definition>
+        <argsstring>(const jam::Document::Element &amp;element)</argsstring>
+        <name>getLinkedElement</name>
+        <qualifiedname>Language::getLinkedElement</qualifiedname>
+        <param>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <declname>element</declname>
+        </param>
+        <briefdescription>
+<para>Returns the declaration that a link of the tree means at one place. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>A link can hold more than one declaration of a name. The nearest one before the place is the correct one.</para>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>element</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Element of the tree. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>Declaration, or <computeroutput>nullptr</computeroutput> for an element with no link and for one before its first declaration. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Language.h" line="300" column="41" bodyfile="Language.cpp" bodystart="215" bodyend="230"/>
+        <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
+        <references refid="structjam_1_1Document_1_1Element_1a8e69a3ac2200de8e1c0445a1a3bd938e">jam::Document::Element::isType</references>
+        <referencedby refid="class_library_language_1a08410023df8affb8f980fd64a626aa39" compoundref="_library_language_8cpp" startline="87" endline="130">LibraryLanguage::addRecords</referencedby>
+        <referencedby refid="class_language_1af51c53af97c565556532896ff42d59d4">getCounterparts</referencedby>
+        <referencedby refid="class_language_1a49f9e63d21ed131f429ef5eff679449c" compoundref="_language_8cpp" startline="232" endline="246">getLinkedDeclaration</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_language_1a49f9e63d21ed131f429ef5eff679449c" prot="protected" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref> *</type>
+        <definition>const SymbolDocument::SymbolRecord * Language::getLinkedDeclaration</definition>
+        <argsstring>(const SymbolDocument::Builder &amp;builder, int fileIndex, const jam::Document &amp;document, const jam::Document::Element &amp;element)</argsstring>
+        <name>getLinkedDeclaration</name>
+        <qualifiedname>Language::getLinkedDeclaration</qualifiedname>
+        <param>
+          <type>const <ref refid="class_symbol_document_1_1_builder" kindref="compound">SymbolDocument::Builder</ref> &amp;</type>
+          <declname>builder</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>fileIndex</declname>
+        </param>
+        <param>
+          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <declname>document</declname>
+        </param>
+        <param>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <declname>element</declname>
+        </param>
+        <briefdescription>
+<para>Returns the declaration record behind the link of an element. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>builder</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Holds the records, in order. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>fileIndex</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>File in <computeroutput>builder</computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>document</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Tree of the file. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>element</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Element of the tree. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>Record of the declaration, or <computeroutput>nullptr</computeroutput> when there is no link or the target has no declaration record. The next change of the records in <computeroutput>builder</computeroutput> makes the pointer invalid. </para>
+</simplesect>
+<simplesect kind="see"><para><ref refid="class_language_1ad15fe1fe0375dc04dde5aeaee453d42a" kindref="member">getLinkedElement</ref> </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Language.h" line="313" column="47" bodyfile="Language.cpp" bodystart="232" bodyend="246"/>
+        <references refid="class_language_1ad15fe1fe0375dc04dde5aeaee453d42a" compoundref="_language_8cpp" startline="215" endline="230">getLinkedElement</references>
+        <references refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="277" endline="298">getSymbols</references>
+        <referencedby refid="class_language_1a1788c093c1bda8931470a23182adeec1" compoundref="_language_8cpp" startline="165" endline="213">addLinkedSymbols</referencedby>
+        <referencedby refid="class_language_1a30f365850f07926eec953242ea9e0781" compoundref="_language_8cpp" startline="95" endline="163">addSyntacticSymbols</referencedby>
+        <referencedby refid="class_language_1af51c53af97c565556532896ff42d59d4">getCounterparts</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_language_1ada69414f13ef179a0dd191ae7401779b" prot="protected" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="classjam_1_1Span" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Span</ref>&lt; const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref> &gt;</type>
+        <definition>jam::Span&lt; const SymbolDocument::SymbolRecord &gt; Language::getSymbols</definition>
+        <argsstring>(const SymbolDocument::Builder &amp;builder, int fileIndex, const jam::Document &amp;document, const jam::Document::Element &amp;element)</argsstring>
+        <name>getSymbols</name>
+        <qualifiedname>Language::getSymbols</qualifiedname>
+        <param>
+          <type>const <ref refid="class_symbol_document_1_1_builder" kindref="compound">SymbolDocument::Builder</ref> &amp;</type>
+          <declname>builder</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>fileIndex</declname>
+        </param>
+        <param>
+          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <declname>document</declname>
+        </param>
+        <param>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <declname>element</declname>
+        </param>
+        <briefdescription>
+<para>Returns what the compiler said about the name of an element. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>builder</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Holds the records, in order. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>fileIndex</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>File in <computeroutput>builder</computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>document</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Tree of the file. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>element</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Element with a name. Its last name token counts, because it names the element itself. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>Records of the name, or an empty span when the compiler did not read the place. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="Language.h" line="324" column="22" bodyfile="Language.cpp" bodystart="270" bodyend="275"/>
+        <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
+        <references refid="structjam_1_1Document_1ab310233c0713dd798d14927d6bb3e35f">jam::Document::getColumnNumber</references>
+        <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
+        <references refid="class_symbol_document_1_1_builder_1af3592d415f888636934bcc317cfa83ec" compoundref="_symbol_document_8cpp" startline="321" endline="324">SymbolDocument::Builder::getSymbols</references>
+      </memberdef>
       <memberdef kind="function" id="class_language_1a3d718457f05a26ed1c5385ff713271d0" prot="protected" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> *</type>
         <definition>const jam::Document::Element * Language::getParentDeclaration</definition>
@@ -1490,12 +1803,13 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="274" column="41" bodyfile="Language.cpp" bodystart="174" bodyend="183"/>
+        <location file="Language.h" line="333" column="41" bodyfile="Language.cpp" bodystart="310" bodyend="319"/>
         <references refid="classjam_1_1HashMap_1a6c08063e0f8c4e80854ec2342e804a3e">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::contains</references>
         <references refid="structjam_1_1Document_1_1Element_1a5623d0f90f93f35dd68edcd215e75561">jam::Document::Element::parent</references>
-        <referencedby refid="class_language_1a30f365850f07926eec953242ea9e0781" compoundref="_language_8cpp" startline="95" endline="139">addSyntacticSymbols</referencedby>
+        <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="45" endline="72">addDeclarations</referencedby>
+        <referencedby refid="class_language_1a30f365850f07926eec953242ea9e0781" compoundref="_language_8cpp" startline="95" endline="163">addSyntacticSymbols</referencedby>
         <referencedby refid="class_language_1af51c53af97c565556532896ff42d59d4">getCounterparts</referencedby>
-        <referencedby refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" compoundref="_language_8cpp" startline="185" endline="191">getParentIndex</referencedby>
+        <referencedby refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" compoundref="_language_8cpp" startline="321" endline="327">getParentIndex</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_language_1abcf47dfa9f2b9509c17ce22a71876179" prot="protected" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>int</type>
@@ -1538,14 +1852,15 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="283" column="16" bodyfile="Language.cpp" bodystart="185" bodyend="191"/>
+        <location file="Language.h" line="342" column="16" bodyfile="Language.cpp" bodystart="321" bodyend="327"/>
         <references refid="classjam_1_1HashMap_1a851bf0dc13dc3f6564df46ead1eac829">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::at</references>
-        <references refid="class_language_1a3d718457f05a26ed1c5385ff713271d0" compoundref="_language_8cpp" startline="174" endline="183">getParentDeclaration</references>
+        <references refid="class_language_1a3d718457f05a26ed1c5385ff713271d0" compoundref="_language_8cpp" startline="310" endline="319">getParentDeclaration</references>
         <references refid="class_symbol_document_1a07429fecfabe254bc5e70271b580bc10" compoundref="_symbol_document_8h" startline="41" endline="41">SymbolDocument::noParent</references>
+        <referencedby refid="class_language_1a6774ea1d9a2b1880da3e3976d1002715" compoundref="_language_8cpp" startline="248" endline="268">addNamedUses</referencedby>
         <referencedby refid="class_built_in_language_1abddb3a8263dcc83d95d0ad4872830230" compoundref="_built_in_language_8h" startline="386" endline="401">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addOutline</referencedby>
         <referencedby refid="class_library_language_1aa33105a26391b3c5c7e00aa43580e0f5" compoundref="_library_language_8cpp" startline="132" endline="151">LibraryLanguage::addOutline</referencedby>
         <referencedby refid="class_language_1af51c53af97c565556532896ff42d59d4">getCounterparts</referencedby>
-        <referencedby refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" compoundref="_language_8cpp" startline="193" endline="205">getDeclarationIndex</referencedby>
+        <referencedby refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" compoundref="_language_8cpp" startline="329" endline="341">getDeclarationIndex</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" prot="protected" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>int</type>
@@ -1613,14 +1928,14 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="309" column="16" bodyfile="Language.cpp" bodystart="193" bodyend="205"/>
+        <location file="Language.h" line="368" column="16" bodyfile="Language.cpp" bodystart="329" bodyend="341"/>
         <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560a312e669975fd2c712a8ae31e760279d8">jam::LanguageRole::declaration</references>
         <references refid="classjam_1_1HashMap_1ae3cb3c001d91422060b8e8fbd1208d26">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::end</references>
         <references refid="classjam_1_1HashMap_1af23c69cba9d0769612ed742375ca788e">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::find</references>
         <references refid="class_language_1ae0d1a868b9cd6179e2bb96486f3619dc" compoundref="_language_8cpp" startline="5" endline="8">getLastTokenIndex</references>
-        <references refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" compoundref="_language_8cpp" startline="185" endline="191">getParentIndex</references>
+        <references refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" compoundref="_language_8cpp" startline="321" endline="327">getParentIndex</references>
         <references refid="class_symbol_document_1a38f1218c26d80b32c72594ae4fdeed46" compoundref="_symbol_document_8h" startline="43" endline="43">SymbolDocument::noDeclaration</references>
-        <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="55" endline="72">addDeclarations</referencedby>
+        <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="45" endline="72">addDeclarations</referencedby>
         <referencedby refid="class_built_in_language_1ae2c200bac7e3a472437a9eff51f856bf" compoundref="_built_in_language_8h" startline="345" endline="375">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addRecords</referencedby>
         <referencedby refid="class_library_language_1a08410023df8affb8f980fd64a626aa39" compoundref="_library_language_8cpp" startline="87" endline="130">LibraryLanguage::addRecords</referencedby>
         <referencedby refid="class_language_1af51c53af97c565556532896ff42d59d4">getCounterparts</referencedby>
@@ -1638,7 +1953,7 @@
 </para>
 <para>A language gives data in two steps. <computeroutput><ref refid="class_language_1a164a51c074c001923e258d11833e0d7c" kindref="member">parse()</ref></computeroutput> sees one file and answers at once. <computeroutput><ref refid="class_language_1a8be0bd7956e0304c9dfa6f34de424ad9" kindref="member">index()</ref></computeroutput> sees a complete unit with its compiler flags and takes longer. A markup language has only the first step, and <computeroutput><ref refid="class_language_1a373e97c0fb11550d40cfa069fba7222b" kindref="member">hasIndex()</ref></computeroutput> returns <computeroutput>false</computeroutput>.</para>
 <para>All functions are <computeroutput>const</computeroutput>, and workers call them at the same time. A language must hold no state that changes.</para>
-<para><programlisting filename=".cpp"><codeline><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>[document,<sp/><ref refid="namespace_id_1a6b0a119b17950e722ea637f0df14f6b2" kindref="member">symbols</ref>]<sp/>{<sp/><ref refid="namespacefiles_1a060e7cbd6fb4e810ae47de23a2d4cd02" kindref="member">language</ref>.parse<sp/>(text,<sp/>path)<sp/>};</highlight></codeline>
+<para><programlisting filename=".cpp"><codeline><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>[document,<sp/>symbols]<sp/>{<sp/><ref refid="namespacefiles_1a060e7cbd6fb4e810ae47de23a2d4cd02" kindref="member">language</ref>.parse<sp/>(text,<sp/>path)<sp/>};</highlight></codeline>
 <codeline><highlight class="normal"></highlight></codeline>
 <codeline><highlight class="normal"></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(document<sp/>==<sp/></highlight><highlight class="keyword">nullptr</highlight><highlight class="normal">)</highlight></codeline>
 <codeline><highlight class="normal"><sp/><sp/><sp/><sp/>model.setMessage<sp/>(<ref refid="namespacefiles_1a060e7cbd6fb4e810ae47de23a2d4cd02" kindref="member">language</ref>.<ref refid="classjam_1_1Identifier_1a9760d54245a3e8e229853306b49f6f08" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">isValid</ref><sp/>(text).getErrorMessage());</highlight></codeline>
@@ -1737,10 +2052,12 @@
         </childnode>
       </node>
     </inheritancegraph>
-    <location file="Language.h" line="36" column="1" bodyfile="Language.h" bodystart="37" bodyend="335"/>
+    <location file="Language.h" line="36" column="1" bodyfile="Language.h" bodystart="37" bodyend="394"/>
     <listofallmembers>
       <member refid="class_language_1aae4d4a6898b9523508debdaac468310b" prot="protected" virt="non-virtual"><scope>Language</scope><name>addDeclarationEntries</name></member>
       <member refid="class_language_1a414266e1b97a234ae6db671a68256fcd" prot="public" virt="non-virtual"><scope>Language</scope><name>addDeclarations</name></member>
+      <member refid="class_language_1a1788c093c1bda8931470a23182adeec1" prot="protected" virt="non-virtual"><scope>Language</scope><name>addLinkedSymbols</name></member>
+      <member refid="class_language_1a6774ea1d9a2b1880da3e3976d1002715" prot="protected" virt="non-virtual"><scope>Language</scope><name>addNamedUses</name></member>
       <member refid="class_language_1a8d315cb188ba0415dadaf2b9385037b8" prot="protected" virt="pure-virtual"><scope>Language</scope><name>addOutline</name></member>
       <member refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" prot="protected" virt="non-virtual"><scope>Language</scope><name>addOutlines</name></member>
       <member refid="class_language_1a2b1996ec298e120ba9f5d93faad3fddf" prot="protected" virt="pure-virtual"><scope>Language</scope><name>addRecords</name></member>
@@ -1750,14 +2067,16 @@
       <member refid="class_language_1af51c53af97c565556532896ff42d59d4" prot="public" virt="pure-virtual"><scope>Language</scope><name>getCounterparts</name></member>
       <member refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" prot="protected" virt="non-virtual"><scope>Language</scope><name>getDeclarationIndex</name></member>
       <member refid="class_language_1af66cfdf1ed247e5881035954967012ee" prot="public" virt="non-virtual"><scope>Language</scope><name>getElement</name></member>
-      <member refid="class_language_1a0026a6938444b1b0091aed1c33646b8f" prot="public" virt="non-virtual"><scope>Language</scope><name>getElement</name></member>
       <member refid="class_language_1ae0d1a868b9cd6179e2bb96486f3619dc" prot="public" virt="non-virtual"><scope>Language</scope><name>getLastTokenIndex</name></member>
+      <member refid="class_language_1a49f9e63d21ed131f429ef5eff679449c" prot="protected" virt="non-virtual"><scope>Language</scope><name>getLinkedDeclaration</name></member>
+      <member refid="class_language_1ad15fe1fe0375dc04dde5aeaee453d42a" prot="protected" virt="non-virtual"><scope>Language</scope><name>getLinkedElement</name></member>
       <member refid="class_language_1a3d718457f05a26ed1c5385ff713271d0" prot="protected" virt="non-virtual"><scope>Language</scope><name>getParentDeclaration</name></member>
       <member refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" prot="protected" virt="non-virtual"><scope>Language</scope><name>getParentIndex</name></member>
       <member refid="class_language_1af9a8b1075a25992d4e67e4c046c7f8e8" prot="protected" virt="non-virtual"><scope>Language</scope><name>getParsed</name></member>
       <member refid="class_language_1a47ee33c2a64c73d3169cc3987f89f408" prot="public" virt="pure-virtual"><scope>Language</scope><name>getSemanticModifiers</name></member>
       <member refid="class_language_1a8b4bb63191d8379a26ce449c5c11c839" prot="public" virt="pure-virtual"><scope>Language</scope><name>getSemanticType</name></member>
       <member refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" prot="public" virt="non-virtual"><scope>Language</scope><name>getSymbols</name></member>
+      <member refid="class_language_1ada69414f13ef179a0dd191ae7401779b" prot="protected" virt="non-virtual"><scope>Language</scope><name>getSymbols</name></member>
       <member refid="class_language_1a44c383aa2124008873c41b9d2d9a8861" prot="public" virt="pure-virtual"><scope>Language</scope><name>getSymbolType</name></member>
       <member refid="class_language_1a373e97c0fb11550d40cfa069fba7222b" prot="public" virt="pure-virtual"><scope>Language</scope><name>hasIndex</name></member>
       <member refid="class_language_1aba611040df762266ca041ca011ec57e2" prot="public" virt="pure-virtual"><scope>Language</scope><name>hasRole</name></member>

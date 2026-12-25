@@ -141,7 +141,7 @@
         <inbodydescription>
         </inbodydescription>
         <location file="LibraryLanguage.h" line="43" column="15" bodyfile="LibraryLanguage.cpp" bodystart="9" bodyend="12"/>
-        <references refid="class_language_1af9a8b1075a25992d4e67e4c046c7f8e8" compoundref="_language_8cpp" startline="164" endline="172">Language::getParsed</references>
+        <references refid="class_language_1af9a8b1075a25992d4e67e4c046c7f8e8" compoundref="_language_8cpp" startline="300" endline="308">Language::getParsed</references>
         <references refid="class_library_language_1a0b665e9fe45a4e298a28493a270c3634" compoundref="_library_language_8h" startline="192">library</references>
         <references refid="structjam_1_1LanguageDocument_1a2cf0852bfc66f41f213a79c333f76a2c">jam::LanguageDocument::parse</references>
       </memberdef>
@@ -822,9 +822,10 @@
         <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560ae02e398cce599c7a9104f79075820c25">jam::LanguageRole::function</references>
         <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
         <references refid="structjam_1_1Document_1ab310233c0713dd798d14927d6bb3e35f">jam::Document::getColumnNumber</references>
-        <references refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" compoundref="_language_8cpp" startline="193" endline="205">Language::getDeclarationIndex</references>
+        <references refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" compoundref="_language_8cpp" startline="329" endline="341">Language::getDeclarationIndex</references>
         <references refid="class_language_1ae0d1a868b9cd6179e2bb96486f3619dc" compoundref="_language_8cpp" startline="5" endline="8">Language::getLastTokenIndex</references>
         <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
+        <references refid="class_language_1ad15fe1fe0375dc04dde5aeaee453d42a" compoundref="_language_8cpp" startline="215" endline="230">Language::getLinkedElement</references>
         <references refid="class_library_language_1a5c0f09c43b1b89205d4666b5534b3da9" compoundref="_library_language_8cpp" startline="82" endline="85">getSyntacticSymbol</references>
         <references refid="structjam_1_1Document_1a87bb9275594c8b0da70139d14782597d">jam::Document::getView</references>
         <references refid="structjam_1_1LanguageLibrary_1a88d9dc84420fe3b861c20c010e71c742">jam::LanguageLibrary::hasRole</references>
@@ -914,7 +915,7 @@
         <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
         <references refid="structjam_1_1Document_1ab310233c0713dd798d14927d6bb3e35f">jam::Document::getColumnNumber</references>
         <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
-        <references refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" compoundref="_language_8cpp" startline="185" endline="191">Language::getParentIndex</references>
+        <references refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" compoundref="_language_8cpp" startline="321" endline="327">Language::getParentIndex</references>
         <references refid="class_library_language_1aa5ba07dec1c80d999a12c799df7298e8" compoundref="_library_language_8cpp" startline="44" endline="47">getSymbolType</references>
       </memberdef>
     </sectiondef>
@@ -1149,6 +1150,8 @@
     <listofallmembers>
       <member refid="class_language_1aae4d4a6898b9523508debdaac468310b" prot="protected" virt="non-virtual"><scope>LibraryLanguage</scope><name>addDeclarationEntries</name></member>
       <member refid="class_language_1a414266e1b97a234ae6db671a68256fcd" prot="public" virt="non-virtual"><scope>LibraryLanguage</scope><name>addDeclarations</name></member>
+      <member refid="class_language_1a1788c093c1bda8931470a23182adeec1" prot="protected" virt="non-virtual"><scope>LibraryLanguage</scope><name>addLinkedSymbols</name></member>
+      <member refid="class_language_1a6774ea1d9a2b1880da3e3976d1002715" prot="protected" virt="non-virtual"><scope>LibraryLanguage</scope><name>addNamedUses</name></member>
       <member refid="class_library_language_1aa33105a26391b3c5c7e00aa43580e0f5" prot="private" virt="virtual"><scope>LibraryLanguage</scope><name>addOutline</name></member>
       <member refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" prot="protected" virt="non-virtual"><scope>LibraryLanguage</scope><name>addOutlines</name></member>
       <member refid="class_library_language_1a08410023df8affb8f980fd64a626aa39" prot="private" virt="virtual"><scope>LibraryLanguage</scope><name>addRecords</name></member>
@@ -1158,14 +1161,16 @@
       <member refid="class_library_language_1a190d37013aaaea118d3aa76a314ac99e" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>getCounterparts</name></member>
       <member refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" prot="protected" virt="non-virtual"><scope>LibraryLanguage</scope><name>getDeclarationIndex</name></member>
       <member refid="class_language_1af66cfdf1ed247e5881035954967012ee" prot="public" virt="non-virtual"><scope>LibraryLanguage</scope><name>getElement</name></member>
-      <member refid="class_language_1a0026a6938444b1b0091aed1c33646b8f" prot="public" virt="non-virtual"><scope>LibraryLanguage</scope><name>getElement</name></member>
       <member refid="class_language_1ae0d1a868b9cd6179e2bb96486f3619dc" prot="public" virt="non-virtual"><scope>LibraryLanguage</scope><name>getLastTokenIndex</name></member>
+      <member refid="class_language_1a49f9e63d21ed131f429ef5eff679449c" prot="protected" virt="non-virtual"><scope>LibraryLanguage</scope><name>getLinkedDeclaration</name></member>
+      <member refid="class_language_1ad15fe1fe0375dc04dde5aeaee453d42a" prot="protected" virt="non-virtual"><scope>LibraryLanguage</scope><name>getLinkedElement</name></member>
       <member refid="class_language_1a3d718457f05a26ed1c5385ff713271d0" prot="protected" virt="non-virtual"><scope>LibraryLanguage</scope><name>getParentDeclaration</name></member>
       <member refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" prot="protected" virt="non-virtual"><scope>LibraryLanguage</scope><name>getParentIndex</name></member>
       <member refid="class_language_1af9a8b1075a25992d4e67e4c046c7f8e8" prot="protected" virt="non-virtual"><scope>LibraryLanguage</scope><name>getParsed</name></member>
       <member refid="class_library_language_1a76c35a81e58468107899711604caa206" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>getSemanticModifiers</name></member>
       <member refid="class_library_language_1a3202d343bec470da47e4eefadd8c3dd7" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>getSemanticType</name></member>
       <member refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" prot="public" virt="non-virtual"><scope>LibraryLanguage</scope><name>getSymbols</name></member>
+      <member refid="class_language_1ada69414f13ef179a0dd191ae7401779b" prot="protected" virt="non-virtual"><scope>LibraryLanguage</scope><name>getSymbols</name></member>
       <member refid="class_library_language_1aa5ba07dec1c80d999a12c799df7298e8" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>getSymbolType</name></member>
       <member refid="class_library_language_1a5c0f09c43b1b89205d4666b5534b3da9" prot="private" virt="non-virtual"><scope>LibraryLanguage</scope><name>getSyntacticSymbol</name></member>
       <member refid="class_library_language_1a6773bd225fdb2cae1f879f141e2ecec8" prot="public" virt="virtual"><scope>LibraryLanguage</scope><name>hasIndex</name></member>

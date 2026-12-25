@@ -125,8 +125,6 @@ private:
         void removeConnection (jam::Properties& connectionState);
 
     private:
-        /** @brief Returns `true` when the search for units ended without an error and found none. */
-        bool hasEmptyFiles() const;
         /** @brief Tells the clients when a new `files` tree has no units, and starts the timer when no client is connected. */
         void childAdded (jam::Properties& parentTree, jam::Properties& childWhichHasBeenAdded) override;
         /** @brief Removes this workspace from the server. This deletes the object. */

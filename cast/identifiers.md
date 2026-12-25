@@ -23,7 +23,6 @@
 | codeAction           | `codeAction`           |             |
 | column               | `column`               |             |
 | completion           | `completion`           |             |
-| completions          | `completions`          |             |
 | conditional          | `conditional`          |             |
 | connection           | `connection`           |             |
 | connections          | `connections`          |             |
@@ -34,13 +33,11 @@
 | documentHighlight    | `documentHighlight`    |             |
 | documentSymbol       | `documentSymbol`       |             |
 | documents            | `documents`            |             |
-| endColumn            | `endColumn`            |             |
 | extension            | `extension`            |             |
 | extensions           | `extensions`           |             |
 | family               | `family`               |             |
 | files                | `files`                |             |
 | findReferences       | `findReferences`       |             |
-| fixIts               | `fixIts`               |             |
 | flag                 | `flag`                 |             |
 | function             | `function`             |             |
 | getFiles             | `getFiles`             |             |
@@ -48,12 +45,9 @@
 | goToImplementation   | `goToImplementation`   |             |
 | help                 | `help`                 |             |
 | hover                | `hover`                |             |
-| hovers               | `hovers`               |             |
 | impact               | `impact`               |             |
 | incomingCalls        | `incomingCalls`        |             |
-| initialized          | `initialized`          |             |
 | inlayHint            | `inlayHint`            |             |
-| inlayHints           | `inlayHints`           |             |
 | inner                | `inner`                |             |
 | isIndexed            | `isIndexed`            |             |
 | isInitialized        | `isInitialized`        |             |
@@ -67,14 +61,10 @@
 | loop                 | `loop`                 |             |
 | mcp                  | `mcp`                  |             |
 | modificationTime     | `modificationTime`     |             |
-| module               | `module`               |             |
-| nameLength           | `nameLength`           |             |
 | newName              | `newName`              |             |
 | outgoingCalls        | `outgoingCalls`        |             |
-| outline              | `outline`              |             |
 | output               | `output`               |             |
-| paddingLeft          | `paddingLeft`          |             |
-| paddingRight         | `paddingRight`         |             |
+| parsedSize           | `parsedSize`           |             |
 | pendingJobCount      | `pendingJobCount`      |             |
 | port                 | `port`                 |             |
 | positionEncoding     | `positionEncoding`     |             |
@@ -82,14 +72,12 @@
 | prerequisites        | `prerequisites`        |             |
 | profiler             | `profiler`             |             |
 | publishDiagnostics   | `publishDiagnostics`   |             |
-| qualifierLength      | `qualifierLength`      |             |
 | query                | `query`                |             |
 | references           | `references`           |             |
 | removeBuffer         | `removeBuffer`         |             |
 | rename               | `rename`               |             |
 | request              | `request`              |             |
 | result               | `result`               |             |
-| role                 | `role`                 |             |
 | roots                | `roots`                |             |
 | runIndexJob          | `runIndexJob`          |             |
 | runParseJob          | `runParseJob`          |             |
@@ -101,8 +89,6 @@
 | semanticTokensRange  | `semanticTokensRange`  |             |
 | setBuffer            | `setBuffer`            |             |
 | setDocuments         | `setDocuments`         |             |
-| severity             | `severity`             |             |
-| snippet              | `snippet`              |             |
 | sourceGlob           | `source_glob`          |             |
 | stdioClient          | `stdio_client`         |             |
 | streams              | `streams`              |             |
@@ -110,7 +96,6 @@
 | swap                 | `swap`                 |             |
 | switchSourceHeader   | `switchSourceHeader`   |             |
 | symbol               | `symbol`               |             |
-| symbols              | `symbols`              |             |
 | syntactic            | `syntactic`            |             |
 | textObject           | `textObject`           |             |
 | tier                 | `tier`                 |             |
@@ -119,6 +104,5 @@
 | toolchainArgument    | `toolchainArgument`    |             |
 | total                | `total`                |             |
 | typeDefinition       | `typeDefinition`       |             |
-| typeSymbols          | `typeSymbols`          |             |
 | workspaceSymbol      | `workspaceSymbol`      |             |
 +----------------------+------------------------+-------------+

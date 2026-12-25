@@ -268,8 +268,8 @@
         <references refid="class_built_in_language_1a3e18e6431f523f96cefd64c9b562b507" compoundref="_built_in_language_8h" startline="100" endline="122">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addUnits</references>
         <references refid="classjam_1_1Span_1af5bdf352a084b689334fe03cea762858">jam::Span&lt; typename ElementType &gt;::at</references>
         <references refid="namespace_id_1a0e2ac1057e39d8a18d5781b4f88a6347" compoundref="_generated_8cpp" startline="30" endline="30">Id::binary</references>
-        <references refid="namespace_id_1a17c46db2796793483547c47dd10cfc33" compoundref="_generated_8cpp" startline="81" endline="81">Id::layoutGlob</references>
-        <references refid="namespace_id_1ac67aee490c0cf8ac8df585dc7797610f" compoundref="_generated_8cpp" startline="122" endline="122">Id::sourceGlob</references>
+        <references refid="namespace_id_1a17c46db2796793483547c47dd10cfc33" compoundref="_generated_8cpp" startline="75" endline="75">Id::layoutGlob</references>
+        <references refid="namespace_id_1ac67aee490c0cf8ac8df585dc7797610f" compoundref="_generated_8cpp" startline="108" endline="108">Id::sourceGlob</references>
         <referencedby refid="class_built_in_language_1a3e18e6431f523f96cefd64c9b562b507" compoundref="_built_in_language_8h" startline="100" endline="122">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addUnits</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1a3d31cb43e4b7f1e81bfa3963cb5c250e" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
@@ -782,7 +782,7 @@
         <references refid="class_symbol_document_1_1_builder_1a47e363168577c8fde56a9a4d7ed4dc21" compoundref="_symbol_document_8cpp" startline="180" endline="201">SymbolDocument::Builder::addSymbol</references>
         <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
         <references refid="structjam_1_1Document_1ab310233c0713dd798d14927d6bb3e35f">jam::Document::getColumnNumber</references>
-        <references refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" compoundref="_language_8cpp" startline="193" endline="205">Language::getDeclarationIndex</references>
+        <references refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" compoundref="_language_8cpp" startline="329" endline="341">Language::getDeclarationIndex</references>
         <references refid="class_built_in_language_1ace52a9601451c2bf4531db93a34fb7b5" compoundref="_built_in_language_8h" startline="302" endline="306">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getElements</references>
         <references refid="class_built_in_language_1a693da5c2b5fe2b0c6daf1ef2e8e60bb8" compoundref="_built_in_language_8h" startline="316" endline="319">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getKey</references>
         <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
@@ -871,7 +871,7 @@
         <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
         <references refid="structjam_1_1Document_1ab310233c0713dd798d14927d6bb3e35f">jam::Document::getColumnNumber</references>
         <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
-        <references refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" compoundref="_language_8cpp" startline="185" endline="191">Language::getParentIndex</references>
+        <references refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" compoundref="_language_8cpp" startline="321" endline="327">Language::getParentIndex</references>
         <references refid="class_built_in_language_1afaa4de8cb0889d305a658a8171d654a5" compoundref="_built_in_language_8h" startline="161" endline="167">BuiltInLanguage&lt; Elements, TokenTypes &gt;::getSymbolType</references>
         <references refid="class_built_in_language_1a2e9a4db2c617a56b1a64368389ae7b45" compoundref="_built_in_language_8h" startline="267" endline="267">BuiltInLanguage&lt; Elements, TokenTypes &gt;::noQualifierLength</references>
       </memberdef>
@@ -1070,6 +1070,8 @@
     <listofallmembers>
       <member refid="class_language_1aae4d4a6898b9523508debdaac468310b" prot="protected" virt="non-virtual"><scope>BuiltInLanguage</scope><name>addDeclarationEntries</name></member>
       <member refid="class_language_1a414266e1b97a234ae6db671a68256fcd" prot="public" virt="non-virtual"><scope>BuiltInLanguage</scope><name>addDeclarations</name></member>
+      <member refid="class_language_1a1788c093c1bda8931470a23182adeec1" prot="protected" virt="non-virtual"><scope>BuiltInLanguage</scope><name>addLinkedSymbols</name></member>
+      <member refid="class_language_1a6774ea1d9a2b1880da3e3976d1002715" prot="protected" virt="non-virtual"><scope>BuiltInLanguage</scope><name>addNamedUses</name></member>
       <member refid="class_built_in_language_1abddb3a8263dcc83d95d0ad4872830230" prot="private" virt="virtual"><scope>BuiltInLanguage</scope><name>addOutline</name></member>
       <member refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" prot="protected" virt="non-virtual"><scope>BuiltInLanguage</scope><name>addOutlines</name></member>
       <member refid="class_built_in_language_1ae2c200bac7e3a472437a9eff51f856bf" prot="private" virt="virtual"><scope>BuiltInLanguage</scope><name>addRecords</name></member>
@@ -1082,11 +1084,12 @@
       <member refid="class_built_in_language_1a3d31cb43e4b7f1e81bfa3963cb5c250e" prot="public" virt="virtual"><scope>BuiltInLanguage</scope><name>getCounterparts</name></member>
       <member refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" prot="protected" virt="non-virtual"><scope>BuiltInLanguage</scope><name>getDeclarationIndex</name></member>
       <member refid="class_language_1af66cfdf1ed247e5881035954967012ee" prot="public" virt="non-virtual"><scope>BuiltInLanguage</scope><name>getElement</name></member>
-      <member refid="class_language_1a0026a6938444b1b0091aed1c33646b8f" prot="public" virt="non-virtual"><scope>BuiltInLanguage</scope><name>getElement</name></member>
       <member refid="class_built_in_language_1ace52a9601451c2bf4531db93a34fb7b5" prot="private" virt="non-virtual"><scope>BuiltInLanguage</scope><name>getElements</name></member>
       <member refid="class_built_in_language_1a693da5c2b5fe2b0c6daf1ef2e8e60bb8" prot="private" virt="non-virtual"><scope>BuiltInLanguage</scope><name>getKey</name></member>
       <member refid="class_built_in_language_1a77991e9fd45b0ed475f78606f0a10314" prot="private" virt="non-virtual"><scope>BuiltInLanguage</scope><name>getKey</name></member>
       <member refid="class_language_1ae0d1a868b9cd6179e2bb96486f3619dc" prot="public" virt="non-virtual"><scope>BuiltInLanguage</scope><name>getLastTokenIndex</name></member>
+      <member refid="class_language_1a49f9e63d21ed131f429ef5eff679449c" prot="protected" virt="non-virtual"><scope>BuiltInLanguage</scope><name>getLinkedDeclaration</name></member>
+      <member refid="class_language_1ad15fe1fe0375dc04dde5aeaee453d42a" prot="protected" virt="non-virtual"><scope>BuiltInLanguage</scope><name>getLinkedElement</name></member>
       <member refid="class_built_in_language_1ae7783d5130cef8225840860854496301" prot="protected" virt="non-virtual"><scope>BuiltInLanguage</scope><name>getLinkSymbol</name></member>
       <member refid="class_language_1a3d718457f05a26ed1c5385ff713271d0" prot="protected" virt="non-virtual"><scope>BuiltInLanguage</scope><name>getParentDeclaration</name></member>
       <member refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" prot="protected" virt="non-virtual"><scope>BuiltInLanguage</scope><name>getParentIndex</name></member>
@@ -1096,6 +1099,7 @@
       <member refid="class_built_in_language_1ad8d40c7f33c66c9998dcedca99160c65" prot="protected" virt="virtual"><scope>BuiltInLanguage</scope><name>getSymbol</name></member>
       <member refid="class_built_in_language_1a551d1514713a7b7219daac3367785209" prot="protected" virt="non-virtual"><scope>BuiltInLanguage</scope><name>getSymbolHash</name></member>
       <member refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" prot="public" virt="non-virtual"><scope>BuiltInLanguage</scope><name>getSymbols</name></member>
+      <member refid="class_language_1ada69414f13ef179a0dd191ae7401779b" prot="protected" virt="non-virtual"><scope>BuiltInLanguage</scope><name>getSymbols</name></member>
       <member refid="class_built_in_language_1afaa4de8cb0889d305a658a8171d654a5" prot="public" virt="virtual"><scope>BuiltInLanguage</scope><name>getSymbolType</name></member>
       <member refid="class_built_in_language_1a2a9dee54dbdf570fe2538a151ccd32ac" prot="public" virt="virtual"><scope>BuiltInLanguage</scope><name>hasIndex</name></member>
       <member refid="class_built_in_language_1aa221b4be556c9066437170b575592d4e" prot="public" virt="virtual"><scope>BuiltInLanguage</scope><name>hasRole</name></member>
