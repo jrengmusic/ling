@@ -158,26 +158,17 @@ public:
     static jam::Array<jam::File> getLanguageDirectories();
 
     /**
-     * @brief Returns each language folder, and writes the default language on the first run.
-     *
-     * The default files come from the executable, so ling works with no setup. When a language folder exists, the
-     * function writes nothing.
-     *
-     * @return Sorted folders.
-     */
-    static jam::Array<jam::File> getOrCreateLanguageDirectories();
-
-    /**
-     * @brief Returns the file extensions that a language folder claims, so that a file gets its language before a library loads.
+     * @brief Returns the file extensions that a language construction file claims, so that a file gets its language before a library loads.
      *
      * The construction file of a language is large, and only its `extensions` table is necessary here. The function
      * parses that section and no other one, because this read is a part of each start of the daemon.
      *
-     * @param languageFolder  Folder of the language, from `getLanguageDirectories()`.
+     * @param text    UTF-8 Markdown content of a language construction file.
+     * @param origin  Source path or identifier used for diagnostics.
      * @return Extensions without the dot. Empty when the construction file has no `extensions` section. The language then
      *         gets no file, so the caller must report it.
      */
-    static jam::Strings getLanguageExtensions (const jam::File& languageFolder);
+    static jam::Strings getLanguageExtensions (std::string_view text, const jam::String& origin);
 
     /**
      * @brief Returns the path of the language library in a language folder.

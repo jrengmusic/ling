@@ -283,6 +283,13 @@
     <path></path>
     <filename>_l_i_n_g_model_8cpp.html</filename>
     <includes id="_l_i_n_g_model_8h" name="LINGModel.h" local="yes" import="no" module="no" objc="no">LINGModel.h</includes>
+    <member kind="function" static="yes">
+      <type>static void</type>
+      <name>addWatchedFolder</name>
+      <anchorfile>_l_i_n_g_model_8cpp.html</anchorfile>
+      <anchor>aab2cdacc749c48949605e73f2df24819</anchor>
+      <arglist>(jam::FileWatcher &amp;watcher, jam::File folder)</arglist>
+    </member>
   </compound>
   <compound kind="file">
     <name>LINGModel.h</name>
@@ -453,6 +460,27 @@
       <anchorfile>_manifest_8cpp.html</anchorfile>
       <anchor>a0b389b02f3b4e23bfbe2612030aa3b79</anchor>
       <arglist>(const jam::MarkdownDocument &amp;manifest, const jam::File &amp;project)</arglist>
+    </member>
+    <member kind="function" static="yes">
+      <type>static void</type>
+      <name>addConfigRow</name>
+      <anchorfile>_manifest_8cpp.html</anchorfile>
+      <anchor>af0667a112b810bded0ac8ed53210146f</anchor>
+      <arglist>(jam::Properties &amp;config, const jam::Strings &amp;rowArguments)</arglist>
+    </member>
+    <member kind="function" static="yes">
+      <type>static void</type>
+      <name>addDocumentConfig</name>
+      <anchorfile>_manifest_8cpp.html</anchorfile>
+      <anchor>af31dfe3a15545c6a448721ce2bb4e531</anchor>
+      <arglist>(const jam::MarkdownDocument &amp;document, const jam::File &amp;baseFolder, jam::Properties &amp;config)</arglist>
+    </member>
+    <member kind="function" static="yes">
+      <type>static void</type>
+      <name>addModulesManifestConfig</name>
+      <anchorfile>_manifest_8cpp.html</anchorfile>
+      <anchor>aa6ec8b917ca1d610a4f7fe7ae1eb5d9f</anchor>
+      <arglist>(const jam::File &amp;rootFolder, jam::Properties &amp;config)</arglist>
     </member>
   </compound>
   <compound kind="file">
@@ -1319,8 +1347,8 @@
       <type>int</type>
       <name>index</name>
       <anchorfile>class_built_in_language.html</anchorfile>
-      <anchor>a1655e858f06b9f31966dd473b2cf4294</anchor>
-      <arglist>(const char *const *, int, const char *, const char *const *, const char *const *, int, const jam::LanguageCallbacks &amp;) const override</arglist>
+      <anchor>a21b4cfba62d42645623e50aebfefbe01</anchor>
+      <arglist>(const char *const *, int, const char *, const char *const *, const char *const *, int, const char *const *, const int *, int, const jam::LanguageCallbacks &amp;) const override</arglist>
     </member>
     <member kind="function">
       <type>bool</type>
@@ -1333,8 +1361,8 @@
       <type>int</type>
       <name>addUnits</name>
       <anchorfile>class_built_in_language.html</anchorfile>
-      <anchor>a3e18e6431f523f96cefd64c9b562b507</anchor>
-      <arglist>(const char *const *arguments, const int *argumentCounts, int rowCount, const char *directory, const char *, const jam::LanguageCallbacks &amp;callbacks) const override</arglist>
+      <anchor>ace61131c6ebbbadd0df1418e114572c0</anchor>
+      <arglist>(const char *const *arguments, const int *argumentCounts, int rowCount, const char *directory, const char *, const char *const *, const int *, int, const jam::LanguageCallbacks &amp;callbacks) const override</arglist>
     </member>
     <member kind="function">
       <type>jam::Strings</type>
@@ -2285,13 +2313,6 @@
     </member>
     <member kind="variable" static="yes">
       <type>static constexpr const char *const</type>
-      <name>failConstructionNotFound</name>
-      <anchorfile>structtext_1_1_diagnostics.html</anchorfile>
-      <anchor>a442b409b3191ecf2bcb010d552a89610</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable" static="yes">
-      <type>static constexpr const char *const</type>
       <name>failExtensionsNotFound</name>
       <anchorfile>structtext_1_1_diagnostics.html</anchorfile>
       <anchor>a0345d449b27cb1f7b8c841eb2db0180a</anchor>
@@ -2302,6 +2323,13 @@
       <name>failNoDaemon</name>
       <anchorfile>structtext_1_1_diagnostics.html</anchorfile>
       <anchor>a5d307f29e65661f3e1813f3657057216</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" static="yes">
+      <type>static constexpr const char *const</type>
+      <name>failPlatformUnknown</name>
+      <anchorfile>structtext_1_1_diagnostics.html</anchorfile>
+      <anchor>a14040883ef2bc577e9c02d2c7d7f6799</anchor>
       <arglist></arglist>
     </member>
   </compound>
@@ -4022,8 +4050,8 @@
       <type></type>
       <name>IndexJob</name>
       <anchorfile>struct_processor_1_1_index_job.html</anchorfile>
-      <anchor>a762df305ca564d1f90c5943d51ae96d5</anchor>
-      <arglist>(Processor &amp;ownerToUse, int rowIndexToUse, std::string_view pathToUse, std::string_view directoryToUse, jam::Array&lt; char &gt; argumentsToUse, int64_t unitHashToUse, const jam::File &amp;outputToUse, const jam::File &amp;symbolSwapFileToUse, int64_t languageHashToUse, std::shared_ptr&lt; const Language &gt; languageToUse, int familyToUse, jam::Array&lt; jam::String &gt; bufferPathsToUse, jam::Array&lt; jam::String &gt; bufferTextsToUse, std::shared_ptr&lt; const Index::UnitOwners &gt; unitOwnersToUse, jam::HashMap&lt; jam::String, std::unique_ptr&lt; Index::DocumentJob &gt; &gt; documentJobsToUse)</arglist>
+      <anchor>a57236fcb9c8156271ff14c9116b6466d</anchor>
+      <arglist>(Processor &amp;ownerToUse, int rowIndexToUse, std::string_view pathToUse, std::string_view directoryToUse, jam::Array&lt; char &gt; argumentsToUse, jam::Array&lt; char &gt; configArgumentsToUse, jam::Array&lt; int &gt; configCountsToUse, int64_t unitHashToUse, const jam::File &amp;outputToUse, const jam::File &amp;symbolSwapFileToUse, int64_t languageHashToUse, std::shared_ptr&lt; const Language &gt; languageToUse, int familyToUse, jam::Array&lt; jam::String &gt; bufferPathsToUse, jam::Array&lt; jam::String &gt; bufferTextsToUse, std::shared_ptr&lt; const Index::UnitOwners &gt; unitOwnersToUse, jam::HashMap&lt; jam::String, std::unique_ptr&lt; Index::DocumentJob &gt; &gt; documentJobsToUse)</arglist>
     </member>
     <member kind="function">
       <type>JobStatus</type>
@@ -4156,6 +4184,20 @@
       <name>arguments</name>
       <anchorfile>struct_processor_1_1_index_job.html</anchorfile>
       <anchor>aad4053b38199eb456c28b0d6ad6ecc11</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>jam::Array&lt; char &gt;</type>
+      <name>configArguments</name>
+      <anchorfile>struct_processor_1_1_index_job.html</anchorfile>
+      <anchor>af81e7beda0b0393e6139a4d6b5cbb1f3</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>jam::Array&lt; int &gt;</type>
+      <name>configCounts</name>
+      <anchorfile>struct_processor_1_1_index_job.html</anchorfile>
+      <anchor>ac159f9c66c04cd5bf5c909a71685e8ac</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
@@ -4468,8 +4510,8 @@
       <type>virtual int</type>
       <name>index</name>
       <anchorfile>class_language.html</anchorfile>
-      <anchor>a8be0bd7956e0304c9dfa6f34de424ad9</anchor>
-      <arglist>(const char *const *arguments, int argumentCount, const char *directory, const char *const *bufferPaths, const char *const *bufferTexts, int bufferCount, const jam::LanguageCallbacks &amp;callbacks) const =0</arglist>
+      <anchor>a02d8c3d3beec4f18ce616f6553166c9a</anchor>
+      <arglist>(const char *const *arguments, int argumentCount, const char *directory, const char *const *bufferPaths, const char *const *bufferTexts, int bufferCount, const char *const *configArguments, const int *configCounts, int configRowCount, const jam::LanguageCallbacks &amp;callbacks) const =0</arglist>
     </member>
     <member kind="function" virtualness="pure">
       <type>virtual bool</type>
@@ -4482,8 +4524,8 @@
       <type>virtual int</type>
       <name>addUnits</name>
       <anchorfile>class_language.html</anchorfile>
-      <anchor>a43b8120736963690a482aae116019105</anchor>
-      <arglist>(const char *const *arguments, const int *argumentCounts, int rowCount, const char *directory, const char *cacheDirectory, const jam::LanguageCallbacks &amp;callbacks) const =0</arglist>
+      <anchor>aecdea0b4be8fb268e4a8b03cd366ec87</anchor>
+      <arglist>(const char *const *arguments, const int *argumentCounts, int rowCount, const char *directory, const char *cacheDirectory, const char *const *configArguments, const int *configCounts, int configRowCount, const jam::LanguageCallbacks &amp;callbacks) const =0</arglist>
     </member>
     <member kind="function" virtualness="pure">
       <type>virtual bool</type>
@@ -4748,8 +4790,8 @@
       <type>int</type>
       <name>index</name>
       <anchorfile>class_library_language.html</anchorfile>
-      <anchor>a97aeb0f0b63caccf1ccc2aaa28957aab</anchor>
-      <arglist>(const char *const *arguments, int argumentCount, const char *directory, const char *const *bufferPaths, const char *const *bufferTexts, int bufferCount, const jam::LanguageCallbacks &amp;callbacks) const override</arglist>
+      <anchor>a6fd5fe3cd5abb919b3e4f9f10235887a</anchor>
+      <arglist>(const char *const *arguments, int argumentCount, const char *directory, const char *const *bufferPaths, const char *const *bufferTexts, int bufferCount, const char *const *configArguments, const int *configCounts, int configRowCount, const jam::LanguageCallbacks &amp;callbacks) const override</arglist>
     </member>
     <member kind="function">
       <type>bool</type>
@@ -4762,8 +4804,8 @@
       <type>int</type>
       <name>addUnits</name>
       <anchorfile>class_library_language.html</anchorfile>
-      <anchor>a4300332c29ec78e9b28590e102a79b60</anchor>
-      <arglist>(const char *const *arguments, const int *argumentCounts, int rowCount, const char *directory, const char *cacheDirectory, const jam::LanguageCallbacks &amp;callbacks) const override</arglist>
+      <anchor>a999c230c6505c3ebe1d11bd3036fc74c</anchor>
+      <arglist>(const char *const *arguments, const int *argumentCounts, int rowCount, const char *directory, const char *cacheDirectory, const char *const *configArguments, const int *configCounts, int configRowCount, const jam::LanguageCallbacks &amp;callbacks) const override</arglist>
     </member>
     <member kind="function">
       <type>bool</type>
@@ -4957,18 +4999,11 @@
       <arglist>()</arglist>
     </member>
     <member kind="function" static="yes">
-      <type>static jam::Array&lt; jam::File &gt;</type>
-      <name>getOrCreateLanguageDirectories</name>
-      <anchorfile>class_l_i_n_g_model.html</anchorfile>
-      <anchor>a712513cd362aaa423a691682035a5b70</anchor>
-      <arglist>()</arglist>
-    </member>
-    <member kind="function" static="yes">
       <type>static jam::Strings</type>
       <name>getLanguageExtensions</name>
       <anchorfile>class_l_i_n_g_model.html</anchorfile>
-      <anchor>afe29ca7f5cb37dbaf2e725175e186952</anchor>
-      <arglist>(const jam::File &amp;languageFolder)</arglist>
+      <anchor>ac6f991ed0c8d031d0cc92674b03b502f</anchor>
+      <arglist>(std::string_view text, const jam::String &amp;origin)</arglist>
     </member>
     <member kind="function" static="yes">
       <type>static jam::File</type>
@@ -5100,8 +5135,8 @@
       <type>void</type>
       <name>setToolchain</name>
       <anchorfile>class_manifest.html</anchorfile>
-      <anchor>a0dbd3637297ea32977f3cdb236c77c2d</anchor>
-      <arglist>(const jam::Properties &amp;toolchain, const jam::Properties &amp;roots, int timeout, int coalesce)</arglist>
+      <anchor>acc6a3ae9039621c6baec352f0a392c49</anchor>
+      <arglist>(const jam::Properties &amp;toolchain, const jam::Properties &amp;roots, const jam::Properties &amp;config, int timeout, int coalesce)</arglist>
     </member>
     <member kind="function" protection="private" static="yes">
       <type>static int</type>
@@ -5239,6 +5274,13 @@
       <name>buildFiles</name>
       <anchorfile>struct_manifest_1_1_manifest_job.html</anchorfile>
       <anchor>a208f0f2f0922ca8db1eb838ee5596a0c</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>jam::Properties</type>
+      <name>config</name>
+      <anchorfile>struct_manifest_1_1_manifest_job.html</anchorfile>
+      <anchor>a6debfb2c42e14f9772a2f7d5807cf28f</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
@@ -6550,6 +6592,13 @@
       <anchorfile>class_processor.html</anchorfile>
       <anchor>a1c8c8b4a6648d979807d80f69be3f84d</anchor>
       <arglist>(const jam::Properties &amp;unit) const</arglist>
+    </member>
+    <member kind="function" protection="private">
+      <type>std::pair&lt; jam::Array&lt; char &gt;, jam::Array&lt; int &gt; &gt;</type>
+      <name>getConfig</name>
+      <anchorfile>class_processor.html</anchorfile>
+      <anchor>a03f314aa9fb1adc09956051cdd7fe30e</anchor>
+      <arglist>() const</arglist>
     </member>
     <member kind="function" protection="private">
       <type>int64_t</type>
@@ -9596,8 +9645,8 @@
       <type></type>
       <name>UnitsJob</name>
       <anchorfile>struct_processor_1_1_units_job.html</anchorfile>
-      <anchor>a9300a51fcf096176870eb88884e1767d</anchor>
-      <arglist>(Processor &amp;ownerToUse, jam::Array&lt; char &gt; argumentsToUse, jam::Array&lt; int &gt; argumentCountsToUse, std::string_view directoryToUse, std::string_view cacheDirectoryToUse, jam::HashMap&lt; int, std::shared_ptr&lt; const Language &gt; &gt; languagesToUse, jam::HashMap&lt; jam::String, int &gt; familiesToUse, jam::Array&lt; jam::File &gt; rootsToUse, jam::Strings buildFilesToUse, jam::Strings messagesToUse)</arglist>
+      <anchor>ae2c165b3e20452ed8e1bddab114a7ccb</anchor>
+      <arglist>(Processor &amp;ownerToUse, jam::Array&lt; char &gt; argumentsToUse, jam::Array&lt; int &gt; argumentCountsToUse, jam::Array&lt; char &gt; configArgumentsToUse, jam::Array&lt; int &gt; configCountsToUse, std::string_view directoryToUse, std::string_view cacheDirectoryToUse, jam::HashMap&lt; int, std::shared_ptr&lt; const Language &gt; &gt; languagesToUse, jam::HashMap&lt; jam::String, int &gt; familiesToUse, jam::Array&lt; jam::File &gt; rootsToUse, jam::Strings buildFilesToUse, jam::Strings messagesToUse)</arglist>
     </member>
     <member kind="function">
       <type>JobStatus</type>
@@ -9674,6 +9723,20 @@
       <name>argumentCounts</name>
       <anchorfile>struct_processor_1_1_units_job.html</anchorfile>
       <anchor>ad3606a90e3af69dd5ad886b0c99b4277</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>jam::Array&lt; char &gt;</type>
+      <name>configArguments</name>
+      <anchorfile>struct_processor_1_1_units_job.html</anchorfile>
+      <anchor>a8d987507bc3ae3a9a3397b6283630fcd</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>jam::Array&lt; int &gt;</type>
+      <name>configCounts</name>
+      <anchorfile>struct_processor_1_1_units_job.html</anchorfile>
+      <anchor>a4a96753b8c0e83b09dee5291dff7e0ac</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
@@ -10085,13 +10148,6 @@
     </member>
     <member kind="variable">
       <type>const jam::Identifier</type>
-      <name>languageTemplate</name>
-      <anchorfile>namespacefiles.html</anchorfile>
-      <anchor>a1608d62bb616dba232cb1cd284d5ef05</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>const jam::Identifier</type>
       <name>lingCache</name>
       <anchorfile>namespacefiles.html</anchorfile>
       <anchor>aaf17ae9a0ad9cdcaa47591f54dcf7386</anchor>
@@ -10174,6 +10230,48 @@
       <anchor>ad750c9b3c8792d7c8c701386a3ea74f1</anchor>
       <arglist></arglist>
     </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
+      <name>cLangConfig</name>
+      <anchorfile>namespacefiles.html</anchorfile>
+      <anchor>a56111bb7b13f2587f485079bcb32a5e3</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
+      <name>moduleAvailableSuffix</name>
+      <anchorfile>namespacefiles.html</anchorfile>
+      <anchor>a5018264db9b3de2973961c215eb1af61</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
+      <name>moduleDeclarationBeginPrefix</name>
+      <anchorfile>namespacefiles.html</anchorfile>
+      <anchor>aecde7b73d552e10caa3db0c54c8d9256</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
+      <name>moduleDeclarationEndPrefix</name>
+      <anchorfile>namespacefiles.html</anchorfile>
+      <anchor>ae1a7109f732ed453896313c9ef04e793</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
+      <name>moduleDeclarationSuffix</name>
+      <anchorfile>namespacefiles.html</anchorfile>
+      <anchor>a4f38486ee23a05b6be5bd26c3e9d61b9</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
+      <name>modulesManifest</name>
+      <anchorfile>namespacefiles.html</anchorfile>
+      <anchor>adc16abeb1bfaf48f00fd982dbb4cd18f</anchor>
+      <arglist></arglist>
+    </member>
   </compound>
   <compound kind="namespace">
     <name>Id</name>
@@ -10204,6 +10302,20 @@
       <name>arguments</name>
       <anchorfile>namespace_id.html</anchorfile>
       <anchor>a79c28cb5510f5c83ee6fef5c8e99e8be</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
+      <name>available</name>
+      <anchorfile>namespace_id.html</anchorfile>
+      <anchor>a555c24dd99cd2f2e554c6e0e718d7414</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
+      <name>begin</name>
+      <anchorfile>namespace_id.html</anchorfile>
+      <anchor>ae7a13807537311532267e68e4b661585</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
@@ -10295,6 +10407,13 @@
       <name>conditional</name>
       <anchorfile>namespace_id.html</anchorfile>
       <anchor>a4d6bc2abd79dc4031e11a39825957f12</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
+      <name>define</name>
+      <anchorfile>namespace_id.html</anchorfile>
+      <anchor>a17d22e6deccbc48e1881d85f8c839e0d</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
@@ -10439,6 +10558,27 @@
     </member>
     <member kind="variable">
       <type>const jam::Identifier</type>
+      <name>identity</name>
+      <anchorfile>namespace_id.html</anchorfile>
+      <anchor>a753f9bc47dc3c26116dec1de855d9c6d</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
+      <name>ignoredMacros</name>
+      <anchorfile>namespace_id.html</anchorfile>
+      <anchor>af5c4cb860d4896b89d4a88b1a073bcf6</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
+      <name>ignoredUnits</name>
+      <anchorfile>namespace_id.html</anchorfile>
+      <anchor>ade433693b57bc3c8ba9c742bf144dd7a</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
       <name>hover</name>
       <anchorfile>namespace_id.html</anchorfile>
       <anchor>a2d56787c0b9a4b5dccd8cc0ae7ed8fa8</anchor>
@@ -10537,6 +10677,13 @@
     </member>
     <member kind="variable">
       <type>const jam::Identifier</type>
+      <name>macroPrefix</name>
+      <anchorfile>namespace_id.html</anchorfile>
+      <anchor>ac24f9ae7410680653b4f356fc92df3fc</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
       <name>loop</name>
       <anchorfile>namespace_id.html</anchorfile>
       <anchor>a099dfc986530a3a921a5e34a26e69a8a</anchor>
@@ -10547,6 +10694,20 @@
       <name>mcp</name>
       <anchorfile>namespace_id.html</anchorfile>
       <anchor>a88d85cff7335d25cb4b4e0ec7cf63286</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
+      <name>moduleDeclarations</name>
+      <anchorfile>namespace_id.html</anchorfile>
+      <anchor>a118e4729d3f7e0a7aeb29ab12a83a82a</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
+      <name>modulePaths</name>
+      <anchorfile>namespace_id.html</anchorfile>
+      <anchor>a8c8b6abe82d32b901711f7ca284bbfe0</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
@@ -10582,6 +10743,41 @@
       <name>parsedSize</name>
       <anchorfile>namespace_id.html</anchorfile>
       <anchor>a0117a1e4333d3f6e23d1e6a40395f94f</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
+      <name>platform</name>
+      <anchorfile>namespace_id.html</anchorfile>
+      <anchor>a24121968c42801100ba947922a6c3b4a</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
+      <name>platformLinux</name>
+      <anchorfile>namespace_id.html</anchorfile>
+      <anchor>a2ecf4a8908b8d41ff4302262e43759df</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
+      <name>platformMac</name>
+      <anchorfile>namespace_id.html</anchorfile>
+      <anchor>a8a87b2a9de3fcb405d5fa11620c23db9</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
+      <name>platformMacros</name>
+      <anchorfile>namespace_id.html</anchorfile>
+      <anchor>a46d4d0aec8e75aed78a4d176d56f48cf</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>const jam::Identifier</type>
+      <name>platformWindows</name>
+      <anchorfile>namespace_id.html</anchorfile>
+      <anchor>aa7187a1d7d3acab98eeb716695de047b</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">

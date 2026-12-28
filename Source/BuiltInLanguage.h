@@ -70,7 +70,7 @@ public:
      *
      * @return Zero.
      */
-    int index (const char* const*, int, const char*, const char* const*, const char* const*, int, const jam::LanguageCallbacks&) const override
+    int index (const char* const*, int, const char*, const char* const*, const char* const*, int, const char* const*, const int*, int, const jam::LanguageCallbacks&) const override
     {
         return 0;
     }
@@ -97,7 +97,7 @@ public:
      * @param callbacks       Receives each file as a unit.
      * @return Zero.
      */
-    int addUnits (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const char*, const jam::LanguageCallbacks& callbacks) const override
+    int addUnits (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const char*, const char* const*, const int*, int, const jam::LanguageCallbacks& callbacks) const override
     {
         const jam::Span<const int> counts { argumentCounts, static_cast<size_t> (rowCount) };
         size_t wordCount { 0 };

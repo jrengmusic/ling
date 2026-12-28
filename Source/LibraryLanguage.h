@@ -68,10 +68,13 @@ public:
      * @param bufferPaths    Paths of unsaved editor buffers overriding disk contents.
      * @param bufferTexts    UTF-8 texts aligned with `bufferPaths`.
      * @param bufferCount    Number of unsaved buffers in `bufferPaths` and `bufferTexts`.
+     * @param configArguments  Flattened language configuration arguments across all rows.
+     * @param configCounts     Argument count for each configuration row.
+     * @param configRowCount   Number of configuration rows in `configCounts`.
      * @param callbacks      Callback table receiving symbol, outline, hover, hint, diagnostic, completion, and fix-it records.
      * @return Zero on success, or the library error code.
      */
-    int index (const char* const* arguments, int argumentCount, const char* directory, const char* const* bufferPaths, const char* const* bufferTexts, int bufferCount, const jam::LanguageCallbacks& callbacks) const override;
+    int index (const char* const* arguments, int argumentCount, const char* directory, const char* const* bufferPaths, const char* const* bufferTexts, int bufferCount, const char* const* configArguments, const int* configCounts, int configRowCount, const jam::LanguageCallbacks& callbacks) const override;
 
     /**
      * @brief Returns `true`, because the records of the parse are only a start.
@@ -88,10 +91,13 @@ public:
      * @param rowCount        Number of rows in `argumentCounts`.
      * @param directory       Project root directory.
      * @param cacheDirectory  Project cache directory for build or compilation databases.
+     * @param configArguments  Flattened language configuration arguments across all rows.
+     * @param configCounts     Argument count for each configuration row.
+     * @param configRowCount   Number of configuration rows in `configCounts`.
      * @param callbacks       Callbacks receiving discovered units, build files, and messages.
      * @return Zero on success, or the library error code.
      */
-    int addUnits (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const char* cacheDirectory, const jam::LanguageCallbacks& callbacks) const override;
+    int addUnits (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const char* cacheDirectory, const char* const* configArguments, const int* configCounts, int configRowCount, const jam::LanguageCallbacks& callbacks) const override;
 
     /**
      * @brief Queries the library's role flags for `element`'s token type.

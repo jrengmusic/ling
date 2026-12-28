@@ -997,8 +997,6 @@ endif()
 
 file(GLOB CAST_BINARY_FILES CONFIGURE_DEPENDS
 Source/tools.json
-language/cLang/cast/spell.md
-language/cLang/cast/language.cast
 language/cLang/cast/construction.md
 ../jam/cast/syntax_tree.md
 ../jam/cast/core.md

@@ -123,13 +123,13 @@
         <references refid="classjam_1_1Result_1ae432358f84824201bdff78fc8b205590">jam::Result::fail</references>
         <references refid="structtext_1_1_diagnostics_1a592e63682b3f319b9d9e68c575b81486" compoundref="_text_8h" startline="50" endline="50">text::Diagnostics::failLanguageParse</references>
       </memberdef>
-      <memberdef kind="function" id="class_built_in_language_1a1655e858f06b9f31966dd473b2cf4294" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
+      <memberdef kind="function" id="class_built_in_language_1a21b4cfba62d42645623e50aebfefbe01" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
         <type>int</type>
         <definition>int BuiltInLanguage&lt; Elements, TokenTypes &gt;::index</definition>
-        <argsstring>(const char *const *, int, const char *, const char *const *, const char *const *, int, const jam::LanguageCallbacks &amp;) const override</argsstring>
+        <argsstring>(const char *const *, int, const char *, const char *const *, const char *const *, int, const char *const *, const int *, int, const jam::LanguageCallbacks &amp;) const override</argsstring>
         <name>index</name>
         <qualifiedname>BuiltInLanguage::index</qualifiedname>
-        <reimplements refid="class_language_1a8be0bd7956e0304c9dfa6f34de424ad9">index</reimplements>
+        <reimplements refid="class_language_1a02d8c3d3beec4f18ce616f6553166c9a">index</reimplements>
         <param>
           <type>const char *const *</type>
         </param>
@@ -144,6 +144,15 @@
         </param>
         <param>
           <type>const char *const *</type>
+        </param>
+        <param>
+          <type>int</type>
+        </param>
+        <param>
+          <type>const char *const *</type>
+        </param>
+        <param>
+          <type>const int *</type>
         </param>
         <param>
           <type>int</type>
@@ -182,13 +191,13 @@
         </inbodydescription>
         <location file="BuiltInLanguage.h" line="83" column="10" bodyfile="BuiltInLanguage.h" bodystart="83" bodyend="86"/>
       </memberdef>
-      <memberdef kind="function" id="class_built_in_language_1a3e18e6431f523f96cefd64c9b562b507" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
+      <memberdef kind="function" id="class_built_in_language_1ace61131c6ebbbadd0df1418e114572c0" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
         <type>int</type>
         <definition>int BuiltInLanguage&lt; Elements, TokenTypes &gt;::addUnits</definition>
-        <argsstring>(const char *const *arguments, const int *argumentCounts, int rowCount, const char *directory, const char *, const jam::LanguageCallbacks &amp;callbacks) const override</argsstring>
+        <argsstring>(const char *const *arguments, const int *argumentCounts, int rowCount, const char *directory, const char *, const char *const *, const int *, int, const jam::LanguageCallbacks &amp;callbacks) const override</argsstring>
         <name>addUnits</name>
         <qualifiedname>BuiltInLanguage::addUnits</qualifiedname>
-        <reimplements refid="class_language_1a43b8120736963690a482aae116019105">addUnits</reimplements>
+        <reimplements refid="class_language_1aecdea0b4be8fb268e4a8b03cd366ec87">addUnits</reimplements>
         <param>
           <type>const char *const *</type>
           <declname>arguments</declname>
@@ -207,6 +216,15 @@
         </param>
         <param>
           <type>const char *</type>
+        </param>
+        <param>
+          <type>const char *const *</type>
+        </param>
+        <param>
+          <type>const int *</type>
+        </param>
+        <param>
+          <type>int</type>
         </param>
         <param>
           <type>const <ref refid="structjam_1_1LanguageCallbacks" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks</ref> &amp;</type>
@@ -265,12 +283,12 @@
         <inbodydescription>
         </inbodydescription>
         <location file="BuiltInLanguage.h" line="100" column="9" bodyfile="BuiltInLanguage.h" bodystart="100" bodyend="122"/>
-        <references refid="class_built_in_language_1a3e18e6431f523f96cefd64c9b562b507" compoundref="_built_in_language_8h" startline="100" endline="122">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addUnits</references>
+        <references refid="class_built_in_language_1ace61131c6ebbbadd0df1418e114572c0" compoundref="_built_in_language_8h" startline="100" endline="122">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addUnits</references>
         <references refid="classjam_1_1Span_1af5bdf352a084b689334fe03cea762858">jam::Span&lt; typename ElementType &gt;::at</references>
-        <references refid="namespace_id_1a0e2ac1057e39d8a18d5781b4f88a6347" compoundref="_generated_8cpp" startline="30" endline="30">Id::binary</references>
-        <references refid="namespace_id_1a17c46db2796793483547c47dd10cfc33" compoundref="_generated_8cpp" startline="75" endline="75">Id::layoutGlob</references>
-        <references refid="namespace_id_1ac67aee490c0cf8ac8df585dc7797610f" compoundref="_generated_8cpp" startline="108" endline="108">Id::sourceGlob</references>
-        <referencedby refid="class_built_in_language_1a3e18e6431f523f96cefd64c9b562b507" compoundref="_built_in_language_8h" startline="100" endline="122">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addUnits</referencedby>
+        <references refid="namespace_id_1a0e2ac1057e39d8a18d5781b4f88a6347" compoundref="_generated_8cpp" startline="32" endline="32">Id::binary</references>
+        <references refid="namespace_id_1a17c46db2796793483547c47dd10cfc33" compoundref="_generated_8cpp" startline="81" endline="81">Id::layoutGlob</references>
+        <references refid="namespace_id_1ac67aee490c0cf8ac8df585dc7797610f" compoundref="_generated_8cpp" startline="122" endline="122">Id::sourceGlob</references>
+        <referencedby refid="class_built_in_language_1ace61131c6ebbbadd0df1418e114572c0" compoundref="_built_in_language_8h" startline="100" endline="122">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addUnits</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1a3d31cb43e4b7f1e81bfa3963cb5c250e" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
         <type><ref refid="classjam_1_1Strings" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Strings</ref></type>
@@ -1076,7 +1094,7 @@
       <member refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" prot="protected" virt="non-virtual"><scope>BuiltInLanguage</scope><name>addOutlines</name></member>
       <member refid="class_built_in_language_1ae2c200bac7e3a472437a9eff51f856bf" prot="private" virt="virtual"><scope>BuiltInLanguage</scope><name>addRecords</name></member>
       <member refid="class_language_1a30f365850f07926eec953242ea9e0781" prot="protected" virt="non-virtual"><scope>BuiltInLanguage</scope><name>addSyntacticSymbols</name></member>
-      <member refid="class_built_in_language_1a3e18e6431f523f96cefd64c9b562b507" prot="public" virt="virtual"><scope>BuiltInLanguage</scope><name>addUnits</name></member>
+      <member refid="class_built_in_language_1ace61131c6ebbbadd0df1418e114572c0" prot="public" virt="virtual"><scope>BuiltInLanguage</scope><name>addUnits</name></member>
       <member refid="class_built_in_language_1aa0d0fc731f08f4b6ecc9529865c60383" prot="private" virt="non-virtual"><scope>BuiltInLanguage</scope><name>addUnits</name></member>
       <member refid="class_built_in_language_1a13c217a2d7c5a4450101c8b30cb9f70f" prot="public" virt="non-virtual"><scope>BuiltInLanguage</scope><name>BuiltInLanguage</name></member>
       <member refid="class_built_in_language_1a41477ab12b7e83a87c6447a6c6275d95" prot="private" virt="non-virtual"><scope>BuiltInLanguage</scope><name>extension</name></member>
@@ -1103,7 +1121,7 @@
       <member refid="class_built_in_language_1afaa4de8cb0889d305a658a8171d654a5" prot="public" virt="virtual"><scope>BuiltInLanguage</scope><name>getSymbolType</name></member>
       <member refid="class_built_in_language_1a2a9dee54dbdf570fe2538a151ccd32ac" prot="public" virt="virtual"><scope>BuiltInLanguage</scope><name>hasIndex</name></member>
       <member refid="class_built_in_language_1aa221b4be556c9066437170b575592d4e" prot="public" virt="virtual"><scope>BuiltInLanguage</scope><name>hasRole</name></member>
-      <member refid="class_built_in_language_1a1655e858f06b9f31966dd473b2cf4294" prot="public" virt="virtual"><scope>BuiltInLanguage</scope><name>index</name></member>
+      <member refid="class_built_in_language_1a21b4cfba62d42645623e50aebfefbe01" prot="public" virt="virtual"><scope>BuiltInLanguage</scope><name>index</name></member>
       <member refid="class_built_in_language_1a20ece7273032402ae70795604386300f" prot="public" virt="virtual"><scope>BuiltInLanguage</scope><name>isValid</name></member>
       <member refid="class_built_in_language_1ab6da376e318c89f3f2d42d52f1b7c9ae" prot="private" virt="non-virtual"><scope>BuiltInLanguage</scope><name>noModifiers</name></member>
       <member refid="class_built_in_language_1a2e9a4db2c617a56b1a64368389ae7b45" prot="private" virt="non-virtual"><scope>BuiltInLanguage</scope><name>noQualifierLength</name></member>

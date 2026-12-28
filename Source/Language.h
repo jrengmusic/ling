@@ -83,10 +83,13 @@ public:
      * @param bufferPaths    Files that an editor has open. Their text replaces the text on the disk.
      * @param bufferTexts    Text of each file in `bufferPaths`, in UTF-8.
      * @param bufferCount    Number of entries in `bufferPaths` and in `bufferTexts`.
+     * @param configArguments  Words of all configuration rows, one row after the other. The first word of a row is its command.
+     * @param configCounts     Number of words of each configuration row.
+     * @param configRowCount   Number of configuration rows.
      * @param callbacks      Receives the records.
      * @return Zero for success.
      */
-    virtual int index (const char* const* arguments, int argumentCount, const char* directory, const char* const* bufferPaths, const char* const* bufferTexts, int bufferCount, const jam::LanguageCallbacks& callbacks) const = 0;
+    virtual int index (const char* const* arguments, int argumentCount, const char* directory, const char* const* bufferPaths, const char* const* bufferTexts, int bufferCount, const char* const* configArguments, const int* configCounts, int configRowCount, const jam::LanguageCallbacks& callbacks) const = 0;
 
     /**
      * @brief Tells whether `index()` gives more than `parse()`.
@@ -106,10 +109,13 @@ public:
      * @param rowCount        Number of rows.
      * @param directory       Folder of the project.
      * @param cacheDirectory  Folder where the language can write files for the project.
+     * @param configArguments  Words of all configuration rows, one row after the other. The first word of a row is its command.
+     * @param configCounts     Number of words of each configuration row.
+     * @param configRowCount   Number of configuration rows.
      * @param callbacks       Receives each unit, each file whose change means a new search, and each message.
      * @return Zero for success.
      */
-    virtual int addUnits (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const char* cacheDirectory, const jam::LanguageCallbacks& callbacks) const = 0;
+    virtual int addUnits (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const char* cacheDirectory, const char* const* configArguments, const int* configCounts, int configRowCount, const jam::LanguageCallbacks& callbacks) const = 0;
 
     /**
      * @brief Tells whether an element has a role, such as a declaration or a call.

@@ -111,6 +111,10 @@ int64_t Processor::getUnitHash (const jam::Properties& unit, int unitIndex, cons
         return 0;
     } };
     auto hash { jam::Wyhash::fold (jam::Wyhash::hashBytes (arguments.data(), static_cast<size_t> (arguments.size())), getSourceHash (unitIndex)) };
+    const auto [configArguments, configCounts] { getConfig() };
+
+    hash = jam::Wyhash::fold (hash, jam::Wyhash::hashBytes (configArguments.data(), static_cast<size_t> (configArguments.size())));
+    hash = jam::Wyhash::fold (hash, jam::Wyhash::hashBytes (configCounts.data(), static_cast<size_t> (configCounts.size()) * sizeof (int)));
 
     for (const auto dependency : dependencies)
         hash = jam::Wyhash::fold (hash, getSourceHash (dependency));
@@ -177,6 +181,28 @@ jam::Array<const char*> Processor::getArgumentPointers (const jam::Array<char>& 
             pointers.add (&arguments.at (position));
 
     return pointers;
+}
+
+std::pair<jam::Array<char>, jam::Array<int>> Processor::getConfig() const
+{
+    jam::Array<char> configArguments {};
+    jam::Array<int> configCounts {};
+    const auto configTree { model.getTree (Id::config) };
+
+    for (int rowIndex { 0 }; rowIndex < configTree.getNumChildren(); ++rowIndex)
+    {
+        const auto argumentsValue { configTree.getChild (rowIndex).getProperty (Id::arguments) };
+
+        if (const auto* rowArguments { std::get_if<jam::Strings> (&argumentsValue) }; rowArguments != nullptr)
+        {
+            configCounts.add (rowArguments->size());
+
+            for (const auto& argument : *rowArguments)
+                addArgument (configArguments, argument);
+        }
+    }
+
+    return { std::move (configArguments), std::move (configCounts) };
 }
 
 void Processor::registerEvents()
@@ -742,13 +768,30 @@ void Processor::setLanguage (jam::Properties languageRow)
     {
         const jam::File folder { jam::PropertyConvert::toString (languageRow.getProperty (Id::path)) };
         const auto name { jam::PropertyConvert::toString (languageRow.getProperty (Id::name)) };
-        const auto extensions (LINGModel::getLanguageExtensions (folder));
         const auto build { LINGModel::getLanguageLibrary (folder) };
         const auto isBuilt { build.existsAsFile() };
+        const auto isEmbeddedDefault { not isBuilt and name.compare (files::defaultLanguage) == 0 };
+        const auto constructionFile { folder.getChildFile (files::languageConstruction) };
+        const auto origin { isEmbeddedDefault ? jam::String { files::languageConstruction } : constructionFile.getFullPathName() };
+        jam::Strings extensions {};
+
+        if (isEmbeddedDefault)
+        {
+            const BinaryData::Raw resource { files::languageConstruction };
+
+            extensions = LINGModel::getLanguageExtensions (std::string_view { resource.data, static_cast<size_t> (resource.size) }, origin);
+        }
+        else
+        {
+            const auto constructionText { constructionFile.loadFileAsString() };
+
+            extensions = LINGModel::getLanguageExtensions (constructionText.view(), origin);
+        }
+
         const auto source { isBuilt ? build : getOrCreateLanguages().getChildFile (name).getChildFile (build.getFileName()) };
 
         if (extensions.isEmpty())
-            model.setMessage (folder.getChildFile (files::languageConstruction).getFullPathName() + Id::diagnosticSeparator + text::Diagnostics::failExtensionsNotFound);
+            model.setMessage (origin + Id::diagnosticSeparator + text::Diagnostics::failExtensionsNotFound);
 
         languageRow.setProperty (Id::extensions, extensions);
 
@@ -938,10 +981,17 @@ int Processor::addBuiltInLanguages()
 void Processor::addLanguages()
 {
     const auto firstFamily { addBuiltInLanguages() };
-    const auto folders (LINGModel::getOrCreateLanguageDirectories());
+    auto folders (LINGModel::getLanguageDirectories());
+    auto hasDefaultLanguage { false };
 
-    if (folders.isEmpty())
-        model.setMessage (LINGModel::getConfigDirectory().getChildFile (files::language).getFullPathName() + Id::diagnosticSeparator + text::Diagnostics::failConstructionNotFound);
+    for (const auto& folder : folders)
+        if (folder.getFileName().compare (files::defaultLanguage) == 0)
+            hasDefaultLanguage = true;
+
+    if (not hasDefaultLanguage)
+        folders.add (LINGModel::getConfigDirectory().getChildFile (files::language).getChildFile (files::defaultLanguage));
+
+    folders.sort();
 
     for (int folderIndex { 0 }; folderIndex < folders.size(); ++folderIndex)
     {
@@ -1164,13 +1214,15 @@ jam::ThreadPoolJob::JobStatus Processor::ParseJob::runJob()
     return jam::ThreadPoolJobs<ParseJob>::setFinished (*this, owner);
 }
 
-Processor::IndexJob::IndexJob (Processor& ownerToUse, int rowIndexToUse, std::string_view pathToUse, std::string_view directoryToUse, jam::Array<char> argumentsToUse, int64_t unitHashToUse, const jam::File& outputToUse, const jam::File& symbolSwapFileToUse, int64_t languageHashToUse, std::shared_ptr<const Language> languageToUse, int familyToUse, jam::Array<jam::String> bufferPathsToUse, jam::Array<jam::String> bufferTextsToUse, std::shared_ptr<const Index::UnitOwners> unitOwnersToUse, jam::HashMap<jam::String, std::unique_ptr<Index::DocumentJob>> documentJobsToUse)
+Processor::IndexJob::IndexJob (Processor& ownerToUse, int rowIndexToUse, std::string_view pathToUse, std::string_view directoryToUse, jam::Array<char> argumentsToUse, jam::Array<char> configArgumentsToUse, jam::Array<int> configCountsToUse, int64_t unitHashToUse, const jam::File& outputToUse, const jam::File& symbolSwapFileToUse, int64_t languageHashToUse, std::shared_ptr<const Language> languageToUse, int familyToUse, jam::Array<jam::String> bufferPathsToUse, jam::Array<jam::String> bufferTextsToUse, std::shared_ptr<const Index::UnitOwners> unitOwnersToUse, jam::HashMap<jam::String, std::unique_ptr<Index::DocumentJob>> documentJobsToUse)
     : jam::ThreadPoolJob { jam::String { pathToUse } }
     , owner { ownerToUse }
     , rowIndex { rowIndexToUse }
     , path { pathToUse }
     , directory { directoryToUse }
     , arguments { std::move (argumentsToUse) }
+    , configArguments { std::move (configArgumentsToUse) }
+    , configCounts { std::move (configCountsToUse) }
     , unitHash { unitHashToUse }
     , output { outputToUse }
     , symbolSwapFile { symbolSwapFileToUse }
@@ -1210,6 +1262,7 @@ jam::ThreadPoolJob::JobStatus Processor::IndexJob::runJob()
 void Processor::IndexJob::addSymbols()
 {
     const auto pointers (getArgumentPointers (arguments));
+    const auto configPointers (getArgumentPointers (configArguments));
     jam::Array<const char*> bufferPathPointers;
     jam::Array<const char*> bufferTextPointers;
     jam::LanguageCallbacks callbacks {};
@@ -1234,7 +1287,7 @@ void Processor::IndexJob::addSymbols()
 
     result = jam::Result::fail (text::Diagnostics::failUnitIndex);
 
-    if (language->index (pointers.data(), pointers.size(), directory.c_str(), bufferPathPointers.data(), bufferTextPointers.data(), bufferPathPointers.size(), callbacks) == 0)
+    if (language->index (pointers.data(), pointers.size(), directory.c_str(), bufferPathPointers.data(), bufferTextPointers.data(), bufferPathPointers.size(), configPointers.data(), configCounts.data(), configCounts.size(), callbacks) == 0)
     {
         hash = getUnitStamp (unitHash, output);
 
@@ -1429,6 +1482,7 @@ void Processor::addJob (const jam::Properties& row, int rowIndex)
 void Processor::addIndexJob (jam::Properties row, int rowIndex)
 {
     auto arguments (getArguments (row));
+    auto [configArguments, configCounts] { getConfig() };
     jam::Array<jam::String> bufferPaths;
     jam::Array<jam::String> bufferTexts;
 
@@ -1475,7 +1529,7 @@ void Processor::addIndexJob (jam::Properties row, int rowIndex)
 
     row.removeProperty (Id::message);
 
-    nextIndexJobs.set (rowIndex, std::make_unique<IndexJob> (*this, rowIndex, rowPath, rowDirectory, std::move (arguments), unitHash, output, model.getOrCreateSwapFile (jam::File { rowPath }, files::lingSymbols), getLanguageHash (family), index.languages.at (family), family, std::move (bufferPaths), std::move (bufferTexts), index.unitOwners, std::move (documentJobs)));
+    nextIndexJobs.set (rowIndex, std::make_unique<IndexJob> (*this, rowIndex, rowPath, rowDirectory, std::move (arguments), std::move (configArguments), std::move (configCounts), unitHash, output, model.getOrCreateSwapFile (jam::File { rowPath }, files::lingSymbols), getLanguageHash (family), index.languages.at (family), family, std::move (bufferPaths), std::move (bufferTexts), index.unitOwners, std::move (documentJobs)));
     setUnitIndexed (row, rowIndex);
     setIndexed();
 }
@@ -1892,7 +1946,9 @@ std::unique_ptr<Processor::UnitsJob> Processor::getUnitsJob (const jam::Properti
     for (const auto& [family, language] : index.languages)
         jobLanguages.emplace (family, language);
 
-    return std::make_unique<UnitsJob> (*this, std::move (arguments), std::move (argumentCounts), LINGModel::getProjectDirectory (jam::File { manifest }).getFullPathName(),
+    auto [configArguments, configCounts] { getConfig() };
+
+    return std::make_unique<UnitsJob> (*this, std::move (arguments), std::move (argumentCounts), std::move (configArguments), std::move (configCounts), LINGModel::getProjectDirectory (jam::File { manifest }).getFullPathName(),
                                        LINGModel::getCacheDirectory (jam::File { manifest }, toolchainArgument).getFullPathName(),
                                        std::move (jobLanguages), std::move (families), std::move (roots), std::move (buildFiles), std::move (initialMessages));
 }
@@ -1953,11 +2009,13 @@ void Processor::setFiles (const jam::Properties& files)
     model.getProperties().appendChild (files);
 }
 
-Processor::UnitsJob::UnitsJob (Processor& ownerToUse, jam::Array<char> argumentsToUse, jam::Array<int> argumentCountsToUse, std::string_view directoryToUse, std::string_view cacheDirectoryToUse, jam::HashMap<int, std::shared_ptr<const Language>> languagesToUse, jam::HashMap<jam::String, int> familiesToUse, jam::Array<jam::File> rootsToUse, jam::Strings buildFilesToUse, jam::Strings messagesToUse)
+Processor::UnitsJob::UnitsJob (Processor& ownerToUse, jam::Array<char> argumentsToUse, jam::Array<int> argumentCountsToUse, jam::Array<char> configArgumentsToUse, jam::Array<int> configCountsToUse, std::string_view directoryToUse, std::string_view cacheDirectoryToUse, jam::HashMap<int, std::shared_ptr<const Language>> languagesToUse, jam::HashMap<jam::String, int> familiesToUse, jam::Array<jam::File> rootsToUse, jam::Strings buildFilesToUse, jam::Strings messagesToUse)
     : jam::ThreadPoolJob { jam::String { directoryToUse } }
     , owner { ownerToUse }
     , arguments { std::move (argumentsToUse) }
     , argumentCounts { std::move (argumentCountsToUse) }
+    , configArguments { std::move (configArgumentsToUse) }
+    , configCounts { std::move (configCountsToUse) }
     , directory { directoryToUse }
     , cacheDirectory { cacheDirectoryToUse }
     , languages { std::move (languagesToUse) }
@@ -1977,6 +2035,7 @@ jam::ThreadPoolJob::JobStatus Processor::UnitsJob::runJob()
     try
     {
         const auto pointers (getArgumentPointers (arguments));
+        const auto configPointers (getArgumentPointers (configArguments));
         jam::LanguageCallbacks callbacks {};
 
         callbacks.context = this;
@@ -1985,7 +2044,7 @@ jam::ThreadPoolJob::JobStatus Processor::UnitsJob::runJob()
         callbacks.addMessage = &UnitsJob::addMessage;
 
         for (const auto& [family, language] : languages)
-            language->addUnits (pointers.data(), argumentCounts.data(), argumentCounts.size(), directory.c_str(), cacheDirectory.c_str(), callbacks);
+            language->addUnits (pointers.data(), argumentCounts.data(), argumentCounts.size(), directory.c_str(), cacheDirectory.c_str(), configPointers.data(), configCounts.data(), configCounts.size(), callbacks);
 
         for (auto& fileRow : fileRows)
             if (fileRow.arguments.has_value())

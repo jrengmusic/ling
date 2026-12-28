@@ -135,6 +135,7 @@ void Validator::addRules (Rules& rules)
             addAliasFailures (manifest, Id::sourceGlob, Id::path, failures);
             addAliasFailures (manifest, Id::layoutGlob, Id::value, failures);
             addAliasFailures (manifest, Id::binary, Id::value, failures);
+            addAliasFailures (manifest, Id::modulePaths, Id::path, failures);
 
             return getFailures (failures);
         });
@@ -151,6 +152,15 @@ void Validator::addRules (Rules& rules)
             addColumnFailures (manifest, Id::sourceGlob, Id::extension, failures);
             addColumnFailures (manifest, Id::layoutGlob, Id::value, failures);
             addColumnFailures (manifest, Id::binary, Id::value, failures);
+            addColumnFailures (manifest, Id::moduleDeclarations, Id::begin, failures);
+            addColumnFailures (manifest, Id::moduleDeclarations, Id::end, failures);
+            addColumnFailures (manifest, Id::moduleDeclarations, Id::available, failures);
+            addColumnFailures (manifest, Id::modulePaths, Id::prefix, failures);
+            addColumnFailures (manifest, Id::modulePaths, Id::path, failures);
+            addColumnFailures (manifest, Id::platformMacros, Id::name, failures);
+            addColumnFailures (manifest, Id::platformMacros, Id::platform, failures);
+            addColumnFailures (manifest, Id::ignoredMacros, Id::value, failures);
+            addColumnFailures (manifest, Id::ignoredUnits, Id::value, failures);
 
             return getFailures (failures);
         });
@@ -185,6 +195,31 @@ void Validator::addRules (Rules& rules)
                             failures.add (getLocation (*table, *row, Id::value)
                                           + Id::diagnosticSeparator
                                           + diagnostic);
+                    }
+                }
+            }
+
+            return getFailures (failures);
+        });
+
+    rules.add (Id::platformMacros,
+        [] (const jam::String&, const jam::Document& document) -> jam::Result
+        {
+            const auto& manifest { static_cast<const jam::MarkdownDocument&> (document) };
+            jam::Strings failures;
+
+            for (const auto* table : manifest.getTables (Id::platformMacros))
+            {
+                for (const auto* row : manifest.getTableRows (*table))
+                {
+                    const auto cell { manifest.getTableValue (*row, Id::platform) };
+
+                    if (not cell.isEmpty())
+                    {
+                        const jam::Identifier platform { cell };
+
+                        if (platform != Id::platformMac and platform != Id::platformWindows and platform != Id::platformLinux)
+                            failures.add (jam::MarkdownValidator::getLocation (*table, *row, Id::platform) + Id::diagnosticSeparator + text::Diagnostics::failPlatformUnknown + Id::diagnosticSeparator + cell);
                     }
                 }
             }

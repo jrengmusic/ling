@@ -167,8 +167,6 @@ Every field is a complete literal; nothing downstream derives, concatenates, or 
 | name                 | value                                                                      | description                                               |
 +======================+============================================================================+===========================================================+
 | tools                | Source/tools.json                                                          | MCP tool list, embedded as BinaryData                     |
-| languageSpell        | language/cLang/cast/spell.md                                               | Default spell of the embedded language                    |
-| languageTemplate     | language/cLang/cast/language.cast                                          | Default template of the embedded language                 |
 | languageConstruction | language/cLang/cast/construction.md                                        | Default construction tables of the embedded language      |
 | syntaxTree           | ../jam/cast/syntax_tree.md                                                 | Syntax tables of the embedded language                    |
 | core                 | ../jam/cast/core.md                                                        | Character and token tables of the embedded language       |

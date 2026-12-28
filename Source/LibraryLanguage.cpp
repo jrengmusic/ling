@@ -21,9 +21,9 @@ std::unique_ptr<jam::Document> LibraryLanguage::read (std::string_view text, std
     return jam::LanguageDocument::read (text, stored, library);
 }
 
-int LibraryLanguage::index (const char* const* arguments, int argumentCount, const char* directory, const char* const* bufferPaths, const char* const* bufferTexts, int bufferCount, const jam::LanguageCallbacks& callbacks) const
+int LibraryLanguage::index (const char* const* arguments, int argumentCount, const char* directory, const char* const* bufferPaths, const char* const* bufferTexts, int bufferCount, const char* const* configArguments, const int* configCounts, int configRowCount, const jam::LanguageCallbacks& callbacks) const
 {
-    return library->index (arguments, argumentCount, directory, bufferPaths, bufferTexts, bufferCount, callbacks);
+    return library->index (arguments, argumentCount, directory, bufferPaths, bufferTexts, bufferCount, configArguments, configCounts, configRowCount, callbacks);
 }
 
 bool LibraryLanguage::hasIndex() const
@@ -31,9 +31,9 @@ bool LibraryLanguage::hasIndex() const
     return true;
 }
 
-int LibraryLanguage::addUnits (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const char* cacheDirectory, const jam::LanguageCallbacks& callbacks) const
+int LibraryLanguage::addUnits (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const char* cacheDirectory, const char* const* configArguments, const int* configCounts, int configRowCount, const jam::LanguageCallbacks& callbacks) const
 {
-    return library->addUnits (arguments, argumentCounts, rowCount, directory, cacheDirectory, callbacks);
+    return library->addUnits (arguments, argumentCounts, rowCount, directory, cacheDirectory, configArguments, configCounts, configRowCount, callbacks);
 }
 
 bool LibraryLanguage::hasRole (const jam::Document::Element& element, int role) const

@@ -103,6 +103,8 @@ private:
 
         /** @brief Build files of every `cmake` lane in the toolchain tables. */
         jam::Strings buildFiles;
+        /** @brief Merged language configuration rows from user config, modules manifest, and project manifest. */
+        jam::Properties config { jam::Identifier::toType (Id::config) };
 
         /** @brief Resolved daemon idle shutdown timeout in milliseconds. */
         int timeout { LINGModel::defaultTimeoutMs };
@@ -123,14 +125,15 @@ private:
     void handleAsyncUpdate() override;
 
     /**
-     * @brief Writes the resolved toolchain tree, roots tree, and daemon timing parameters onto `model`.
+     * @brief Writes the resolved roots tree, config tree, toolchain tree, and daemon timing parameters onto `model`.
      *
      * @param toolchain  Resolved toolchain `jam::Properties` subtree.
      * @param roots      Resolved workspace roots `jam::Properties` subtree.
+     * @param config     Merged language configuration `jam::Properties` subtree.
      * @param timeout    Daemon timeout in milliseconds.
      * @param coalesce   File-watcher coalesce interval in milliseconds.
      */
-    void setToolchain (const jam::Properties& toolchain, const jam::Properties& roots, int timeout, int coalesce);
+    void setToolchain (const jam::Properties& toolchain, const jam::Properties& roots, const jam::Properties& config, int timeout, int coalesce);
 
     /**
      * @brief Reads a daemon configuration integer row from `manifest`, falling back to `defaultValue`.

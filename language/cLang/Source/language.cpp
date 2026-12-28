@@ -468,24 +468,16 @@ namespace ToolchainWord
     static constexpr const char* const compilerManifestNotFound  { "no build found - build the project so ling can index it" };
     static constexpr const char* const compilerManifestInvalid   { "compiler manifest is not valid - rebuild the project" };
     static constexpr const char* const dependenciesNotFound      { "dependencies not found - rebuild the project" };
-    static constexpr const char* const moduleDeclarationBegin    { "BEGIN_JUCE_MODULE_DECLARATION" };
-    static constexpr const char* const moduleDeclarationEnd      { "END_JUCE_MODULE_DECLARATION" };
-    static constexpr const char* const jamModuleDeclarationBegin { "BEGIN_JAM_MODULE_DECLARATION" };
-    static constexpr const char* const jamModuleDeclarationEnd   { "END_JAM_MODULE_DECLARATION" };
     static constexpr const char* const moduleIdField             { "ID:" };
     static constexpr const char* const moduleDependenciesField   { "dependencies:" };
     static constexpr const char* const moduleStandardField       { "minimumCppStandard:" };
     static constexpr const char* const moduleSearchPathsField    { "searchpaths:" };
-    static constexpr const char* const moduleAvailableDefine     { "-DJUCE_MODULE_AVAILABLE_" };
-    static constexpr const char* const jamModuleAvailableDefine  { "-DJAM_MODULE_AVAILABLE_" };
     static constexpr const char* const moduleAvailableValue      { "=1" };
     static constexpr const char* const defineFlag                { "-D" };
     static constexpr const char* const undefineFlag              { "-U" };
     static constexpr const char* const definedOperator           { "defined" };
     static constexpr const char* const hasIncludeOperator        { "__has_include" };
     static constexpr const char* const endDirective              { "endif" };
-    static constexpr const char* const moduleSettingsDefine      { "-DJUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1" };
-    static constexpr const char* const juceModulePrefix          { "juce_" };
     static constexpr const char* const standardFlag              { "-std=c++" };
     static constexpr const char* const includeDirectoryFlag      { "-I" };
     static constexpr const char* const headerExtension           { ".h" };
@@ -493,28 +485,43 @@ namespace ToolchainWord
     static constexpr const char* const cLanguageFlag             { "-xc" };
     static constexpr const char* const defineDirective           { "define" };
     static constexpr const char* const undefineDirective         { "undef" };
-    static constexpr const char* const moduleAvailableMarker     { "MODULE_AVAILABLE_" };
     static constexpr const char* const cppExtension              { ".cpp" };
     static constexpr const char* const objectiveCppExtension     { ".mm" };
     static constexpr const char* const cppHeaderFlag             { "-xc++-header" };
     static constexpr const char* const objectiveCppHeaderFlag    { "-xobjective-c++-header" };
     static constexpr const char* const cStandardFlag             { "-std=gnu11" };
     static constexpr const char* const dependencySeparators      { ", " };
+    static constexpr const char* const ignoredMacrosCommand      { "ignored_macros" };
+    static constexpr const char* const ignoredUnitsCommand       { "ignored_units" };
+    static constexpr const char* const moduleDeclarationsCommand { "module_declarations" };
+    static constexpr const char* const modulePathsCommand        { "module_paths" };
+    static constexpr const char* const platformMacrosCommand     { "platform_macros" };
 }
 
 namespace ToolchainValue
 {
-    static constexpr int sniffLineCount          { 100 };
-    static constexpr int sniffByteCount          { 10000 };
-    static constexpr int hexThreshold            { 10 };
-    static constexpr int initializerTokenLimit   { 200 };
-    static constexpr int parameterHintType       { 2 };
-    static constexpr int typeHintType            { 1 };
-    static constexpr int typeNameLimit           { 32 };
-    static constexpr int reportedSeverity        { 2 };
-    static constexpr int precompiledIncludeWidth { 4 };
-    static constexpr int frontendValueOffset     { 2 };
-    static constexpr int minimumSharedText       { 2000000 };
+    static constexpr int sniffLineCount                   { 100 };
+    static constexpr int sniffByteCount                   { 10000 };
+    static constexpr int hexThreshold                     { 10 };
+    static constexpr int initializerTokenLimit            { 200 };
+    static constexpr int parameterHintType                { 2 };
+    static constexpr int typeHintType                     { 1 };
+    static constexpr int typeNameLimit                    { 32 };
+    static constexpr int reportedSeverity                 { 2 };
+    static constexpr int precompiledIncludeWidth          { 4 };
+    static constexpr int frontendValueOffset              { 2 };
+    static constexpr int minimumSharedText                { 2000000 };
+    static constexpr int moduleDeclarationStride          { 4 };
+    static constexpr int moduleDeclarationEndOffset       { 1 };
+    static constexpr int moduleDeclarationAvailableOffset { 2 };
+    static constexpr int moduleDeclarationDefineOffset    { 3 };
+    static constexpr int moduleDeclarationRowSize         { 5 };
+    static constexpr int modulePathStride                 { 2 };
+    static constexpr int modulePathTargetOffset           { 1 };
+    static constexpr int modulePathRowSize                { 3 };
+    static constexpr int platformMacroRowSize             { 3 };
+    static constexpr int singleValueRowSize               { 2 };
+    static constexpr int ignoredMacroFlag                 { 1 };
 }
 
 namespace HoverLabel
@@ -1760,7 +1767,7 @@ struct CLanguageDocument
         return document.elements.size() / elementStride;
     }
 
-    static int index (const char* const* arguments, int argumentCount, const char* directory, const char* const* bufferPaths, const char* const* bufferTexts, int bufferCount, const LanguageCallbacks& callbacks)
+    static int index (const char* const* arguments, int argumentCount, const char* directory, const char* const* bufferPaths, const char* const* bufferTexts, int bufferCount, const char* const* configArguments, const int* configCounts, int configRowCount, const LanguageCallbacks& callbacks)
     {
         assert (argumentCount > 0);
 
@@ -1778,7 +1785,39 @@ struct CLanguageDocument
 
             const auto precompiledPath { getOutputPath (arguments, argumentCount, directory) };
 
-            result = indexSource (session, commandLine, callbacks, directory, precompiledPath, bufferPaths, bufferTexts, bufferCount);
+            ling::TextMap platformMacros;
+            ling::TextMap ignoredConditionMacros;
+
+            getPlatformMacros().applyToEntries ([&platformMacros] (std::string_view macroName, unsigned long long platformValue)
+            {
+                if (not platformMacros.contains (macroName))
+                    platformMacros.add (macroName, static_cast<int> (platformValue));
+            });
+            getIgnoredConditionMacros().applyToEntries ([&ignoredConditionMacros] (std::string_view macroName, unsigned long long flagValue)
+            {
+                if (not ignoredConditionMacros.contains (macroName))
+                    ignoredConditionMacros.add (macroName, static_cast<int> (flagValue));
+            });
+            applyToRows (configArguments, configCounts, configRowCount, [&platformMacros, &ignoredConditionMacros] (const char* const* row, int rowArgumentCount)
+            {
+                if (rowArgumentCount >= ToolchainValue::platformMacroRowSize and std::string_view (row[0]).compare (ToolchainWord::platformMacrosCommand) == 0)
+                {
+                    const std::string_view macroName { row[1] };
+                    const std::string_view platformName { row[2] };
+
+                    if (getPlatformNames().contains (platformName) and not platformMacros.contains (macroName))
+                        platformMacros.add (macroName, static_cast<int> (getPlatformNames().at (platformName)));
+                }
+                else if (rowArgumentCount >= ToolchainValue::singleValueRowSize and std::string_view (row[0]).compare (ToolchainWord::ignoredMacrosCommand) == 0)
+                {
+                    const std::string_view macroName { row[1] };
+
+                    if (not ignoredConditionMacros.contains (macroName))
+                        ignoredConditionMacros.add (macroName, ToolchainValue::ignoredMacroFlag);
+                }
+            });
+
+            result = indexSource (session, commandLine, callbacks, directory, precompiledPath, bufferPaths, bufferTexts, bufferCount, platformMacros, ignoredConditionMacros);
         }
 
         if (result != 0)
@@ -1787,7 +1826,7 @@ struct CLanguageDocument
         return result;
     }
 
-    static int addUnits (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const char* cacheDirectory, const LanguageCallbacks& callbacks)
+    static int addUnits (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const char* cacheDirectory, const char* const* configArguments, const int* configCounts, int configRowCount, const LanguageCallbacks& callbacks)
     {
         auto sdkOutput { std::async (std::launch::async, [directory] () -> std::optional<std::string>
         {
@@ -1811,8 +1850,36 @@ struct CLanguageDocument
             ling::TextMap outputs;
             ling::WordLists dependencies;
             ling::WordLists prerequisites;
+            ling::Texts moduleDeclarations;
+            ling::Texts modulePaths;
+            ling::Texts ignoredUnits;
 
-            applyToRows (arguments, argumentCounts, rowCount, [&texts, &unitRows, &unitArguments, &paths, &libclang, &installDirectory, &sdkPath, directory, &callbacks] (const char* const* row, int argumentCount) { addUnitCommands (texts, unitRows, unitArguments, paths, libclang, installDirectory, sdkPath, row, argumentCount, directory, callbacks); });
+            applyToRows (configArguments, configCounts, configRowCount, [&moduleDeclarations, &modulePaths, &ignoredUnits] (const char* const* row, int rowArgumentCount)
+            {
+                if (rowArgumentCount > 0)
+                {
+                    const std::string_view command { row[0] };
+
+                    if (rowArgumentCount >= ToolchainValue::moduleDeclarationRowSize and command.compare (ToolchainWord::moduleDeclarationsCommand) == 0)
+                    {
+                        moduleDeclarations.add (row[1]);
+                        moduleDeclarations.add (row[2]);
+                        moduleDeclarations.add (row[3]);
+                        moduleDeclarations.add (row[4]);
+                    }
+                    else if (rowArgumentCount >= ToolchainValue::modulePathRowSize and command.compare (ToolchainWord::modulePathsCommand) == 0)
+                    {
+                        modulePaths.add (row[1]);
+                        modulePaths.add (row[2]);
+                    }
+                    else if (rowArgumentCount >= ToolchainValue::singleValueRowSize and command.compare (ToolchainWord::ignoredUnitsCommand) == 0)
+                    {
+                        ignoredUnits.add (row[1]);
+                    }
+                }
+            });
+
+            applyToRows (arguments, argumentCounts, rowCount, [&texts, &unitRows, &unitArguments, &paths, &libclang, &installDirectory, &sdkPath, &ignoredUnits, directory, &callbacks] (const char* const* row, int argumentCount) { addUnitCommands (texts, unitRows, unitArguments, paths, libclang, installDirectory, sdkPath, ignoredUnits, row, argumentCount, directory, callbacks); });
             addOutputs (texts, unitRows, outputs);
             applyToRows (arguments, argumentCounts, rowCount, [directory, &texts, &unitRows, &outputs, &dependencies, &callbacks] (const char* const* row, int argumentCount)
             {
@@ -1823,8 +1890,7 @@ struct CLanguageDocument
             addUnitRows (texts, unitRows, unitArguments, dependencies, prerequisites, callbacks);
 
             if (rowCount == 0)
-                addModuleUnits (installDirectory, sdkPath, cacheDirectory, directory, callbacks);
-
+                addModuleUnits (installDirectory, sdkPath, cacheDirectory, directory, moduleDeclarations, modulePaths, ignoredUnits, callbacks);
             return 0;
         }
 
@@ -3290,26 +3356,6 @@ private:
         return sdkFlags;
     }
 
-    static const ling::WordMap& getJuceModulePaths()
-    {
-        static const ling::WordMap juceModulePaths {
-                { platformMac,     "Documents/Poems/JUCE/modules" },
-                { platformWindows, "Documents/Poems/JUCE/modules" },
-        };
-
-        return juceModulePaths;
-    }
-
-    static const ling::WordMap& getHomeVariables()
-    {
-        static const ling::WordMap homeVariables {
-                { platformMac,     "HOME" },
-                { platformWindows, "USERPROFILE" },
-        };
-
-        return homeVariables;
-    }
-
     static const ling::WordMap& getCppStandards()
     {
         static const ling::WordMap cppStandards {
@@ -3407,53 +3453,37 @@ private:
     static const ling::TextMap& getPlatformMacros()
     {
         static const ling::TextMap platformMacros { std::initializer_list<std::pair<std::string_view, int>> {
-                { "JUCE_MAC",     platformMac },
-                { "JUCE_WINDOWS", platformWindows },
-                { "JUCE_LINUX",   platformLinux },
-                { "__APPLE__",    platformMac },
-                { "__MACH__",     platformMac },
-                { "_WIN32",       platformWindows },
-                { "_WIN64",       platformWindows },
-                { "__linux__",    platformLinux },
+                { "__APPLE__", platformMac },
+                { "__MACH__",  platformMac },
+                { "_WIN32",    platformWindows },
+                { "_WIN64",    platformWindows },
+                { "__linux__", platformLinux },
         } };
 
         return platformMacros;
     }
 
-    static const ling::TextMap& getIgnoredUnits()
-    {
-        static const ling::TextMap ignoredUnits { std::initializer_list<std::pair<std::string_view, int>> {
-                { "juce_binarydata_",                            1 },
-                { "juce_graphics_Harfbuzz.cpp",                  1 },
-                { "juce_graphics_Sheenbidi.c",                   1 },
-                { "juce_audio_processors_headless_ara.cpp",      1 },
-                { "juce_audio_processors_headless_lv2_libs.cpp", 1 },
-                { "juce_core_CompilationTime.cpp",               1 },
-        } };
-
-        return ignoredUnits;
-    }
-
     static const ling::TextMap& getIgnoredConditionMacros()
     {
         static const ling::TextMap ignoredConditionMacros { std::initializer_list<std::pair<std::string_view, int>> {
-                { "JUCE_IOS",                   1 },
-                { "JUCE_ANDROID",               1 },
-                { "JUCE_BSD",                   1 },
-                { "JUCE_MSVC",                  1 },
-                { "JUCE_GCC",                   1 },
-                { "JUCE_INTEL",                 1 },
-                { "JUCE_BIG_ENDIAN",            1 },
-                { "TARGET_OS_IPHONE",           1 },
-                { "TARGET_IPHONE_SIMULATOR",    1 },
-                { "JUCE_GUI_BASICS_H_INCLUDED", 1 },
-                { "JUCE_APP_CONFIG_HEADER",     1 },
-                { "DOXYGEN",                    1 },
+                { "TARGET_OS_IPHONE",        1 },
+                { "TARGET_IPHONE_SIMULATOR", 1 },
+                { "DOXYGEN",                 1 },
         } };
 
         return ignoredConditionMacros;
     }
 
+    static const ling::TextMap& getPlatformNames()
+    {
+        static const ling::TextMap platformNames { std::initializer_list<std::pair<std::string_view, int>> {
+                { "mac",     platformMac },
+                { "windows", platformWindows },
+                { "linux",   platformLinux },
+        } };
+
+        return platformNames;
+    }
     static const ling::TextMap& getConditionActions()
     {
         static const ling::TextMap conditionActions { std::initializer_list<std::pair<std::string_view, int>> {
@@ -7353,25 +7383,23 @@ private:
         }
     }
 
-    static bool isIgnoredUnit (std::string_view path)
+    static bool isIgnoredUnit (std::string_view path, const ling::Texts& ignoredUnits)
     {
         bool isIgnored { false };
 
-        getIgnoredUnits().applyToEntries ([path, &isIgnored] (std::string_view pattern, unsigned long long)
-        {
-            if (not isIgnored and path.find (pattern) != std::string_view::npos)
+        for (int index { 0 }; index < ignoredUnits.size() and not isIgnored; ++index)
+            if (path.find (ignoredUnits.get (index)) != std::string_view::npos)
                 isIgnored = true;
-        });
 
         return isIgnored;
     }
 
-    static void addUnitCommand (ling::Texts& texts, ling::Words& unitRows, ling::WordLists& unitArguments, ling::TextMap& paths, const LibClang& libclang, const std::string& installDirectory, const std::string& sdkPath, void* compileCommand, const LanguageCallbacks& callbacks)
+    static void addUnitCommand (ling::Texts& texts, ling::Words& unitRows, ling::WordLists& unitArguments, ling::TextMap& paths, const LibClang& libclang, const std::string& installDirectory, const std::string& sdkPath, const ling::Texts& ignoredUnits, void* compileCommand, const LanguageCallbacks& callbacks)
     {
         const auto unitDirectory { getText (libclang, libclang.getCompileCommandDirectory (compileCommand)) };
         const auto path { getNormalPath ((std::filesystem::path (unitDirectory) / getText (libclang, libclang.getCompileCommandFilename (compileCommand))).string()) };
 
-        if (not isIgnoredUnit (path))
+        if (not isIgnoredUnit (path, ignoredUnits))
         {
             if (std::filesystem::exists (path))
             {
@@ -7402,7 +7430,7 @@ private:
         }
     }
 
-    static void addUnitCommands (ling::Texts& texts, ling::Words& unitRows, ling::WordLists& unitArguments, ling::TextMap& paths, const LibClang& libclang, const std::string& installDirectory, const std::string& sdkPath, const char* const* row, int argumentCount, const char* directory, const LanguageCallbacks& callbacks)
+    static void addUnitCommands (ling::Texts& texts, ling::Words& unitRows, ling::WordLists& unitArguments, ling::TextMap& paths, const LibClang& libclang, const std::string& installDirectory, const std::string& sdkPath, const ling::Texts& ignoredUnits, const char* const* row, int argumentCount, const char* directory, const LanguageCallbacks& callbacks)
     {
         if (std::string_view (row[0]).compare (ToolchainWord::compilerManifestCommand) == 0 and not getFlagValue (row + 1, row + argumentCount, ToolchainWord::flagBuildDirectory).empty())
         {
@@ -7421,7 +7449,7 @@ private:
                     const std::unique_ptr<void, decltype (LibClang::disposeCompileCommands)> compileCommands { libclang.getAllCompileCommands (database.get()), libclang.disposeCompileCommands };
 
                     for (unsigned commandIndex { 0 }; commandIndex < libclang.getCompileCommandsSize (compileCommands.get()); ++commandIndex)
-                        addUnitCommand (texts, unitRows, unitArguments, paths, libclang, installDirectory, sdkPath, libclang.getCompileCommand (compileCommands.get(), commandIndex), callbacks);
+                        addUnitCommand (texts, unitRows, unitArguments, paths, libclang, installDirectory, sdkPath, ignoredUnits, libclang.getCompileCommand (compileCommands.get(), commandIndex), callbacks);
                 }
                 else
                     callbacks.addMessage (callbacks.context, (compilerManifest + ToolchainWord::messageSeparator + ToolchainWord::compilerManifestInvalid).c_str());
@@ -7598,11 +7626,17 @@ private:
         return begin != std::string_view::npos and end != std::string_view::npos ? text.substr (begin + beginMarker.size(), end - begin - beginMarker.size()) : std::string_view {};
     }
 
-    static std::string_view getModuleDeclaration (std::string_view headerText)
+    static std::string_view getModuleDeclaration (std::string_view headerText, const ling::Texts& moduleDeclarations)
     {
-        const std::string_view juceDeclaration { getTextBetween (headerText, ToolchainWord::moduleDeclarationBegin, ToolchainWord::moduleDeclarationEnd) };
+        for (int index { 0 }; index + ToolchainValue::moduleDeclarationStride <= moduleDeclarations.size(); index += ToolchainValue::moduleDeclarationStride)
+        {
+            const std::string_view declaration { getTextBetween (headerText, moduleDeclarations.get (index), moduleDeclarations.get (index + ToolchainValue::moduleDeclarationEndOffset)) };
 
-        return juceDeclaration.empty() ? getTextBetween (headerText, ToolchainWord::jamModuleDeclarationBegin, ToolchainWord::jamModuleDeclarationEnd) : juceDeclaration;
+            if (not declaration.empty())
+                return declaration;
+        }
+
+        return {};
     }
 
     static void addSearchPaths (ling::Texts& searchDirectories, std::string_view declaration, const std::filesystem::path& moduleFolder)
@@ -7623,37 +7657,69 @@ private:
         }
     }
 
-    static void addModuleClosure (ling::Texts& closure, ling::Texts& searchDirectories, std::string_view declaration, const std::filesystem::path& moduleParent, const std::string& juceModulesPath)
+    static void addModuleClosure (ling::Texts& closure, ling::Texts& searchDirectories, std::string_view declaration, const std::filesystem::path& moduleParent, const ling::Texts& moduleDeclarations, const ling::Texts& modulePaths)
     {
         const std::string_view dependencyText { getFieldValue (declaration, ToolchainWord::moduleDependenciesField) };
         const std::string_view separators { ToolchainWord::dependencySeparators };
-        const std::string_view prefix { ToolchainWord::juceModulePrefix };
         std::size_t start { dependencyText.find_first_not_of (separators) };
 
         while (start != std::string_view::npos)
         {
             const std::size_t end { std::min (dependencyText.find_first_of (separators, start), dependencyText.size()) };
             const std::string dependencyName { dependencyText.substr (start, end - start) };
-            const std::filesystem::path dependencyFolder { std::string_view (dependencyName).compare (0, prefix.size(), prefix) == 0 ? std::filesystem::path (juceModulesPath) / dependencyName : moduleParent / dependencyName };
+            std::filesystem::path dependencyFolder { moduleParent / dependencyName };
+
+            for (int pathIndex { 0 }; pathIndex + ToolchainValue::modulePathStride <= modulePaths.size(); pathIndex += ToolchainValue::modulePathStride)
+            {
+                const std::string_view prefix { modulePaths.get (pathIndex) };
+
+                if (not prefix.empty() and std::string_view (dependencyName).compare (0, prefix.size(), prefix) == 0)
+                {
+                    dependencyFolder = std::filesystem::path (modulePaths.get (pathIndex + ToolchainValue::modulePathTargetOffset)) / dependencyName;
+                    break;
+                }
+            }
 
             if (const auto dependencyFolderText { dependencyFolder.string() }; not closure.contains (dependencyFolderText))
             {
                 const std::string dependencyHeaderText { ling::File ((dependencyFolder / (dependencyName + ToolchainWord::headerExtension)).string().c_str()).loadFileAsString() };
-                const auto dependencyDeclaration { getModuleDeclaration (dependencyHeaderText) };
+                const auto dependencyDeclaration { getModuleDeclaration (dependencyHeaderText, moduleDeclarations) };
 
                 closure.add (dependencyFolderText);
                 addSearchPaths (searchDirectories, dependencyDeclaration, dependencyFolder);
-                addModuleClosure (closure, searchDirectories, dependencyDeclaration, dependencyFolder.parent_path(), juceModulesPath);
+                addModuleClosure (closure, searchDirectories, dependencyDeclaration, dependencyFolder.parent_path(), moduleDeclarations, modulePaths);
             }
 
             start = dependencyText.find_first_not_of (separators, end);
         }
     }
 
-    static void addModuleAvailable (ling::Texts& arguments, std::string_view moduleId)
+    static void addModuleAvailable (ling::Texts& arguments, std::string_view headerText, std::string_view moduleId, const ling::Texts& moduleDeclarations)
     {
-        arguments.add (std::string (ToolchainWord::moduleAvailableDefine) + std::string (moduleId) + ToolchainWord::moduleAvailableValue);
-        arguments.add (std::string (ToolchainWord::jamModuleAvailableDefine) + std::string (moduleId) + ToolchainWord::moduleAvailableValue);
+        for (int index { 0 }; index + ToolchainValue::moduleDeclarationStride <= moduleDeclarations.size(); index += ToolchainValue::moduleDeclarationStride)
+        {
+            if (not getTextBetween (headerText, moduleDeclarations.get (index), moduleDeclarations.get (index + ToolchainValue::moduleDeclarationEndOffset)).empty())
+            {
+                const std::string_view available { moduleDeclarations.get (index + ToolchainValue::moduleDeclarationAvailableOffset) };
+                const std::string_view define { moduleDeclarations.get (index + ToolchainValue::moduleDeclarationDefineOffset) };
+
+                if (not available.empty())
+                {
+                    const std::string availableFlag { std::string (ToolchainWord::defineFlag) + std::string (available) + std::string (moduleId) + ToolchainWord::moduleAvailableValue };
+
+                    if (not arguments.contains (availableFlag))
+                        arguments.add (availableFlag);
+                }
+
+                if (not define.empty())
+                {
+                    const std::string defineFlag { std::string (ToolchainWord::defineFlag) + std::string (define) };
+
+                    if (not arguments.contains (defineFlag))
+                        arguments.add (defineFlag);
+                }
+            }
+        }
     }
 
     static std::string_view getModuleStandard (std::string_view declaration)
@@ -7663,20 +7729,15 @@ private:
         return declaredStandard.empty() ? std::string_view (static_cast<const char*> (getCppStandards().getAddress (currentPlatform))) : declaredStandard;
     }
 
-    static ling::Texts getModuleArguments (std::string_view declaration, const std::filesystem::path& moduleFolder, std::string_view moduleId, const std::string& juceModulesPath, const ling::Texts& closure, const ling::Texts& searchDirectories, const std::string& installDirectory, const std::string& sdkPath)
+    static ling::Texts getModuleArguments (std::string_view declaration, std::string_view headerText, const std::filesystem::path& moduleFolder, std::string_view moduleId, const ling::Texts& closure, const ling::Texts& searchDirectories, const ling::Texts& moduleDeclarations, const std::string& installDirectory, const std::string& sdkPath)
     {
         ling::Texts arguments;
-        const std::string juceModulesFlag { std::string (ToolchainWord::includeDirectoryFlag) + juceModulesPath };
 
         arguments.add (getDriver (installDirectory, static_cast<const char*> (getDatabaseDrivers().getAddress (currentPlatform))));
         arguments.add (std::string (ToolchainWord::standardFlag) + std::string (getModuleStandard (declaration)));
         arguments.add (std::string (ToolchainWord::includeDirectoryFlag) + moduleFolder.parent_path().string());
 
-        if (not arguments.contains (juceModulesFlag))
-            arguments.add (juceModulesFlag);
-
-        addModuleAvailable (arguments, moduleId);
-        arguments.add (ToolchainWord::moduleSettingsDefine);
+        addModuleAvailable (arguments, headerText, moduleId, moduleDeclarations);
 
         for (int index { 0 }; index < closure.size(); ++index)
         {
@@ -7686,7 +7747,10 @@ private:
             if (not arguments.contains (dependencyIncludeFlag))
                 arguments.add (dependencyIncludeFlag);
 
-            addModuleAvailable (arguments, dependencyPath.filename().string());
+            const std::string dependencyName { dependencyPath.filename().string() };
+            const std::string dependencyHeaderText { ling::File ((dependencyPath / (dependencyName + ToolchainWord::headerExtension)).string().c_str()).loadFileAsString() };
+
+            addModuleAvailable (arguments, dependencyHeaderText, dependencyName, moduleDeclarations);
         }
 
         for (int index { 0 }; index < searchDirectories.size(); ++index)
@@ -7717,11 +7781,11 @@ private:
 
     struct FileIncludes
     {
-        explicit FileIncludes (const char* file)
+        FileIncludes (const char* file, const ling::Texts& moduleDeclarations)
         {
-            const std::string_view marker { ToolchainWord::moduleAvailableMarker };
             const std::string text { ling::File (file).loadFileAsString() };
             const std::string_view contents { text };
+            ling::Texts seenMarkers;
             textSize = contents.size();
 
             for (std::string_view rest { contents }; not rest.empty();)
@@ -7735,17 +7799,27 @@ private:
                     headerNames.add (headerName);
             }
 
-            for (auto start { contents.find (marker) }; start != std::string_view::npos; start = contents.find (marker, start))
+            for (int index { 0 }; index + ToolchainValue::moduleDeclarationStride <= moduleDeclarations.size(); index += ToolchainValue::moduleDeclarationStride)
             {
-                const auto definition { getRestatedDefinition (contents, start) };
+                const std::string_view marker { moduleDeclarations.get (index + ToolchainValue::moduleDeclarationAvailableOffset) };
 
-                if (definition.empty())
+                if (not marker.empty() and not seenMarkers.contains (marker))
                 {
-                    testedModules.add (getNameWord (getTestedModule (contents.substr (start))));
-                    start += marker.size();
+                    seenMarkers.add (marker);
+
+                    for (auto start { contents.find (marker) }; start != std::string_view::npos; start = contents.find (marker, start))
+                    {
+                        const auto definition { getRestatedDefinition (contents, start, marker) };
+
+                        if (definition.empty())
+                        {
+                            testedModules.add (getNameWord (getTestedModule (contents.substr (start), marker)));
+                            start += marker.size();
+                        }
+                        else
+                            start = static_cast<std::size_t> (definition.data() - contents.data()) + definition.size();
+                    }
                 }
-                else
-                    start = static_cast<std::size_t> (definition.data() - contents.data()) + definition.size();
             }
         }
 
@@ -7756,16 +7830,17 @@ private:
 
     struct ModuleIncludes
     {
-        explicit ModuleIncludes (const ling::Texts& folderFiles)
+        ModuleIncludes (const ling::Texts& folderFiles, const ling::Texts& newModuleDeclarations)
+            : moduleDeclarations { newModuleDeclarations }
         {
             std::vector<std::unique_ptr<const FileIncludes>> loadedFiles (static_cast<std::size_t> (folderFiles.size()));
             std::vector<std::future<void>> tasks;
             std::atomic<int> nextFile { 0 };
 
-            const auto loadFiles { [&folderFiles, &loadedFiles, &nextFile]
+            const auto loadFiles { [this, &folderFiles, &loadedFiles, &nextFile]
             {
                 for (int index { nextFile++ }; index < folderFiles.size(); index = nextFile++)
-                    loadedFiles.at (static_cast<std::size_t> (index)) = std::make_unique<const FileIncludes> (folderFiles.getPointer (index));
+                    loadedFiles.at (static_cast<std::size_t> (index)) = std::make_unique<const FileIncludes> (folderFiles.getPointer (index), moduleDeclarations);
             } };
 
             for (unsigned task { 0 }; task < std::max (1u, std::thread::hardware_concurrency()); ++task)
@@ -7780,6 +7855,7 @@ private:
 
         ling::Texts texts;
         ling::Words files;
+        const ling::Texts& moduleDeclarations;
 
         const FileIncludes& getOrCreateFileIncludes (const std::string& file)
         {
@@ -7787,7 +7863,7 @@ private:
             auto& [fileWord, includes] { *entry };
 
             if (isInserted)
-                includes = std::make_unique<const FileIncludes> (file.c_str());
+                includes = std::make_unique<const FileIncludes> (file.c_str(), moduleDeclarations);
 
             return *includes;
         }
@@ -7988,7 +8064,7 @@ private:
         return candidates;
     }
 
-    static bool isModuleUnit (const std::filesystem::path& path, std::string_view moduleId)
+    static bool isModuleUnit (const std::filesystem::path& path, std::string_view moduleId, const ling::Texts& ignoredUnits)
     {
         const char* const nativeExtension { static_cast<const char*> (getModuleExtensions().getAddress (currentPlatform)) };
         const std::string name { path.stem().string() };
@@ -7998,15 +8074,15 @@ private:
         const bool isNative { extensionName.compare (nativeExtension) == 0 };
         const bool isSource { getModuleSources().contains (extensionName) and not std::filesystem::exists (std::filesystem::path (path).replace_extension (nativeExtension)) };
 
-        return isNamed and (isNative or isSource) and not isIgnoredUnit (path.string());
+        return isNamed and (isNative or isSource) and not isIgnoredUnit (path.string(), ignoredUnits);
     }
 
-    static std::set<std::string> getModuleUnits (const std::filesystem::path& moduleFolder, std::string_view moduleId)
+    static std::set<std::string> getModuleUnits (const std::filesystem::path& moduleFolder, std::string_view moduleId, const ling::Texts& ignoredUnits)
     {
         std::set<std::string> units;
 
         for (const auto& entry : std::filesystem::directory_iterator (moduleFolder))
-            if (entry.is_regular_file() and isModuleUnit (entry.path(), moduleId))
+            if (entry.is_regular_file() and isModuleUnit (entry.path(), moduleId, ignoredUnits))
                 units.insert (getNormalPath (entry.path().string()));
 
         return units;
@@ -8017,14 +8093,14 @@ private:
         return getNormalPath ((moduleFolder / (moduleFolder.filename().string() + ToolchainWord::headerExtension)).string());
     }
 
-    static std::string getRootFolder (const ling::Texts& closure)
+    static std::string getRootFolder (const ling::Texts& closure, const ling::Texts& moduleDeclarations)
     {
         for (int index { 0 }; index < closure.size(); ++index)
         {
             const std::filesystem::path moduleFolder (closure.get (index));
             const std::string header { getModuleHeader (moduleFolder) };
             const std::string headerText { ling::File (header.c_str()).loadFileAsString() };
-            const auto declaration { getModuleDeclaration (headerText) };
+            const auto declaration { getModuleDeclaration (headerText, moduleDeclarations) };
 
             if (not declaration.empty() and getFieldValue (declaration, ToolchainWord::moduleDependenciesField).empty())
                 return moduleFolder.string();
@@ -8068,18 +8144,18 @@ private:
         return false;
     }
 
-    static std::string_view getTestedModule (std::string_view tested)
+    static std::string_view getTestedModule (std::string_view tested, std::string_view marker)
     {
-        const auto name { tested.substr (std::string_view (ToolchainWord::moduleAvailableMarker).size()) };
+        const auto name { tested.substr (marker.size()) };
         const auto nameEnd { std::find_if_not (name.begin(), name.end(), [] (char character) { return isIdentifierCharacter (character); }) };
 
         return name.substr (0, static_cast<std::size_t> (std::distance (name.begin(), nameEnd)));
     }
 
-    static std::string_view getRestatedDefinition (std::string_view contents, std::size_t start)
+    static std::string_view getRestatedDefinition (std::string_view contents, std::size_t start, std::string_view marker)
     {
         const auto tested { contents.substr (start) };
-        const auto word { tested.substr (0, std::string_view (ToolchainWord::moduleAvailableMarker).size() + getTestedModule (tested).size()) };
+        const auto word { tested.substr (0, marker.size() + getTestedModule (tested, marker).size()) };
         const auto definitionStart { start + getDirectiveLine (tested, 0).size() + 1 };
         const auto definition { getDirectiveLine (contents, static_cast<unsigned> (definitionStart)) };
         const auto closing { getDirectiveLine (contents, static_cast<unsigned> (definitionStart + definition.size() + 1)) };
@@ -8090,22 +8166,22 @@ private:
 
     struct Module
     {
-        Module (const std::filesystem::path& newFolder, const std::string& juceModulesPath, const std::string& installDirectory, const std::string& sdkPath)
+        Module (const std::filesystem::path& newFolder, const ling::Texts& moduleDeclarations, const ling::Texts& modulePaths, const ling::Texts& ignoredUnits, const std::string& installDirectory, const std::string& sdkPath)
             : folder { newFolder }
             , header { getModuleHeader (folder) }
         {
             const std::string headerText { ling::File (header.c_str()).loadFileAsString() };
-            const auto declaration { getModuleDeclaration (headerText) };
+            const auto declaration { getModuleDeclaration (headerText, moduleDeclarations) };
 
             if (not declaration.empty())
             {
                 name = getFieldValue (declaration, ToolchainWord::moduleIdField);
                 standard = getModuleStandard (declaration);
-                units = getModuleUnits (folder, name);
+                units = getModuleUnits (folder, name, ignoredUnits);
                 addSearchPaths (searchDirectories, declaration, folder);
-                addModuleClosure (closure, searchDirectories, declaration, folder.parent_path(), juceModulesPath);
-                rootFolder = getRootFolder (closure);
-                arguments = getModuleArguments (declaration, folder, name, juceModulesPath, closure, searchDirectories, installDirectory, sdkPath);
+                addModuleClosure (closure, searchDirectories, declaration, folder.parent_path(), moduleDeclarations, modulePaths);
+                rootFolder = getRootFolder (closure, moduleDeclarations);
+                arguments = getModuleArguments (declaration, headerText, folder, name, closure, searchDirectories, moduleDeclarations, installDirectory, sdkPath);
             }
         }
 
@@ -8201,9 +8277,10 @@ private:
 
     struct SharedHeader
     {
-        SharedHeader (ModuleIncludes& includes, const std::filesystem::path& folder, const std::string& newCacheDirectory, const std::string& juceModulesPath, const std::string& installDirectory, const std::string& sdkPath)
-            : headerModule { folder, juceModulesPath, installDirectory, sdkPath }
+        SharedHeader (ModuleIncludes& includes, const std::filesystem::path& folder, const std::string& newCacheDirectory, const ling::Texts& newModuleDeclarations, const ling::Texts& modulePaths, const std::string& installDirectory, const std::string& sdkPath)
+            : headerModule { folder, newModuleDeclarations, modulePaths, ling::Texts {}, installDirectory, sdkPath }
             , cacheDirectory { newCacheDirectory }
+            , moduleDeclarations { newModuleDeclarations }
         {
             if (headerModule.rootFolder.empty())
                 files.add (headerModule.header);
@@ -8263,6 +8340,7 @@ private:
         int headerCount { 0 };
         ling::Texts wrappers;
         ling::WordSet testedModules;
+        const ling::Texts& moduleDeclarations;
 
         void addWrapper (const std::string& wrapper, const std::string& rootWrapper, const char* languageFlag, const LanguageCallbacks& callbacks) const
         {
@@ -8285,7 +8363,7 @@ private:
             }
 
             if (not headerModule.rootFolder.empty())
-                addModuleAvailable (ownArguments, headerModule.name);
+                addModuleAvailable (ownArguments, ling::File (headerModule.header.c_str()).loadFileAsString(), headerModule.name, moduleDeclarations);
 
             for (int index { 0 }; index < headerModule.arguments.size(); ++index)
                 if (not ownArguments.contains (headerModule.arguments.get (index)))
@@ -8386,7 +8464,7 @@ private:
         return largest;
     }
 
-    static std::vector<SharedHeader*> getSharedHeaders (ModuleIncludes& includes, std::map<std::string, SharedHeader>& sharedHeaders, const std::vector<Module>& modules, const std::string& juceModulesPath, const std::string& installDirectory, const std::string& sdkPath, const std::string& cacheDirectory)
+    static std::vector<SharedHeader*> getSharedHeaders (ModuleIncludes& includes, std::map<std::string, SharedHeader>& sharedHeaders, const std::vector<Module>& modules, const ling::Texts& moduleDeclarations, const ling::Texts& modulePaths, const std::string& installDirectory, const std::string& sdkPath, const std::string& cacheDirectory)
     {
         const auto moduleTexts { getModuleTexts (includes, modules) };
         std::vector<const Module*> unitModules;
@@ -8397,7 +8475,7 @@ private:
 
         for (const auto* headerModule { getLargestHeaderModule (unitModules, moduleTexts) }; headerModule != nullptr; headerModule = getLargestHeaderModule (unitModules, moduleTexts))
         {
-            auto [headerEntry, isInserted] = sharedHeaders.try_emplace (headerModule->folder.string(), includes, headerModule->folder, cacheDirectory, juceModulesPath, installDirectory, sdkPath);
+            auto [headerEntry, isInserted] = sharedHeaders.try_emplace (headerModule->folder.string(), includes, headerModule->folder, cacheDirectory, moduleDeclarations, modulePaths, installDirectory, sdkPath);
             auto& [folder, candidate] { *headerEntry };
             const auto& sharedHeader { candidate };
 
@@ -8408,7 +8486,7 @@ private:
         return chosenHeaders;
     }
 
-    static void addModule (ModuleIncludes& includes, std::map<std::string, SharedHeader>& sharedHeaders, const std::vector<SharedHeader*>& chosenHeaders, const Module& unitModule, const std::string& juceModulesPath, const std::string& installDirectory, const std::string& sdkPath, const std::string& cacheDirectory, const LanguageCallbacks& callbacks)
+    static void addModule (ModuleIncludes& includes, std::map<std::string, SharedHeader>& sharedHeaders, const std::vector<SharedHeader*>& chosenHeaders, const Module& unitModule, const ling::Texts& moduleDeclarations, const ling::Texts& modulePaths, const std::string& installDirectory, const std::string& sdkPath, const std::string& cacheDirectory, const LanguageCallbacks& callbacks)
     {
         const auto chosenHeader { std::find_if (chosenHeaders.begin(), chosenHeaders.end(), [&unitModule] (const SharedHeader* candidate) { return candidate->isShared (unitModule); }) };
         SharedHeader* const sharedHeader { chosenHeader != chosenHeaders.end() ? *chosenHeader : nullptr };
@@ -8416,7 +8494,7 @@ private:
 
         if (not unitModule.rootFolder.empty())
         {
-            auto [rootEntry, isInserted] = sharedHeaders.try_emplace (unitModule.rootFolder, includes, unitModule.rootFolder, cacheDirectory, juceModulesPath, installDirectory, sdkPath);
+            auto [rootEntry, isInserted] = sharedHeaders.try_emplace (unitModule.rootFolder, includes, unitModule.rootFolder, cacheDirectory, moduleDeclarations, modulePaths, installDirectory, sdkPath);
             auto& [folder, candidate] { *rootEntry };
 
             if (candidate.isShared (unitModule))
@@ -8443,18 +8521,15 @@ private:
         return true;
     }
 
-    static void addModuleUnits (const std::string& installDirectory, const std::string& sdkPath, const std::string& cacheDirectory, const char* directory, const LanguageCallbacks& callbacks)
+    static void addModuleUnits (const std::string& installDirectory, const std::string& sdkPath, const std::string& cacheDirectory, const char* directory, const ling::Texts& moduleDeclarations, const ling::Texts& modulePaths, const ling::Texts& ignoredUnits, const LanguageCallbacks& callbacks)
     {
-        const char* const homeDirectory { std::getenv (static_cast<const char*> (getHomeVariables().getAddress (currentPlatform))) };
-        assert (homeDirectory != nullptr);
-        const std::string juceModulesPath { (std::filesystem::path (homeDirectory) / static_cast<const char*> (getJuceModulePaths().getAddress (currentPlatform))).string() };
         const auto candidates { getModuleCandidates (directory) };
         std::vector<Module> modules;
         ling::Texts folderFiles;
         std::map<std::string, SharedHeader> sharedHeaders;
 
         for (int index { 0 }; index < candidates.size(); ++index)
-            if (Module candidate { std::filesystem::path (candidates.get (index)), juceModulesPath, installDirectory, sdkPath }; not candidate.units.empty())
+            if (Module candidate { std::filesystem::path (candidates.get (index)), moduleDeclarations, modulePaths, ignoredUnits, installDirectory, sdkPath }; not candidate.units.empty())
                 modules.push_back (std::move (candidate));
 
         std::stable_sort (modules.begin(), modules.end(), [] (const Module& first, const Module& second) { return first.closure.size() > second.closure.size(); });
@@ -8463,12 +8538,12 @@ private:
         for (const auto& unitModule : modules)
             addFolderFiles (folderFiles, unitModule.folder);
 
-        ModuleIncludes includes { folderFiles };
+        ModuleIncludes includes { folderFiles, moduleDeclarations };
 
-        const auto chosenHeaders { getSharedHeaders (includes, sharedHeaders, modules, juceModulesPath, installDirectory, sdkPath, cacheDirectory) };
+        const auto chosenHeaders { getSharedHeaders (includes, sharedHeaders, modules, moduleDeclarations, modulePaths, installDirectory, sdkPath, cacheDirectory) };
 
         for (const auto& unitModule : modules)
-            addModule (includes, sharedHeaders, chosenHeaders, unitModule, juceModulesPath, installDirectory, sdkPath, cacheDirectory, callbacks);
+            addModule (includes, sharedHeaders, chosenHeaders, unitModule, moduleDeclarations, modulePaths, installDirectory, sdkPath, cacheDirectory, callbacks);
     }
 
     static std::string getNormalPath (std::string_view path)
@@ -12090,11 +12165,11 @@ private:
         return false;
     }
 
-    static unsigned addSkippedDirectives (IndexContext& mainContext, const ling::WordLists& keptRanges, ling::Texts& directiveTexts, ling::WordMap& directiveEntries, ling::WordSet& codeRanges, ling::WordSet& textualRanges)
+    static unsigned addSkippedDirectives (IndexContext& mainContext, const ling::WordLists& keptRanges, ling::Texts& directiveTexts, ling::WordMap& directiveEntries, ling::WordSet& codeRanges, ling::WordSet& textualRanges, const ling::TextMap& platformMacros)
     {
         unsigned platformMask { 0 };
 
-        keptRanges.applyToKeys ([&mainContext, &keptRanges, &directiveTexts, &directiveEntries, &codeRanges, &textualRanges, &platformMask] (unsigned long long pathKey)
+        keptRanges.applyToKeys ([&mainContext, &keptRanges, &directiveTexts, &directiveEntries, &codeRanges, &textualRanges, &platformMask, &platformMacros] (unsigned long long pathKey)
         {
             const auto contents { mainContext.getOrCreateFileContents (getSourceFile (mainContext.pathFiles.at (pathKey))) };
 
@@ -12114,10 +12189,10 @@ private:
                     const auto action { static_cast<ConditionAction> (getConditionActions().at (keyword)) };
                     const auto sourceLine { action == ConditionAction::invert ? getOpeningDirective (contents, start) : line };
 
-                    applyToDirectiveWords (sourceLine, [&platformMask] (std::string_view word)
+                    applyToDirectiveWords (sourceLine, [&platformMask, &platformMacros] (std::string_view word)
                     {
-                        if (getPlatformMacros().contains (word))
-                            platformMask |= 1u << static_cast<unsigned> (getPlatformMacros().at (word));
+                        if (platformMacros.contains (word))
+                            platformMask |= 1u << static_cast<unsigned> (platformMacros.at (word));
                     });
 
                     const auto rangeKey { ling::Wyhash::mix (pathKey, range) };
@@ -12156,29 +12231,29 @@ private:
         });
     }
 
-    static void addConditionFlags (std::map<std::string, ConditionAction>& conditionFlags, std::string_view line, ConditionAction action, const ling::Pointers& commandLine)
+    static void addConditionFlags (std::map<std::string, ConditionAction>& conditionFlags, std::string_view line, ConditionAction action, const ling::Pointers& commandLine, const ling::TextMap& platformMacros, const ling::TextMap& ignoredConditionMacros)
     {
         const auto keyword { getDirectiveKeyword (line) };
 
-        applyToDirectiveWords (line, [line, &conditionFlags, keyword, action, &commandLine] (std::string_view word)
+        applyToDirectiveWords (line, [line, &conditionFlags, keyword, action, &commandLine, &platformMacros, &ignoredConditionMacros] (std::string_view word)
         {
             const auto afterWord { static_cast<std::size_t> (word.data() - line.data()) + word.size() };
             const auto nextToken { line.find_first_not_of (static_cast<char> (Chars::space), afterWord) };
             const bool isFunctionLike { nextToken != std::string_view::npos and line.at (nextToken) == static_cast<char> (Chars::openParen) };
 
-            if (word.data() != keyword.data() and word.at (0) != static_cast<char> (Chars::underscore) and not isFunctionLike and word.compare (ToolchainWord::definedOperator) != 0 and not getPlatformMacros().contains (word) and not getIgnoredConditionMacros().contains (word) and not getKeywordKeys().contains (word) and (action == ConditionAction::define or isCommandDefinition (commandLine, word)))
+            if (word.data() != keyword.data() and word.at (0) != static_cast<char> (Chars::underscore) and not isFunctionLike and word.compare (ToolchainWord::definedOperator) != 0 and not platformMacros.contains (word) and not ignoredConditionMacros.contains (word) and not getKeywordKeys().contains (word) and (action == ConditionAction::define or isCommandDefinition (commandLine, word)))
                 conditionFlags.insert_or_assign (std::string (word), action);
         });
     }
 
-    static ling::Texts getConditionFlags (const ling::WordLists& keptRanges, const ling::Texts& directiveTexts, const ling::WordMap& directiveEntries, const ling::WordSet& codeRanges, bool isInverted, const ling::Pointers& commandLine)
+    static ling::Texts getConditionFlags (const ling::WordLists& keptRanges, const ling::Texts& directiveTexts, const ling::WordMap& directiveEntries, const ling::WordSet& codeRanges, bool isInverted, const ling::Pointers& commandLine, const ling::TextMap& platformMacros, const ling::TextMap& ignoredConditionMacros)
     {
         std::map<std::string, ConditionAction> conditionFlags;
         ling::Texts flagTexts;
 
-        const auto addRangeFlags { [&keptRanges, &directiveTexts, &directiveEntries, &codeRanges, &conditionFlags, isInverted, &commandLine] (bool hasCode)
+        const auto addRangeFlags { [&keptRanges, &directiveTexts, &directiveEntries, &codeRanges, &conditionFlags, isInverted, &commandLine, &platformMacros, &ignoredConditionMacros] (bool hasCode)
         {
-            keptRanges.applyToKeys ([&keptRanges, &directiveTexts, &directiveEntries, &codeRanges, &conditionFlags, isInverted, &commandLine, hasCode] (unsigned long long pathKey)
+            keptRanges.applyToKeys ([&keptRanges, &directiveTexts, &directiveEntries, &codeRanges, &conditionFlags, isInverted, &commandLine, &platformMacros, &ignoredConditionMacros, hasCode] (unsigned long long pathKey)
             {
                 for (int position { 0 }; position < keptRanges.getSize (pathKey); ++position)
                 {
@@ -12195,10 +12270,10 @@ private:
                             const auto openingKeyword { getDirectiveKeyword (line) };
 
                             if (getConditionActions().contains (openingKeyword))
-                                addConditionFlags (conditionFlags, line, static_cast<ConditionAction> (getConditionActions().at (openingKeyword)) == ConditionAction::define ? ConditionAction::undefine : ConditionAction::define, commandLine);
+                                addConditionFlags (conditionFlags, line, static_cast<ConditionAction> (getConditionActions().at (openingKeyword)) == ConditionAction::define ? ConditionAction::undefine : ConditionAction::define, commandLine, platformMacros, ignoredConditionMacros);
                         }
                         else if (not isInverted and action != ConditionAction::invert)
-                            addConditionFlags (conditionFlags, line, action, commandLine);
+                            addConditionFlags (conditionFlags, line, action, commandLine, platformMacros, ignoredConditionMacros);
                     }
                 }
             });
@@ -12313,7 +12388,7 @@ private:
         return result == 0 ? std::move (remaining) : std::move (context.keptRanges);
     }
 
-    static void addContextPasses (const IndexSession& session, const ling::Pointers& commandLine, const LanguageCallbacks& callbacks, UnsavedFile* unsavedFiles, int bufferCount, ling::WordLists keptRanges, const ling::Texts& directiveTexts, const ling::WordMap& directiveEntries, unsigned platformMask, const ling::WordSet& codeRanges, const ling::WordSet& textualRanges, const std::shared_ptr<const PrecompiledHeader>& precompiledHeader)
+    static void addContextPasses (const IndexSession& session, const ling::Pointers& commandLine, const LanguageCallbacks& callbacks, UnsavedFile* unsavedFiles, int bufferCount, ling::WordLists keptRanges, const ling::Texts& directiveTexts, const ling::WordMap& directiveEntries, unsigned platformMask, const ling::WordSet& codeRanges, const ling::WordSet& textualRanges, const std::shared_ptr<const PrecompiledHeader>& precompiledHeader, const ling::TextMap& platformMacros, const ling::TextMap& ignoredConditionMacros)
     {
         const auto textualCommandLine (getTextualCommandLine (commandLine));
 
@@ -12332,7 +12407,7 @@ private:
         {
             if (not keptRanges.isEmpty() and callbacks.shouldExit (callbacks.context) == 0)
             {
-                const auto flagTexts (getConditionFlags (keptRanges, directiveTexts, directiveEntries, codeRanges, isInverted, commandLine));
+                const auto flagTexts (getConditionFlags (keptRanges, directiveTexts, directiveEntries, codeRanges, isInverted, commandLine, platformMacros, ignoredConditionMacros));
 
                 if (flagTexts.size() > 0)
                 {
@@ -12349,7 +12424,7 @@ private:
         }
     }
 
-    static int indexSource (const IndexSession& session, const ling::Pointers& commandLine, const LanguageCallbacks& callbacks, const char* directory, const std::string& precompiledPath, const char* const* bufferPaths, const char* const* bufferTexts, int bufferCount)
+    static int indexSource (const IndexSession& session, const ling::Pointers& commandLine, const LanguageCallbacks& callbacks, const char* directory, const std::string& precompiledPath, const char* const* bufferPaths, const char* const* bufferTexts, int bufferCount, const ling::TextMap& platformMacros, const ling::TextMap& ignoredConditionMacros)
     {
         const auto& libclang { *session.libclang };
         const auto options { precompiledPath.empty() ? translationUnitOptions : translationUnitOptions | precompiledOptions };
@@ -12376,7 +12451,7 @@ private:
 
             assert (callbacks.isForeign != nullptr);
 
-            result = applyToTranslationUnit (session, commandLine, unsavedFiles.get(), bufferCount, options, context, [&libclang, &context, &commandLine, directory, &precompiledPath, &keptRanges, &directiveTexts, &directiveEntries, &codeRanges, &textualRanges, &precompiledHeader, &platformMask] (TranslationUnit translationUnit)
+            result = applyToTranslationUnit (session, commandLine, unsavedFiles.get(), bufferCount, options, context, [&libclang, &context, &commandLine, directory, &precompiledPath, &keptRanges, &directiveTexts, &directiveEntries, &codeRanges, &textualRanges, &precompiledHeader, &platformMask, &platformMacros] (TranslationUnit translationUnit)
             {
                 const int saveResult { precompiledPath.empty() ? 0 : libclang.saveTranslationUnit (translationUnit, precompiledPath.c_str(), libclang.defaultSaveOptions (translationUnit)) };
 
@@ -12384,7 +12459,7 @@ private:
                 {
                     addUnitRecords (libclang, context, commandLine, directory, translationUnit);
                     keptRanges = getSkippedRanges (libclang, context);
-                    platformMask = addSkippedDirectives (context, keptRanges, directiveTexts, directiveEntries, codeRanges, textualRanges);
+                    platformMask = addSkippedDirectives (context, keptRanges, directiveTexts, directiveEntries, codeRanges, textualRanges, platformMacros);
                     precompiledHeader = context.precompiledHeader;
 
                     if (not precompiledPath.empty())
@@ -12405,10 +12480,10 @@ private:
         }
 
         if (result != 0 and usesPrecompiledHeader (commandLine) and callbacks.shouldExit (callbacks.context) == 0)
-            return indexSource (session, getTextualCommandLine (commandLine), callbacks, directory, precompiledPath, bufferPaths, bufferTexts, bufferCount);
+            return indexSource (session, getTextualCommandLine (commandLine), callbacks, directory, precompiledPath, bufferPaths, bufferTexts, bufferCount, platformMacros, ignoredConditionMacros);
 
         if (result == 0 and not keptRanges.isEmpty())
-            addContextPasses (session, commandLine, callbacks, unsavedFiles.get(), bufferCount, std::move (keptRanges), directiveTexts, directiveEntries, platformMask, codeRanges, textualRanges, precompiledHeader);
+            addContextPasses (session, commandLine, callbacks, unsavedFiles.get(), bufferCount, std::move (keptRanges), directiveTexts, directiveEntries, platformMask, codeRanges, textualRanges, precompiledHeader, platformMacros, ignoredConditionMacros);
 
         return result;
     }

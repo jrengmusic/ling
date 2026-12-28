@@ -29,9 +29,9 @@
 | failLanguageParse        | `file did not parse`                                              | A file that its language did not parse.                               |
 | failDocumentLoad         | `no current syntax tree - the file changed`                       | A file whose stored syntax tree does not match its text.              |
 | failUnitIndex            | `unit index failed`                                               | A unit whose index call returned nonzero.                             |
-| failConstructionNotFound | `no language folder holds a construction file`                    | No folder of the language folder holds construction.md.               |
 | failExtensionsNotFound   | `no extensions table in the construction file`                    | A construction.md with no ## extensions table or with an empty one.   |
 | failNoDaemon             | `no daemon for manifest`                                          | A manifest whose daemon exited with no indexable files.               |
+| failPlatformUnknown      | `unknown platform`                                                | A platform value that is not mac, windows, or linux.                  |
 +--------------------------+-------------------------------------------------------------------+-----------------------------------------------------------------------+
 
 ## codeAction

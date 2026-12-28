@@ -394,14 +394,6 @@
 |                                                          |           | > - body: @language:getSdkFlags                        |              |
 |                                                          |           | > > > > - [list]: @language:entry                      |              |
 +----------------------------------------------------------+-----------+--------------------------------------------------------+--------------+
-| > > > > - [list]: @construction:juceModulePaths          |           | @language:member                                       | @Library     |
-|                                                          |           | > - body: @language:getJuceModulePaths                 |              |
-|                                                          |           | > > > > - [list]: @language:entry                      |              |
-+----------------------------------------------------------+-----------+--------------------------------------------------------+--------------+
-| > > > > - [list]: @construction:homeVariables            |           | @language:member                                       | @Library     |
-|                                                          |           | > - body: @language:getHomeVariables                   |              |
-|                                                          |           | > > > > - [list]: @language:entry                      |              |
-+----------------------------------------------------------+-----------+--------------------------------------------------------+--------------+
 | > > > > - [list]: @construction:cppStandards             |           | @language:member                                       | @Library     |
 |                                                          |           | > - body: @language:getCppStandards                    |              |
 |                                                          |           | > > > > - [list]: @language:entry                      |              |
@@ -438,12 +430,12 @@
 |                                                          |           | > - body: @language:getPlatformMacros                  |              |
 |                                                          |           | > > > > - [list]: @language:entry                      |              |
 +----------------------------------------------------------+-----------+--------------------------------------------------------+--------------+
-| > > > > - [list]: @construction:ignoredUnits             |           | @language:member                                       | @Library     |
-|                                                          |           | > - body: @language:getIgnoredUnits                    |              |
-|                                                          |           | > > > > - [list]: @language:entry                      |              |
-+----------------------------------------------------------+-----------+--------------------------------------------------------+--------------+
 | > > > > - [list]: @construction:ignoredConditionMacros   |           | @language:member                                       | @Library     |
 |                                                          |           | > - body: @language:getIgnoredConditionMacros          |              |
+|                                                          |           | > > > > - [list]: @language:entry                      |              |
++----------------------------------------------------------+-----------+--------------------------------------------------------+--------------+
+| > > > > - [list]: @construction:platformNames            |           | @language:member                                       | @Library     |
+|                                                          |           | > - body: @language:getPlatformNames                   |              |
 |                                                          |           | > > > > - [list]: @language:entry                      |              |
 +----------------------------------------------------------+-----------+--------------------------------------------------------+--------------+
 | > > > > - [list]: @construction:conditionActions         |           | @language:member                                       | @Library     |

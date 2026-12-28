@@ -114,6 +114,46 @@
 <!-- The entry format is in /log (commands/log.md). It is the only source. -->
 <!-- Sprint entries go here, written by PRIMARY agents -->
 
+## Sprint 31: Move cLang framework rules from compiled C++ to manifest configuration tables ✅
+
+**Date:** 2026-12-28
+**Duration:** not measured
+
+### Agents Participated
+- Primary: CONDUCTOR (Telecaster) — executed Steps 1–7 of `PLAN-manifest-language-config.md`, ran release build and test verification, orchestrated 3-slice `/audit`, validated findings against CONTRACT, landed audit and Doxygen patches, synced root docs, verified `ninja doxygen`, and logged the sprint.
+- Subagents: `@Engineer` (implementation patches, 7-fix audit patch, post-audit Doxygen pass), `@Auditor` (3 slices: ABI/Language, Model/Validator/Manifest, Processor/cLang/HELP).
+
+### Files Modified (29 source/test/config files + generated/docs)
+- `../jam/jam_syntax_tree/document/jam_LanguageInterface.h` — added `configArguments`, `configCounts`, `configRowCount` to `LanguageIndex` and `LanguageAddUnits`.
+- `cast/files.md`, `cast/identifiers.md`, `cast/text.md`, `Source/generated/*` — declared five config table identifiers, column/platform identifiers, `unknownPlatform` diagnostic, and `userLanguageConfig` / `modulesManifest` filenames.
+- `Source/Language.h`, `Source/BuiltInLanguage.h`, `Source/LibraryLanguage.h`, `Source/LibraryLanguage.cpp` — forwarded config row arguments through `index` and `addUnits`.
+- `Source/LINGModel.h`, `Source/LINGModel.cpp` — added `getLanguageExtensions (text, origin)`, watched `~/.config/ling` for user config changes, and normalized watched folder registration.
+- `Source/Validator.cpp` — validated required columns, non-empty values, `@alias` resolution in `module paths`, and `mac`/`windows`/`linux` values in `platform macros`.
+- `Source/Manifest.h`, `Source/Manifest.cpp` — loaded, validated, and merged language config rows across user `~/.config/ling/*.md`, `modules/manifest.md`, and project manifest in `addDocumentConfig` / `setToolchain`.
+- `Source/Processor.h`, `Source/Processor.cpp` — flattened `Id::config` rows via `getConfig()`, forwarded config to `UnitsJob` and `IndexJob`, included config in `getUnitHash()`, and scanned carried `cLang` extensions when user language folder is absent.
+- `language/cLang/cast/construction.md`, `language/cLang/cast/spell.md`, `language/cLang/cast/language.cast`, `language/tokens/cast/tokens.cast` — removed all JUCE tables and hard-coded framework logic from `cLang`, parsed runtime config rows in `index` and `addUnits`, unified `SharedHeader` via `addModuleAvailable`, guarded empty config rows, and named `ToolchainValue::ignoredMacroFlag`.
+- `project-info.md`, `Source/HELP.md` — documented the five language config tables, `unknown platform` diagnostic, and updated `pattern column not declared`.
+- `test/fixtures.ts`, `test/lanes.ts`, `test/manifest.test.ts`, `test/lifecycle.test.ts`, `test/performance.test.ts`, `test/parity.test.ts` — added manifest validation, hot-reload recovery, carried `cLang`, and runtime config conformance tests.
+- `~/.config/ling/cLang.md`, `~/.config/.gitignore` — installed user JUCE config tables and removed stale `~/.config/ling/language/cLang`.
+
+### Alignment Check
+- [x] BLESSED principles followed
+- [x] NAMES.md adhered
+- [x] MANIFESTO.md principles applied
+
+### Problems Solved
+- **Framework coupling in `cLang`:** Removed all hard-coded JUCE module, macro, and unit rules from compiled `cLang` code and drove them from runtime Markdown config tables (`module declarations`, `module paths`, `platform macros`, `ignored macros`, `ignored units`) merged from `~/.config/ling/*.md`, `modules/manifest.md`, and the project manifest.
+- **Audit findings resolved:** Replaced duplicated `moduleDeclarations` scan in `SharedHeader` with `addModuleAvailable` (restoring `define` flag emission), guarded `rowArgumentCount > 0` in `addUnits`, replaced magic literal `1` with `ToolchainValue::ignoredMacroFlag`, extracted `addRows` helper in `Manifest.cpp`, cleaned `LINGModel.cpp` helper/alias, and updated `Source/HELP.md`.
+- **Verification:** `cast cast/spell.md --no-sign` exited `0` (0 errors, 0 warnings); `bun test test/manifest.test.ts` passed (`21/21`); `bun test test/lifecycle.test.ts` config/module suite passed (`11/11`, full suite `64/64` pre-audit); `test/performance.test.ts` passed (`cold index 847 ms`, `impact 178 ms`, `peak 262.7 MB`); `ninja -C Builds/Release doxygen` exited `0` with zero warnings.
+
+### State for Continuation
+- None — sprint fully closed, nothing open.
+
+### Debts Paid
+- None
+
+### Debts Deferred
+- None
 ## Sprint 30: Cap MCP array answers at 1 MiB and refuse oversized replies ✅
 
 **Date:** 2026-12-28
@@ -338,43 +378,6 @@
 - The Stage 6 update of `jam/TODO-jam-clean-room-juce.md` is not committed, because the `jam` tree holds live edits of the `eve` session. The next commit of that session takes it.
 - The candidate `.symbols` files of `user_modules` are 2 % smaller than those of the JUCE build. The cause is not proved. ARCHITECT stopped work on that index.
 - Next: MACHINIST shortens `LING_SEARCH_GATE` and `LING_READ_GATE` in `~/.carol/claude/hooks/saw-gate.mjs` (PLAN Step 36.2).
-
-### Debts Paid
-- None
-
-### Debts Deferred
-- None
-## Sprint 26: Instantaneous syntactic indexing buffer, atomic semantic promotion, and 1-call impact ✅
-
-**Date:** 2026-12-02
-**Duration:** 01:15
-
-### Agents Participated
-- Primary: ORACLE / TELECASTER — benchmarked `codegraph` 1.6.7 vs `ling` on `jam` and `caroline`, extracted clean-room isomorphic patterns (provenance tier, single-pass syntactic extraction, bounded 2-hop impact BFS), implemented Layer-1 syntactic indexing with atomic Layer-2 semantic promotion under `MANIFESTO.md`/`CODING.md`/`NAMES.md`, built via `cast cast/spell.md --no-sign` with zero warnings, verified `test/mcp.lua` and cold stale-index promotion, and logged Sprint 26.
-
-### Files Modified (19 total)
-- `Source/SymbolDocument.h:22-30,90,418-420`, `Source/SymbolDocument.cpp:305,400,451,488` — added `SymbolDocument::Tier` (`none`, `syntactic`, `semantic`), repurposed `Header::reserved` to `Header::tier`, bumped `currentFormatVersion` to `3`, and added `getTier()`.
-- `Source/Index.h:280-288,522-527`, `Source/Index.cpp:10-14,264-340,636-646` — enforced monotonic promotion in `Index::addBindings` (`addSyntacticBindings` never downgrades `Tier::semantic`; `addSemanticBindings` atomically replaces `Tier::syntactic` and frees superseded single-file syntactic buffers), retained syntactic documents in `isUnitRetained`, and added `Index::getTier`.
-- `Source/LibraryLanguage.h:122-135`, `Source/LibraryLanguage.cpp:10-19,93-218` — implemented single-pass `LibraryLanguage::getSymbols` and wired `LibraryLanguage::parse` to emit `Tier::syntactic` records and outlines with `SyntacticGroup::symbol` vs `SyntacticGroup::callable` Wyhash disambiguation.
-- `Source/Processor.h:170-177`, `Source/Processor.cpp:181,197-201,346-384,485-558,1470-1490` — added `isStrictCommand` lookup table, split `isRequestReady` into fast-lane (`Id::isParsed`) vs strict-lane (`Id::isIndexed`), wired `Id::isParsed` property updates and `Id::impact` event dispatch, and restricted `isUnitStale` / `updateUnitOnDiskEdit` / `setIndexed` semantic checks to `Tier::semantic`.
-- `Source/Query.h:216-223,609-630`, `Source/Query.cpp:1441-1551` — added `Query::impact` (bounded 2-hop transitive BFS over `Index::references`, max 64 affected declarations, returning `{tier, affected}` with `tier` read from SSOT `files[Id::isIndexed]`).
-- `Source/ToolRelay.cpp:31`, `Source/tools.json:287-318` — registered `impact` MCP tool (14 total tools).
-- `cast/identifiers.md`, `cast/parameters.md`, `cast/readiness.md`, `Source/generated/*` — added `affected`, `impact`, `isParsed`, `semantic`, `syntactic`, `tier` identifiers and `Id::impact` parameter/readiness entries.
-- `test/baseline/mcp.txt` (gitignored) — updated expected MCP tool count from `13` to `14`.
-
-### Alignment Check
-- [x] BLESSED principles followed
-- [x] NAMES.md adhered
-- [x] MANIFESTO.md principles applied
-
-### Problems Solved
-- **>60 s stale-index block on read-only queries:** `Processor::isRequestReady` previously blocked all navigation queries until full `libclang` `IndexJob` passes completed. Added single-pass `Tier::syntactic` extraction in `LibraryLanguage::getSymbols` (already called by `ParseJob`), split readiness into fast-lane (`Id::isParsed`) vs strict-lane (`Id::isIndexed`), and enforced monotonic promotion in `Index::addBindings` so `Tier::semantic` atomically replaces `Tier::syntactic` with zero shadow store. Verified on cold stale-index `ling`: `goToDefinition` answered in `97.1 ms`, `impact` answered in `16.0 ms` (`tier="syntactic"`), and background `IndexJob` promoted to `tier="semantic"` in `6.0 s` (`8.9 ms` query, `7/7` unique declarations).
-- **Constructor-vs-type shadowing in syntactic mode:** Separated syntactic `Wyhash` symbol IDs into `SyntacticGroup::symbol` vs `SyntacticGroup::callable` so constructors never shadow class/struct types.
-- **Multi-hop caller traversal overhead:** Added 1-call `impact` MCP tool executing a deterministic 2-hop BFS over `Index::references` bounded to 64 affected declarations.
-- **Verification:** `cast cast/spell.md --no-sign` exited `0` with zero compiler and zero linker warnings; `nvim --headless -l test/mcp.lua` passed (`14` tools).
-
-### State for Continuation
-- None — sprint fully closed, nothing open.
 
 ### Debts Paid
 - None

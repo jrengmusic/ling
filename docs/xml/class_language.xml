@@ -52,7 +52,7 @@
 <para>Builds the syntax tree of a file, and the symbols that the text alone gives. </para>
         </briefdescription>
         <detaileddescription>
-<para>The symbols make a jump to a name and an outline possible before the first <computeroutput><ref refid="class_language_1a8be0bd7956e0304c9dfa6f34de424ad9" kindref="member">index()</ref></computeroutput> ends.</para>
+<para>The symbols make a jump to a name and an outline possible before the first <computeroutput><ref refid="class_language_1a02d8c3d3beec4f18ce616f6553166c9a" kindref="member">index()</ref></computeroutput> ends.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>text</parametername>
@@ -77,7 +77,7 @@
         <inbodydescription>
         </inbodydescription>
         <location file="Language.h" line="51" column="23"/>
-        <referencedby refid="struct_processor_1_1_index_job_1ae083778784f7ea26306edfbd51b291e6" compoundref="_processor_8cpp" startline="1288" endline="1301">Processor::IndexJob::setDocument</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1ae083778784f7ea26306edfbd51b291e6" compoundref="_processor_8cpp" startline="1341" endline="1354">Processor::IndexJob::setDocument</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_language_1ac8f2d61abef30daca5a2ca3bbcba6a55" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type><ref refid="classjam_1_1Result" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref></type>
@@ -170,20 +170,20 @@
         </inbodydescription>
         <location file="Language.h" line="72" column="29"/>
       </memberdef>
-      <memberdef kind="function" id="class_language_1a8be0bd7956e0304c9dfa6f34de424ad9" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
+      <memberdef kind="function" id="class_language_1a02d8c3d3beec4f18ce616f6553166c9a" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>int</type>
         <definition>virtual int Language::index</definition>
-        <argsstring>(const char *const *arguments, int argumentCount, const char *directory, const char *const *bufferPaths, const char *const *bufferTexts, int bufferCount, const jam::LanguageCallbacks &amp;callbacks) const =0</argsstring>
+        <argsstring>(const char *const *arguments, int argumentCount, const char *directory, const char *const *bufferPaths, const char *const *bufferTexts, int bufferCount, const char *const *configArguments, const int *configCounts, int configRowCount, const jam::LanguageCallbacks &amp;callbacks) const =0</argsstring>
         <name>index</name>
         <qualifiedname>Language::index</qualifiedname>
-        <reimplementedby refid="class_built_in_language_1a1655e858f06b9f31966dd473b2cf4294">index</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1a1655e858f06b9f31966dd473b2cf4294">index</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1a1655e858f06b9f31966dd473b2cf4294">index</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1a1655e858f06b9f31966dd473b2cf4294">index</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1a1655e858f06b9f31966dd473b2cf4294">index</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1a1655e858f06b9f31966dd473b2cf4294">index</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1a1655e858f06b9f31966dd473b2cf4294">index</reimplementedby>
-        <reimplementedby refid="class_library_language_1a97aeb0f0b63caccf1ccc2aaa28957aab">index</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a21b4cfba62d42645623e50aebfefbe01">index</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a21b4cfba62d42645623e50aebfefbe01">index</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a21b4cfba62d42645623e50aebfefbe01">index</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a21b4cfba62d42645623e50aebfefbe01">index</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a21b4cfba62d42645623e50aebfefbe01">index</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a21b4cfba62d42645623e50aebfefbe01">index</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1a21b4cfba62d42645623e50aebfefbe01">index</reimplementedby>
+        <reimplementedby refid="class_library_language_1a6fd5fe3cd5abb919b3e4f9f10235887a">index</reimplementedby>
         <param>
           <type>const char *const *</type>
           <declname>arguments</declname>
@@ -207,6 +207,18 @@
         <param>
           <type>int</type>
           <declname>bufferCount</declname>
+        </param>
+        <param>
+          <type>const char *const *</type>
+          <declname>configArguments</declname>
+        </param>
+        <param>
+          <type>const int *</type>
+          <declname>configCounts</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>configRowCount</declname>
         </param>
         <param>
           <type>const <ref refid="structjam_1_1LanguageCallbacks" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks</ref> &amp;</type>
@@ -267,6 +279,30 @@
 </parameteritem>
 <parameteritem>
 <parameternamelist>
+<parametername>configArguments</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Words of all configuration rows, one row after the other. The first word of a row is its command. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>configCounts</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Number of words of each configuration row. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>configRowCount</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Number of configuration rows. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
 <parametername>callbacks</parametername>
 </parameternamelist>
 <parameterdescription>
@@ -280,7 +316,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="89" column="17"/>
+        <location file="Language.h" line="92" column="17"/>
       </memberdef>
       <memberdef kind="function" id="class_language_1a373e97c0fb11550d40cfa069fba7222b" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>bool</type>
@@ -297,7 +333,7 @@
         <reimplementedby refid="class_built_in_language_1a2a9dee54dbdf570fe2538a151ccd32ac">hasIndex</reimplementedby>
         <reimplementedby refid="class_library_language_1a6773bd225fdb2cae1f879f141e2ecec8">hasIndex</reimplementedby>
         <briefdescription>
-<para>Tells whether <computeroutput><ref refid="class_language_1a8be0bd7956e0304c9dfa6f34de424ad9" kindref="member">index()</ref></computeroutput> gives more than <computeroutput><ref refid="class_language_1a164a51c074c001923e258d11833e0d7c" kindref="member">parse()</ref></computeroutput>. </para>
+<para>Tells whether <computeroutput><ref refid="class_language_1a02d8c3d3beec4f18ce616f6553166c9a" kindref="member">index()</ref></computeroutput> gives more than <computeroutput><ref refid="class_language_1a164a51c074c001923e258d11833e0d7c" kindref="member">parse()</ref></computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
 <para><simplesect kind="return"><para><computeroutput>false</computeroutput> when the records of the parse are final. </para>
@@ -306,23 +342,23 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="96" column="18"/>
+        <location file="Language.h" line="99" column="18"/>
         <referencedby refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="277" endline="298">getSymbols</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_language_1a43b8120736963690a482aae116019105" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
+      <memberdef kind="function" id="class_language_1aecdea0b4be8fb268e4a8b03cd366ec87" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>int</type>
         <definition>virtual int Language::addUnits</definition>
-        <argsstring>(const char *const *arguments, const int *argumentCounts, int rowCount, const char *directory, const char *cacheDirectory, const jam::LanguageCallbacks &amp;callbacks) const =0</argsstring>
+        <argsstring>(const char *const *arguments, const int *argumentCounts, int rowCount, const char *directory, const char *cacheDirectory, const char *const *configArguments, const int *configCounts, int configRowCount, const jam::LanguageCallbacks &amp;callbacks) const =0</argsstring>
         <name>addUnits</name>
         <qualifiedname>Language::addUnits</qualifiedname>
-        <reimplementedby refid="class_built_in_language_1a3e18e6431f523f96cefd64c9b562b507">addUnits</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1a3e18e6431f523f96cefd64c9b562b507">addUnits</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1a3e18e6431f523f96cefd64c9b562b507">addUnits</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1a3e18e6431f523f96cefd64c9b562b507">addUnits</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1a3e18e6431f523f96cefd64c9b562b507">addUnits</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1a3e18e6431f523f96cefd64c9b562b507">addUnits</reimplementedby>
-        <reimplementedby refid="class_built_in_language_1a3e18e6431f523f96cefd64c9b562b507">addUnits</reimplementedby>
-        <reimplementedby refid="class_library_language_1a4300332c29ec78e9b28590e102a79b60">addUnits</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1ace61131c6ebbbadd0df1418e114572c0">addUnits</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1ace61131c6ebbbadd0df1418e114572c0">addUnits</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1ace61131c6ebbbadd0df1418e114572c0">addUnits</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1ace61131c6ebbbadd0df1418e114572c0">addUnits</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1ace61131c6ebbbadd0df1418e114572c0">addUnits</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1ace61131c6ebbbadd0df1418e114572c0">addUnits</reimplementedby>
+        <reimplementedby refid="class_built_in_language_1ace61131c6ebbbadd0df1418e114572c0">addUnits</reimplementedby>
+        <reimplementedby refid="class_library_language_1a999c230c6505c3ebe1d11bd3036fc74c">addUnits</reimplementedby>
         <param>
           <type>const char *const *</type>
           <declname>arguments</declname>
@@ -342,6 +378,18 @@
         <param>
           <type>const char *</type>
           <declname>cacheDirectory</declname>
+        </param>
+        <param>
+          <type>const char *const *</type>
+          <declname>configArguments</declname>
+        </param>
+        <param>
+          <type>const int *</type>
+          <declname>configCounts</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>configRowCount</declname>
         </param>
         <param>
           <type>const <ref refid="structjam_1_1LanguageCallbacks" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks</ref> &amp;</type>
@@ -394,6 +442,30 @@
 </parameteritem>
 <parameteritem>
 <parameternamelist>
+<parametername>configArguments</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Words of all configuration rows, one row after the other. The first word of a row is its command. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>configCounts</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Number of words of each configuration row. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>configRowCount</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Number of configuration rows. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
 <parametername>callbacks</parametername>
 </parameternamelist>
 <parameterdescription>
@@ -407,7 +479,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="112" column="17"/>
+        <location file="Language.h" line="118" column="17"/>
       </memberdef>
       <memberdef kind="function" id="class_language_1aba611040df762266ca041ca011ec57e2" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>bool</type>
@@ -458,7 +530,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="121" column="18"/>
+        <location file="Language.h" line="127" column="18"/>
         <referencedby refid="class_language_1aae4d4a6898b9523508debdaac468310b" compoundref="_language_8cpp" startline="19" endline="43">addDeclarationEntries</referencedby>
         <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="45" endline="72">addDeclarations</referencedby>
         <referencedby refid="class_language_1a1788c093c1bda8931470a23182adeec1" compoundref="_language_8cpp" startline="165" endline="213">addLinkedSymbols</referencedby>
@@ -502,7 +574,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="129" column="17"/>
+        <location file="Language.h" line="135" column="17"/>
       </memberdef>
       <memberdef kind="function" id="class_language_1a8b4bb63191d8379a26ce449c5c11c839" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>int</type>
@@ -542,7 +614,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="139" column="17"/>
+        <location file="Language.h" line="145" column="17"/>
       </memberdef>
       <memberdef kind="function" id="class_language_1a47ee33c2a64c73d3169cc3987f89f408" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>int</type>
@@ -581,7 +653,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="147" column="17"/>
+        <location file="Language.h" line="153" column="17"/>
       </memberdef>
       <memberdef kind="function" id="class_language_1a05bcdae53a619c323b12598feaf37333" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type>int</type>
@@ -620,7 +692,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="155" column="17"/>
+        <location file="Language.h" line="161" column="17"/>
       </memberdef>
       <memberdef kind="function" id="class_language_1af51c53af97c565556532896ff42d59d4" prot="public" static="no" const="yes" explicit="no" inline="no" virt="pure-virtual">
         <type><ref refid="classjam_1_1Strings" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Strings</ref></type>
@@ -659,7 +731,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="163" column="26"/>
+        <location file="Language.h" line="169" column="26"/>
         <references refid="class_language_1aae4d4a6898b9523508debdaac468310b" compoundref="_language_8cpp" startline="19" endline="43">addDeclarationEntries</references>
         <references refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="45" endline="72">addDeclarations</references>
         <references refid="class_language_1a1788c093c1bda8931470a23182adeec1" compoundref="_language_8cpp" startline="165" endline="213">addLinkedSymbols</references>
@@ -718,7 +790,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="175" column="21" bodyfile="Language.cpp" bodystart="277" bodyend="298"/>
+        <location file="Language.h" line="181" column="21" bodyfile="Language.cpp" bodystart="277" bodyend="298"/>
         <references refid="class_language_1aae4d4a6898b9523508debdaac468310b" compoundref="_language_8cpp" startline="19" endline="43">addDeclarationEntries</references>
         <references refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" compoundref="_language_8cpp" startline="74" endline="93">addOutlines</references>
         <references refid="class_language_1a2b1996ec298e120ba9f5d93faad3fddf">addRecords</references>
@@ -809,7 +881,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="214" column="10" bodyfile="Language.cpp" bodystart="45" bodyend="72"/>
+        <location file="Language.h" line="220" column="10" bodyfile="Language.cpp" bodystart="45" bodyend="72"/>
         <references refid="class_language_1aae4d4a6898b9523508debdaac468310b" compoundref="_language_8cpp" startline="19" endline="43">addDeclarationEntries</references>
         <references refid="class_symbol_document_1_1_builder_1ab24e45c021cf18cd5bf44b3fdf068a09" compoundref="_symbol_document_8cpp" startline="383" endline="386">SymbolDocument::Builder::addInnerName</references>
         <references refid="class_language_1a1788c093c1bda8931470a23182adeec1" compoundref="_language_8cpp" startline="165" endline="213">addLinkedSymbols</references>
@@ -861,7 +933,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="185" column="16" bodyfile="Language.cpp" bodystart="5" bodyend="8"/>
+        <location file="Language.h" line="191" column="16" bodyfile="Language.cpp" bodystart="5" bodyend="8"/>
         <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
         <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="45" endline="72">addDeclarations</referencedby>
         <referencedby refid="class_library_language_1a08410023df8affb8f980fd64a626aa39" compoundref="_library_language_8cpp" startline="87" endline="130">LibraryLanguage::addRecords</referencedby>
@@ -931,7 +1003,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="195" column="22" bodyfile="Language.cpp" bodystart="10" bodyend="17"/>
+        <location file="Language.h" line="201" column="22" bodyfile="Language.cpp" bodystart="10" bodyend="17"/>
         <references refid="structjam_1_1Document_1a6dd1bc7e3dda951594e2851e1a1287d6">jam::Document::getByteOffset</references>
         <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
         <references refid="structjam_1_1Document_1a7ec2df70adcd89d33231128f9e6de07e">jam::Document::getNameToken</references>
@@ -991,7 +1063,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="224" column="15" bodyfile="Language.cpp" bodystart="300" bodyend="308"/>
+        <location file="Language.h" line="230" column="15" bodyfile="Language.cpp" bodystart="300" bodyend="308"/>
         <references refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="277" endline="298">getSymbols</references>
         <referencedby refid="class_language_1af51c53af97c565556532896ff42d59d4">getCounterparts</referencedby>
         <referencedby refid="class_css_language_1abf5da1361d823bf9eaf160244b5e0307" compoundref="_css_language_8cpp" startline="3" endline="6">CssLanguage::parse</referencedby>
@@ -1066,7 +1138,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="237" column="10" bodyfile="Language.cpp" bodystart="74" bodyend="93"/>
+        <location file="Language.h" line="243" column="10" bodyfile="Language.cpp" bodystart="74" bodyend="93"/>
         <references refid="class_language_1a8d315cb188ba0415dadaf2b9385037b8">addOutline</references>
         <references refid="class_language_1af66cfdf1ed247e5881035954967012ee" compoundref="_language_8cpp" startline="10" endline="17">getElement</references>
         <references refid="class_symbol_document_1_1_builder_1a5bff8bd16d62a0045652f954000092af" compoundref="_symbol_document_8cpp" startline="498" endline="501">SymbolDocument::Builder::getOutlines</references>
@@ -1158,7 +1230,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="258" column="10" bodyfile="Language.cpp" bodystart="95" bodyend="163"/>
+        <location file="Language.h" line="264" column="10" bodyfile="Language.cpp" bodystart="95" bodyend="163"/>
         <references refid="classjam_1_1Array_1a11f82d383b72419d9e9624cbe63f7767">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::add</references>
         <references refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" compoundref="_language_8cpp" startline="74" endline="93">addOutlines</references>
         <references refid="class_language_1a2b1996ec298e120ba9f5d93faad3fddf">addRecords</references>
@@ -1225,7 +1297,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="274" column="10" bodyfile="Language.cpp" bodystart="165" bodyend="213"/>
+        <location file="Language.h" line="280" column="10" bodyfile="Language.cpp" bodystart="165" bodyend="213"/>
         <references refid="classjam_1_1Array_1a11f82d383b72419d9e9624cbe63f7767">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::add</references>
         <references refid="class_symbol_document_1_1_builder_1a47e363168577c8fde56a9a4d7ed4dc21" compoundref="_symbol_document_8cpp" startline="180" endline="201">SymbolDocument::Builder::addSymbol</references>
         <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560a312e669975fd2c712a8ae31e760279d8">jam::LanguageRole::declaration</references>
@@ -1308,7 +1380,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="290" column="10" bodyfile="Language.cpp" bodystart="248" bodyend="268"/>
+        <location file="Language.h" line="296" column="10" bodyfile="Language.cpp" bodystart="248" bodyend="268"/>
         <references refid="class_symbol_document_1_1_builder_1a48a42a02cbe0b82fe7c207186c5cef0e" compoundref="_symbol_document_8cpp" startline="388" endline="400">SymbolDocument::Builder::addNamedUse</references>
         <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560aabe35d8b1f9ede12d4e5cd592dc74854">jam::LanguageRole::base</references>
         <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560ad7ae813d2336970559fe3dc2d8dc94ba">jam::LanguageRole::call</references>
@@ -1378,7 +1450,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="354" column="18" bodyfile="Language.cpp" bodystart="19" bodyend="43"/>
+        <location file="Language.h" line="360" column="18" bodyfile="Language.cpp" bodystart="19" bodyend="43"/>
         <references refid="class_symbol_document_1_1_builder_1a3444f3e9ef273919655efb03b0f4274f" compoundref="_symbol_document_8cpp" startline="307" endline="319">SymbolDocument::Builder::addDeclaration</references>
         <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560a312e669975fd2c712a8ae31e760279d8">jam::LanguageRole::declaration</references>
         <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
@@ -1487,7 +1559,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="382" column="18"/>
+        <location file="Language.h" line="388" column="18"/>
         <referencedby refid="class_language_1a30f365850f07926eec953242ea9e0781" compoundref="_language_8cpp" startline="95" endline="163">addSyntacticSymbols</referencedby>
         <referencedby refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="277" endline="298">getSymbols</referencedby>
       </memberdef>
@@ -1575,7 +1647,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="393" column="18"/>
+        <location file="Language.h" line="399" column="18"/>
         <referencedby refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" compoundref="_language_8cpp" startline="74" endline="93">addOutlines</referencedby>
       </memberdef>
     </sectiondef>
@@ -1610,7 +1682,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="300" column="41" bodyfile="Language.cpp" bodystart="215" bodyend="230"/>
+        <location file="Language.h" line="306" column="41" bodyfile="Language.cpp" bodystart="215" bodyend="230"/>
         <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
         <references refid="structjam_1_1Document_1_1Element_1a8e69a3ac2200de8e1c0445a1a3bd938e">jam::Document::Element::isType</references>
         <referencedby refid="class_library_language_1a08410023df8affb8f980fd64a626aa39" compoundref="_library_language_8cpp" startline="87" endline="130">LibraryLanguage::addRecords</referencedby>
@@ -1684,7 +1756,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="313" column="47" bodyfile="Language.cpp" bodystart="232" bodyend="246"/>
+        <location file="Language.h" line="319" column="47" bodyfile="Language.cpp" bodystart="232" bodyend="246"/>
         <references refid="class_language_1ad15fe1fe0375dc04dde5aeaee453d42a" compoundref="_language_8cpp" startline="215" endline="230">getLinkedElement</references>
         <references refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="277" endline="298">getSymbols</references>
         <referencedby refid="class_language_1a1788c093c1bda8931470a23182adeec1" compoundref="_language_8cpp" startline="165" endline="213">addLinkedSymbols</referencedby>
@@ -1756,7 +1828,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="324" column="22" bodyfile="Language.cpp" bodystart="270" bodyend="275"/>
+        <location file="Language.h" line="330" column="22" bodyfile="Language.cpp" bodystart="270" bodyend="275"/>
         <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
         <references refid="structjam_1_1Document_1ab310233c0713dd798d14927d6bb3e35f">jam::Document::getColumnNumber</references>
         <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
@@ -1803,7 +1875,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="333" column="41" bodyfile="Language.cpp" bodystart="310" bodyend="319"/>
+        <location file="Language.h" line="339" column="41" bodyfile="Language.cpp" bodystart="310" bodyend="319"/>
         <references refid="classjam_1_1HashMap_1a6c08063e0f8c4e80854ec2342e804a3e">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::contains</references>
         <references refid="structjam_1_1Document_1_1Element_1a5623d0f90f93f35dd68edcd215e75561">jam::Document::Element::parent</references>
         <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="45" endline="72">addDeclarations</referencedby>
@@ -1852,7 +1924,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="342" column="16" bodyfile="Language.cpp" bodystart="321" bodyend="327"/>
+        <location file="Language.h" line="348" column="16" bodyfile="Language.cpp" bodystart="321" bodyend="327"/>
         <references refid="classjam_1_1HashMap_1a851bf0dc13dc3f6564df46ead1eac829">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::at</references>
         <references refid="class_language_1a3d718457f05a26ed1c5385ff713271d0" compoundref="_language_8cpp" startline="310" endline="319">getParentDeclaration</references>
         <references refid="class_symbol_document_1a07429fecfabe254bc5e70271b580bc10" compoundref="_symbol_document_8h" startline="41" endline="41">SymbolDocument::noParent</references>
@@ -1928,7 +2000,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Language.h" line="368" column="16" bodyfile="Language.cpp" bodystart="329" bodyend="341"/>
+        <location file="Language.h" line="374" column="16" bodyfile="Language.cpp" bodystart="329" bodyend="341"/>
         <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560a312e669975fd2c712a8ae31e760279d8">jam::LanguageRole::declaration</references>
         <references refid="classjam_1_1HashMap_1ae3cb3c001d91422060b8e8fbd1208d26">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::end</references>
         <references refid="classjam_1_1HashMap_1af23c69cba9d0769612ed742375ca788e">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::find</references>
@@ -1951,7 +2023,7 @@
 </listitem><listitem><para><computeroutput><ref refid="class_built_in_language" kindref="compound">BuiltInLanguage</ref></computeroutput> is a template for a markup language. Use it when the text alone gives all symbols.</para>
 </listitem></itemizedlist>
 </para>
-<para>A language gives data in two steps. <computeroutput><ref refid="class_language_1a164a51c074c001923e258d11833e0d7c" kindref="member">parse()</ref></computeroutput> sees one file and answers at once. <computeroutput><ref refid="class_language_1a8be0bd7956e0304c9dfa6f34de424ad9" kindref="member">index()</ref></computeroutput> sees a complete unit with its compiler flags and takes longer. A markup language has only the first step, and <computeroutput><ref refid="class_language_1a373e97c0fb11550d40cfa069fba7222b" kindref="member">hasIndex()</ref></computeroutput> returns <computeroutput>false</computeroutput>.</para>
+<para>A language gives data in two steps. <computeroutput><ref refid="class_language_1a164a51c074c001923e258d11833e0d7c" kindref="member">parse()</ref></computeroutput> sees one file and answers at once. <computeroutput><ref refid="class_language_1a02d8c3d3beec4f18ce616f6553166c9a" kindref="member">index()</ref></computeroutput> sees a complete unit with its compiler flags and takes longer. A markup language has only the first step, and <computeroutput><ref refid="class_language_1a373e97c0fb11550d40cfa069fba7222b" kindref="member">hasIndex()</ref></computeroutput> returns <computeroutput>false</computeroutput>.</para>
 <para>All functions are <computeroutput>const</computeroutput>, and workers call them at the same time. A language must hold no state that changes.</para>
 <para><programlisting filename=".cpp"><codeline><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>[document,<sp/>symbols]<sp/>{<sp/><ref refid="namespacefiles_1a060e7cbd6fb4e810ae47de23a2d4cd02" kindref="member">language</ref>.parse<sp/>(text,<sp/>path)<sp/>};</highlight></codeline>
 <codeline><highlight class="normal"></highlight></codeline>
@@ -2052,7 +2124,7 @@
         </childnode>
       </node>
     </inheritancegraph>
-    <location file="Language.h" line="36" column="1" bodyfile="Language.h" bodystart="37" bodyend="394"/>
+    <location file="Language.h" line="36" column="1" bodyfile="Language.h" bodystart="37" bodyend="400"/>
     <listofallmembers>
       <member refid="class_language_1aae4d4a6898b9523508debdaac468310b" prot="protected" virt="non-virtual"><scope>Language</scope><name>addDeclarationEntries</name></member>
       <member refid="class_language_1a414266e1b97a234ae6db671a68256fcd" prot="public" virt="non-virtual"><scope>Language</scope><name>addDeclarations</name></member>
@@ -2062,7 +2134,7 @@
       <member refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" prot="protected" virt="non-virtual"><scope>Language</scope><name>addOutlines</name></member>
       <member refid="class_language_1a2b1996ec298e120ba9f5d93faad3fddf" prot="protected" virt="pure-virtual"><scope>Language</scope><name>addRecords</name></member>
       <member refid="class_language_1a30f365850f07926eec953242ea9e0781" prot="protected" virt="non-virtual"><scope>Language</scope><name>addSyntacticSymbols</name></member>
-      <member refid="class_language_1a43b8120736963690a482aae116019105" prot="public" virt="pure-virtual"><scope>Language</scope><name>addUnits</name></member>
+      <member refid="class_language_1aecdea0b4be8fb268e4a8b03cd366ec87" prot="public" virt="pure-virtual"><scope>Language</scope><name>addUnits</name></member>
       <member refid="class_language_1a05bcdae53a619c323b12598feaf37333" prot="public" virt="pure-virtual"><scope>Language</scope><name>getCompletionType</name></member>
       <member refid="class_language_1af51c53af97c565556532896ff42d59d4" prot="public" virt="pure-virtual"><scope>Language</scope><name>getCounterparts</name></member>
       <member refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" prot="protected" virt="non-virtual"><scope>Language</scope><name>getDeclarationIndex</name></member>
@@ -2080,7 +2152,7 @@
       <member refid="class_language_1a44c383aa2124008873c41b9d2d9a8861" prot="public" virt="pure-virtual"><scope>Language</scope><name>getSymbolType</name></member>
       <member refid="class_language_1a373e97c0fb11550d40cfa069fba7222b" prot="public" virt="pure-virtual"><scope>Language</scope><name>hasIndex</name></member>
       <member refid="class_language_1aba611040df762266ca041ca011ec57e2" prot="public" virt="pure-virtual"><scope>Language</scope><name>hasRole</name></member>
-      <member refid="class_language_1a8be0bd7956e0304c9dfa6f34de424ad9" prot="public" virt="pure-virtual"><scope>Language</scope><name>index</name></member>
+      <member refid="class_language_1a02d8c3d3beec4f18ce616f6553166c9a" prot="public" virt="pure-virtual"><scope>Language</scope><name>index</name></member>
       <member refid="class_language_1ac8f2d61abef30daca5a2ca3bbcba6a55" prot="public" virt="pure-virtual"><scope>Language</scope><name>isValid</name></member>
       <member refid="class_language_1a164a51c074c001923e258d11833e0d7c" prot="public" virt="pure-virtual"><scope>Language</scope><name>parse</name></member>
       <member refid="class_language_1a392c16dfaf08d7ed566e4e3983bb7ac9" prot="public" virt="pure-virtual"><scope>Language</scope><name>read</name></member>

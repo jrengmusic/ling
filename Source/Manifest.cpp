@@ -144,9 +144,128 @@ Manifest::ManifestJob::ManifestJob (Manifest& ownerToUse, std::string_view manif
 {
 }
 
+static void addConfigRow (jam::Properties& config, const jam::Strings& rowArguments)
+{
+    auto isPresent { false };
+
+    for (int rowIndex { 0 }; rowIndex < config.getNumChildren() and not isPresent; ++rowIndex)
+    {
+        const auto existingValue { config.getChild (rowIndex).getProperty (Id::arguments) };
+
+        if (const auto* existing { std::get_if<jam::Strings> (&existingValue) }; existing != nullptr and existing->size() == rowArguments.size())
+        {
+            auto isEqual { true };
+
+            for (int index { 0 }; index < rowArguments.size() and isEqual; ++index)
+                isEqual = existing->at (index).compare (rowArguments.at (index)) == 0;
+
+            isPresent = isEqual;
+        }
+    }
+
+    if (not isPresent)
+    {
+        jam::Properties row { jam::Identifier::toType (Id::row) };
+
+        row.setProperty (Id::arguments, rowArguments);
+        config.appendChild (row);
+    }
+}
+
+static void addDocumentConfig (const jam::MarkdownDocument& document, const jam::File& baseFolder, jam::Properties& config)
+{
+    const auto addRows { [&document, &config] (const jam::Identifier& tableId, auto&& buildRow)
+    {
+        for (const auto* table : document.getTables (tableId))
+            for (const auto* row : document.getTableRows (*table))
+                addConfigRow (config, buildRow (*row));
+    } };
+
+    addRows (Id::moduleDeclarations, [&document] (const auto& row) -> jam::Strings
+    {
+        return { Id::moduleDeclarations.toString(),
+                 document.getTableValue (row, Id::begin),
+                 document.getTableValue (row, Id::end),
+                 document.getTableValue (row, Id::available),
+                 document.getTableValue (row, Id::define) };
+    });
+    addRows (Id::modulePaths, [&document, &baseFolder] (const auto& row) -> jam::Strings
+    {
+        return { Id::modulePaths.toString(),
+                 document.getTableValue (row, Id::prefix),
+                 getFolder (document, document.getTableValue (row, Id::path), baseFolder).getFullPathName() };
+    });
+    addRows (Id::platformMacros, [&document] (const auto& row) -> jam::Strings
+    {
+        return { Id::platformMacros.toString(),
+                 document.getTableValue (row, Id::name),
+                 document.getTableValue (row, Id::platform) };
+    });
+    addRows (Id::ignoredMacros, [&document] (const auto& row) -> jam::Strings
+    {
+        return { Id::ignoredMacros.toString(),
+                 document.getTableValue (row, Id::value) };
+    });
+    addRows (Id::ignoredUnits, [&document] (const auto& row) -> jam::Strings
+    {
+        return { Id::ignoredUnits.toString(),
+                 document.getTableValue (row, Id::value) };
+    });
+}
+
+static void addModulesManifestConfig (const jam::File& rootFolder, jam::Properties& config)
+{
+    const auto modulesFile { rootFolder.getChildFile (files::modulesManifest) };
+
+    if (modulesFile.existsAsFile())
+    {
+        const jam::String text { modulesFile.loadFileAsString() };
+
+        if (const auto modulesDoc { jam::MarkdownDocument::parse (text, modulesFile.getFullPathName()) }; modulesDoc != nullptr)
+        {
+            const auto macroPrefix { modulesDoc->getTableValue (Id::identity, Id::value, Id::macroPrefix) };
+
+            if (not macroPrefix.isEmpty())
+            {
+                jam::String begin {};
+                jam::String end {};
+                const auto regionTables (modulesDoc->getTables (Id::region));
+
+                if (not regionTables.isEmpty())
+                {
+                    const auto regionRows (modulesDoc->getTableRows (*regionTables.at (0)));
+
+                    if (not regionRows.isEmpty())
+                    {
+                        begin = modulesDoc->getTableValue (*regionRows.at (0), Id::begin);
+                        end = modulesDoc->getTableValue (*regionRows.at (0), Id::end);
+                    }
+                }
+
+                if (begin.isEmpty())
+                    begin = jam::String { files::moduleDeclarationBeginPrefix } + macroPrefix + files::moduleDeclarationSuffix;
+
+                if (end.isEmpty())
+                    end = jam::String { files::moduleDeclarationEndPrefix } + macroPrefix + files::moduleDeclarationSuffix;
+
+                addConfigRow (config, { Id::moduleDeclarations.toString(),
+                                        begin,
+                                        end,
+                                        macroPrefix + files::moduleAvailableSuffix,
+                                        jam::String {} });
+            }
+        }
+    }
+}
+
 jam::ThreadPoolJob::JobStatus Manifest::ManifestJob::runJob()
 {
     const jam::File manifestFile { manifestPath };
+    const auto project { LINGModel::getProjectDirectory (manifestFile) };
+    const auto userConfigFile { LINGModel::getConfigDirectory().getChildFile (files::cLangConfig) };
+    decltype (manifest) userConfig {};
+
+    buildFiles.addIfNotAlreadyThere (userConfigFile.getFullPathName());
 
     if (manifestFile.isDirectory())
     {
@@ -162,11 +281,50 @@ jam::ThreadPoolJob::JobStatus Manifest::ManifestJob::runJob()
         {
             timeout = getDaemonValue (*manifest, Id::timeout, LINGModel::defaultTimeoutMs);
             coalesce = getDaemonValue (*manifest, Id::coalesce, LINGModel::defaultCoalesceMs);
-            const auto project { LINGModel::getProjectDirectory (manifestFile) };
             selectedArgument = toolchainArgument.isEmpty() ? getToolchainArgument (*manifest, project) : toolchainArgument;
-            buildFiles = getLaneBuildFiles (*manifest, project);
+
+            for (const auto& laneBuildFile : getLaneBuildFiles (*manifest, project))
+                buildFiles.addIfNotAlreadyThere (laneBuildFile);
+
             buildResult = Validator::isValidBuild (*manifest, project, toolchainArgument, selectedArgument);
         }
+    }
+
+    if (userConfigFile.existsAsFile())
+    {
+        const jam::String userConfigText { userConfigFile.loadFileAsString() };
+        userConfig = jam::MarkdownDocument::parse (userConfigText, userConfigFile.getFullPathName());
+        const auto userValidation { userConfig != nullptr ? Validator {}.isValid (*userConfig) : jam::MarkdownDocument::isValid (userConfigText, userConfigFile.getFullPathName()) };
+
+        if (validationResult.wasOk() and userValidation.failed())
+            validationResult = userValidation;
+    }
+
+    jam::Array<jam::File> rootFolders {};
+    rootFolders.add (project);
+
+    if (manifest != nullptr and validationResult.wasOk())
+    {
+        for (const auto* table : manifest->getTables (Id::root))
+        {
+            for (const auto* row : manifest->getTableRows (*table))
+                rootFolders.add (getFolder (*manifest, manifest->getTableValue (*row, Id::value), project));
+        }
+    }
+
+    for (const auto& rootFolder : rootFolders)
+        buildFiles.addIfNotAlreadyThere (rootFolder.getChildFile (files::modulesManifest).getFullPathName());
+
+    if (validationResult.wasOk())
+    {
+        if (userConfig != nullptr)
+            addDocumentConfig (*userConfig, jam::File::getSpecialLocation (jam::File::SpecialLocationType::userHomeDirectory), config);
+
+        for (const auto& rootFolder : rootFolders)
+            addModulesManifestConfig (rootFolder, config);
+
+        if (manifest != nullptr)
+            addDocumentConfig (*manifest, project, config);
     }
 
     return jam::ThreadPoolJobs<ManifestJob>::setFinished (*this, owner);
@@ -183,21 +341,28 @@ void Manifest::handleAsyncUpdate()
 
             if (job.isDirectoryManifest)
             {
-                const jam::Properties toolchain { jam::Identifier::toType (Id::toolchain) };
-                setToolchain (toolchain, getProjectRoots (manifestFile), job.timeout, job.coalesce);
+                jam::Properties toolchain { jam::Identifier::toType (Id::toolchain) };
+                toolchain.setProperty (Id::buildFiles, job.buildFiles);
+
+                if (job.validationResult.failed())
+                    toolchain.setProperty (Id::message, job.validationResult.getErrorMessage());
+
+                setToolchain (toolchain, getProjectRoots (manifestFile), job.config, job.timeout, job.coalesce);
             }
             else if (job.validationResult.wasOk())
             {
                 setToolchain (getToolchain (*job.manifest, job.selectedArgument, job.buildFiles, job.buildResult, manifestFile),
                               getRoots (*job.manifest, manifestFile),
+                              job.config,
                               job.timeout,
                               job.coalesce);
             }
             else
             {
                 jam::Properties toolchain { jam::Identifier::toType (Id::toolchain) };
+                toolchain.setProperty (Id::buildFiles, job.buildFiles);
                 toolchain.setProperty (Id::message, job.validationResult.getErrorMessage());
-                setToolchain (toolchain, getProjectRoots (manifestFile), job.timeout, job.coalesce);
+                setToolchain (toolchain, getProjectRoots (manifestFile), job.config, job.timeout, job.coalesce);
             }
         }
 
@@ -205,7 +370,7 @@ void Manifest::handleAsyncUpdate()
     }
 }
 
-void Manifest::setToolchain (const jam::Properties& toolchain, const jam::Properties& roots, int timeout, int coalesce)
+void Manifest::setToolchain (const jam::Properties& toolchain, const jam::Properties& roots, const jam::Properties& config, int timeout, int coalesce)
 {
     if (toolchain.hasProperty (Id::message))
         model.setMessage (jam::PropertyConvert::toString (toolchain.getProperty (Id::message)));
@@ -215,6 +380,8 @@ void Manifest::setToolchain (const jam::Properties& toolchain, const jam::Proper
 
     model.getProperties().removeChild (model.getTree (Id::roots));
     model.getProperties().appendChild (roots);
+    model.getProperties().removeChild (model.getTree (Id::config));
+    model.getProperties().appendChild (config);
     model.getProperties().removeChild (model.getTree (Id::toolchain));
     model.getProperties().appendChild (toolchain);
 }

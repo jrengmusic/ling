@@ -123,29 +123,29 @@ On a terminal, `ling` clears the screen first.
 A wrong argument prints `ling: <that argument>: <message>` on stderr. Each other failure prints
 `ling: <first argument>: <message>` on stderr.
 
-| Message                                                    | Cause                                                                                                                |
-| :--------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------- |
-| `daemon did not start`                                     | The server or the operation cannot start the daemon.                                                                 |
-| `daemon connection lost`                                   | The connection to the daemon ends before the answer.                                                                 |
-| `<word>: toolchain argument not declared`                  | No row of the `## toolchain` table holds the word in its `argument` column.                                          |
-| `language library did not load`                            | A language library does not open, or has no entry.                                                                   |
-| `file did not parse`                                       | The language does not parse the file.                                                                                |
-| `unit index failed: <cause>`                               | The index pass of a unit returns a nonzero value. The language sends the cause, for example "libclang did not load". |
-| `swap file not written: <path>`                            | ling does not write a swap file, or the swap file does not replace its target. The cause can follow the path.        |
-| `no language folder holds a construction file`             | No folder of the language folders holds `construction.md`.                                                           |
-| `no build found - build the project so ling can index it`  | The selected lane has no `compile_commands.json` or no `.ninja_deps`.                                                |
-| `compile_commands.json is not valid - rebuild the project` | The `compile_commands.json` of the selected lane is not valid JSON.                                                  |
-| `toolchain column not declared`                            | A `## toolchain` table lacks the `command` or the `flag` column.                                                     |
-| `toolchain build directory flag missing`                   | A `ninja` row has no `-C` folder.                                                                                    |
-| `pattern column not declared`                              | A `## root`, `## source glob`, `## layout glob`, or `## binary` table lacks a necessary column.                      |
-| `pattern value is empty`                                   | A row of one of these tables has an empty necessary cell.                                                            |
-| `unknown index alias: <alias>`                             | The `## index` table does not hold the alias of a cell.                                                              |
-| `daemon timeout must be a positive integer`                | The `timeout` value is not a positive integer.                                                                       |
-| `daemon coalesce must be a positive integer`               | The `coalesce` value is not a positive integer.                                                                      |
-| `<path>: no extensions table in the construction file`     | The `construction.md` of a language folder has no `## extensions` table, or the table is empty.                      |
-| `no daemon for manifest: <manifest>`                       | The workspace of the manifest has zero units.                                                                        |
-| `no current syntax tree - the file changed`                | The text of the file changed, and the daemon does not hold the syntax tree of that text in memory.                   |
-| `<path>: file outside the project`                         | The file is not a unit, and no unit depends on it. An editor gets an empty answer and this text one time.            |
+| Message                                                    | Cause                                                                                                                                                                                                       |
+| :--------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `daemon did not start`                                     | The server or the operation cannot start the daemon.                                                                                                                                                        |
+| `daemon connection lost`                                   | The connection to the daemon ends before the answer.                                                                                                                                                        |
+| `<word>: toolchain argument not declared`                  | No row of the `## toolchain` table holds the word in its `argument` column.                                                                                                                                 |
+| `language library did not load`                            | A language library does not open, or has no entry.                                                                                                                                                          |
+| `file did not parse`                                       | The language does not parse the file.                                                                                                                                                                       |
+| `unit index failed: <cause>`                               | The index pass of a unit returns a nonzero value. The language sends the cause, for example "libclang did not load".                                                                                        |
+| `swap file not written: <path>`                            | ling does not write a swap file, or the swap file does not replace its target. The cause can follow the path.                                                                                               |
+| `no build found - build the project so ling can index it`  | The selected lane has no `compile_commands.json` or no `.ninja_deps`.                                                                                                                                       |
+| `compile_commands.json is not valid - rebuild the project` | The `compile_commands.json` of the selected lane is not valid JSON.                                                                                                                                         |
+| `toolchain column not declared`                            | A `## toolchain` table lacks the `command` or the `flag` column.                                                                                                                                            |
+| `toolchain build directory flag missing`                   | A `ninja` row has no `-C` folder.                                                                                                                                                                           |
+| `pattern column not declared`                              | A `## root`, `## source glob`, `## layout glob`, `## binary`, `## module declarations`, `## module paths`, `## platform macros`, `## ignored macros`, or `## ignored units` table lacks a necessary column. |
+| `pattern value is empty`                                   | A row of one of these tables has an empty necessary cell.                                                                                                                                                   |
+| `unknown index alias: <alias>`                             | The `## index` table does not hold the alias of a cell.                                                                                                                                                     |
+| `unknown platform: <value>`                                | A `platform macros` table row names a platform other than `mac`, `windows`, or `linux`.                                                                                                                     |
+| `daemon timeout must be a positive integer`                | The `timeout` value is not a positive integer.                                                                                                                                                              |
+| `daemon coalesce must be a positive integer`               | The `coalesce` value is not a positive integer.                                                                                                                                                             |
+| `<path>: no extensions table in the construction file`     | The `construction.md` of a language folder has no `## extensions` table, or the table is empty.                                                                                                             |
+| `no daemon for manifest: <manifest>`                       | The workspace of the manifest has zero units.                                                                                                                                                               |
+| `no current syntax tree - the file changed`                | The text of the file changed, and the daemon does not hold the syntax tree of that text in memory.                                                                                                          |
+| `<path>: file outside the project`                         | The file is not a unit, and no unit depends on it. An editor gets an empty answer and this text one time.                                                                                                   |
 
 ## Methods
 
@@ -369,8 +369,19 @@ is `language/cLang/cast/`.
 | `language.cast`           | The source that the spell reads.                                       |
 | `build/liblanguage.dylib` | The language library on macOS. On Windows, it is `build/language.dll`. |
 
-When no language folder holds `construction.md`, ling writes the default folder with `spell.md`,
-`language.cast`, and `construction.md`.
+When no built language library exists for `cLang`, ling loads the carried language library and reads
+the embedded `construction.md`. ling also reads `~/.config/ling/cLang.md` when present, each root
+folder's `modules.md` when present (unvalidated, composing default declaration markers from
+`macroPrefix` and optional `region` row), and the same five optional config tables from the project
+manifest:
+
+| Table                 | Columns                               | Purpose                                                                    |
+| :-------------------- | :------------------------------------ | :------------------------------------------------------------------------- |
+| `module declarations` | `begin`, `end`, `available`, `define` | Module header declaration markers and optional define (`define` optional). |
+| `module paths`        | `prefix`, `path`                      | Maps dependency name prefixes to external module folders.                  |
+| `platform macros`     | `name`, `platform`                    | Maps macros to `mac`, `windows`, or `linux`.                               |
+| `ignored macros`      | `value`                               | Macros ignored by preprocessor condition passes.                           |
+| `ignored units`       | `value`                               | Substrings that exclude matching translation units.                        |
 
 ### extensions
 

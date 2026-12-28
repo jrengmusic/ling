@@ -156,6 +156,8 @@ private:
     static void addArgument (jam::Array<char>& arguments, std::string_view argument);
     /** @brief Returns the start of each argument in a block. The pointers are valid while the block does not change. */
     static jam::Array<const char*> getArgumentPointers (const jam::Array<char>& arguments);
+    /** @brief Flattens the model's `Id::config` rows into a null-delimited argument block and per-row counts for language calls. */
+    std::pair<jam::Array<char>, jam::Array<int>> getConfig() const;
     /**
      * @brief Returns one number for all inputs that decide the symbols of a unit.
      *
@@ -374,6 +376,8 @@ private:
          * @param pathToUse            Full path of the source file.
          * @param directoryToUse       Working folder of the compiler. A relative path of the compiler starts there.
          * @param argumentsToUse       Block from `getArguments()`.
+         * @param configArgumentsToUse  Flattened configuration argument block moved into this job.
+         * @param configCountsToUse     Argument count for each configuration row moved into this job.
          * @param unitHashToUse        Result of `getUnitHash()`.
          * @param outputToUse          Build output of the unit.
          * @param symbolSwapFileToUse  File for the symbols.
@@ -385,7 +389,7 @@ private:
          * @param unitOwnersToUse      Owner of each file at the start of the job.
          * @param documentJobsToUse    For each file that the unit owns, the job that reads its tree.
          */
-        IndexJob (Processor& ownerToUse, int rowIndexToUse, std::string_view pathToUse, std::string_view directoryToUse, jam::Array<char> argumentsToUse, int64_t unitHashToUse, const jam::File& outputToUse, const jam::File& symbolSwapFileToUse, int64_t languageHashToUse, std::shared_ptr<const Language> languageToUse, int familyToUse, jam::Array<jam::String> bufferPathsToUse, jam::Array<jam::String> bufferTextsToUse, std::shared_ptr<const Index::UnitOwners> unitOwnersToUse, jam::HashMap<jam::String, std::unique_ptr<Index::DocumentJob>> documentJobsToUse);
+        IndexJob (Processor& ownerToUse, int rowIndexToUse, std::string_view pathToUse, std::string_view directoryToUse, jam::Array<char> argumentsToUse, jam::Array<char> configArgumentsToUse, jam::Array<int> configCountsToUse, int64_t unitHashToUse, const jam::File& outputToUse, const jam::File& symbolSwapFileToUse, int64_t languageHashToUse, std::shared_ptr<const Language> languageToUse, int familyToUse, jam::Array<jam::String> bufferPathsToUse, jam::Array<jam::String> bufferTextsToUse, std::shared_ptr<const Index::UnitOwners> unitOwnersToUse, jam::HashMap<jam::String, std::unique_ptr<Index::DocumentJob>> documentJobsToUse);
         /** @brief Reads the symbol file when its stamp is current, or runs the compiler front end. */
         JobStatus runJob() override;
         /**
@@ -449,6 +453,8 @@ private:
         jam::String path;///< Full path of the source file.
         jam::String directory;///< Working folder of the compiler.
         jam::Array<char> arguments;///< Block from `getArguments()`.
+        jam::Array<char> configArguments;///< Flattened configuration arguments from `getConfig()`.
+        jam::Array<int> configCounts;///< Number of arguments of each configuration row.
         int64_t unitHash { 0 };///< Hash of the inputs, without the output.
         jam::File output;///< Build output of the unit.
         int64_t hash { 0 };///< Stamp of the symbols.
@@ -514,6 +520,8 @@ private:
          * @param ownerToUse           Processor that gets the result.
          * @param argumentsToUse       Commands of the toolchain table, one after the other, in the form of `getArguments()`.
          * @param argumentCountsToUse  Number of arguments of each command.
+         * @param configArgumentsToUse  Flattened configuration argument block moved into this job.
+         * @param configCountsToUse     Argument count for each configuration row moved into this job.
          * @param directoryToUse       Project folder.
          * @param cacheDirectoryToUse  Cache folder of the project, for the output of a prerequisite.
          * @param languagesToUse       Languages by family number.
@@ -522,7 +530,7 @@ private:
          * @param buildFilesToUse      Build files that the manifest names.
          * @param messagesToUse        Failures that exist before the job.
          */
-        UnitsJob (Processor& ownerToUse, jam::Array<char> argumentsToUse, jam::Array<int> argumentCountsToUse, std::string_view directoryToUse, std::string_view cacheDirectoryToUse, jam::HashMap<int, std::shared_ptr<const Language>> languagesToUse, jam::HashMap<jam::String, int> familiesToUse, jam::Array<jam::File> rootsToUse, jam::Strings buildFilesToUse, jam::Strings messagesToUse);
+        UnitsJob (Processor& ownerToUse, jam::Array<char> argumentsToUse, jam::Array<int> argumentCountsToUse, jam::Array<char> configArgumentsToUse, jam::Array<int> configCountsToUse, std::string_view directoryToUse, std::string_view cacheDirectoryToUse, jam::HashMap<int, std::shared_ptr<const Language>> languagesToUse, jam::HashMap<jam::String, int> familiesToUse, jam::Array<jam::File> rootsToUse, jam::Strings buildFilesToUse, jam::Strings messagesToUse);
         /** @brief Asks each language in turn. An exception ends the search and becomes a message for the user. */
         JobStatus runJob() override;
 
@@ -557,6 +565,8 @@ private:
         Processor& owner;///< Processor that gets the result.
         jam::Array<char> arguments;///< Commands of the toolchain table.
         jam::Array<int> argumentCounts;///< Number of arguments of each command.
+        jam::Array<char> configArguments;///< Flattened configuration arguments from `getConfig()`.
+        jam::Array<int> configCounts;///< Number of arguments of each configuration row.
         jam::String directory;///< Project folder.
         jam::String cacheDirectory;///< Cache folder of the project.
         jam::HashMap<int, std::shared_ptr<const Language>> languages;///< Languages by family number.

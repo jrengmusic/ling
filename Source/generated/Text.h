@@ -50,9 +50,9 @@ struct Diagnostics
     static constexpr const char* const failLanguageParse        { "file did not parse"                                              };///< A file that its language did not parse.
     static constexpr const char* const failDocumentLoad         { "no current syntax tree - the file changed"                       };///< A file whose stored syntax tree does not match its text.
     static constexpr const char* const failUnitIndex            { "unit index failed"                                               };///< A unit whose index call returned nonzero.
-    static constexpr const char* const failConstructionNotFound { "no language folder holds a construction file"                    };///< No folder of the language folder holds construction.md.
     static constexpr const char* const failExtensionsNotFound   { "no extensions table in the construction file"                    };///< A construction.md with no ## extensions table or with an empty one.
     static constexpr const char* const failNoDaemon             { "no daemon for manifest"                                          };///< A manifest whose daemon exited with no indexable files.
+    static constexpr const char* const failPlatformUnknown      { "unknown platform"                                                };///< A platform value that is not mac, windows, or linux.
 };
 /** @brief ling code action titles. */
 struct CodeAction

@@ -392,24 +392,16 @@
 | compilerManifestNotFound  | `no build found - build the project so ling can index it` |
 | compilerManifestInvalid   | `compiler manifest is not valid - rebuild the project`    |
 | dependenciesNotFound      | `dependencies not found - rebuild the project`            |
-| moduleDeclarationBegin    | `BEGIN_JUCE_MODULE_DECLARATION`                           |
-| moduleDeclarationEnd      | `END_JUCE_MODULE_DECLARATION`                             |
-| jamModuleDeclarationBegin | `BEGIN_JAM_MODULE_DECLARATION`                            |
-| jamModuleDeclarationEnd   | `END_JAM_MODULE_DECLARATION`                              |
 | moduleIdField             | `ID:`                                                     |
 | moduleDependenciesField   | `dependencies:`                                           |
 | moduleStandardField       | `minimumCppStandard:`                                     |
 | moduleSearchPathsField    | `searchpaths:`                                            |
-| moduleAvailableDefine     | `-DJUCE_MODULE_AVAILABLE_`                                |
-| jamModuleAvailableDefine  | `-DJAM_MODULE_AVAILABLE_`                                 |
 | moduleAvailableValue      | `=1`                                                      |
 | defineFlag                | `-D`                                                      |
 | undefineFlag              | `-U`                                                      |
 | definedOperator           | `defined`                                                 |
 | hasIncludeOperator        | `__has_include`                                           |
 | endDirective              | `endif`                                                   |
-| moduleSettingsDefine      | `-DJUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1`                |
-| juceModulePrefix          | `juce_`                                                   |
 | standardFlag              | `-std=c++`                                                |
 | includeDirectoryFlag      | `-I`                                                      |
 | headerExtension           | `.h`                                                      |
@@ -417,29 +409,44 @@
 | cLanguageFlag             | `-xc`                                                     |
 | defineDirective           | `define`                                                  |
 | undefineDirective         | `undef`                                                   |
-| moduleAvailableMarker     | `MODULE_AVAILABLE_`                                       |
 | cppExtension              | `.cpp`                                                    |
 | objectiveCppExtension     | `.mm`                                                     |
 | cppHeaderFlag             | `-xc++-header`                                            |
 | objectiveCppHeaderFlag    | `-xobjective-c++-header`                                  |
 | cStandardFlag             | `-std=gnu11`                                              |
 | dependencySeparators      | `, `                                                      |
+| ignoredMacrosCommand      | `ignored_macros`                                          |
+| ignoredUnitsCommand       | `ignored_units`                                           |
+| moduleDeclarationsCommand | `module_declarations`                                     |
+| modulePathsCommand        | `module_paths`                                            |
+| platformMacrosCommand     | `platform_macros`                                         |
 
 ## toolchainValues
 
-| name                    | value   |
-| ----------------------- | ------- |
-| sniffLineCount          | 100     |
-| sniffByteCount          | 10000   |
-| hexThreshold            | 10      |
-| initializerTokenLimit   | 200     |
-| parameterHintType       | 2       |
-| typeHintType            | 1       |
-| typeNameLimit           | 32      |
-| reportedSeverity        | 2       |
-| precompiledIncludeWidth | 4       |
-| frontendValueOffset     | 2       |
-| minimumSharedText       | 2000000 |
+| name                             | value   |
+| -------------------------------- | ------- |
+| sniffLineCount                   | 100     |
+| sniffByteCount                   | 10000   |
+| hexThreshold                     | 10      |
+| initializerTokenLimit            | 200     |
+| parameterHintType                | 2       |
+| typeHintType                     | 1       |
+| typeNameLimit                    | 32      |
+| reportedSeverity                 | 2       |
+| precompiledIncludeWidth          | 4       |
+| frontendValueOffset              | 2       |
+| minimumSharedText                | 2000000 |
+| moduleDeclarationStride          | 4       |
+| moduleDeclarationEndOffset       | 1       |
+| moduleDeclarationAvailableOffset | 2       |
+| moduleDeclarationDefineOffset    | 3       |
+| moduleDeclarationRowSize         | 5       |
+| modulePathStride                 | 2       |
+| modulePathTargetOffset           | 1       |
+| modulePathRowSize                | 3       |
+| platformMacroRowSize             | 3       |
+| singleValueRowSize               | 2       |
+| ignoredMacroFlag                 | 1       |
 
 ## libclangSymbols
 
@@ -600,20 +607,6 @@
 | ----------- | ----------- |
 | platformMac | `-isysroot` |
 
-## juceModulePaths
-
-| key             | value                          |
-| --------------- | ------------------------------ |
-| platformMac     | `Documents/Poems/JUCE/modules` |
-| platformWindows | `Documents/Poems/JUCE/modules` |
-
-## homeVariables
-
-| key             | value         |
-| --------------- | ------------- |
-| platformMac     | `HOME`        |
-| platformWindows | `USERPROFILE` |
-
 ## cppStandards
 
 | key             | value |
@@ -696,44 +689,29 @@
 
 ## platformMacros
 
-| key            | value           |
-| -------------- | --------------- |
-| `JUCE_MAC`     | platformMac     |
-| `JUCE_WINDOWS` | platformWindows |
-| `JUCE_LINUX`   | platformLinux   |
-| `__APPLE__`    | platformMac     |
-| `__MACH__`     | platformMac     |
-| `_WIN32`       | platformWindows |
-| `_WIN64`       | platformWindows |
-| `__linux__`    | platformLinux   |
-
-## ignoredUnits
-
-| key                                           | value |
-| --------------------------------------------- | ----- |
-| `juce_binarydata_`                            | 1     |
-| `juce_graphics_Harfbuzz.cpp`                  | 1     |
-| `juce_graphics_Sheenbidi.c`                   | 1     |
-| `juce_audio_processors_headless_ara.cpp`      | 1     |
-| `juce_audio_processors_headless_lv2_libs.cpp` | 1     |
-| `juce_core_CompilationTime.cpp`               | 1     |
+| key         | value           |
+| ----------- | --------------- |
+| `__APPLE__` | platformMac     |
+| `__MACH__`  | platformMac     |
+| `_WIN32`    | platformWindows |
+| `_WIN64`    | platformWindows |
+| `__linux__` | platformLinux   |
 
 ## ignoredConditionMacros
 
-| key                          | value |
-| ---------------------------- | ----- |
-| `JUCE_IOS`                   | 1     |
-| `JUCE_ANDROID`               | 1     |
-| `JUCE_BSD`                   | 1     |
-| `JUCE_MSVC`                  | 1     |
-| `JUCE_GCC`                   | 1     |
-| `JUCE_INTEL`                 | 1     |
-| `JUCE_BIG_ENDIAN`            | 1     |
-| `TARGET_OS_IPHONE`           | 1     |
-| `TARGET_IPHONE_SIMULATOR`    | 1     |
-| `JUCE_GUI_BASICS_H_INCLUDED` | 1     |
-| `JUCE_APP_CONFIG_HEADER`     | 1     |
-| `DOXYGEN`                    | 1     |
+| key                       | value |
+| ------------------------- | ----- |
+| `TARGET_OS_IPHONE`        | 1     |
+| `TARGET_IPHONE_SIMULATOR` | 1     |
+| `DOXYGEN`                 | 1     |
+
+## platformNames
+
+| key       | value           |
+| --------- | --------------- |
+| `mac`     | platformMac     |
+| `windows` | platformWindows |
+| `linux`   | platformLinux   |
 
 ## conditionActions
 

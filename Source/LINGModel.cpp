@@ -13,6 +13,14 @@ void LINGModel::PropertiesListener::propertyChanged (jam::Properties& tree, cons
         owner.watcher.coalesceEvents (jam::PropertyConvert::toInt (owner.getProperties().getProperty (Id::coalesce)));
 }
 
+static void addWatchedFolder (jam::FileWatcher& watcher, jam::File folder)
+{
+    while (not folder.isDirectory() and folder != folder.getParentDirectory())
+        folder = folder.getParentDirectory();
+
+    if (folder.isDirectory())
+        watcher.addFolder (folder);
+}
 void LINGModel::PropertiesListener::childAdded (jam::Properties&, jam::Properties& childWhichHasBeenAdded)
 {
     if (childWhichHasBeenAdded.hasType (jam::Identifier::toType (Id::files)))
@@ -26,8 +34,7 @@ void LINGModel::PropertiesListener::childAdded (jam::Properties&, jam::Propertie
 
             owner.pathRows.try_emplace (jam::String { path }, rowIndex);
 
-            if (folder.isDirectory())
-                owner.watcher.addFolder (folder);
+            addWatchedFolder (owner.watcher, folder);
         }
 
         const auto buildFilesValue { childWhichHasBeenAdded.getProperty (Id::buildFiles) };
@@ -36,19 +43,13 @@ void LINGModel::PropertiesListener::childAdded (jam::Properties&, jam::Propertie
         {
             for (const auto path : *paths)
             {
-                auto folder { jam::File { path }.getParentDirectory() };
-
-                while (not folder.isDirectory() and folder != folder.getParentDirectory())
-                    folder = folder.getParentDirectory();
-
-                if (folder.isDirectory())
-                    owner.watcher.addFolder (folder);
+                addWatchedFolder (owner.watcher, jam::File { path }.getParentDirectory());
             }
         }
     }
     else if (childWhichHasBeenAdded.hasType (jam::Identifier::toType (Id::language)) and childWhichHasBeenAdded.hasProperty (Id::path))
     {
-        owner.watcher.addFolder (jam::File { jam::PropertyConvert::toString (childWhichHasBeenAdded.getProperty (Id::path)) });
+        addWatchedFolder (owner.watcher, jam::File { jam::PropertyConvert::toString (childWhichHasBeenAdded.getProperty (Id::path)) });
     }
 }
 
@@ -61,6 +62,7 @@ LINGModel::LINGModel()
     getProperties().getOrCreateChildWithName (jam::Identifier::toType (Id::roots));
     getProperties().getOrCreateChildWithName (jam::Identifier::toType (Id::connections));
     getProperties().getOrCreateChildWithName (jam::Identifier::toType (Id::buffers));
+    getProperties().getOrCreateChildWithName (jam::Identifier::toType (Id::config));
     addText (jam::Identifier::toType (Id::overlay), Id::message, {}, maximumMessageLength);
     addInt (jam::Identifier::toType (Id::overlay), Id::jobCount, 0);
     addInt (jam::Identifier::toType (Id::overlay), Id::pendingJobCount, 0);
@@ -148,52 +150,30 @@ jam::Array<jam::File> LINGModel::getLanguageDirectories()
     return folders;
 }
 
-jam::Array<jam::File> LINGModel::getOrCreateLanguageDirectories()
-{
-    if (getLanguageDirectories().isEmpty())
-    {
-        const auto folder { getConfigDirectory().getChildFile (files::language).getChildFile (files::defaultLanguage) };
-        [[maybe_unused]] const auto isCreated { folder.createDirectory() };
-        EXPECT (isCreated.wasOk());
-
-        for (const auto& fileName : { files::languageSpell, files::languageTemplate, files::languageConstruction })
-        {
-            const BinaryData::Raw resource { fileName };
-            [[maybe_unused]] const auto isWritten { folder.getChildFile (fileName).replaceWithData (jam::Span<const uint8_t> { reinterpret_cast<const uint8_t*> (resource.data), static_cast<size_t> (resource.size) }) };
-            EXPECT (isWritten.wasOk());
-        }
-    }
-
-    return getLanguageDirectories();
-}
-
-jam::Strings LINGModel::getLanguageExtensions (const jam::File& languageFolder)
+jam::Strings LINGModel::getLanguageExtensions (std::string_view text, const jam::String& origin)
 {
     static constexpr std::string_view headingMarker { "\n## " };
 
-    const auto file { languageFolder.getChildFile (files::languageConstruction) };
-    const auto text { file.loadFileAsString() };
-    const auto source { text.view() };
     jam::String heading { headingMarker.substr (1) };
 
     heading.append (Id::extensions.toStringView());
 
-    const auto isHeading { [source, &heading] (size_t position)
+    const auto isHeading { [text, &heading] (size_t position)
     {
-        const auto line { source.substr (position, source.find (static_cast<char> (Chars::newline), position) - position) };
+        const auto line { text.substr (position, text.find (static_cast<char> (Chars::newline), position) - position) };
 
-        return (position == 0 or source.at (position - 1) == static_cast<char> (Chars::newline)) and jam::String::trim (line).compare (heading.view()) == 0;
+        return (position == 0 or text.at (position - 1) == static_cast<char> (Chars::newline)) and jam::String::trim (line).compare (heading.view()) == 0;
     } };
-    auto start { source.find (heading.view()) };
+    auto start { text.find (heading.view()) };
 
     while (start != std::string_view::npos and not isHeading (start))
-        start = source.find (heading.view(), start + heading.size());
+        start = text.find (heading.view(), start + heading.size());
 
     if (start != std::string_view::npos)
     {
-        const auto end { source.find (headingMarker, start) };
+        const auto end { text.find (headingMarker, start) };
 
-        if (const auto construction { jam::MarkdownDocument::parse (source.substr (start, end - start), file.getFullPathName()) }; construction != nullptr)
+        if (const auto construction { jam::MarkdownDocument::parse (text.substr (start, end - start), origin) }; construction != nullptr)
             return construction->getTableRowKeys (Id::extensions);
     }
 
