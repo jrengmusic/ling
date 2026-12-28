@@ -264,6 +264,15 @@
     <member refid="struct_index_1_1_document_scope_1a0402cd4c86d96c71cf38e140c4b08d0e" kind="function"><name>DocumentScope</name></member>
     <member refid="struct_index_1_1_document_scope_1a3d7aee9a6e3d80d04b8160d2fa3d64d1" kind="function"><name>~DocumentScope</name></member>
   </compound>
+  <compound refid="class_query_1_1_entries" kind="class"><name>Query::Entries</name>
+    <member refid="class_query_1_1_entries_1a66ec84315ea95b4725ab825b6cfc2b73" kind="variable"><name>noLimit</name></member>
+    <member refid="class_query_1_1_entries_1ad0fca3236e8d658c7bd115ef090fcae7" kind="variable"><name>json</name></member>
+    <member refid="class_query_1_1_entries_1aee66bf7e45fb7acbff32ea1c739402e2" kind="variable"><name>limit</name></member>
+    <member refid="class_query_1_1_entries_1a1605b6168d39b777db1259c7124dd3b4" kind="variable"><name>total</name></member>
+    <member refid="class_query_1_1_entries_1a68e2210eb6ddbef33a94bd9595636038" kind="function"><name>Entries</name></member>
+    <member refid="class_query_1_1_entries_1a36f3db451dc36ed1a079f2d4a18ed007" kind="function"><name>add</name></member>
+    <member refid="class_query_1_1_entries_1aecc974271764d1d2f7ee4f75fe813eb2" kind="function"><name>getTotal</name></member>
+  </compound>
   <compound refid="structlsp_1_1_error_codes" kind="struct"><name>lsp::ErrorCodes</name>
     <member refid="structlsp_1_1_error_codes_1a1f5c44acaf61aea5315b7b874d63a8ad" kind="variable"><name>ParseError</name></member>
     <member refid="structlsp_1_1_error_codes_1adcd7639e3115a72673de2b5c6ecf281e" kind="variable"><name>InvalidRequest</name></member>
@@ -985,6 +994,7 @@
     <member refid="class_query_1a90828eef666a4151b54924d834060288" kind="variable"><name>endLineIndex</name></member>
     <member refid="class_query_1ac82598ee641933be6cd9d6f019ebec4b" kind="variable"><name>endColumnIndex</name></member>
     <member refid="class_query_1aceb75f22ecbfcddb2f38db0819540774" kind="variable"><name>shouldNormalize</name></member>
+    <member refid="class_query_1ad7ccb6c978144ac804a74de57ea1a838" kind="variable"><name>maxResultBytes</name></member>
     <member refid="class_query_1aeaf2aeaa609d943719b57443c73ba823" kind="variable"><name>slab</name></member>
     <member refid="class_query_1a60b9acc2d06f83f46736ac4c876d9f23" kind="function"><name>Query</name></member>
     <member refid="class_query_1a1036d66eedc0823fe641fce4c02cc3c9" kind="function"><name>goToDefinition</name></member>
@@ -1036,13 +1046,15 @@
     <member refid="class_query_1aebed1e0b701ac8df1ab08d1b8fed5e34" kind="function"><name>isAffected</name></member>
     <member refid="class_query_1ae1e9dc1e330f6312a0c06d0c0dce05fc" kind="function"><name>getAffectedDeclaration</name></member>
     <member refid="class_query_1a200aa2dbe6af31f1d75177aa9e4adedb" kind="function"><name>appendAffected</name></member>
-    <member refid="class_query_1a85aad72b5f01a4ffe618e2fd39d9238e" kind="function"><name>appendIncomingRuns</name></member>
-    <member refid="class_query_1a84bcbb3335247c205f103b8ba67744cd" kind="function"><name>appendIncomingRun</name></member>
-    <member refid="class_query_1a897afc0e2d27bdfc648c8bad456c9d04" kind="function"><name>appendCallRanges</name></member>
-    <member refid="class_query_1a3029b6a9306d77747e20732c8d2c59c9" kind="function"><name>appendOutlines</name></member>
-    <member refid="class_query_1a597b68cc1cce0ad705e19340c277444f" kind="function"><name>appendOutline</name></member>
-    <member refid="class_query_1a0544f954afb47914b15ee7cc9019ea45" kind="function"><name>appendFileCodeActions</name></member>
-    <member refid="class_query_1a119afc92700549e26ae557ddfb1c58c2" kind="function"><name>appendFixItActions</name></member>
+    <member refid="class_query_1a43f7ac4c8cf6145f11173eb7b468785f" kind="function"><name>getRunEnd</name></member>
+    <member refid="class_query_1ae17ff185bb1e794ada279d899f163030" kind="function"><name>appendIncomingRuns</name></member>
+    <member refid="class_query_1a538cb5251f0fa575c89b951af443e0a3" kind="function"><name>appendIncomingRun</name></member>
+    <member refid="class_query_1a8a2a50808ee457bb927aa182813f136c" kind="function"><name>appendCallRanges</name></member>
+    <member refid="class_query_1ac0ed08bbbeb1bf03d5c957818b5bba47" kind="function"><name>getSubtreeEnd</name></member>
+    <member refid="class_query_1a8c7bc286de7e9e10477dfed9c7ef3462" kind="function"><name>appendOutlines</name></member>
+    <member refid="class_query_1a6264f1e9e2af1b5da62c3195104f3747" kind="function"><name>appendOutline</name></member>
+    <member refid="class_query_1a9a89711a250d78804d41895e8c2a15df" kind="function"><name>appendFileCodeActions</name></member>
+    <member refid="class_query_1a3dfd6773c5f65996d2084e1f93a5302e" kind="function"><name>appendFixItActions</name></member>
     <member refid="class_query_1a988c91f258aea3add09ecc669e0fb345" kind="function"><name>appendCodeAction</name></member>
     <member refid="class_query_1a14c04e511455e3dbec42a061545fb4d9" kind="function"><name>appendCompletionItem</name></member>
     <member refid="class_query_1a67fd3009afbdcaba10ddc15fb40f6290" kind="function"><name>appendTokenLines</name></member>
@@ -1062,7 +1074,7 @@
     <member refid="class_query_1acc0c10002ec14991fca6d4185b8f2b83" kind="function"><name>appendPosition</name></member>
     <member refid="class_query_1a87d20d46c04d8603fdae93d47ea4d2e6" kind="function"><name>appendRange</name></member>
     <member refid="class_query_1a37828e27b1c0f088549ced39bf62f6d6" kind="function"><name>appendUri</name></member>
-    <member refid="class_query_1aa96e4b380e54b7f71b0cc36561a311de" kind="function"><name>appendDiagnostics</name></member>
+    <member refid="class_query_1aa9cfaf92dafcc6b78f8b5491e57568bb" kind="function"><name>appendDiagnostics</name></member>
     <member refid="class_query_1ac3bebdb291bc2730baa5b6c192f9fd41" kind="function"><name>appendLocation</name></member>
     <member refid="class_query_1af38de0063f5097bd0c3e288d6c8d28e7" kind="function"><name>appendNameLocation</name></member>
     <member refid="class_query_1a6a3b1164784d0dbd30e72e0a2a2ecc91" kind="function"><name>appendItem</name></member>
@@ -1087,11 +1099,11 @@
     <member refid="class_query_1a4e2c451d6d3325dab844198f8f8fe016" kind="function"><name>applyToNextUsers</name></member>
     <member refid="class_query_1aa8c0f6e0b3854ff7fc05b325d2d288b9" kind="function"><name>applyToAffected</name></member>
     <member refid="class_query_1a6e16e165b4b4d8a14390169aa5a12c40" kind="function"><name>isBefore</name></member>
-    <member refid="class_query_1ac4b8810d1e1de457e313b16927d6e213" kind="function"><name>appendScopeCompletions</name></member>
+    <member refid="class_query_1a776fe9ad7d00ec8eb79a97020e35d63b" kind="function"><name>appendScopeCompletions</name></member>
     <member refid="class_query_1ae6923bd8f08e5fc9296cc680e164bca0" kind="function"><name>getRecordType</name></member>
     <member refid="class_query_1ac2ef5757664decd29a4281e47623e172" kind="function"><name>appendSemanticTokens</name></member>
     <member refid="class_query_1a047181f080904daca0aaa47d35ec42ec" kind="function"><name>setNotification</name></member>
-    <member refid="class_query_1a8de7dd79e1b220871c44c31e64c8f622" kind="function"><name>appendHoverDefinition</name></member>
+    <member refid="class_query_1a146868e95f7182772eec60bb278e0a69" kind="function"><name>appendHoverDefinition</name></member>
     <member refid="class_query_1a2ae4ab02c14df0ad3aaf29d3b46fe8a9" kind="function"><name>getMatches</name></member>
     <member refid="class_query_1aca8ff1edf10e14fc5e1d7b5c5b13aa7c" kind="function"><name>getMatch</name></member>
   </compound>

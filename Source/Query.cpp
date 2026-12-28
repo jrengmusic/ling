@@ -1,5 +1,16 @@
 #include "Query.h"
 
+Query::Entries::Entries (jam::MemoryBlock& newJson, size_t newLimit)
+    : json { newJson }
+    , limit { newLimit }
+{
+}
+
+int Query::Entries::getTotal() const noexcept
+{
+    return total;
+}
+
 void Query::setError (jam::Properties& request, int code, std::string_view messageText)
 {
     jam::MemoryBlock json;
@@ -354,25 +365,25 @@ void Query::appendChanges (jam::MemoryBlock& json, const Index& index, const Occ
 
 void Query::goToDefinition (jam::Properties& request, const Index& index) const
 {
-    applyToArrayResult (request, [this, &index, &request] (jam::MemoryBlock& entries, std::string_view encoding)
+    applyToArrayResult (request, [this, &index, &request] (Entries& entries, std::string_view encoding)
     {
         applyToPosition (request, [this, &index, &entries, encoding] (int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex)
         {
-            const auto beforeSize { entries.getSize() };
-
             applyToDeclarations (pathIndex, document, element, tokenIndex, [&index, &entries, encoding] (int declarationIndex, const jam::Document& declarationDocument, const jam::Document::Element& declaration, int declarationTokenIndex)
             {
-                jam::JsonWriter::appendSeparator (entries);
-                appendNameLocation (entries, index.paths.getView (declarationIndex), declarationDocument, declaration, declarationTokenIndex, encoding);
+                entries.add ([&index, &declarationDocument, &declaration, declarationIndex, declarationTokenIndex, encoding] (jam::MemoryBlock& json)
+                {
+                    appendNameLocation (json, index.paths.getView (declarationIndex), declarationDocument, declaration, declarationTokenIndex, encoding);
+                });
             }, index);
 
-            if (entries.getSize() == beforeSize)
+            if (entries.getTotal() == 0)
                 appendHoverDefinition (entries, pathIndex, document, element, tokenIndex, index, encoding);
         }, index, encoding);
     });
 }
 
-void Query::appendHoverDefinition (jam::MemoryBlock& entries, int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index, std::string_view encoding) const
+void Query::appendHoverDefinition (Entries& entries, int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index, std::string_view encoding) const
 {
     const auto* hoverRecord { getHoverRecord (index.getNameRecords (pathIndex, document, element, tokenIndex)) };
 
@@ -385,29 +396,31 @@ void Query::appendHoverDefinition (jam::MemoryBlock& entries, int pathIndex, con
 
         if (not definitionPath.empty())
         {
-            jam::JsonWriter::appendSeparator (entries);
-            jam::JsonWriter::appendObject (entries, [&hoverEntry, &index, definitionPath, encoding] (jam::MemoryBlock& members)
+            entries.add ([&hoverEntry, &index, definitionPath, encoding] (jam::MemoryBlock& json)
             {
-                jam::JsonWriter::appendKey (members, lsp::Member::uri);
-                appendUri (members, jam::File { definitionPath });
-                jam::JsonWriter::appendKey (members, lsp::Member::range);
-
-                if (const auto* definitionDocument { index.getOrCreateDocument (index.paths.indexOf (definitionPath)) }; definitionDocument != nullptr)
+                jam::JsonWriter::appendObject (json, [&hoverEntry, &index, definitionPath, encoding] (jam::MemoryBlock& members)
                 {
-                    appendRange (members, *definitionDocument, definitionDocument->getByteOffset (static_cast<uint32_t> (hoverEntry.line), static_cast<uint32_t> (hoverEntry.column)), definitionDocument->getByteOffset (static_cast<uint32_t> (hoverEntry.endLine), static_cast<uint32_t> (hoverEntry.endColumn)), encoding);
-                }
-                else
-                {
-                    const auto source { jam::File { definitionPath }.loadFileAsString() };
+                    jam::JsonWriter::appendKey (members, lsp::Member::uri);
+                    appendUri (members, jam::File { definitionPath });
+                    jam::JsonWriter::appendKey (members, lsp::Member::range);
 
-                    jam::JsonWriter::appendObject (members, [&hoverEntry, &source, encoding] (jam::MemoryBlock& range)
+                    if (const auto* definitionDocument { index.getOrCreateDocument (index.paths.indexOf (definitionPath)) }; definitionDocument != nullptr)
                     {
-                        jam::JsonWriter::appendKey (range, lsp::Member::start);
-                        appendPosition (range, hoverEntry.line - 1, Index::getCharacter (source, hoverEntry.line, hoverEntry.column, encoding));
-                        jam::JsonWriter::appendKey (range, lsp::Member::end);
-                        appendPosition (range, hoverEntry.endLine - 1, Index::getCharacter (source, hoverEntry.endLine, hoverEntry.endColumn, encoding));
-                    });
-                }
+                        appendRange (members, *definitionDocument, definitionDocument->getByteOffset (static_cast<uint32_t> (hoverEntry.line), static_cast<uint32_t> (hoverEntry.column)), definitionDocument->getByteOffset (static_cast<uint32_t> (hoverEntry.endLine), static_cast<uint32_t> (hoverEntry.endColumn)), encoding);
+                    }
+                    else
+                    {
+                        const auto source { jam::File { definitionPath }.loadFileAsString() };
+
+                        jam::JsonWriter::appendObject (members, [&hoverEntry, &source, encoding] (jam::MemoryBlock& range)
+                        {
+                            jam::JsonWriter::appendKey (range, lsp::Member::start);
+                            appendPosition (range, hoverEntry.line - 1, Index::getCharacter (source, hoverEntry.line, hoverEntry.column, encoding));
+                            jam::JsonWriter::appendKey (range, lsp::Member::end);
+                            appendPosition (range, hoverEntry.endLine - 1, Index::getCharacter (source, hoverEntry.endLine, hoverEntry.endColumn, encoding));
+                        });
+                    }
+                });
             });
         }
     }
@@ -440,7 +453,7 @@ bool Query::hasSymbol (int pathIndex, const jam::Document& document, const jam::
 
 void Query::findReferences (jam::Properties& request, const Index& index) const
 {
-    applyToArrayResult (request, [this, &index, &request] (jam::MemoryBlock& entries, std::string_view encoding)
+    applyToArrayResult (request, [this, &index, &request] (Entries& entries, std::string_view encoding)
     {
         applyToPosition (request, [this, &index, &entries, encoding] (int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex)
         {
@@ -451,8 +464,10 @@ void Query::findReferences (jam::Properties& request, const Index& index) const
                 {
                     if (not hasSymbol (occurrenceIndex, occurrenceDocument, occurrence, occurrenceTokenIndex, earlierSymbols, index))
                     {
-                        jam::JsonWriter::appendSeparator (entries);
-                        appendNameLocation (entries, index.paths.getView (occurrenceIndex), occurrenceDocument, occurrence, occurrenceTokenIndex, encoding);
+                        entries.add ([&index, &occurrenceDocument, &occurrence, occurrenceIndex, occurrenceTokenIndex, encoding] (jam::MemoryBlock& json)
+                        {
+                            appendNameLocation (json, index.paths.getView (occurrenceIndex), occurrenceDocument, occurrence, occurrenceTokenIndex, encoding);
+                        });
                     }
                 }, index);
         }, index, encoding);
@@ -461,7 +476,7 @@ void Query::findReferences (jam::Properties& request, const Index& index) const
 
 void Query::documentHighlight (jam::Properties& request, const Index& index) const
 {
-    applyToArrayResult (request, [this, &index, &request] (jam::MemoryBlock& entries, std::string_view encoding)
+    applyToArrayResult (request, [this, &index, &request] (Entries& entries, std::string_view encoding)
     {
         applyToPosition (request, [this, &index, &entries, encoding] (int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex)
         {
@@ -472,8 +487,10 @@ void Query::documentHighlight (jam::Properties& request, const Index& index) con
                 {
                     if (not hasSymbol (occurrenceIndex, occurrenceDocument, occurrence, occurrenceTokenIndex, earlierSymbols, index))
                     {
-                        jam::JsonWriter::appendSeparator (entries);
-                        appendHighlight (entries, occurrenceDocument, occurrence.get<jam::Document::Tokens> (Id::nameTokens)->at (occurrenceTokenIndex), encoding);
+                        entries.add ([&occurrenceDocument, &occurrence, occurrenceTokenIndex, encoding] (jam::MemoryBlock& json)
+                        {
+                            appendHighlight (json, occurrenceDocument, occurrence.get<jam::Document::Tokens> (Id::nameTokens)->at (occurrenceTokenIndex), encoding);
+                        });
                     }
                 }, index);
         }, index, encoding);
@@ -669,7 +686,7 @@ void Query::switchSourceHeader (jam::Properties& request, const Index& index) co
 
 void Query::inlayHint (jam::Properties& request, const Index& index) const
 {
-    applyToArrayResult (request, [&index, &request] (jam::MemoryBlock& entries, std::string_view encoding)
+    applyToArrayResult (request, [&index, &request] (Entries& entries, std::string_view encoding)
     {
         const auto file { getFile (request) };
 
@@ -677,23 +694,25 @@ void Query::inlayHint (jam::Properties& request, const Index& index) const
         {
             for (const auto& hint : symbolDocument.getInlayHints (symbolFile))
             {
-                jam::JsonWriter::appendSeparator (entries);
-                jam::JsonWriter::appendObject (entries, [&symbolDocument, &hint, &document, encoding] (jam::MemoryBlock& object)
+                entries.add ([&symbolDocument, &hint, &document, encoding] (jam::MemoryBlock& json)
                 {
-                    jam::JsonWriter::appendKey (object, lsp::Member::position);
-                    appendPosition (object, document, document.getByteOffset (static_cast<uint32_t> (hint.line), static_cast<uint32_t> (hint.column)), encoding);
+                    jam::JsonWriter::appendObject (json, [&symbolDocument, &hint, &document, encoding] (jam::MemoryBlock& object)
+                    {
+                        jam::JsonWriter::appendKey (object, lsp::Member::position);
+                        appendPosition (object, document, document.getByteOffset (static_cast<uint32_t> (hint.line), static_cast<uint32_t> (hint.column)), encoding);
 
-                    jam::JsonWriter::appendKey (object, lsp::Member::label);
-                    jam::JsonWriter::appendString (object, symbolDocument.getString (hint.labelOffset, hint.labelLength));
+                        jam::JsonWriter::appendKey (object, lsp::Member::label);
+                        jam::JsonWriter::appendString (object, symbolDocument.getString (hint.labelOffset, hint.labelLength));
 
-                    jam::JsonWriter::appendKey (object, lsp::Member::type);
-                    jam::String::appendDecimal (object, hint.type);
+                        jam::JsonWriter::appendKey (object, lsp::Member::type);
+                        jam::String::appendDecimal (object, hint.type);
 
-                    jam::JsonWriter::appendKey (object, lsp::Member::paddingLeft);
-                    jam::JsonWriter::appendBoolean (object, hint.paddingLeft != 0);
+                        jam::JsonWriter::appendKey (object, lsp::Member::paddingLeft);
+                        jam::JsonWriter::appendBoolean (object, hint.paddingLeft != 0);
 
-                    jam::JsonWriter::appendKey (object, lsp::Member::paddingRight);
-                    jam::JsonWriter::appendBoolean (object, hint.paddingRight != 0);
+                        jam::JsonWriter::appendKey (object, lsp::Member::paddingRight);
+                        jam::JsonWriter::appendBoolean (object, hint.paddingRight != 0);
+                    });
                 });
             }
         }, index);
@@ -702,7 +721,7 @@ void Query::inlayHint (jam::Properties& request, const Index& index) const
 
 void Query::diagnostics (jam::Properties& request, const Index& index) const
 {
-    applyToArrayResult (request, [&index, &request] (jam::MemoryBlock& entries, std::string_view encoding)
+    applyToArrayResult (request, [&index, &request] (Entries& entries, std::string_view encoding)
     {
         const auto file { getFile (request) };
 
@@ -725,53 +744,69 @@ void Query::publishDiagnostics (jam::Properties& request, const Index& index) co
             appendUri (params, file);
 
             jam::JsonWriter::appendKey (params, lsp::Member::diagnostics);
-            jam::JsonWriter::appendArray (params, [&index, &file, encoding] (jam::MemoryBlock& entries)
+            jam::JsonWriter::appendArray (params, [&index, &file, encoding] (jam::MemoryBlock& json)
             {
+                Entries entries { json };
                 appendDiagnostics (entries, file, index, encoding);
             });
         });
     });
 }
 
-void Query::appendDiagnostics (jam::MemoryBlock& json, const jam::File& file, const Index& index, std::string_view encoding)
+void Query::appendDiagnostics (Entries& entries, const jam::File& file, const Index& index, std::string_view encoding)
 {
-    applyToSymbolFile (file, [&json, encoding] (const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& symbolFile, const jam::Document& document)
+    applyToSymbolFile (file, [&entries, encoding] (const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& symbolFile, const jam::Document& document)
     {
         for (const auto& diagnostic : symbolDocument.getDiagnostics (symbolFile))
         {
-            jam::JsonWriter::appendSeparator (json);
-            jam::JsonWriter::appendObject (json, [&symbolDocument, &diagnostic, &document, encoding] (jam::MemoryBlock& object)
+            entries.add ([&symbolDocument, &diagnostic, &document, encoding] (jam::MemoryBlock& json)
             {
-                jam::JsonWriter::appendKey (object, lsp::Member::range);
-                appendRange (object, document, document.getByteOffset (static_cast<uint32_t> (diagnostic.line), static_cast<uint32_t> (diagnostic.column)), document.getByteOffset (static_cast<uint32_t> (diagnostic.endLine), static_cast<uint32_t> (diagnostic.endColumn)), encoding);
+                jam::JsonWriter::appendObject (json, [&symbolDocument, &diagnostic, &document, encoding] (jam::MemoryBlock& object)
+                {
+                    jam::JsonWriter::appendKey (object, lsp::Member::range);
+                    appendRange (object, document, document.getByteOffset (static_cast<uint32_t> (diagnostic.line), static_cast<uint32_t> (diagnostic.column)), document.getByteOffset (static_cast<uint32_t> (diagnostic.endLine), static_cast<uint32_t> (diagnostic.endColumn)), encoding);
 
-                jam::JsonWriter::appendKey (object, lsp::Member::severity);
-                jam::String::appendDecimal (object, diagnostic.severity);
+                    jam::JsonWriter::appendKey (object, lsp::Member::severity);
+                    jam::String::appendDecimal (object, diagnostic.severity);
 
-                jam::JsonWriter::appendKey (object, lsp::Member::message);
-                jam::JsonWriter::appendString (object, symbolDocument.getString (diagnostic.messageOffset, diagnostic.messageLength));
+                    jam::JsonWriter::appendKey (object, lsp::Member::message);
+                    jam::JsonWriter::appendString (object, symbolDocument.getString (diagnostic.messageOffset, diagnostic.messageLength));
+                });
             });
         }
     }, index);
 }
 
-int Query::appendOutlines (jam::MemoryBlock& json, const jam::Document& document, jam::Span<const SymbolDocument::OutlineEntry> outlines, int parentIndex, int outlineIndex, std::string_view encoding)
+int Query::getSubtreeEnd (jam::Span<const SymbolDocument::OutlineEntry> outlines, int outlineIndex)
 {
-    auto nextIndex { outlineIndex };
-
-    while (nextIndex < static_cast<int> (outlines.size()) and outlines.at (static_cast<uint32_t> (nextIndex)).parent == parentIndex)
+    const auto first { outlines.begin() + outlineIndex + 1 };
+    const auto subtreeEnd { std::find_if (first, outlines.end(), [outlineIndex] (const SymbolDocument::OutlineEntry& outline)
     {
-        jam::JsonWriter::appendSeparator (json);
-        jam::JsonWriter::appendObject (json, [&document, outlines, &nextIndex, encoding] (jam::MemoryBlock& members)
-        {
-            nextIndex = appendOutline (members, document, outlines, nextIndex, encoding);
-        });
-    }
+        return outline.parent < outlineIndex;
+    }) };
 
-    return nextIndex;
+    return static_cast<int> (subtreeEnd - outlines.begin());
 }
 
-int Query::appendOutline (jam::MemoryBlock& json, const jam::Document& document, jam::Span<const SymbolDocument::OutlineEntry> outlines, int outlineIndex, std::string_view encoding)
+void Query::appendOutlines (Entries& entries, const jam::Document& document, jam::Span<const SymbolDocument::OutlineEntry> outlines, int parentIndex, int outlineIndex, std::string_view encoding)
+{
+    for (int index { outlineIndex }; index < static_cast<int> (outlines.size()) and outlines.at (static_cast<uint32_t> (index)).parent == parentIndex;)
+    {
+        const auto subtreeEnd { getSubtreeEnd (outlines, index) };
+
+        entries.add ([&entries, &document, outlines, index, encoding] (jam::MemoryBlock& json)
+        {
+            jam::JsonWriter::appendObject (json, [&entries, &document, outlines, index, encoding] (jam::MemoryBlock& members)
+            {
+                appendOutline (entries, members, document, outlines, index, encoding);
+            });
+        }, subtreeEnd - index);
+
+        index = subtreeEnd;
+    }
+}
+
+void Query::appendOutline (Entries& entries, jam::MemoryBlock& json, const jam::Document& document, jam::Span<const SymbolDocument::OutlineEntry> outlines, int outlineIndex, std::string_view encoding)
 {
     const auto& outline { outlines.at (static_cast<uint32_t> (outlineIndex)) };
     const auto line { outline.line };
@@ -794,29 +829,29 @@ int Query::appendOutline (jam::MemoryBlock& json, const jam::Document& document,
     appendRange (json, document, nameStart, nameEnd, encoding);
 
     jam::JsonWriter::appendKey (json, lsp::Member::children);
-
-    auto subtreeEnd { outlineIndex + 1 };
-
-    jam::JsonWriter::appendArray (json, [&document, outlines, &subtreeEnd, outlineIndex, encoding] (jam::MemoryBlock& entries)
+    jam::JsonWriter::appendArray (json, [&entries, &document, outlines, outlineIndex, encoding] (jam::MemoryBlock&)
     {
-        subtreeEnd = appendOutlines (entries, document, outlines, outlineIndex, outlineIndex + 1, encoding);
+        appendOutlines (entries, document, outlines, outlineIndex, outlineIndex + 1, encoding);
     });
-
-    return subtreeEnd;
 }
 
-void Query::appendScopeCompletions (jam::MemoryBlock& json, int64_t scopeSymbol, const jam::Fuzzy::Pattern& pattern, const Language& language, const Index& index) const
+void Query::appendScopeCompletions (Entries& entries, int64_t scopeSymbol, const jam::Fuzzy::Pattern& pattern, const Language& language, const Index& index) const
 {
     if (const auto entry { index.completions.find (scopeSymbol) }; entry != index.completions.end())
     {
         const auto& [entrySymbol, scopeCompletions] { *entry };
 
-        for (const auto& [completionPathIndex, completion] : scopeCompletions)
+        for (const auto& scopeCompletion : scopeCompletions)
         {
+            const auto& [completionPathIndex, completion] { scopeCompletion };
             const auto& symbolDocument { index.getSymbolDocument (completionPathIndex) };
+            const auto& completionRecord { *completion };
 
             if (pattern.match (symbolDocument.getString (completion->labelOffset, completion->labelLength), slab).isMatch())
-                appendCompletionItem (json, symbolDocument, *completion, language);
+                entries.add ([&symbolDocument, &completionRecord, &language] (jam::MemoryBlock& json)
+                {
+                    appendCompletionItem (json, symbolDocument, completionRecord, language);
+                });
         }
     }
 }
@@ -825,7 +860,6 @@ void Query::appendCompletionItem (jam::MemoryBlock& json, const SymbolDocument& 
 {
     const auto snippet { symbolDocument.getString (completion.snippetOffset, completion.snippetLength) };
 
-    jam::JsonWriter::appendSeparator (json);
     jam::JsonWriter::appendObject (json, [&symbolDocument, &completion, &language, snippet] (jam::MemoryBlock& members)
     {
         jam::JsonWriter::appendKey (members, lsp::Member::label);
@@ -842,7 +876,7 @@ void Query::appendCompletionItem (jam::MemoryBlock& json, const SymbolDocument& 
     });
 }
 
-void Query::appendFixItActions (jam::MemoryBlock& json, const jam::File& file, const jam::Document& document, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& symbolFile, size_t rangeStart, size_t rangeEnd, std::string_view encoding)
+void Query::appendFixItActions (Entries& entries, const jam::File& file, const jam::Document& document, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& symbolFile, size_t rangeStart, size_t rangeEnd, std::string_view encoding)
 {
     for (const auto& fixIt : symbolDocument.getFixIts (symbolFile))
     {
@@ -851,8 +885,10 @@ void Query::appendFixItActions (jam::MemoryBlock& json, const jam::File& file, c
 
         if (fixStart <= rangeEnd and rangeStart <= fixEnd)
         {
-            jam::JsonWriter::appendSeparator (json);
-            appendCodeAction (json, file, document, jam::Document::Token { fixStart, fixEnd }, symbolDocument.getString (fixIt.textOffset, fixIt.textLength), encoding);
+            entries.add ([&file, &document, &symbolDocument, &fixIt, fixStart, fixEnd, encoding] (jam::MemoryBlock& json)
+            {
+                appendCodeAction (json, file, document, jam::Document::Token { fixStart, fixEnd }, symbolDocument.getString (fixIt.textOffset, fixIt.textLength), encoding);
+            });
         }
     }
 }
@@ -889,7 +925,7 @@ void Query::appendCodeAction (jam::MemoryBlock& json, const jam::File& file, con
 
 void Query::typeDefinition (jam::Properties& request, const Index& index) const
 {
-    applyToArrayResult (request, [this, &index, &request] (jam::MemoryBlock& entries, std::string_view encoding)
+    applyToArrayResult (request, [this, &index, &request] (Entries& entries, std::string_view encoding)
     {
         applyToPosition (request, [&index, &entries, encoding] (int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex)
         {
@@ -908,8 +944,10 @@ void Query::typeDefinition (jam::Properties& request, const Index& index) const
 
                     index.applyToOccurrences (occurrences, jam::Range<int> { position, jam::Utilities::findMinimum (position + 1, occurrences.size()) }, [&index, &entries, encoding] (int occurrencePathIndex, const jam::Document& occurrenceDocument, const jam::Document::Element& occurrenceElement, int occurrenceTokenIndex, const SymbolDocument::SymbolRecord&)
                     {
-                        jam::JsonWriter::appendSeparator (entries);
-                        appendNameLocation (entries, index.paths.getView (occurrencePathIndex), occurrenceDocument, occurrenceElement, occurrenceTokenIndex, encoding);
+                        entries.add ([&index, occurrencePathIndex, &occurrenceDocument, &occurrenceElement, occurrenceTokenIndex, encoding] (jam::MemoryBlock& json)
+                        {
+                            appendNameLocation (json, index.paths.getView (occurrencePathIndex), occurrenceDocument, occurrenceElement, occurrenceTokenIndex, encoding);
+                        });
                     });
                 }
             });
@@ -917,14 +955,14 @@ void Query::typeDefinition (jam::Properties& request, const Index& index) const
     });
 }
 
-void Query::appendFileCodeActions (jam::MemoryBlock& json, const jam::File& file, const Index& index, const jam::Strings& arguments, std::string_view encoding)
+void Query::appendFileCodeActions (Entries& entries, const jam::File& file, const Index& index, const jam::Strings& arguments, std::string_view encoding)
 {
-    applyToSymbolFile (file, [&json, &file, &arguments, encoding] (const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& symbolFile, const jam::Document& document)
+    applyToSymbolFile (file, [&entries, &file, &arguments, encoding] (const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& symbolFile, const jam::Document& document)
     {
         const auto rangeStart { getOffset (document, arguments, lineIndex, encoding) };
         const auto rangeEnd { getOffset (document, arguments, endLineIndex, encoding) };
 
-        appendFixItActions (json, file, document, symbolDocument, symbolFile, rangeStart, rangeEnd, encoding);
+        appendFixItActions (entries, file, document, symbolDocument, symbolFile, rangeStart, rangeEnd, encoding);
     }, index);
 }
 
@@ -933,7 +971,7 @@ void Query::codeAction (jam::Properties& request, const Index& index) const
     const auto argumentsValue { request.getProperty (Id::arguments) };
     const auto& arguments { std::get<jam::Strings> (argumentsValue) };
 
-    applyToArrayResult (request, [&index, &request, &arguments] (jam::MemoryBlock& entries, std::string_view encoding)
+    applyToArrayResult (request, [&index, &request, &arguments] (Entries& entries, std::string_view encoding)
     {
         const auto file { getFile (request) };
 
@@ -943,7 +981,7 @@ void Query::codeAction (jam::Properties& request, const Index& index) const
 
 void Query::documentSymbol (jam::Properties& request, const Index& index) const
 {
-    applyToArrayResult (request, [&index, &request] (jam::MemoryBlock& entries, std::string_view encoding)
+    applyToArrayResult (request, [&index, &request] (Entries& entries, std::string_view encoding)
     {
         const auto file { getFile (request) };
 
@@ -958,7 +996,7 @@ void Query::completion (jam::Properties& request, const Index& index) const
 {
     static constexpr int cursorOffset { -1 };
 
-    applyToArrayResult (request, [this, &index, &request] (jam::MemoryBlock& entries, std::string_view encoding)
+    applyToArrayResult (request, [this, &index, &request] (Entries& entries, std::string_view encoding)
     {
         applyToPosition (request, [this, &index, &entries, &request, encoding] (int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex)
         {
@@ -1280,28 +1318,31 @@ void Query::workspaceSymbol (jam::Properties& request, const Index& index) const
     const auto argumentsValue { request.getProperty (Id::arguments) };
     const auto& arguments { std::get<jam::Strings> (argumentsValue) };
 
-    applyToArrayResult (request, [this, &index, &arguments] (jam::MemoryBlock& entries, std::string_view encoding)
+    applyToArrayResult (request, [this, &index, &arguments] (Entries& entries, std::string_view encoding)
     {
         const auto pattern { jam::Fuzzy::Pattern::parse (arguments.getView (0), jam::Fuzzy::CaseMode::smart, shouldNormalize, jam::Fuzzy::Scheme::standard) };
 
-        for (const auto& [score, pathIndex, element] : getMatches (pattern, index))
+        for (const auto& match : getMatches (pattern, index))
         {
-            const auto& document { *index.getOrCreateDocument (pathIndex) };
-            const auto path { index.paths.getView (pathIndex) };
-            const auto& token { element->get<jam::Document::Tokens> (Id::nameTokens)->at (Language::getLastTokenIndex (*element)) };
-            const auto symbolType { index.getSymbolType (document, *element) };
-
-            jam::JsonWriter::appendSeparator (entries);
-            jam::JsonWriter::appendObject (entries, [path, &document, &token, symbolType, encoding] (jam::MemoryBlock& members)
+            entries.add ([&index, &match, encoding] (jam::MemoryBlock& json)
             {
-                jam::JsonWriter::appendKey (members, lsp::Member::name);
-                jam::JsonWriter::appendString (members, document.getView (token));
+                const auto& [score, pathIndex, element] { match };
+                const auto& document { *index.getOrCreateDocument (pathIndex) };
+                const auto path { index.paths.getView (pathIndex) };
+                const auto& token { element->get<jam::Document::Tokens> (Id::nameTokens)->at (Language::getLastTokenIndex (*element)) };
+                const auto symbolType { index.getSymbolType (document, *element) };
 
-                jam::JsonWriter::appendKey (members, lsp::Member::type);
-                jam::String::appendDecimal (members, symbolType);
+                jam::JsonWriter::appendObject (json, [path, &document, &token, symbolType, encoding] (jam::MemoryBlock& members)
+                {
+                    jam::JsonWriter::appendKey (members, lsp::Member::name);
+                    jam::JsonWriter::appendString (members, document.getView (token));
 
-                jam::JsonWriter::appendKey (members, lsp::Member::location);
-                appendLocation (members, path, document, token, encoding);
+                    jam::JsonWriter::appendKey (members, lsp::Member::type);
+                    jam::String::appendDecimal (members, symbolType);
+
+                    jam::JsonWriter::appendKey (members, lsp::Member::location);
+                    appendLocation (members, path, document, token, encoding);
+                });
             });
         }
     });
@@ -1309,7 +1350,7 @@ void Query::workspaceSymbol (jam::Properties& request, const Index& index) const
 
 void Query::goToImplementation (jam::Properties& request, const Index& index) const
 {
-    applyToArrayResult (request, [this, &index, &request] (jam::MemoryBlock& entries, std::string_view encoding)
+    applyToArrayResult (request, [this, &index, &request] (Entries& entries, std::string_view encoding)
     {
         jam::HashSet<const jam::Document::Element*> seenImplementations;
 
@@ -1321,8 +1362,10 @@ void Query::goToImplementation (jam::Properties& request, const Index& index) co
                 {
                     if (const auto [seenEntry, isAdded] { seenImplementations.insert (&implementation) }; isAdded)
                     {
-                        jam::JsonWriter::appendSeparator (entries);
-                        appendNameLocation (entries, index.paths.getView (implementationIndex), implementationDocument, implementation, implementationTokenIndex, encoding);
+                        entries.add ([&index, implementationIndex, &implementationDocument, &implementation, implementationTokenIndex, encoding] (jam::MemoryBlock& json)
+                        {
+                            appendNameLocation (json, index.paths.getView (implementationIndex), implementationDocument, implementation, implementationTokenIndex, encoding);
+                        });
                     }
                 }, index);
             }, index);
@@ -1332,12 +1375,14 @@ void Query::goToImplementation (jam::Properties& request, const Index& index) co
 
 void Query::prepareCallHierarchy (jam::Properties& request, const Index& index) const
 {
-    applyToArrayResult (request, [this, &index, &request] (jam::MemoryBlock& entries, std::string_view encoding)
+    applyToArrayResult (request, [this, &index, &request] (Entries& entries, std::string_view encoding)
     {
         applyToFunctions (request, [&index, &entries, encoding] (int declarationIndex, const jam::Document& declarationDocument, const jam::Document::Element& declaration, int declarationTokenIndex)
         {
-            jam::JsonWriter::appendSeparator (entries);
-            appendItem (entries, index.paths.getView (declarationIndex), declarationDocument, declaration, declarationTokenIndex, index, encoding);
+            entries.add ([&index, declarationIndex, &declarationDocument, &declaration, declarationTokenIndex, encoding] (jam::MemoryBlock& json)
+            {
+                appendItem (json, index.paths.getView (declarationIndex), declarationDocument, declaration, declarationTokenIndex, index, encoding);
+            });
         }, index, encoding);
     });
 }
@@ -1364,63 +1409,71 @@ const jam::Document::Element* Query::getCaller (const Index& index, const Occurr
     return callElement != nullptr ? callElement->parent : nullptr;
 }
 
-void Query::appendIncomingRuns (jam::MemoryBlock& entries, int64_t symbol, jam::Span<const SymbolDocument::SymbolRecord> earlierSymbols, const Index& index, std::string_view encoding)
+int Query::getRunEnd (const Index& index, const Occurrences& references, int runStart, const jam::Document::Element& caller, jam::Span<const SymbolDocument::SymbolRecord> earlierSymbols)
+{
+    for (int position { runStart + 1 }; position < references.size(); ++position)
+        if (getCaller (index, references.at (position), earlierSymbols) != &caller)
+            return position;
+
+    return references.size();
+}
+
+void Query::appendIncomingRuns (Entries& entries, int64_t symbol, jam::Span<const SymbolDocument::SymbolRecord> earlierSymbols, const Index& index, std::string_view encoding)
 {
     const auto& references { getOccurrences (index.references, symbol) };
 
     for (int runStart { 0 }; runStart < references.size();)
     {
         const auto* caller { getCaller (index, references.at (runStart), earlierSymbols) };
+        const auto runEnd { caller != nullptr ? getRunEnd (index, references, runStart, *caller, earlierSymbols) : runStart + 1 };
 
-        runStart = caller != nullptr ? appendIncomingRun (entries, index, references, runStart, *caller, earlierSymbols, encoding) : runStart + 1;
+        if (caller != nullptr)
+        {
+            entries.add ([&index, &references, caller, earlierSymbols, runStart, runEnd, encoding] (jam::MemoryBlock& json)
+            {
+                appendIncomingRun (json, index, references, jam::Range<int> { runStart, runEnd }, *caller, earlierSymbols, encoding);
+            });
+        }
+
+        runStart = runEnd;
     }
 }
 
-int Query::appendIncomingRun (jam::MemoryBlock& entries, const Index& index, const Occurrences& references, int runStart, const jam::Document::Element& caller, jam::Span<const SymbolDocument::SymbolRecord> earlierSymbols, std::string_view encoding)
+void Query::appendIncomingRun (jam::MemoryBlock& json, const Index& index, const Occurrences& references, jam::Range<int> run, const jam::Document::Element& caller, jam::Span<const SymbolDocument::SymbolRecord> earlierSymbols, std::string_view encoding)
 {
-    const auto runPathIndex { getOccurrencePath (references.at (runStart)) };
-    auto runEnd { runStart + 1 };
+    const auto runPathIndex { getOccurrencePath (references.at (run.getStart())) };
 
     const auto& document { *index.getOrCreateDocument (runPathIndex) };
     const auto path { index.paths.getView (runPathIndex) };
 
-    jam::JsonWriter::appendSeparator (entries);
-    jam::JsonWriter::appendObject (entries, [&index, &references, path, &document, &caller, &runEnd, runStart, earlierSymbols, encoding] (jam::MemoryBlock& members)
+    jam::JsonWriter::appendObject (json, [&index, &references, path, &document, &caller, run, earlierSymbols, encoding] (jam::MemoryBlock& members)
     {
         jam::JsonWriter::appendKey (members, lsp::Member::from);
         appendItem (members, path, document, caller, Language::getLastTokenIndex (caller), index, encoding);
 
         jam::JsonWriter::appendKey (members, lsp::Member::fromRanges);
-        jam::JsonWriter::appendArray (members, [&index, &references, &document, &caller, runStart, &runEnd, earlierSymbols, encoding] (jam::MemoryBlock& ranges)
+        jam::JsonWriter::appendArray (members, [&index, &references, &document, run, earlierSymbols, encoding] (jam::MemoryBlock& ranges)
         {
-            runEnd = appendCallRanges (ranges, index, references, runStart, caller, document, earlierSymbols, encoding);
+            appendCallRanges (ranges, index, references, run, document, earlierSymbols, encoding);
         });
     });
-
-    return runEnd;
 }
 
-int Query::appendCallRanges (jam::MemoryBlock& ranges, const Index& index, const Occurrences& references, int runStart, const jam::Document::Element& caller, const jam::Document& document, jam::Span<const SymbolDocument::SymbolRecord> earlierSymbols, std::string_view encoding)
+void Query::appendCallRanges (jam::MemoryBlock& ranges, const Index& index, const Occurrences& references, jam::Range<int> run, const jam::Document& document, jam::Span<const SymbolDocument::SymbolRecord> earlierSymbols, std::string_view encoding)
 {
-    for (int position { runStart }; position < references.size(); ++position)
+    for (int position { run.getStart() }; position < run.getEnd(); ++position)
     {
         const auto [callElement, callTokenIndex] { getCallReference (index, references.at (position), earlierSymbols) };
-
-        if (callElement == nullptr or callElement->parent != &caller)
-            return position;
-
         const auto& token { callElement->get<jam::Document::Tokens> (Id::nameTokens)->at (callTokenIndex) };
 
         jam::JsonWriter::appendSeparator (ranges);
         appendRange (ranges, document, token.span.getStart(), token.span.getEnd(), encoding);
     }
-
-    return references.size();
 }
 
 void Query::incomingCalls (jam::Properties& request, const Index& index) const
 {
-    applyToArrayResult (request, [this, &index, &request] (jam::MemoryBlock& entries, std::string_view encoding)
+    applyToArrayResult (request, [this, &index, &request] (Entries& entries, std::string_view encoding)
     {
         applyToPosition (request, [&index, &entries, encoding] (int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex)
         {
@@ -1434,7 +1487,7 @@ void Query::incomingCalls (jam::Properties& request, const Index& index) const
 
 void Query::outgoingCalls (jam::Properties& request, const Index& index) const
 {
-    applyToArrayResult (request, [this, &index, &request] (jam::MemoryBlock& entries, std::string_view encoding)
+    applyToArrayResult (request, [this, &index, &request] (Entries& entries, std::string_view encoding)
     {
         applyToFunctions (request, [this, &index, &entries, encoding] (int declarationIndex, const jam::Document& document, const jam::Document::Element& declaration, int)
         {
@@ -1445,19 +1498,21 @@ void Query::outgoingCalls (jam::Properties& request, const Index& index) const
                 if (index.hasRole (document, element, jam::LanguageRole::call))
                     applyToDeclarations (declarationIndex, document, element, callTokenIndex, [&index, &entries, &document, &element, callTokenIndex, encoding] (int pathIndex, const jam::Document& candidateDocument, const jam::Document::Element& candidate, int candidateTokenIndex)
                     {
-                        jam::JsonWriter::appendSeparator (entries);
-                        jam::JsonWriter::appendObject (entries, [&index, &document, &element, &candidate, &candidateDocument, pathIndex, candidateTokenIndex, callTokenIndex, encoding] (jam::MemoryBlock& members)
+                        entries.add ([&index, &document, &element, &candidate, &candidateDocument, pathIndex, candidateTokenIndex, callTokenIndex, encoding] (jam::MemoryBlock& json)
                         {
-                            jam::JsonWriter::appendKey (members, lsp::Member::to);
-                            appendItem (members, index.paths.getView (pathIndex), candidateDocument, candidate, candidateTokenIndex, index, encoding);
-
-                            jam::JsonWriter::appendKey (members, lsp::Member::fromRanges);
-                            jam::JsonWriter::appendArray (members, [&document, &element, callTokenIndex, encoding] (jam::MemoryBlock& ranges)
+                            jam::JsonWriter::appendObject (json, [&index, &document, &element, &candidate, &candidateDocument, pathIndex, candidateTokenIndex, callTokenIndex, encoding] (jam::MemoryBlock& members)
                             {
-                                const auto& token { element.get<jam::Document::Tokens> (Id::nameTokens)->at (callTokenIndex) };
+                                jam::JsonWriter::appendKey (members, lsp::Member::to);
+                                appendItem (members, index.paths.getView (pathIndex), candidateDocument, candidate, candidateTokenIndex, index, encoding);
 
-                                jam::JsonWriter::appendSeparator (ranges);
-                                appendRange (ranges, document, token.span.getStart(), token.span.getEnd(), encoding);
+                                jam::JsonWriter::appendKey (members, lsp::Member::fromRanges);
+                                jam::JsonWriter::appendArray (members, [&document, &element, callTokenIndex, encoding] (jam::MemoryBlock& ranges)
+                                {
+                                    const auto& token { element.get<jam::Document::Tokens> (Id::nameTokens)->at (callTokenIndex) };
+
+                                    jam::JsonWriter::appendSeparator (ranges);
+                                    appendRange (ranges, document, token.span.getStart(), token.span.getEnd(), encoding);
+                                });
                             });
                         });
                     }, index);

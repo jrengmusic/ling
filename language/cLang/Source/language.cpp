@@ -267,6 +267,7 @@ namespace Chars
     static constexpr int pipe                      { 0x7c };
     static constexpr int plus                      { 0x2b };
     static constexpr int question                  { 0x3f };
+    static constexpr int recordSeparator           { 0x1e };
     static constexpr int replacementCharacter      { 0xfffd };
     static constexpr int semicolon                 { 0x3b };
     static constexpr int seven                     { 0x37 };

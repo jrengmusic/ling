@@ -678,26 +678,94 @@ private:
     }
 
     /**
+     * @brief Byte limit for the JSON array written by an MCP request.
+     */
+    static constexpr size_t maxResultBytes { 1024 * 1024 };
+
+    /**
+     * @brief Collects JSON array elements up to a byte limit and counts all entries.
+     *
+     * When the buffer reaches the limit, `add()` skips writing and adds only to the total count.
+     */
+    class Entries
+    {
+    public:
+        /**
+         * @brief Sentinel limit that writes every entry without truncation.
+         */
+        static constexpr size_t noLimit { std::numeric_limits<size_t>::max() };
+
+        /**
+         * @brief Creates an entry writer over an output buffer.
+         *
+         * @param newJson   JSON array buffer that receives comma-separated elements.
+         * @param newLimit  Maximum buffer size in bytes before `add()` stops writing.
+         */
+        explicit Entries (jam::MemoryBlock& newJson, size_t newLimit = noLimit);
+
+        /**
+         * @brief Appends one element when the buffer is below its limit, and updates the total count.
+         *
+         * @tparam Function     Callable taking (jam::MemoryBlock& json).
+         * @param appendValue   Callable that writes one JSON element into the buffer.
+         * @param numEntries    Number of entries added to the total when the buffer is full.
+         */
+        template <typename Function>
+        void add (const Function& appendValue, int numEntries = 1)
+        {
+            if (json.getSize() < limit)
+            {
+                jam::JsonWriter::appendSeparator (json);
+                appendValue (json);
+                ++total;
+            }
+            else
+            {
+                total += numEntries;
+            }
+        }
+
+        /**
+         * @brief Returns the total number of entries seen, including entries skipped past the limit.
+         *
+         * @return Total entry count.
+         */
+        int getTotal() const noexcept;
+
+    private:
+        jam::MemoryBlock& json;
+        const size_t limit;
+        int total { 0 };
+
+        JAM_DECLARE_NON_COPYABLE (Entries)
+    };
+
+    /**
      * @brief Answers a request with a JSON array.
      *
      * An LSP client gets the array alone, as LSP requires. A request from the MCP server (`Id::mcp`) gets an object with the
-     * members `tier` and `result`, because a list from the parse alone looks the same as a complete one.
+     * members `tier`, `result`, and `total` capped at `maxResultBytes`, because a list from the parse alone looks the same as
+     * a complete one.
      *
-     * @tparam Function  Callable taking (jam::MemoryBlock& entries, std::string_view encoding).
+     * @tparam Function  Callable taking (Entries& entries, std::string_view encoding).
      * @param request    The request row receiving Id::result.
-     * @param function   Callable appending comma-separated JSON array elements into entries.
+     * @param function   Callable appending JSON array elements into entries.
      */
     template <typename Function>
     void applyToArrayResult (jam::Properties& request, const Function& function) const
     {
         const auto encodingText { jam::PropertyConvert::toString (request.getProperty (Id::positionEncoding)) };
         const std::string_view encoding { encodingText };
-        const auto appendEntries { [encoding, &function] (jam::MemoryBlock& json)
+        const auto appendEntries { [encoding, &function] (jam::MemoryBlock& json, size_t limit)
         {
-            jam::JsonWriter::appendArray (json, [encoding, &function] (jam::MemoryBlock& entries)
+            Entries entries { json, limit };
+
+            jam::JsonWriter::appendArray (json, [encoding, &function, &entries] (jam::MemoryBlock&)
             {
                 function (entries, encoding);
             });
+
+            return entries.getTotal();
         } };
 
         setResult (request, [&request, &appendEntries] (jam::MemoryBlock& message)
@@ -710,12 +778,15 @@ private:
                     jam::JsonWriter::appendString (members, jam::PropertyConvert::toString (request.getProperty (Id::tier)));
 
                     jam::JsonWriter::appendKey (members, Id::result);
-                    appendEntries (members);
+                    const auto total { appendEntries (members, maxResultBytes) };
+
+                    jam::JsonWriter::appendKey (members, Id::total);
+                    jam::String::appendDecimal (members, total);
                 });
             }
             else
             {
-                appendEntries (message);
+                appendEntries (message, Entries::noLimit);
             }
         });
     }
@@ -1100,6 +1171,18 @@ private:
     static void appendAffected (jam::MemoryBlock& entries, std::string_view path, const jam::Document& document, const jam::Document::Element& declaration, int depth, const Index& index, std::string_view encoding);
 
     /**
+     * @brief Finds the end of a contiguous run of calls from one caller.
+     *
+     * @param index           Index of the project.
+     * @param references      Uses of the function.
+     * @param runStart        First call of the run in `references`.
+     * @param caller          Result of `getCaller()` for that call.
+     * @param earlierSymbols  Records of the same name whose calls are already in the answer. Refer to `hasSymbol()`.
+     * @return Position in `references` after the run.
+     */
+    static int getRunEnd (const Index& index, const Occurrences& references, int runStart, const jam::Document::Element& caller, jam::Span<const SymbolDocument::SymbolRecord> earlierSymbols);
+
+    /**
      * @brief Writes the callers of one symbol, one entry for each caller.
      *
      * The uses of a symbol are sorted by position, so the calls of one caller are next to each other. One pass finds each
@@ -1111,77 +1194,82 @@ private:
      * @param index           Index of the project.
      * @param encoding        Position encoding of the client.
      */
-    static void appendIncomingRuns (jam::MemoryBlock& entries, int64_t symbol, jam::Span<const SymbolDocument::SymbolRecord> earlierSymbols, const Index& index, std::string_view encoding);
+    static void appendIncomingRuns (Entries& entries, int64_t symbol, jam::Span<const SymbolDocument::SymbolRecord> earlierSymbols, const Index& index, std::string_view encoding);
 
     /**
      * @brief Writes one caller and the ranges of its calls.
      *
-     * @param entries         Array that receives the caller.
+     * @param json            Buffer that receives the caller object.
      * @param index           Index of the project.
      * @param references      Uses of the function.
-     * @param runStart        First call of the run in `references`.
+     * @param run             Range of the caller's calls in `references`.
      * @param caller          Result of `getCaller()` for that call.
      * @param earlierSymbols  Records of the same name whose calls are already in the answer. Refer to `hasSymbol()`.
      * @param encoding        Position encoding of the client.
-     * @return Position in `references` after the run, where the next search starts.
      */
-    static int appendIncomingRun (jam::MemoryBlock& entries, const Index& index, const Occurrences& references, int runStart, const jam::Document::Element& caller, jam::Span<const SymbolDocument::SymbolRecord> earlierSymbols, std::string_view encoding);
+    static void appendIncomingRun (jam::MemoryBlock& json, const Index& index, const Occurrences& references, jam::Range<int> run, const jam::Document::Element& caller, jam::Span<const SymbolDocument::SymbolRecord> earlierSymbols, std::string_view encoding);
 
     /**
-     * @brief Writes the range of each call in a run, and finds the end of the run in the same pass.
+     * @brief Writes the range of each call in a run.
      *
      * @param ranges          Array that receives the ranges.
      * @param index           Index of the project.
      * @param references      Uses of the function.
-     * @param runStart        First call of the run in `references`.
-     * @param caller          Element that makes the calls. A call of another element ends the run.
+     * @param run             Range of the caller's calls in `references`.
      * @param document        Tree of the file with the caller.
      * @param earlierSymbols  Records of the same name whose calls are already in the answer. Refer to `hasSymbol()`.
      * @param encoding        Position encoding of the client.
-     * @return Position in `references` after the run.
      */
-    static int appendCallRanges (jam::MemoryBlock& ranges, const Index& index, const Occurrences& references, int runStart, const jam::Document::Element& caller, const jam::Document& document, jam::Span<const SymbolDocument::SymbolRecord> earlierSymbols, std::string_view encoding);
+    static void appendCallRanges (jam::MemoryBlock& ranges, const Index& index, const Occurrences& references, jam::Range<int> run, const jam::Document& document, jam::Span<const SymbolDocument::SymbolRecord> earlierSymbols, std::string_view encoding);
+
+    /**
+     * @brief Returns the first outline slot index after an entry and its descendants.
+     *
+     * @param outlines      Contiguous outline table for the file.
+     * @param outlineIndex  Slot index of the subtree root entry.
+     * @return Next outline slot index after the subtree.
+     */
+    static int getSubtreeEnd (jam::Span<const SymbolDocument::OutlineEntry> outlines, int outlineIndex);
 
     /**
      * @brief Appends sibling DocumentSymbol entries whose outline parent equals @p parentIndex.
      *
-     * @param json          JSON array buffer receiving DocumentSymbol objects.
+     * @param entries       Array receiving DocumentSymbol objects.
      * @param document      Parsed document matching @p outlines.
      * @param outlines      Contiguous outline table for the file.
      * @param parentIndex   Outline slot index of the enclosing parent, or SymbolDocument::noParent.
      * @param outlineIndex  First candidate slot index in @p outlines.
      * @param encoding      Negotiated LSP position encoding.
-     * @return Next outline slot index after all siblings and their subtrees.
      */
-    static int appendOutlines (jam::MemoryBlock& json, const jam::Document& document, jam::Span<const SymbolDocument::OutlineEntry> outlines, int parentIndex, int outlineIndex, std::string_view encoding);
+    static void appendOutlines (Entries& entries, const jam::Document& document, jam::Span<const SymbolDocument::OutlineEntry> outlines, int parentIndex, int outlineIndex, std::string_view encoding);
 
     /**
      * @brief Appends the DocumentSymbol fields and recursive children array for @p outlineIndex.
      *
+     * @param entries       Array receiving DocumentSymbol objects.
      * @param json          JSON object members buffer.
      * @param document      Parsed document matching @p outlines.
      * @param outlines      Contiguous outline table for the file.
      * @param outlineIndex  Slot index of the outline entry to emit.
      * @param encoding      Negotiated LSP position encoding.
-     * @return Next outline slot index after this entry's subtree.
      */
-    static int appendOutline (jam::MemoryBlock& json, const jam::Document& document, jam::Span<const SymbolDocument::OutlineEntry> outlines, int outlineIndex, std::string_view encoding);
+    static void appendOutline (Entries& entries, jam::MemoryBlock& json, const jam::Document& document, jam::Span<const SymbolDocument::OutlineEntry> outlines, int outlineIndex, std::string_view encoding);
 
     /**
      * @brief Reads the request range arguments and appends matching fix-it CodeAction objects for @p file.
      *
-     * @param json       JSON array buffer receiving CodeAction objects.
+     * @param entries    Array receiving CodeAction objects.
      * @param file       Target source file.
      * @param index      The index holding symbol files and documents.
      * @param arguments  Request arguments holding 1-based start and end line/column coordinates.
      * @param encoding   Negotiated LSP position encoding.
      */
-    static void appendFileCodeActions (jam::MemoryBlock& json, const jam::File& file, const Index& index, const jam::Strings& arguments, std::string_view encoding);
+    static void appendFileCodeActions (Entries& entries, const jam::File& file, const Index& index, const jam::Strings& arguments, std::string_view encoding);
 
     /**
      * @brief Appends quick-fix CodeAction objects for fix-its overlapping the byte span [@p rangeStart, @p rangeEnd].
      *
-     * @param json            JSON array buffer receiving CodeAction objects.
+     * @param entries         Array receiving CodeAction objects.
      * @param file            Source file owning the fix-its.
      * @param document        Parsed document matching @p symbolFile.
      * @param symbolDocument  SymbolDocument owning the fix-it entries and string pool.
@@ -1190,7 +1278,7 @@ private:
      * @param rangeEnd        End byte offset of the requested range.
      * @param encoding        Negotiated LSP position encoding.
      */
-    static void appendFixItActions (jam::MemoryBlock& json, const jam::File& file, const jam::Document& document, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& symbolFile, size_t rangeStart, size_t rangeEnd, std::string_view encoding);
+    static void appendFixItActions (Entries& entries, const jam::File& file, const jam::Document& document, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& symbolFile, size_t rangeStart, size_t rangeEnd, std::string_view encoding);
 
     /**
      * @brief Appends one QuickFix CodeAction object replacing @p range in @p file with @p newText.
@@ -1207,13 +1295,13 @@ private:
     /**
      * @brief Appends CompletionItem entries in @p scopeSymbol whose labels fuzzy-match @p pattern.
      *
-     * @param json         JSON array buffer receiving CompletionItem objects.
+     * @param entries      Array receiving CompletionItem objects.
      * @param scopeSymbol  Scope symbol identifier keying index.completions.
      * @param pattern      Parsed fuzzy prefix pattern.
      * @param language     Language backend mapping completion item kinds.
      * @param index        The index holding completion tables and SymbolDocuments.
      */
-    void appendScopeCompletions (jam::MemoryBlock& json, int64_t scopeSymbol, const jam::Fuzzy::Pattern& pattern, const Language& language, const Index& index) const;
+    void appendScopeCompletions (Entries& entries, int64_t scopeSymbol, const jam::Fuzzy::Pattern& pattern, const Language& language, const Index& index) const;
 
     /**
      * @brief Appends one LSP CompletionItem object for @p completion.
@@ -1451,14 +1539,14 @@ private:
     static void appendUri (jam::MemoryBlock& json, const jam::File& file);
 
     /**
-     * @brief Appends LSP Diagnostic objects from SymbolDocument for @p file into @p json.
+     * @brief Appends LSP Diagnostic objects from SymbolDocument for @p file into @p entries.
      *
-     * @param json      JSON array buffer receiving Diagnostic objects.
+     * @param entries   Array receiving Diagnostic objects.
      * @param file      Source file whose diagnostics are emitted.
      * @param index     The index holding symbol files and documents.
      * @param encoding  Negotiated LSP position encoding.
      */
-    static void appendDiagnostics (jam::MemoryBlock& json, const jam::File& file, const Index& index, std::string_view encoding);
+    static void appendDiagnostics (Entries& entries, const jam::File& file, const Index& index, std::string_view encoding);
 
     /**
      * @brief Appends an LSP Location object (`uri`, `range`) for @p token in @p path.
@@ -1497,7 +1585,7 @@ private:
      * @param index       Index holding symbol files and SymbolDocument hover entries.
      * @param encoding    Negotiated LSP position encoding.
      */
-    void appendHoverDefinition (jam::MemoryBlock& entries, int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index, std::string_view encoding) const;
+    void appendHoverDefinition (Entries& entries, int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex, const Index& index, std::string_view encoding) const;
 
     /**
      * @brief Appends an LSP CallHierarchyItem object (`name`, `type`, `uri`, `range`, `selectionRange`).

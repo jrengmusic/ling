@@ -466,7 +466,7 @@
         <childnode refid="57" relation="usage">
           <edgelabel>server</edgelabel>
         </childnode>
-        <childnode refid="109" relation="usage">
+        <childnode refid="118" relation="usage">
           <edgelabel>pendingRequests</edgelabel>
         </childnode>
       </node>
@@ -482,8 +482,20 @@
         <childnode refid="21" relation="public-inheritance">
         </childnode>
       </node>
+      <node id="95">
+        <label>jam::Array&lt; OpenContainer &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="21" relation="public-inheritance">
+        </childnode>
+      </node>
       <node id="68">
         <label>jam::Array&lt; char &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="21" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="98">
+        <label>jam::Array&lt; int &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="21" relation="public-inheritance">
         </childnode>
@@ -494,7 +506,7 @@
         <childnode refid="21" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="92">
+      <node id="94">
         <label>jam::Array&lt; jam::Document::Token &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="21" relation="public-inheritance">
@@ -502,6 +514,12 @@
       </node>
       <node id="20">
         <label>jam::Array&lt; jam::InterprocessConnection::IncomingEvent &gt;</label>
+        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="21" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="104">
+        <label>jam::Array&lt; jam::MemoryArena::Slab &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="21" relation="public-inheritance">
         </childnode>
@@ -518,20 +536,14 @@
         <childnode refid="21" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="93">
-        <label>jam::Array&lt; std::pair&lt; jam::Document::Element *, int &gt; &gt;</label>
+      <node id="105">
+        <label>jam::Array&lt; std::byte * &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="21" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="95">
+      <node id="97">
         <label>jam::Array&lt; std::pair&lt; jam::Document::Index, jam::Document::Index &gt; &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="21" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="96">
-        <label>jam::Array&lt; std::string_view &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="21" relation="public-inheritance">
         </childnode>
@@ -560,7 +572,7 @@
         <childnode refid="21" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="94">
+      <node id="96">
         <label>jam::Array&lt; std::variant&lt; std::nullptr_t, int, jam::String &gt; &gt;</label>
         <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="21" relation="public-inheritance">
@@ -581,19 +593,19 @@
           <edgelabel>lastTriggeredUpdater</edgelabel>
         </childnode>
       </node>
-      <node id="104">
+      <node id="113">
         <label>jam::ByteFIFO</label>
         <link refid="classjam_1_1ByteFIFO" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="102" relation="public-inheritance">
+        <childnode refid="111" relation="public-inheritance">
         </childnode>
-        <childnode refid="105" relation="usage">
+        <childnode refid="114" relation="usage">
           <edgelabel>fifo</edgelabel>
         </childnode>
-        <childnode refid="107" relation="usage">
+        <childnode refid="116" relation="usage">
           <edgelabel>native</edgelabel>
         </childnode>
       </node>
-      <node id="108">
+      <node id="117">
         <label>jam::ByteFIFO::Native</label>
         <link refid="structjam_1_1ByteFIFO_1_1Native" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
@@ -660,10 +672,10 @@
         <label>jam::DummyCriticalSection</label>
         <link refid="classjam_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
-      <node id="105">
+      <node id="114">
         <label>jam::FIFO</label>
         <link refid="classjam_1_1FIFO" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="106" relation="usage">
+        <childnode refid="115" relation="usage">
           <edgelabel>readIndex</edgelabel>
           <edgelabel>writeIndex</edgelabel>
         </childnode>
@@ -707,7 +719,7 @@
         <label>jam::FixedSizeFunction&lt; Function::pointerCapacity, void(const jam::String &amp;requestId)&gt;</label>
         <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
-      <node id="103">
+      <node id="112">
         <label>jam::FixedSizeFunction&lt; Function::pointerCapacity, void(int)&gt;</label>
         <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
@@ -715,19 +727,19 @@
         <label>jam::FixedSizeFunction&lt; attachmentCallbackCapacity, void(const PropertyValue &amp;)&gt;</label>
         <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
-      <node id="99">
+      <node id="108">
         <label>jam::Function::Map&lt; jam::Identifier, jam::Function::pointerCapacity, void(const jam::JsonDocument &amp;, const jam::Document::Element &amp;)&gt;</label>
         <link refid="structjam_1_1Function_1_1Map" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="73" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="98">
+      <node id="107">
         <label>jam::Function::Map&lt; jam::Identifier, jam::Function::pointerCapacity, void(const jam::JsonDocument &amp;, const jam::Document::Element &amp;, const jam::Document::Token &amp;)&gt;</label>
         <link refid="structjam_1_1Function_1_1Map" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="73" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="100">
+      <node id="109">
         <label>jam::Function::Map&lt; jam::Identifier, jam::Function::pointerCapacity, void(const jam::String &amp;, const jam::JsonDocument &amp;, const jam::Document::Element &amp;)&gt;</label>
         <link refid="structjam_1_1Function_1_1Map" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="73" relation="public-inheritance">
@@ -745,19 +757,12 @@
         <childnode refid="73" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="109">
+      <node id="118">
         <label>jam::HashMap&lt; Key, void, HashFn, KeyEqual, Bucket, false &gt;&lt; jam::String &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
       <node id="73">
         <label>jam::HashMap&lt; KeyType, std::variant&lt; Overload&lt; KeyType, capacity, Signatures &gt;::Slot... &gt; &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="47" relation="usage">
-          <edgelabel>buckets</edgelabel>
-        </childnode>
-      </node>
-      <node id="97">
-        <label>jam::HashMap&lt; const char *, size_t &gt;</label>
         <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="47" relation="usage">
           <edgelabel>buckets</edgelabel>
@@ -899,30 +904,35 @@
           <edgelabel>escapes</edgelabel>
           <edgelabel>laxNumberBytes</edgelabel>
         </childnode>
+        <childnode refid="92" relation="usage">
+          <edgelabel>escapeClasses</edgelabel>
+        </childnode>
         <childnode refid="36" relation="usage">
           <edgelabel>failedRule</edgelabel>
         </childnode>
-        <childnode refid="92" relation="usage">
+        <childnode refid="94" relation="usage">
           <edgelabel>pending</edgelabel>
         </childnode>
-        <childnode refid="93" relation="usage">
+        <childnode refid="95" relation="usage">
           <edgelabel>containers</edgelabel>
         </childnode>
-        <childnode refid="94" relation="usage">
+        <childnode refid="96" relation="usage">
           <edgelabel>failurePath</edgelabel>
         </childnode>
-        <childnode refid="95" relation="usage">
+        <childnode refid="97" relation="usage">
           <edgelabel>versions</edgelabel>
         </childnode>
-        <childnode refid="96" relation="usage">
-          <edgelabel>views</edgelabel>
-        </childnode>
-        <childnode refid="97" relation="usage">
-          <edgelabel>freeSpaceAfter</edgelabel>
-          <edgelabel>freeSpaceBefore</edgelabel>
+        <childnode refid="98" relation="usage">
+          <edgelabel>freeVersions</edgelabel>
         </childnode>
         <childnode refid="85" relation="usage">
           <edgelabel>committedChild</edgelabel>
+        </childnode>
+        <childnode refid="99" relation="usage">
+          <edgelabel>elementPool</edgelabel>
+        </childnode>
+        <childnode refid="106" relation="usage">
+          <edgelabel>numLastTokens</edgelabel>
         </childnode>
       </node>
       <node id="59">
@@ -979,6 +989,46 @@
           <edgelabel>slots</edgelabel>
         </childnode>
       </node>
+      <node id="102">
+        <label>jam::MemoryArena</label>
+        <link refid="classjam_1_1MemoryArena" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="103" relation="usage">
+          <edgelabel>cleanupHead</edgelabel>
+        </childnode>
+        <childnode refid="104" relation="usage">
+          <edgelabel>slabs</edgelabel>
+        </childnode>
+      </node>
+      <node id="103">
+        <label>jam::MemoryArena::CleanupEntry</label>
+        <link refid="structjam_1_1MemoryArena_1_1CleanupEntry" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="103" relation="usage">
+          <edgelabel>next</edgelabel>
+        </childnode>
+      </node>
+      <node id="101">
+        <label>jam::MemoryPool&lt; typename ElementType, size_t defaultSlotsPerSlab &gt;::FreeSlot</label>
+        <link refid="structjam_1_1MemoryPool_1_1FreeSlot" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="101" relation="usage">
+          <edgelabel>next</edgelabel>
+        </childnode>
+      </node>
+      <node id="100">
+        <label>jam::MemoryPool&lt; jam::Document::Element &gt;</label>
+        <link refid="classjam_1_1MemoryPool" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="101" relation="usage">
+          <edgelabel>freeHead</edgelabel>
+        </childnode>
+        <childnode refid="102" relation="usage">
+          <edgelabel>arena</edgelabel>
+        </childnode>
+        <childnode refid="105" relation="usage">
+          <edgelabel>slabs</edgelabel>
+        </childnode>
+        <childnode refid="98" relation="usage">
+          <edgelabel>slabOrder</edgelabel>
+        </childnode>
+      </node>
       <node id="26">
         <label>jam::Model</label>
         <link refid="classjam_1_1Model" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
@@ -1029,16 +1079,16 @@
           <edgelabel>serverName</edgelabel>
           <edgelabel>serverVersion</edgelabel>
         </childnode>
-        <childnode refid="98" relation="usage">
+        <childnode refid="107" relation="usage">
           <edgelabel>requestMethods</edgelabel>
         </childnode>
-        <childnode refid="99" relation="usage">
+        <childnode refid="108" relation="usage">
           <edgelabel>notificationMethods</edgelabel>
         </childnode>
-        <childnode refid="100" relation="usage">
+        <childnode refid="109" relation="usage">
           <edgelabel>calls</edgelabel>
         </childnode>
-        <childnode refid="101" relation="usage">
+        <childnode refid="110" relation="usage">
           <edgelabel>stdio</edgelabel>
         </childnode>
       </node>
@@ -1049,7 +1099,7 @@
           <edgelabel>native</edgelabel>
         </childnode>
       </node>
-      <node id="102">
+      <node id="111">
         <label>jam::OutputStream</label>
         <link refid="classjam_1_1OutputStream" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="14" relation="usage">
@@ -1127,15 +1177,15 @@
         <label>jam::SharedObject&lt; Data &gt;</label>
         <link refid="classjam_1_1SharedObject" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
-      <node id="101">
+      <node id="110">
         <label>jam::StdioServer</label>
         <link refid="classjam_1_1StdioServer" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="102" relation="public-inheritance">
+        <childnode refid="111" relation="public-inheritance">
         </childnode>
-        <childnode refid="103" relation="usage">
+        <childnode refid="112" relation="usage">
           <edgelabel>onBytesReady</edgelabel>
         </childnode>
-        <childnode refid="104" relation="usage">
+        <childnode refid="113" relation="usage">
           <edgelabel>input</edgelabel>
           <edgelabel>output</edgelabel>
         </childnode>
@@ -1190,6 +1240,9 @@
           <edgelabel>object</edgelabel>
         </childnode>
       </node>
+      <node id="106">
+        <label>std::array&lt; int, 2 &gt;</label>
+      </node>
       <node id="34">
         <label>std::array&lt; jam::Parameters::Slot, maxParameters &gt;</label>
         <childnode refid="35" relation="usage">
@@ -1199,6 +1252,12 @@
       <node id="91">
         <label>std::array&lt; jam::Value, static_cast&lt; size_t &gt;(Capacity)&gt;</label>
         <childnode refid="90" relation="usage">
+          <edgelabel>elements</edgelabel>
+        </childnode>
+      </node>
+      <node id="92">
+        <label>std::array&lt; simd::NibbleSet, 5 &gt;</label>
+        <childnode refid="93" relation="usage">
           <edgelabel>elements</edgelabel>
         </childnode>
       </node>
@@ -1223,7 +1282,7 @@
       <node id="39">
         <label>std::atomic&lt; char &gt;</label>
       </node>
-      <node id="106">
+      <node id="115">
         <label>std::atomic&lt; int &gt;</label>
       </node>
       <node id="37">
@@ -1253,6 +1312,9 @@
       <node id="76">
         <label>std::basic_string_view&lt; Char &gt;</label>
       </node>
+      <node id="93">
+        <label>std::pair&lt; uint16_t, uint16_t &gt;</label>
+      </node>
       <node id="19">
         <label>std::recursive_mutex</label>
       </node>
@@ -1278,9 +1340,9 @@
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
-      <node id="107">
+      <node id="116">
         <label>std::unique_ptr&lt; jam::ByteFIFO::Native &gt;</label>
-        <childnode refid="108" relation="usage">
+        <childnode refid="117" relation="usage">
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
@@ -1293,6 +1355,12 @@
       <node id="77">
         <label>std::unique_ptr&lt; jam::JsonDocument &gt;</label>
         <childnode refid="78" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="99">
+        <label>std::unique_ptr&lt; jam::MemoryPool&lt; jam::Document::Element &gt; &gt;</label>
+        <childnode refid="100" relation="usage">
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>

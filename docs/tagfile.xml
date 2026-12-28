@@ -533,6 +533,7 @@
     <filename>_query_8h.html</filename>
     <includes id="_index_8h" name="Index.h" local="yes" import="no" module="no" objc="no">Index.h</includes>
     <class kind="class">Query</class>
+    <class kind="class">Query::Entries</class>
   </compound>
   <compound kind="file">
     <name>Relay.cpp</name>
@@ -2479,6 +2480,59 @@
       <name>pool</name>
       <anchorfile>struct_index_1_1_document_scope.html</anchorfile>
       <anchor>a1bc824c0860e766b08e05df438adb207</anchor>
+      <arglist></arglist>
+    </member>
+  </compound>
+  <compound kind="class">
+    <name>Query::Entries</name>
+    <filename>class_query_1_1_entries.html</filename>
+    <member kind="function">
+      <type></type>
+      <name>Entries</name>
+      <anchorfile>class_query_1_1_entries.html</anchorfile>
+      <anchor>a68e2210eb6ddbef33a94bd9595636038</anchor>
+      <arglist>(jam::MemoryBlock &amp;newJson, size_t newLimit=noLimit)</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>add</name>
+      <anchorfile>class_query_1_1_entries.html</anchorfile>
+      <anchor>a36f3db451dc36ed1a079f2d4a18ed007</anchor>
+      <arglist>(const Function &amp;appendValue, int numEntries=1)</arglist>
+    </member>
+    <member kind="function">
+      <type>int</type>
+      <name>getTotal</name>
+      <anchorfile>class_query_1_1_entries.html</anchorfile>
+      <anchor>aecc974271764d1d2f7ee4f75fe813eb2</anchor>
+      <arglist>() const noexcept</arglist>
+    </member>
+    <member kind="variable" static="yes">
+      <type>static constexpr size_t</type>
+      <name>noLimit</name>
+      <anchorfile>class_query_1_1_entries.html</anchorfile>
+      <anchor>a66ec84315ea95b4725ab825b6cfc2b73</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="private">
+      <type>jam::MemoryBlock &amp;</type>
+      <name>json</name>
+      <anchorfile>class_query_1_1_entries.html</anchorfile>
+      <anchor>ad0fca3236e8d658c7bd115ef090fcae7</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="private">
+      <type>const size_t</type>
+      <name>limit</name>
+      <anchorfile>class_query_1_1_entries.html</anchorfile>
+      <anchor>aee66bf7e45fb7acbff32ea1c739402e2</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="private">
+      <type>int</type>
+      <name>total</name>
+      <anchorfile>class_query_1_1_entries.html</anchorfile>
+      <anchor>a1605b6168d39b777db1259c7124dd3b4</anchor>
       <arglist></arglist>
     </member>
   </compound>
@@ -7063,6 +7117,7 @@
   <compound kind="class">
     <name>Query</name>
     <filename>class_query.html</filename>
+    <class kind="class">Query::Entries</class>
     <member kind="function">
       <type></type>
       <name>Query</name>
@@ -7452,8 +7507,8 @@
       <type>void</type>
       <name>appendScopeCompletions</name>
       <anchorfile>class_query.html</anchorfile>
-      <anchor>ac4b8810d1e1de457e313b16927d6e213</anchor>
-      <arglist>(jam::MemoryBlock &amp;json, int64_t scopeSymbol, const jam::Fuzzy::Pattern &amp;pattern, const Language &amp;language, const Index &amp;index) const</arglist>
+      <anchor>a776fe9ad7d00ec8eb79a97020e35d63b</anchor>
+      <arglist>(Entries &amp;entries, int64_t scopeSymbol, const jam::Fuzzy::Pattern &amp;pattern, const Language &amp;language, const Index &amp;index) const</arglist>
     </member>
     <member kind="function" protection="private">
       <type>int</type>
@@ -7480,8 +7535,8 @@
       <type>void</type>
       <name>appendHoverDefinition</name>
       <anchorfile>class_query.html</anchorfile>
-      <anchor>a8de7dd79e1b220871c44c31e64c8f622</anchor>
-      <arglist>(jam::MemoryBlock &amp;entries, int pathIndex, const jam::Document &amp;document, const jam::Document::Element &amp;element, int tokenIndex, const Index &amp;index, std::string_view encoding) const</arglist>
+      <anchor>a146868e95f7182772eec60bb278e0a69</anchor>
+      <arglist>(Entries &amp;entries, int pathIndex, const jam::Document &amp;document, const jam::Document::Element &amp;element, int tokenIndex, const Index &amp;index, std::string_view encoding) const</arglist>
     </member>
     <member kind="function" protection="private">
       <type>Matches</type>
@@ -7596,53 +7651,67 @@
       <arglist>(jam::MemoryBlock &amp;entries, std::string_view path, const jam::Document &amp;document, const jam::Document::Element &amp;declaration, int depth, const Index &amp;index, std::string_view encoding)</arglist>
     </member>
     <member kind="function" protection="private" static="yes">
+      <type>static int</type>
+      <name>getRunEnd</name>
+      <anchorfile>class_query.html</anchorfile>
+      <anchor>a43f7ac4c8cf6145f11173eb7b468785f</anchor>
+      <arglist>(const Index &amp;index, const Occurrences &amp;references, int runStart, const jam::Document::Element &amp;caller, jam::Span&lt; const SymbolDocument::SymbolRecord &gt; earlierSymbols)</arglist>
+    </member>
+    <member kind="function" protection="private" static="yes">
       <type>static void</type>
       <name>appendIncomingRuns</name>
       <anchorfile>class_query.html</anchorfile>
-      <anchor>a85aad72b5f01a4ffe618e2fd39d9238e</anchor>
-      <arglist>(jam::MemoryBlock &amp;entries, int64_t symbol, jam::Span&lt; const SymbolDocument::SymbolRecord &gt; earlierSymbols, const Index &amp;index, std::string_view encoding)</arglist>
+      <anchor>ae17ff185bb1e794ada279d899f163030</anchor>
+      <arglist>(Entries &amp;entries, int64_t symbol, jam::Span&lt; const SymbolDocument::SymbolRecord &gt; earlierSymbols, const Index &amp;index, std::string_view encoding)</arglist>
     </member>
     <member kind="function" protection="private" static="yes">
-      <type>static int</type>
+      <type>static void</type>
       <name>appendIncomingRun</name>
       <anchorfile>class_query.html</anchorfile>
-      <anchor>a84bcbb3335247c205f103b8ba67744cd</anchor>
-      <arglist>(jam::MemoryBlock &amp;entries, const Index &amp;index, const Occurrences &amp;references, int runStart, const jam::Document::Element &amp;caller, jam::Span&lt; const SymbolDocument::SymbolRecord &gt; earlierSymbols, std::string_view encoding)</arglist>
+      <anchor>a538cb5251f0fa575c89b951af443e0a3</anchor>
+      <arglist>(jam::MemoryBlock &amp;json, const Index &amp;index, const Occurrences &amp;references, jam::Range&lt; int &gt; run, const jam::Document::Element &amp;caller, jam::Span&lt; const SymbolDocument::SymbolRecord &gt; earlierSymbols, std::string_view encoding)</arglist>
     </member>
     <member kind="function" protection="private" static="yes">
-      <type>static int</type>
+      <type>static void</type>
       <name>appendCallRanges</name>
       <anchorfile>class_query.html</anchorfile>
-      <anchor>a897afc0e2d27bdfc648c8bad456c9d04</anchor>
-      <arglist>(jam::MemoryBlock &amp;ranges, const Index &amp;index, const Occurrences &amp;references, int runStart, const jam::Document::Element &amp;caller, const jam::Document &amp;document, jam::Span&lt; const SymbolDocument::SymbolRecord &gt; earlierSymbols, std::string_view encoding)</arglist>
+      <anchor>a8a2a50808ee457bb927aa182813f136c</anchor>
+      <arglist>(jam::MemoryBlock &amp;ranges, const Index &amp;index, const Occurrences &amp;references, jam::Range&lt; int &gt; run, const jam::Document &amp;document, jam::Span&lt; const SymbolDocument::SymbolRecord &gt; earlierSymbols, std::string_view encoding)</arglist>
     </member>
     <member kind="function" protection="private" static="yes">
       <type>static int</type>
+      <name>getSubtreeEnd</name>
+      <anchorfile>class_query.html</anchorfile>
+      <anchor>ac0ed08bbbeb1bf03d5c957818b5bba47</anchor>
+      <arglist>(jam::Span&lt; const SymbolDocument::OutlineEntry &gt; outlines, int outlineIndex)</arglist>
+    </member>
+    <member kind="function" protection="private" static="yes">
+      <type>static void</type>
       <name>appendOutlines</name>
       <anchorfile>class_query.html</anchorfile>
-      <anchor>a3029b6a9306d77747e20732c8d2c59c9</anchor>
-      <arglist>(jam::MemoryBlock &amp;json, const jam::Document &amp;document, jam::Span&lt; const SymbolDocument::OutlineEntry &gt; outlines, int parentIndex, int outlineIndex, std::string_view encoding)</arglist>
+      <anchor>a8c7bc286de7e9e10477dfed9c7ef3462</anchor>
+      <arglist>(Entries &amp;entries, const jam::Document &amp;document, jam::Span&lt; const SymbolDocument::OutlineEntry &gt; outlines, int parentIndex, int outlineIndex, std::string_view encoding)</arglist>
     </member>
     <member kind="function" protection="private" static="yes">
-      <type>static int</type>
+      <type>static void</type>
       <name>appendOutline</name>
       <anchorfile>class_query.html</anchorfile>
-      <anchor>a597b68cc1cce0ad705e19340c277444f</anchor>
-      <arglist>(jam::MemoryBlock &amp;json, const jam::Document &amp;document, jam::Span&lt; const SymbolDocument::OutlineEntry &gt; outlines, int outlineIndex, std::string_view encoding)</arglist>
+      <anchor>a6264f1e9e2af1b5da62c3195104f3747</anchor>
+      <arglist>(Entries &amp;entries, jam::MemoryBlock &amp;json, const jam::Document &amp;document, jam::Span&lt; const SymbolDocument::OutlineEntry &gt; outlines, int outlineIndex, std::string_view encoding)</arglist>
     </member>
     <member kind="function" protection="private" static="yes">
       <type>static void</type>
       <name>appendFileCodeActions</name>
       <anchorfile>class_query.html</anchorfile>
-      <anchor>a0544f954afb47914b15ee7cc9019ea45</anchor>
-      <arglist>(jam::MemoryBlock &amp;json, const jam::File &amp;file, const Index &amp;index, const jam::Strings &amp;arguments, std::string_view encoding)</arglist>
+      <anchor>a9a89711a250d78804d41895e8c2a15df</anchor>
+      <arglist>(Entries &amp;entries, const jam::File &amp;file, const Index &amp;index, const jam::Strings &amp;arguments, std::string_view encoding)</arglist>
     </member>
     <member kind="function" protection="private" static="yes">
       <type>static void</type>
       <name>appendFixItActions</name>
       <anchorfile>class_query.html</anchorfile>
-      <anchor>a119afc92700549e26ae557ddfb1c58c2</anchor>
-      <arglist>(jam::MemoryBlock &amp;json, const jam::File &amp;file, const jam::Document &amp;document, const SymbolDocument &amp;symbolDocument, const SymbolDocument::FileEntry &amp;symbolFile, size_t rangeStart, size_t rangeEnd, std::string_view encoding)</arglist>
+      <anchor>a3dfd6773c5f65996d2084e1f93a5302e</anchor>
+      <arglist>(Entries &amp;entries, const jam::File &amp;file, const jam::Document &amp;document, const SymbolDocument &amp;symbolDocument, const SymbolDocument::FileEntry &amp;symbolFile, size_t rangeStart, size_t rangeEnd, std::string_view encoding)</arglist>
     </member>
     <member kind="function" protection="private" static="yes">
       <type>static void</type>
@@ -7781,8 +7850,8 @@
       <type>static void</type>
       <name>appendDiagnostics</name>
       <anchorfile>class_query.html</anchorfile>
-      <anchor>aa96e4b380e54b7f71b0cc36561a311de</anchor>
-      <arglist>(jam::MemoryBlock &amp;json, const jam::File &amp;file, const Index &amp;index, std::string_view encoding)</arglist>
+      <anchor>aa9cfaf92dafcc6b78f8b5491e57568bb</anchor>
+      <arglist>(Entries &amp;entries, const jam::File &amp;file, const Index &amp;index, std::string_view encoding)</arglist>
     </member>
     <member kind="function" protection="private" static="yes">
       <type>static void</type>
@@ -7887,6 +7956,13 @@
       <name>shouldNormalize</name>
       <anchorfile>class_query.html</anchorfile>
       <anchor>aceb75f22ecbfcddb2f38db0819540774</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="private" static="yes">
+      <type>static constexpr size_t</type>
+      <name>maxResultBytes</name>
+      <anchorfile>class_query.html</anchorfile>
+      <anchor>ad7ccb6c978144ac804a74de57ea1a838</anchor>
       <arglist></arglist>
     </member>
   </compound>
