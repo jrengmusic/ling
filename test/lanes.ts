@@ -1,0 +1,561 @@
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { basename, dirname, join, resolve } from "node:path";
+
+export const projectDir = join(import.meta.dir, "..");
+export const testDir = import.meta.dir;
+export const builtinFixtureDir = join(testDir, "builtin");
+export const cppFixtureDir = join(testDir, "cpp");
+export const expectedDir = join(testDir, "expected");
+export const defaultLingBinary = join(projectDir, "Builds", "Release", "ling");
+export const defaultReferenceBinary = join(projectDir, "..", "jam", "cli-backup", "ling");
+
+export const candidateBinary = process.env.LING_BINARY ? resolve(process.env.LING_BINARY) : defaultLingBinary;
+export const referenceBinary = process.env.LING_REFERENCE_BINARY ? resolve(process.env.LING_REFERENCE_BINARY) : defaultReferenceBinary;
+export const recordExpected = process.env.LING_RECORD_EXPECTED === "1";
+export const lingBinary = recordExpected ? referenceBinary : candidateBinary;
+export const stripDebugBannerEnabled = process.env.LING_STRIP_DEBUG_BANNER === "1";
+
+export const mcpProtocolVersion = "2026-07-28";
+const mcpProtocolVersionMember = "io.modelcontextprotocol/protocolVersion";
+const mcpClientCapabilitiesMember = "io.modelcontextprotocol/clientCapabilities";
+export const coldCppTimeoutMs = 360000;
+export const singleTestTimeoutMs = 60000;
+export const defaultCloseTimeoutMs = 10000;
+export const exitTimeoutCode = -1;
+const daemonReadyTimeoutMs = 15000;
+const daemonPollIntervalMs = 10;
+const processProbeSignal = 0;
+const daemonOperation = "daemon";
+const daemonStopSignal = "SIGTERM";
+export const cacheSubdirectory = join(".cache", "ling");
+const configSubdirectory = join(".config", "ling");
+export const portFileExtension = ".port";
+const homeEnvName = "HOME";
+const localAppDataEnvName = "LOCALAPPDATA";
+const cfFixedUserHomeEnvName = "CFFIXED_USER_HOME";
+const psArguments = ["ps", "-axwwE", "-o", "pid=,command="];
+const processLinePattern = /^\s*(\d+)\s+(.*)$/;
+const compileDatabaseFolder = join("Builds", "Release");
+const compileDatabaseName = "compile_commands.json";
+export const compileDatabasePath = join(compileDatabaseFolder, compileDatabaseName);
+const compilerCommand = "clang++";
+const compilerStandardFlag = "-std=c++17";
+const plainBannerPattern = /^JAM v0\.0\.1\r?\n/gm;
+const ansiBannerPattern = /\x1b\[[0-9;]*m[\s\S]*? v0\.0\.1\r?\n/g;
+const objectExtension = ".o";
+const ninjaFileName = "build.ninja";
+const ninjaCommand = "ninja";
+const ninjaTargetDirectoryFlag = "-C";
+const ninjaRuleName = "cxx";
+const ninjaDepsMode = "gcc";
+const ninjaSuccessExitCode = 0;
+const touchRuleName = "touch";
+const touchCommand = "touch $out";
+const ninjaToolFlag = "-t";
+const ninjaDepsTool = "deps";
+const dependencyHeadPattern = /^(.+): #deps \d+/;
+const dependencyLinePrefix = "    ";
+const absolutePathPrefix = "/";
+const depfileExtension = ".d";
+const sourceFolderName = "Source";
+const builtProjectExcludedNames: readonly string[] = [".git", ".cache", "Builds", "docs"];
+
+export const cppFixtureSources: readonly string[] = [
+    join("app", "main.cpp"),
+    join("app", "fixit.cpp"),
+    join("base", "Shape.cpp"),
+    join("derived", "Square.cpp"),
+    join("platform", "Platform.cpp"),
+];
+
+export type PipedProcess = ReturnType<typeof Bun.spawn<"pipe", "pipe", "pipe">>;
+
+interface DaemonHandle {
+    readonly exitCode: number | null;
+    readonly exited: Promise<number>;
+    kill(signal: string): void;
+    resourceUsage(): { readonly maxRSS: number } | undefined;
+}
+
+export interface ProcessResult {
+    code: number;
+    stdout: Uint8Array;
+    stderr: Uint8Array;
+}
+
+export interface IsolatedEnv {
+    env: Record<string, string>;
+    cleanup: () => Promise<void>;
+    getPeakMemoryBytes: () => number;
+}
+
+export function makeTempDirectory(prefix: string): string {
+    return realpathSync(mkdtempSync(join(tmpdir(), prefix)));
+}
+
+export function copyFixture(sourceDir: string, targetDir: string, excludedNames: readonly string[] = []): void {
+    cpSync(sourceDir, targetDir, {
+        recursive: true,
+        filter: (source) => !excludedNames.includes(basename(source)),
+    });
+}
+
+interface NinjaRule
+{
+    name: string;
+    command: string;
+}
+
+interface NinjaEdge
+{
+    rule: string;
+    output: string;
+    inputs: readonly string[];
+}
+
+interface DependencyRecord
+{
+    output: string;
+    deps: string[];
+}
+
+function ninjaFileText (rules: readonly NinjaRule[], edges: readonly NinjaEdge[]): string
+{
+    const lines: string[] = [];
+    for (const rule of rules)
+        lines.push(`rule ${rule.name}`, `  command = ${rule.command}`, `  deps = ${ninjaDepsMode}`, `  depfile = $out${depfileExtension}`, "");
+    for (const edge of edges)
+        lines.push(`build ${edge.output}: ${edge.rule} ${edge.inputs.join(" ")}`);
+    return `${lines.join("\n")}\n`;
+}
+
+function rebaseSourcePath (path: string, sourceDir: string, targetRoot: string): string
+{
+    return path.split(join(sourceDir, sourceFolderName)).join(join(targetRoot, sourceFolderName));
+}
+
+function escapeMakePath (path: string): string
+{
+    return path.split(" ").join("\\ ");
+}
+
+function dependencyFileText (record: DependencyRecord, sourceDir: string, targetRoot: string): string
+{
+    const deps = record.deps.map((dependency) => escapeMakePath(rebaseSourcePath(dependency, sourceDir, targetRoot)));
+    return `${escapeMakePath(record.output)}: ${deps.join(" \\\n  ")}\n`;
+}
+
+function parseDependencyRecords (listing: string): DependencyRecord[]
+{
+    const records: DependencyRecord[] = [];
+    for (const line of listing.split("\n"))
+    {
+        const head = dependencyHeadPattern.exec(line);
+        if (head) records.push({ output: head[1]!, deps: [] });
+        if (line.startsWith(dependencyLinePrefix)) records[records.length - 1]!.deps.push(line.trim());
+    }
+    return records;
+}
+
+function runNinja (outputDir: string): void
+{
+    const result = Bun.spawnSync ([ninjaCommand, ninjaTargetDirectoryFlag, outputDir], { stdout: "pipe", stderr: "pipe" });
+    if (result.exitCode !== ninjaSuccessExitCode) throw new Error (`ninja failed in ${outputDir}:\n${result.stdout.toString()}${result.stderr.toString()}`);
+}
+
+export function writeCompileDatabase(
+    projectRoot: string,
+    sources: readonly string[],
+    buildFolder: string = compileDatabaseFolder,
+    extraFlags: readonly string[] = [],
+): void {
+    const flags = extraFlags.map((flag) => ` ${flag}`).join("");
+    const outputDir = join(projectRoot, buildFolder);
+    const compiles = sources.map((source) => {
+        const object = join(outputDir, `${source}${objectExtension}`);
+        mkdirSync(dirname(object), { recursive: true });
+        return { file: join(projectRoot, source), object };
+    });
+    const entries = compiles.map((compile) => ({
+        directory: projectRoot,
+        command: `${compilerCommand} ${compilerStandardFlag}${flags} -c ${compile.file} -o ${compile.object}`,
+        file: compile.file,
+        output: compile.object,
+    }));
+    const rules: NinjaRule[] = [{ name: ninjaRuleName, command: `${compilerCommand} ${compilerStandardFlag}${flags} -MD -MF $out${depfileExtension} -c $in -o $out` }];
+    const edges: NinjaEdge[] = compiles.map((compile) => ({ rule: ninjaRuleName, output: compile.object, inputs: [compile.file] }));
+    mkdirSync(outputDir, { recursive: true });
+    writeFileSync(join(outputDir, compileDatabaseName), JSON.stringify(entries, null, 4), "utf8");
+    writeFileSync(join(outputDir, ninjaFileName), ninjaFileText(rules, edges), "utf8");
+    runNinja(outputDir);
+}
+
+interface CompileEntry
+{
+    directory: string;
+    command: string;
+    file: string;
+    output?: string;
+}
+
+export function copyBuiltProject (sourceDir: string, targetDir: string): void
+{
+    copyFixture(sourceDir, targetDir, builtProjectExcludedNames);
+    const sourceBuildFolder = join(sourceDir, compileDatabaseFolder);
+    if (existsSync(join(sourceBuildFolder, compileDatabaseName)))
+    {
+        const targetRoot = realpathSync(targetDir);
+        const targetBuildFolder = join(targetRoot, compileDatabaseFolder);
+        mkdirSync(targetBuildFolder, { recursive: true });
+        writeRebasedCompileDatabase(sourceDir, sourceBuildFolder, targetRoot, targetBuildFolder);
+        writeDependencyRecord(sourceDir, sourceBuildFolder, targetRoot, targetBuildFolder);
+    }
+}
+
+function rebaseOutputPath (path: string, sourceBuildFolder: string, targetBuildFolder: string): string
+{
+    return path.split(sourceBuildFolder).join(targetBuildFolder);
+}
+
+function writeRebasedCompileDatabase (sourceDir: string, sourceBuildFolder: string, targetRoot: string, targetBuildFolder: string): void
+{
+    const entries = JSON.parse(readFileSync(join(sourceBuildFolder, compileDatabaseName), "utf8")) as CompileEntry[];
+    const outputs = entries.flatMap((entry) => (entry.output === undefined ? [] : [entry.output]));
+    const rebased = entries.map((entry) => ({
+        ...entry,
+        directory: entry.directory === sourceBuildFolder ? targetBuildFolder : entry.directory,
+        command: outputs.reduce((command, output) => command.split(output).join(rebaseOutputPath(output, sourceBuildFolder, targetBuildFolder)), rebaseSourcePath(entry.command, sourceDir, targetRoot)),
+        file: rebaseSourcePath(entry.file, sourceDir, targetRoot),
+        output: entry.output === undefined ? undefined : rebaseOutputPath(entry.output, sourceBuildFolder, targetBuildFolder),
+    }));
+    writeFileSync(join(targetBuildFolder, compileDatabaseName), JSON.stringify(rebased, null, 4), "utf8");
+}
+
+function writeDependencyRecord (sourceDir: string, sourceBuildFolder: string, targetRoot: string, targetBuildFolder: string): void
+{
+    const listing = Bun.spawnSync([ninjaCommand, ninjaTargetDirectoryFlag, sourceBuildFolder, ninjaToolFlag, ninjaDepsTool], { stdout: "pipe", stderr: "pipe" });
+    if (listing.exitCode !== ninjaSuccessExitCode) throw new Error(`ninja -t deps failed in ${sourceBuildFolder}:\n${listing.stderr.toString()}`);
+    const records = parseDependencyRecords(listing.stdout.toString()).filter((record) => !record.output.startsWith(absolutePathPrefix));
+    for (const record of records) {
+        const outputPath = join(targetBuildFolder, record.output);
+        mkdirSync(dirname(outputPath), { recursive: true });
+        writeFileSync(`${outputPath}${depfileExtension}`, dependencyFileText(record, sourceDir, targetRoot), "utf8");
+    }
+    const rules: NinjaRule[] = [{ name: touchRuleName, command: touchCommand }];
+    const edges: NinjaEdge[] = records.map((record) => ({ rule: touchRuleName, output: record.output, inputs: [] }));
+    writeFileSync(join(targetBuildFolder, ninjaFileName), ninjaFileText(rules, edges), "utf8");
+    runNinja(targetBuildFolder);
+}
+
+export function setFileTime(filePath: string, epochSeconds: number): void {
+    utimesSync(filePath, epochSeconds, epochSeconds);
+}
+
+export function makeCppFixtureCopy(prefix: string): string {
+    const root = makeTempDirectory(prefix);
+    copyFixture(cppFixtureDir, root);
+    writeCompileDatabase(root, cppFixtureSources);
+    return root;
+}
+
+function buildEnv(homeDir: string): Record<string, string> {
+    const env: Record<string, string> = {};
+    for (const [key, value] of Object.entries(process.env)) {
+        if (value !== undefined) {
+            env[key] = value;
+        }
+    }
+    env[homeEnvName] = homeDir;
+    env[localAppDataEnvName] = join(homeDir, ".cache");
+    env[cfFixedUserHomeEnvName] = homeDir;
+    return env;
+}
+
+function hasPortFile(cacheDir: string): boolean {
+    return existsSync(cacheDir) && readdirSync(cacheDir).some((entryName) => entryName.endsWith(portFileExtension));
+}
+
+async function awaitDaemonPort(cacheDir: string, daemon: DaemonHandle): Promise<void> {
+    const deadline = Date.now() + daemonReadyTimeoutMs;
+    while (!hasPortFile(cacheDir)) {
+        if (daemon.exitCode !== null) throw new Error("daemon exited before port file");
+        if (Date.now() >= deadline) throw new Error(`daemon port file not written after ${daemonReadyTimeoutMs}ms`);
+        await Bun.sleep(daemonPollIntervalMs);
+    }
+}
+
+export async function createIsolatedEnv(prefix: string, startsDaemon = true, binary = lingBinary): Promise<IsolatedEnv> {
+    const homeDir = realpathSync(mkdtempSync(join(tmpdir(), prefix)));
+    const cacheDir = join(homeDir, cacheSubdirectory);
+    mkdirSync(cacheDir, { recursive: true });
+    mkdirSync(join(homeDir, configSubdirectory), { recursive: true });
+    const env = buildEnv(homeDir);
+
+    let daemon: DaemonHandle | null = null;
+    if (startsDaemon) {
+        daemon = Bun.spawn([binary, daemonOperation], {
+            cwd: homeDir,
+            env,
+            stdin: "ignore",
+            stdout: "ignore",
+            stderr: "ignore",
+        });
+        await awaitDaemonPort(cacheDir, daemon);
+    }
+
+    return {
+        env,
+        getPeakMemoryBytes: () => {
+            const usage = daemon?.resourceUsage();
+            if (usage === undefined) throw new Error("daemon has no resource usage before its exit");
+            return usage.maxRSS;
+        },
+        cleanup: async () => {
+            if (daemon !== null) {
+                daemon.kill(daemonStopSignal);
+                await daemon.exited;
+            }
+            rmSync(homeDir, { recursive: true, force: true });
+        },
+    };
+}
+
+function isPidAlive(pid: number): boolean {
+    try {
+        process.kill(pid, processProbeSignal);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+async function waitForPidExit(pid: number, timeoutMs: number): Promise<void> {
+    const deadline = Date.now() + timeoutMs;
+    while (isPidAlive(pid)) {
+        if (Date.now() >= deadline) throw new Error(`daemon ${pid} did not exit after ${timeoutMs}ms`);
+        await Bun.sleep(daemonPollIntervalMs);
+    }
+}
+
+export async function listDaemonPids(homeDir: string, binary = lingBinary): Promise<number[]> {
+    const listing = Bun.spawn(psArguments, { stdout: "pipe", stderr: "ignore" });
+    const listingText = await new Response(listing.stdout).text();
+    await listing.exited;
+
+    return listingText.split("\n").flatMap((line) => {
+        const match = processLinePattern.exec(line);
+        if (match === null) return [];
+        const tokens = match[2]!.split(" ");
+        const isOwnDaemon = tokens[0] === binary && tokens[1] === daemonOperation && tokens.includes(`${homeEnvName}=${homeDir}`);
+        return isOwnDaemon ? [Number(match[1])] : [];
+    });
+}
+
+export async function stopDaemonsOf(homeDir: string, binary = lingBinary): Promise<number[]> {
+    const pids = await listDaemonPids(homeDir, binary);
+    for (const pid of pids) process.kill(pid, daemonStopSignal);
+    for (const pid of pids) await waitForPidExit(pid, defaultCloseTimeoutMs);
+    return pids;
+}
+
+export function stripDebugBanner(text: string): string {
+    if (!stripDebugBannerEnabled) {
+        return text;
+    }
+
+    return text.replace(ansiBannerPattern, "").replace(plainBannerPattern, "");
+}
+
+export function getMcpMeta(): Record<string, unknown> {
+    return {
+        [mcpProtocolVersionMember]: mcpProtocolVersion,
+        [mcpClientCapabilitiesMember]: {},
+    };
+}
+
+export async function waitForExit(proc: PipedProcess, timeoutMs: number): Promise<number> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let timedOut = false;
+    const timeoutPromise = new Promise<number>((resolvePromise) => {
+        timer = setTimeout(() => {
+            timedOut = true;
+            proc.kill();
+            resolvePromise(exitTimeoutCode);
+        }, timeoutMs);
+    });
+
+    let code: number;
+    try {
+        code = await Promise.race([proc.exited, timeoutPromise]);
+    } finally {
+        if (timer !== undefined) {
+            clearTimeout(timer);
+        }
+    }
+
+    if (timedOut) {
+        await proc.exited;
+    }
+
+    return code;
+}
+
+export async function runCli(
+    args: string[],
+    cwd: string,
+    env: Record<string, string>,
+    binary = lingBinary,
+    timeoutMs = coldCppTimeoutMs,
+): Promise<ProcessResult> {
+    const proc = Bun.spawn([binary, ...args], {
+        cwd,
+        env,
+        stdin: "ignore",
+        stdout: "pipe",
+        stderr: "pipe",
+    });
+
+    let timedOut = false;
+    const timer = setTimeout(() => {
+        timedOut = true;
+        proc.kill();
+    }, timeoutMs);
+
+    try {
+        const [stdoutBuf, stderrBuf, exitCode] = await Promise.all([
+            new Response(proc.stdout).arrayBuffer(),
+            new Response(proc.stderr).arrayBuffer(),
+            proc.exited,
+        ]);
+
+        if (timedOut) {
+            throw new Error(`CLI timeout after ${timeoutMs}ms: ${binary} ${args.join(" ")}`);
+        }
+
+        return {
+            code: exitCode,
+            stdout: new Uint8Array(stdoutBuf),
+            stderr: new Uint8Array(stderrBuf),
+        };
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+export class McpSession {
+    private readonly proc: PipedProcess;
+    private readonly stdoutReader: ReadableStreamDefaultReader<Uint8Array>;
+    private readonly stderrPromise: Promise<string>;
+    private readonly decoder = new TextDecoder("utf-8");
+    private buffer = "";
+    private nextId = 1;
+    private closed = false;
+
+    constructor(manifestPath: string, cwd: string, env: Record<string, string>, binary = lingBinary) {
+        this.proc = Bun.spawn([binary, "--mcp", manifestPath], {
+            cwd,
+            env,
+            stdin: "pipe",
+            stdout: "pipe",
+            stderr: "pipe",
+        });
+
+        this.stdoutReader = this.proc.stdout.getReader();
+        this.stderrPromise = new Response(this.proc.stderr).text();
+    }
+
+    private async readNextLine(timeoutMs: number): Promise<string> {
+        const deadline = Date.now() + timeoutMs;
+
+        while (true) {
+            const newlineIndex = this.buffer.indexOf("\n");
+            if (newlineIndex >= 0) {
+                const rawLine = this.buffer.slice(0, newlineIndex).replace(/\r$/, "");
+                this.buffer = this.buffer.slice(newlineIndex + 1);
+                if (rawLine.length > 0) {
+                    return rawLine;
+                }
+                continue;
+            }
+
+            const remainingMs = deadline - Date.now();
+            if (remainingMs <= 0) {
+                this.proc.kill();
+                throw new Error(`MCP response timeout after ${timeoutMs}ms`);
+            }
+
+            let timer: ReturnType<typeof setTimeout> | undefined;
+            const timeoutPromise = new Promise<never>((_, reject) => {
+                timer = setTimeout(() => {
+                    this.proc.kill();
+                    reject(new Error(`MCP response timeout after ${timeoutMs}ms`));
+                }, remainingMs);
+            });
+
+            let chunk: ReadableStreamReadResult<Uint8Array>;
+            try {
+                chunk = await Promise.race([this.stdoutReader.read(), timeoutPromise]);
+            } finally {
+                if (timer !== undefined) {
+                    clearTimeout(timer);
+                }
+            }
+
+            if (chunk.done) {
+                throw new Error("MCP stdout closed before response");
+            }
+
+            this.buffer += this.decoder.decode(chunk.value, { stream: true });
+        }
+    }
+
+    async sendRequest(
+        method: string,
+        params: Record<string, unknown>,
+        timeoutMs = coldCppTimeoutMs,
+    ): Promise<Record<string, unknown>> {
+        const id = this.nextId;
+        this.nextId += 1;
+
+        const payload = JSON.stringify({
+            jsonrpc: "2.0",
+            id,
+            method,
+            params,
+        });
+
+        this.proc.stdin.write(`${payload}\n`);
+        await this.proc.stdin.flush();
+
+        const line = await this.readNextLine(timeoutMs);
+        return JSON.parse(line) as Record<string, unknown>;
+    }
+
+    async discover(): Promise<Record<string, unknown>> {
+        return this.sendRequest("server/discover", { _meta: getMcpMeta() });
+    }
+
+    async listTools(): Promise<Record<string, unknown>> {
+        return this.sendRequest("tools/list", { _meta: getMcpMeta() });
+    }
+
+    async callTool(name: string, toolArgs: Record<string, unknown>, timeoutMs = coldCppTimeoutMs): Promise<Record<string, unknown>> {
+        return this.sendRequest("tools/call", {
+            _meta: getMcpMeta(),
+            name,
+            arguments: toolArgs,
+        }, timeoutMs);
+    }
+
+    async close(timeoutMs = defaultCloseTimeoutMs): Promise<{ code: number; stderr: string }> {
+        if (!this.closed) {
+            this.closed = true;
+            this.proc.stdin.end();
+        }
+
+        const code = await waitForExit(this.proc, timeoutMs);
+        const stderr = await this.stderrPromise;
+        return { code, stderr };
+    }
+}

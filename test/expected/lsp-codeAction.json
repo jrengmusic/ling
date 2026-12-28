@@ -1,0 +1,25 @@
+[
+    {
+        "title": "apply fix-it",
+        "kind": "quickfix",
+        "edit": {
+            "changes": {
+                "file://<fixture>/app/fixit.cpp": [
+                    {
+                        "range": {
+                            "start": {
+                                "line": 4,
+                                "character": 20
+                            },
+                            "end": {
+                                "line": 4,
+                                "character": 22
+                            }
+                        },
+                        "newText": "%f"
+                    }
+                ]
+            }
+        }
+    }
+]

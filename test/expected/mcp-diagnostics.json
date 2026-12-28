@@ -1,0 +1,35 @@
+{
+    "resultType": "complete",
+    "content": [
+        {
+            "type": "text",
+            "text": "{\"tier\":\"semantic\",\"result\":[{\"range\":{\"start\":{\"line\":4,\"character\":25},\"end\":{\"line\":4,\"character\":28}},\"severity\":2,\"message\":\"format specifies type 'int' but the argument has type 'double'\"}],\"total\":1}"
+        }
+    ],
+    "structuredContent": {
+        "tier": "semantic",
+        "result": [
+            {
+                "range": {
+                    "start": {
+                        "line": 4,
+                        "character": 25
+                    },
+                    "end": {
+                        "line": 4,
+                        "character": 28
+                    }
+                },
+                "severity": 2,
+                "message": "format specifies type 'int' but the argument has type 'double'"
+            }
+        ],
+        "total": 1
+    },
+    "_meta": {
+        "io.modelcontextprotocol/serverInfo": {
+            "name": "ling",
+            "version": "0.0.1"
+        }
+    }
+}

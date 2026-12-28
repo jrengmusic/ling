@@ -1,0 +1,8 @@
+server/discover result supportedVersions=["2026-07-28"] instructions=true
+tools/list result count=14
+tools/call documentSymbol result structuredContent={tier, result, total}
+tools/call goToDefinition result isError=true
+tools/call nope error -32602
+initialize error -32022
+tools/list error -32602
+exit 0

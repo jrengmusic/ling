@@ -1,0 +1,61 @@
+return {
+  compile = {
+  },
+  configurations = {
+    builtin = {
+      argument = "builtin",
+      buildDir = "/Users/jreng/Documents/Poems/dev/ling/test/builtin/Builds/Builtin",
+      buildType = "Release",
+    },
+  },
+  dependencies = {
+    juce = {
+      modules = {
+      },
+      root = "/Users/jreng/Documents/Poems/dev/ling/test/builtin",
+    },
+    user = {
+      modules = {
+      },
+      root = "/Users/jreng/Documents/Poems/dev/ling/test/builtin",
+    },
+  },
+  launch = {
+    builtin = {
+      adapter = "whatdbg",
+      request = "launch",
+    },
+  },
+  manifest = {
+    id = "com.ling.builtin",
+    name = "builtin",
+    root = "/Users/jreng/Documents/Poems/dev/ling/test/builtin",
+    version = "0.0.1",
+  },
+  profileCompile = {
+  },
+  selection = {
+    host = "",
+  },
+  sources = {
+    "/Users/jreng/Documents/Poems/dev/ling/test/builtin/project-info.md",
+    "/Users/jreng/Documents/Poems/dev/ling/test/builtin/Builds/Builtin/compile_commands.json",
+  },
+  targets = {
+    {
+      capabilities = {
+        debug = true,
+        run = true,
+      },
+      name = "builtin",
+      product = {
+        builtin = "/Users/jreng/Documents/Poems/dev/ling/test/builtin/Builds/Builtin/builtin_artefacts/Release/builtin",
+      },
+      type = "executable",
+    },
+  },
+  toolchain = {
+    manifest = "cast/spell.md",
+    name = "cast",
+  },
+}
