@@ -177,11 +177,6 @@ file(GLOB CAST_HELP_FILES CONFIGURE_DEPENDS
 
 :::[list]:::
 
-if(WIN32)
-    string(TOLOWER "${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}" CAST_PACK_architecture)
-    set(CAST_PACK_platform "${CAST_PACK_platform} ${CAST_PACK_architecture}")
-endif()
-
 file(GLOB CAST_BINARY_FILES CONFIGURE_DEPENDS
 :::[list]:::
 )
@@ -206,6 +201,11 @@ target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_NAME}_BinaryData)
 include(CheckIPOSupported)
 
 set(CAST_POST_BUILD_DEPENDS $<TARGET_FILE:${PROJECT_NAME}>)
+
+if(WIN32)
+    string(TOLOWER "${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}" CAST_PACK_architecture)
+    set(CAST_PACK_platform "${CAST_PACK_platform} ${CAST_PACK_architecture}")
+endif()
 
 set(CAST_PACK_ARCHIVE "${CMAKE_SOURCE_DIR}/${CAST_PACK_folder}/:::productName::: v${PROJECT_VERSION} ${CAST_PACK_platform}.${CAST_PACK_format}")
 

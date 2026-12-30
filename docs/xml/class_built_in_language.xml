@@ -50,7 +50,7 @@
     </sectiondef>
     <sectiondef kind="private-attrib">
       <memberdef kind="variable" id="class_built_in_language_1a41477ab12b7e83a87c6447a6c6275d95" prot="private" static="no" mutable="no">
-        <type>const <ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
+        <type>const <ref refid="classjam_1_1String" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
         <definition>const jam::String BuiltInLanguage&lt; Elements, TokenTypes &gt;::extension</definition>
         <argsstring></argsstring>
         <name>extension</name>
@@ -99,7 +99,7 @@
         <references refid="class_built_in_language_1a41477ab12b7e83a87c6447a6c6275d95" compoundref="_built_in_language_8h" startline="269">BuiltInLanguage&lt; Elements, TokenTypes &gt;::extension</references>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1a20ece7273032402ae70795604386300f" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
-        <type><ref refid="classjam_1_1Result" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref></type>
+        <type><ref refid="classjam_1_1Result" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref></type>
         <definition>jam::Result BuiltInLanguage&lt; Elements, TokenTypes &gt;::isValid</definition>
         <argsstring>(std::string_view) const override</argsstring>
         <name>isValid</name>
@@ -158,7 +158,7 @@
           <type>int</type>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1LanguageCallbacks" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks</ref> &amp;</type>
+          <type>const <ref refid="structjam_1_1LanguageCallbacks" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks</ref> &amp;</type>
         </param>
         <briefdescription>
 <para>Does nothing, because the records of the parse are final. </para>
@@ -227,7 +227,7 @@
           <type>int</type>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1LanguageCallbacks" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks</ref> &amp;</type>
+          <type>const <ref refid="structjam_1_1LanguageCallbacks" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks</ref> &amp;</type>
           <declname>callbacks</declname>
         </param>
         <briefdescription>
@@ -291,7 +291,7 @@
         <referencedby refid="class_built_in_language_1ace61131c6ebbbadd0df1418e114572c0" compoundref="_built_in_language_8h" startline="100" endline="122">BuiltInLanguage&lt; Elements, TokenTypes &gt;::addUnits</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1a3d31cb43e4b7f1e81bfa3963cb5c250e" prot="public" static="no" const="yes" explicit="no" inline="yes" virt="virtual">
-        <type><ref refid="classjam_1_1Strings" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Strings</ref></type>
+        <type><ref refid="classjam_1_1Strings" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Strings</ref></type>
         <definition>jam::Strings BuiltInLanguage&lt; Elements, TokenTypes &gt;::getCounterparts</definition>
         <argsstring>(std::string_view) const override</argsstring>
         <name>getCounterparts</name>
@@ -320,7 +320,7 @@
         <qualifiedname>BuiltInLanguage::hasRole</qualifiedname>
         <reimplements refid="class_language_1aba611040df762266ca041ca011ec57e2">hasRole</reimplements>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>element</declname>
         </param>
         <param>
@@ -344,7 +344,7 @@
 <parametername>role</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Bits from <computeroutput><ref refid="structjam_1_1LanguageRole" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageRole</ref></computeroutput>. </para>
+<para>Bits from <computeroutput><ref refid="structjam_1_1LanguageRole" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::LanguageRole</ref></computeroutput>. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -367,7 +367,7 @@
         <qualifiedname>BuiltInLanguage::getSymbolType</qualifiedname>
         <reimplements refid="class_language_1a44c383aa2124008873c41b9d2d9a8861">getSymbolType</reimplements>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>element</declname>
         </param>
         <briefdescription>
@@ -572,7 +572,7 @@
 <parametername>role</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Roles of the token. Only <computeroutput><ref refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560ad7df63664e092d445c3779e56fc8a1bb" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageRole::reference</ref></computeroutput> is a link. </para>
+<para>Roles of the token. Only <computeroutput><ref refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560ad7df63664e092d445c3779e56fc8a1bb" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::LanguageRole::reference</ref></computeroutput> is a link. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -651,7 +651,7 @@
         <name>addUnits</name>
         <qualifiedname>BuiltInLanguage::addUnits</qualifiedname>
         <param>
-          <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
           <declname>wildcard</declname>
         </param>
         <param>
@@ -659,7 +659,7 @@
           <declname>directory</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1LanguageCallbacks" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks</ref> &amp;</type>
+          <type>const <ref refid="structjam_1_1LanguageCallbacks" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks</ref> &amp;</type>
           <declname>callbacks</declname>
         </param>
         <briefdescription>
@@ -723,11 +723,11 @@
           <declname>fileIndex</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>element</declname>
         </param>
         <param>
@@ -735,7 +735,7 @@
           <declname>path</declname>
         </param>
         <param>
-          <type>const <ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> *, int &gt; &amp;</type>
+          <type>const <ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> *, int &gt; &amp;</type>
           <declname>declarationIndices</declname>
         </param>
         <briefdescription>
@@ -824,15 +824,15 @@
           <declname>fileIndex</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
+          <type>const <ref refid="structjam_1_1Document" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &amp;</type>
           <declname>document</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>element</declname>
         </param>
         <param>
-          <type>const <ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> *, int &gt; &amp;</type>
+          <type>const <ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> *, int &gt; &amp;</type>
           <declname>declarationIndices</declname>
         </param>
         <briefdescription>
@@ -885,7 +885,7 @@
         <inbodydescription>
         </inbodydescription>
         <location file="BuiltInLanguage.h" line="386" column="10" bodyfile="BuiltInLanguage.h" bodystart="386" bodyend="401"/>
-        <references refid="class_symbol_document_1_1_builder_1a480e5fb8d4dad25e3617ae5fc627e01c" compoundref="_symbol_document_8cpp" startline="256" endline="273">SymbolDocument::Builder::addOutline</references>
+        <references refid="class_symbol_document_1_1_builder_1a480e5fb8d4dad25e3617ae5fc627e01c" compoundref="_symbol_document_8cpp" startline="257" endline="274">SymbolDocument::Builder::addOutline</references>
         <references refid="structjam_1_1Document_1_1Element_1a0081552ba71655d4450d5691c76e92d5">jam::Document::Element::get</references>
         <references refid="structjam_1_1Document_1ab310233c0713dd798d14927d6bb3e35f">jam::Document::getColumnNumber</references>
         <references refid="structjam_1_1Document_1ab3dc422eede451419111263ae5d9fabe">jam::Document::getLineNumber</references>
@@ -917,20 +917,20 @@
         <referencedby refid="class_built_in_language_1aa221b4be556c9066437170b575592d4e" compoundref="_built_in_language_8h" startline="141" endline="153">BuiltInLanguage&lt; Elements, TokenTypes &gt;::hasRole</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_built_in_language_1a693da5c2b5fe2b0c6daf1ef2e8e60bb8" prot="private" static="yes" const="no" explicit="no" inline="yes" virt="non-virtual">
-        <type><ref refid="classjam_1_1Identifier" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Identifier</ref></type>
+        <type><ref refid="classjam_1_1Identifier" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Identifier</ref></type>
         <definition>static jam::Identifier BuiltInLanguage&lt; Elements, TokenTypes &gt;::getKey</definition>
         <argsstring>(const jam::Document::Element &amp;element, int, const jam::Identifier *)</argsstring>
         <name>getKey</name>
         <qualifiedname>BuiltInLanguage::getKey</qualifiedname>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
           <declname>element</declname>
         </param>
         <param>
           <type>int</type>
         </param>
         <param>
-          <type>const <ref refid="classjam_1_1Identifier" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Identifier</ref> *</type>
+          <type>const <ref refid="classjam_1_1Identifier" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Identifier</ref> *</type>
         </param>
         <briefdescription>
 <para>Returns the key for a table whose keys are element identifiers. </para>
@@ -965,7 +965,7 @@
         <name>getKey</name>
         <qualifiedname>BuiltInLanguage::getKey</qualifiedname>
         <param>
-          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
+          <type>const <ref refid="structjam_1_1Document_1_1Element" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document::Element</ref> &amp;</type>
         </param>
         <param>
           <type>int</type>
@@ -1014,12 +1014,12 @@
 <codeline><highlight class="normal"></highlight></codeline>
 <codeline><highlight class="normal"><sp/><sp/><sp/><sp/>std::pair&lt;std::unique_ptr&lt;jam::Document&gt;,<sp/>std::unique_ptr&lt;SymbolDocument&gt;&gt;<sp/>parse<sp/>(std::string_view<sp/>text,<sp/>std::string_view<sp/>path)</highlight><highlight class="keyword"><sp/>const<sp/>override</highlight></codeline>
 <codeline><highlight class="keyword"><sp/><sp/><sp/><sp/></highlight><highlight class="normal">{</highlight></codeline>
-<codeline><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>getParsed<sp/>(<ref refid="structjam_1_1Document_1a367d65133f164cf9421ff0c3ddf2bbf6" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::CssDocument::parse</ref><sp/>(text),<sp/>path);</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>getParsed<sp/>(<ref refid="structjam_1_1Document_1a367d65133f164cf9421ff0c3ddf2bbf6" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::CssDocument::parse</ref><sp/>(text),<sp/>path);</highlight></codeline>
 <codeline><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
 <codeline><highlight class="normal"></highlight></codeline>
 <codeline><highlight class="normal"><sp/><sp/><sp/><sp/>std::unique_ptr&lt;jam::Document&gt;<sp/>read<sp/>(std::string_view<sp/>text,<sp/>std::string_view<sp/>stored)</highlight><highlight class="keyword"><sp/>const<sp/>override</highlight></codeline>
 <codeline><highlight class="keyword"><sp/><sp/><sp/><sp/></highlight><highlight class="normal">{</highlight></codeline>
-<codeline><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/><ref refid="structjam_1_1CssDocument_1ad9415bc615cbb66baba700ea70dd53c6" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::CssDocument::read</ref><sp/>(text,<sp/>stored);</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/><ref refid="structjam_1_1CssDocument_1ad9415bc615cbb66baba700ea70dd53c6" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::CssDocument::read</ref><sp/>(text,<sp/>stored);</highlight></codeline>
 <codeline><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
 <codeline><highlight class="normal">};</highlight></codeline>
 </programlisting></para>
@@ -1070,7 +1070,7 @@
       </node>
       <node id="3">
         <label>jam::String</label>
-        <link refid="classjam_1_1String" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1String" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="4" relation="usage">
           <edgelabel>storage</edgelabel>
         </childnode>

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
     expectAnswer,
@@ -38,19 +38,23 @@ import {
     cppFixtureDir,
     recordExpected,
     copyFixture,
+    createCppFixtureCopy,
     createIsolatedEnv,
+    createTempDirectory,
     exitTimeoutCode,
     getMcpMeta,
-    makeCppFixtureCopy,
-    makeTempDirectory,
     McpSession,
+    projectDir,
     runCli,
     stopDaemonsOf,
     stripDebugBanner,
     writeCompileDatabase,
     type IsolatedEnv,
+    type TempDirectory,
 } from "./lanes";
 import {
+    setupCppLane,
+    teardownCppLane,
     cliPositionArguments,
     cppAppFile,
     cppShapeHeader,
@@ -296,21 +300,18 @@ function buildRootManifest(projectName: string, includesFrameworkRoot: boolean):
 }
 
 describe("MCP lane", () => {
+    let fixtureDir: TempDirectory;
     let fixtureRoot: string;
     let isolated: IsolatedEnv;
     let manifestPath: string;
 
     beforeAll(async () => {
-        fixtureRoot = makeCppFixtureCopy("ling-mcp-fixture-");
-        manifestPath = join(fixtureRoot, manifestFileName);
-        isolated = await createIsolatedEnv("ling-mcp-test-");
-        await awaitWholeIndex(manifestPath, fixtureRoot, isolated.env, cppShapeHeader, shapeWord);
+        ({ fixtureDir, fixtureRoot, isolated, manifestPath } = await setupCppLane("ling-mcp-test-", "ling-mcp-fixture-"));
     }, coldCppTimeoutMs);
 
     afterAll(async () => {
-        await isolated.cleanup();
-        rmSync(fixtureRoot, { recursive: true, force: true });
-    });
+        await teardownCppLane(fixtureDir, isolated);
+    }, singleTestTimeoutMs);
 
     test("baseline transcript matches test/baseline/mcp.txt", async () => {
         const session = new McpSession(manifestPath, fixtureRoot, isolated.env);
@@ -385,7 +386,7 @@ describe("MCP lane", () => {
                     expect((property.description ?? "").length).toBeGreaterThan(0);
                 }
             }
-            const bundledToolsPath = join(import.meta.dir, "..", "Source", "tools.json");
+            const bundledToolsPath = join(projectDir, "Source", "tools.json");
             const bundledTools = (JSON.parse(readFileSync(bundledToolsPath, "utf8")) as { tools: unknown[] }).tools;
             expect(listResult.tools).toEqual(bundledTools);
         })).toBe("");
@@ -412,21 +413,18 @@ describe("MCP lane", () => {
 });
 
 describe("CLI and daemon lifecycle lane", () => {
+    let fixtureDir: TempDirectory;
     let fixtureRoot: string;
     let isolated: IsolatedEnv;
     let manifestPath: string;
 
     beforeAll(async () => {
-        fixtureRoot = makeCppFixtureCopy("ling-cli-fixture-");
-        manifestPath = join(fixtureRoot, manifestFileName);
-        isolated = await createIsolatedEnv("ling-cli-test-");
-        await awaitWholeIndex(manifestPath, fixtureRoot, isolated.env, cppShapeHeader, shapeWord);
+        ({ fixtureDir, fixtureRoot, isolated, manifestPath } = await setupCppLane("ling-cli-test-", "ling-cli-fixture-"));
     }, coldCppTimeoutMs);
 
     afterAll(async () => {
-        await isolated.cleanup();
-        rmSync(fixtureRoot, { recursive: true, force: true });
-    });
+        await teardownCppLane(fixtureDir, isolated);
+    }, singleTestTimeoutMs);
 
     test("help, version, and invalid argument diagnostics", async () => {
         const helpResult = toCommandAnswer(await runCli(["--help"], fixtureRoot, isolated.env));
@@ -487,36 +485,37 @@ describe("CLI and daemon lifecycle lane", () => {
     }, singleTestTimeoutMs);
 
     test.skipIf(recordExpected)("T-04 recursive child: a CLI operation that starts the daemon, which the test then stops", async () => {
-        const autostart = await createIsolatedEnv("ling-cli-autostart-", false);
-        try {
-            const result = toCommandAnswer(await runCli(["documentSymbol", manifestPath, cppAppFile], fixtureRoot, autostart.env));
-            expect(result.code).toBe(0);
-            expect(result.stderr).toBe("");
-            const stopped = await stopDaemonsOf(autostart.env.HOME!);
-            expect(stopped.length).toBeGreaterThan(0);
-        } finally {
-            await autostart.cleanup();
-        }
+        await using autostart = await createIsolatedEnv("ling-cli-autostart-", false);
+        const result = toCommandAnswer(await runCli(["documentSymbol", manifestPath, cppAppFile], fixtureRoot, autostart.env));
+        expect(result.code).toBe(0);
+        expect(result.stderr).toBe("");
+        const stopped = await stopDaemonsOf(autostart.env.HOME!);
+        expect(stopped.length).toBeGreaterThan(0);
     }, coldCppTimeoutMs);
 });
 
 describe("Built-in grammars lane", () => {
+    let fixtureDir: TempDirectory;
     let fixtureRoot: string;
     let isolated: IsolatedEnv;
     let manifestPath: string;
 
     beforeAll(async () => {
-        fixtureRoot = makeTempDirectory("ling-builtin-fixture-");
+        isolated = await createIsolatedEnv("ling-builtin-test-");
+        fixtureDir = createTempDirectory("ling-builtin-fixture-", isolated);
+        fixtureRoot = fixtureDir.path;
         copyFixture(builtinFixtureDir, fixtureRoot);
         manifestPath = join(fixtureRoot, manifestFileName);
-        isolated = await createIsolatedEnv("ling-builtin-test-");
         await awaitWholeIndex(manifestPath, fixtureRoot, isolated.env, "sample.md", "Overview");
     }, coldCppTimeoutMs);
 
     afterAll(async () => {
-        await isolated.cleanup();
-        rmSync(fixtureRoot, { recursive: true, force: true });
-    });
+        try {
+            await fixtureDir?.[Symbol.asyncDispose]();
+        } finally {
+            await isolated?.[Symbol.asyncDispose]();
+        }
+    }, singleTestTimeoutMs);
 
     test("verifies markdown, css, json, xml, html, and mermaid fixtures", async () => {
         expect(await withLspClient(fixtureRoot, isolated.env, async (client) => {
@@ -616,21 +615,18 @@ describe("Built-in grammars lane", () => {
 });
 
 describe("LSP protocol, buffer sync, navigation, and text objects lane", () => {
+    let fixtureDir: TempDirectory;
     let fixtureRoot: string;
     let isolated: IsolatedEnv;
     let manifestPath: string;
 
     beforeAll(async () => {
-        fixtureRoot = makeCppFixtureCopy("ling-lsp-fixture-");
-        manifestPath = join(fixtureRoot, manifestFileName);
-        isolated = await createIsolatedEnv("ling-lsp-test-");
-        await awaitWholeIndex(manifestPath, fixtureRoot, isolated.env, cppShapeHeader, shapeWord);
+        ({ fixtureDir, fixtureRoot, isolated, manifestPath } = await setupCppLane("ling-lsp-test-", "ling-lsp-fixture-"));
     }, coldCppTimeoutMs);
 
     afterAll(async () => {
-        await isolated.cleanup();
-        rmSync(fixtureRoot, { recursive: true, force: true });
-    });
+        await teardownCppLane(fixtureDir, isolated);
+    }, singleTestTimeoutMs);
 
     test("session lifecycle enforces initialize, shutdown, and exit contracts", async () => {
         const client = new LspClient(manifestPath, fixtureRoot, isolated.env);
@@ -676,7 +672,7 @@ describe("LSP protocol, buffer sync, navigation, and text objects lane", () => {
     }, singleTestTimeoutMs);
 
     test("$/cancelRequest answers the pending request with -32800", async () => {
-        const cancelEnv = await createIsolatedEnv("ling-cancel-test-");
+        await using cancelEnv = await createIsolatedEnv("ling-cancel-test-");
         const client = new LspClient(manifestPath, fixtureRoot, cancelEnv.env);
         let exitCode = exitTimeoutCode;
 
@@ -695,7 +691,6 @@ describe("LSP protocol, buffer sync, navigation, and text objects lane", () => {
             exitCode = await client.shutdownAndExit();
         } finally {
             await client.terminate();
-            await cancelEnv.cleanup();
         }
 
         expect(exitCode).toBe(0);
@@ -969,21 +964,18 @@ describe("LSP protocol, buffer sync, navigation, and text objects lane", () => {
 });
 
 describe("Skipped platform code lane", () => {
+    let fixtureDir: TempDirectory;
     let fixtureRoot: string;
     let isolated: IsolatedEnv;
     let manifestPath: string;
 
     beforeAll(async () => {
-        fixtureRoot = makeCppFixtureCopy("ling-platform-fixture-");
-        manifestPath = join(fixtureRoot, manifestFileName);
-        isolated = await createIsolatedEnv("ling-platform-test-");
-        await awaitWholeIndex(manifestPath, fixtureRoot, isolated.env, cppShapeHeader, shapeWord);
+        ({ fixtureDir, fixtureRoot, isolated, manifestPath } = await setupCppLane("ling-platform-test-", "ling-platform-fixture-"));
     }, coldCppTimeoutMs);
 
     afterAll(async () => {
-        await isolated.cleanup();
-        rmSync(fixtureRoot, { recursive: true, force: true });
-    });
+        await teardownCppLane(fixtureDir, isolated);
+    }, singleTestTimeoutMs);
 
     test("findReferences resolves a call inside a platform branch that the build platform skips", async () => {
         const platformPath = join(fixtureRoot, cppPlatformHeader);
@@ -1004,7 +996,7 @@ describe("Skipped platform code lane", () => {
 
 describe("Manifest root lane", () => {
     let isolated: IsolatedEnv;
-    let workspaceDir: string;
+    let workspaceDir: TempDirectory;
     let appDir: string;
     let zeroRootDir: string;
     let twoRootManifestPath: string;
@@ -1013,11 +1005,11 @@ describe("Manifest root lane", () => {
 
     beforeAll(async () => {
         isolated = await createIsolatedEnv("ling-root-test-");
-        workspaceDir = makeTempDirectory("ling-manifest-roots-");
+        workspaceDir = createTempDirectory("ling-manifest-roots-", isolated);
 
-        appDir = join(workspaceDir, "app");
-        const frameworkDir = join(workspaceDir, "framework");
-        zeroRootDir = join(workspaceDir, "zero-root");
+        appDir = join(workspaceDir.path, "app");
+        const frameworkDir = join(workspaceDir.path, "framework");
+        zeroRootDir = join(workspaceDir.path, "zero-root");
         mkdirSync(appDir, { recursive: true });
         mkdirSync(frameworkDir, { recursive: true });
         mkdirSync(zeroRootDir, { recursive: true });
@@ -1042,9 +1034,12 @@ describe("Manifest root lane", () => {
     }, coldCppTimeoutMs);
 
     afterAll(async () => {
-        await isolated.cleanup();
-        rmSync(workspaceDir, { recursive: true, force: true });
-    });
+        try {
+            await workspaceDir?.[Symbol.asyncDispose]();
+        } finally {
+            await isolated?.[Symbol.asyncDispose]();
+        }
+    }, singleTestTimeoutMs);
 
     test.skipIf(recordExpected)("two-root manifest indexes the framework header through the root row", async () => {
         const result = toCommandAnswer(await runCli(["documentSymbol", twoRootManifestPath, frameworkHeaderPath], appDir, isolated.env));
@@ -1061,7 +1056,7 @@ describe("Manifest root lane", () => {
         const answer = JSON.parse(result.stdout.trim()) as { jsonrpc: string; id: null; error: { code: number; message: string } };
         expect(answer.error.code).toBe(-32803);
         expect(answer.error.message).toBe(`${frameworkHeaderPath}: file outside the project`);
-        expectAnswer("roots-zero-root-documentSymbol", answer, workspaceDir);
+        expectAnswer("roots-zero-root-documentSymbol", answer, workspaceDir.path);
     }, singleTestTimeoutMs);
 });
 
@@ -1076,26 +1071,32 @@ const emptyProjectManifestText = manifestText([
 
 describe("Empty project lane", () => {
     let isolated: IsolatedEnv;
-    let noFilesRoot: string;
-    let emptyDatabaseRoot: string;
+    let noFilesRoot: TempDirectory;
+    let emptyDatabaseRoot: TempDirectory;
 
     beforeAll(async () => {
-        noFilesRoot = makeTempDirectory("ling-empty-project-");
-        writeFileSync(join(noFilesRoot, manifestFileName), emptyProjectManifestText, "utf8");
-        emptyDatabaseRoot = makeTempDirectory("ling-empty-database-");
-        writeFileSync(join(emptyDatabaseRoot, manifestFileName), readFileSync(join(cppFixtureDir, manifestFileName), "utf8"), "utf8");
-        writeCompileDatabase(emptyDatabaseRoot, []);
         isolated = await createIsolatedEnv("ling-empty-test-");
+        noFilesRoot = createTempDirectory("ling-empty-project-", isolated);
+        writeFileSync(join(noFilesRoot.path, manifestFileName), emptyProjectManifestText, "utf8");
+        emptyDatabaseRoot = createTempDirectory("ling-empty-database-", isolated);
+        writeFileSync(join(emptyDatabaseRoot.path, manifestFileName), readFileSync(join(cppFixtureDir, manifestFileName), "utf8"), "utf8");
+        writeCompileDatabase(emptyDatabaseRoot.path, []);
     }, coldCppTimeoutMs);
 
     afterAll(async () => {
-        await isolated.cleanup();
-        rmSync(noFilesRoot, { recursive: true, force: true });
-        rmSync(emptyDatabaseRoot, { recursive: true, force: true });
-    });
+        try {
+            try {
+                await emptyDatabaseRoot?.[Symbol.asyncDispose]();
+            } finally {
+                await noFilesRoot?.[Symbol.asyncDispose]();
+            }
+        } finally {
+            await isolated?.[Symbol.asyncDispose]();
+        }
+    }, singleTestTimeoutMs);
 
     test.skipIf(recordExpected)("MCP documentSymbol on a project with no source files answers no daemon within the reply limit", async () => {
-        await withMcpSession(noFilesRoot, isolated.env, async (session) => {
+        await withMcpSession(noFilesRoot.path, isolated.env, async (session) => {
             const started = Date.now();
             const reply = await session.callTool("documentSymbol", { file: "main.css" });
             expect(Date.now() - started).toBeLessThan(emptyProjectReplyLimitMs);
@@ -1106,23 +1107,23 @@ describe("Empty project lane", () => {
     }, singleTestTimeoutMs);
 
     test.skipIf(recordExpected)("CLI documentSymbol on a project with no source files prints one JSON-RPC line with a null id", async () => {
-        const result = await runCli(["documentSymbol", join(noFilesRoot, manifestFileName), "main.css"], noFilesRoot, isolated.env);
+        const result = await runCli(["documentSymbol", join(noFilesRoot.path, manifestFileName), "main.css"], noFilesRoot.path, isolated.env);
         const text = toCommandAnswer(result).stdout.trim();
-        const lines = text.split("\n");
+        const lines = text.split(/\r?\n/);
         expect(lines.length).toBe(1);
         expect(JSON.parse(lines[0]!).id).toBeNull();
         expect(JSON.parse(lines[0]!).result).toBeNull();
     }, singleTestTimeoutMs);
 
     test("MCP documentSymbol on an empty compile database answers an error with no build found within the reply limit", async () => {
-        await withMcpSession(emptyDatabaseRoot, isolated.env, async (session) => {
+        await withMcpSession(emptyDatabaseRoot.path, isolated.env, async (session) => {
             const started = Date.now();
             const reply = await session.callTool("documentSymbol", { file: "main.cpp" });
             expect(Date.now() - started).toBeLessThan(emptyProjectReplyLimitMs);
             const result = reply.result as { isError?: boolean; content?: Array<{ text: string }> };
             expect(result.isError).toBe(true);
             expect(result.content?.map((item) => item.text).join("")).toContain(emptyProjectNoBuildText);
-            expectAnswer("empty-database-mcp-documentSymbol", { error: reply.error, result: reply.result }, emptyDatabaseRoot);
+            expectAnswer("empty-database-mcp-documentSymbol", { error: reply.error, result: reply.result }, emptyDatabaseRoot.path);
         });
     }, singleTestTimeoutMs);
 });

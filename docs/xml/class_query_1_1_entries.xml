@@ -17,26 +17,27 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Query.h" line="696" column="33" bodyfile="Query.h" bodystart="696" bodyend="696"/>
-        <referencedby refid="class_query_1a8987d37ccfeb4d6ca3da7f1c61d07141" compoundref="_query_8h" startline="755" endline="792">Query::applyToArrayResult</referencedby>
+        <location file="Query.h" line="726" column="33" bodyfile="Query.h" bodystart="726" bodyend="726"/>
+        <referencedby refid="class_query_1a8987d37ccfeb4d6ca3da7f1c61d07141" compoundref="_query_8h" startline="785" endline="822">Query::applyToArrayResult</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-attrib">
       <memberdef kind="variable" id="class_query_1_1_entries_1ad0fca3236e8d658c7bd115ef090fcae7" prot="private" static="no" mutable="no">
-        <type><ref refid="classjam_1_1MemoryBlock" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::MemoryBlock</ref> &amp;</type>
+        <type><ref refid="classjam_1_1MemoryBlock" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::MemoryBlock</ref> &amp;</type>
         <definition>jam::MemoryBlock&amp; Query::Entries::json</definition>
         <argsstring></argsstring>
         <name>json</name>
         <qualifiedname>Query::Entries::json</qualifiedname>
         <briefdescription>
+<para>Destination JSON array buffer receiving serialized entries while below <computeroutput><ref refid="class_query_1_1_entries_1aee66bf7e45fb7acbff32ea1c739402e2" kindref="member">limit</ref></computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Query.h" line="736" column="26" bodyfile="Query.h" bodystart="736" bodyend="-1"/>
-        <referencedby refid="class_query_1_1_entries_1a36f3db451dc36ed1a079f2d4a18ed007" compoundref="_query_8h" startline="714" endline="726">add</referencedby>
-        <referencedby refid="class_query_1_1_entries_1a68e2210eb6ddbef33a94bd9595636038" compoundref="_query_8cpp" startline="3" endline="7">Entries</referencedby>
+        <location file="Query.h" line="766" column="26" bodyfile="Query.h" bodystart="766" bodyend="-1"/>
+        <referencedby refid="class_query_1_1_entries_1a36f3db451dc36ed1a079f2d4a18ed007" compoundref="_query_8h" startline="744" endline="756">add</referencedby>
+        <referencedby refid="class_query_1_1_entries_1a68e2210eb6ddbef33a94bd9595636038" compoundref="_query_8cpp" startline="21" endline="25">Entries</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_query_1_1_entries_1aee66bf7e45fb7acbff32ea1c739402e2" prot="private" static="no" mutable="no">
         <type>const size_t</type>
@@ -45,14 +46,15 @@
         <name>limit</name>
         <qualifiedname>Query::Entries::limit</qualifiedname>
         <briefdescription>
+<para>Maximum byte threshold on <computeroutput><ref refid="class_query_1_1_entries_1ad0fca3236e8d658c7bd115ef090fcae7" kindref="member">json</ref></computeroutput> before <computeroutput><ref refid="class_query_1_1_entries_1a36f3db451dc36ed1a079f2d4a18ed007" kindref="member">add()</ref></computeroutput> switches to count-only truncation. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Query.h" line="737" column="22" bodyfile="Query.h" bodystart="737" bodyend="-1"/>
-        <referencedby refid="class_query_1_1_entries_1a36f3db451dc36ed1a079f2d4a18ed007" compoundref="_query_8h" startline="714" endline="726">add</referencedby>
-        <referencedby refid="class_query_1_1_entries_1a68e2210eb6ddbef33a94bd9595636038" compoundref="_query_8cpp" startline="3" endline="7">Entries</referencedby>
+        <location file="Query.h" line="767" column="22" bodyfile="Query.h" bodystart="767" bodyend="-1"/>
+        <referencedby refid="class_query_1_1_entries_1a36f3db451dc36ed1a079f2d4a18ed007" compoundref="_query_8h" startline="744" endline="756">add</referencedby>
+        <referencedby refid="class_query_1_1_entries_1a68e2210eb6ddbef33a94bd9595636038" compoundref="_query_8cpp" startline="21" endline="25">Entries</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_query_1_1_entries_1a1605b6168d39b777db1259c7124dd3b4" prot="private" static="no" mutable="no">
         <type>int</type>
@@ -62,14 +64,15 @@
         <qualifiedname>Query::Entries::total</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
+<para>Total logical entries observed across all <computeroutput><ref refid="class_query_1_1_entries_1a36f3db451dc36ed1a079f2d4a18ed007" kindref="member">add()</ref></computeroutput> calls, including truncated entries. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Query.h" line="738" column="13" bodyfile="Query.h" bodystart="738" bodyend="738"/>
-        <referencedby refid="class_query_1_1_entries_1a36f3db451dc36ed1a079f2d4a18ed007" compoundref="_query_8h" startline="714" endline="726">add</referencedby>
-        <referencedby refid="class_query_1_1_entries_1aecc974271764d1d2f7ee4f75fe813eb2" compoundref="_query_8cpp" startline="9" endline="12">getTotal</referencedby>
+        <location file="Query.h" line="768" column="13" bodyfile="Query.h" bodystart="768" bodyend="768"/>
+        <referencedby refid="class_query_1_1_entries_1a36f3db451dc36ed1a079f2d4a18ed007" compoundref="_query_8h" startline="744" endline="756">add</referencedby>
+        <referencedby refid="class_query_1_1_entries_1aecc974271764d1d2f7ee4f75fe813eb2" compoundref="_query_8cpp" startline="27" endline="30">getTotal</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
@@ -80,7 +83,7 @@
         <name>Entries</name>
         <qualifiedname>Query::Entries::Entries</qualifiedname>
         <param>
-          <type><ref refid="classjam_1_1MemoryBlock" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::MemoryBlock</ref> &amp;</type>
+          <type><ref refid="classjam_1_1MemoryBlock" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::MemoryBlock</ref> &amp;</type>
           <declname>newJson</declname>
         </param>
         <param>
@@ -113,9 +116,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Query.h" line="704" column="18" bodyfile="Query.cpp" bodystart="3" bodyend="7"/>
-        <references refid="class_query_1_1_entries_1ad0fca3236e8d658c7bd115ef090fcae7" compoundref="_query_8h" startline="736">json</references>
-        <references refid="class_query_1_1_entries_1aee66bf7e45fb7acbff32ea1c739402e2" compoundref="_query_8h" startline="737">limit</references>
+        <location file="Query.h" line="734" column="18" bodyfile="Query.cpp" bodystart="21" bodyend="25"/>
+        <references refid="class_query_1_1_entries_1ad0fca3236e8d658c7bd115ef090fcae7" compoundref="_query_8h" startline="766">json</references>
+        <references refid="class_query_1_1_entries_1aee66bf7e45fb7acbff32ea1c739402e2" compoundref="_query_8h" startline="767">limit</references>
       </memberdef>
       <memberdef kind="function" id="class_query_1_1_entries_1a36f3db451dc36ed1a079f2d4a18ed007" prot="public" static="no" const="no" explicit="no" inline="yes" virt="non-virtual">
         <templateparamlist>
@@ -146,7 +149,7 @@
 <parametername>Function</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Callable taking (<ref refid="classjam_1_1MemoryBlock" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::MemoryBlock</ref>&amp; json). </para>
+<para>Callable taking (<ref refid="classjam_1_1MemoryBlock" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::MemoryBlock</ref>&amp; json). </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -171,24 +174,24 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Query.h" line="714" column="14" bodyfile="Query.h" bodystart="714" bodyend="726"/>
+        <location file="Query.h" line="744" column="14" bodyfile="Query.h" bodystart="744" bodyend="756"/>
         <references refid="structjam_1_1JsonWriter_1a938044cd32b406999b22e51819ee102d">jam::JsonWriter::appendSeparator</references>
         <references refid="classjam_1_1MemoryBlock_1a233c48bacfa78d3faf8c221ec7d0c828">jam::MemoryBlock::getSize</references>
-        <references refid="class_query_1_1_entries_1ad0fca3236e8d658c7bd115ef090fcae7" compoundref="_query_8h" startline="736">json</references>
-        <references refid="class_query_1_1_entries_1aee66bf7e45fb7acbff32ea1c739402e2" compoundref="_query_8h" startline="737">limit</references>
-        <references refid="class_query_1_1_entries_1a1605b6168d39b777db1259c7124dd3b4" compoundref="_query_8h" startline="738" endline="738">total</references>
-        <referencedby refid="class_query_1aa9cfaf92dafcc6b78f8b5491e57568bb" compoundref="_query_8cpp" startline="756" endline="778">Query::appendDiagnostics</referencedby>
-        <referencedby refid="class_query_1a3dfd6773c5f65996d2084e1f93a5302e" compoundref="_query_8cpp" startline="879" endline="894">Query::appendFixItActions</referencedby>
-        <referencedby refid="class_query_1a146868e95f7182772eec60bb278e0a69" compoundref="_query_8cpp" startline="386" endline="427">Query::appendHoverDefinition</referencedby>
-        <referencedby refid="class_query_1ae17ff185bb1e794ada279d899f163030" compoundref="_query_8cpp" startline="1421" endline="1440">Query::appendIncomingRuns</referencedby>
-        <referencedby refid="class_query_1a8c7bc286de7e9e10477dfed9c7ef3462" compoundref="_query_8cpp" startline="791" endline="807">Query::appendOutlines</referencedby>
-        <referencedby refid="class_query_1a776fe9ad7d00ec8eb79a97020e35d63b" compoundref="_query_8cpp" startline="838" endline="857">Query::appendScopeCompletions</referencedby>
-        <referencedby refid="class_query_1a1036d66eedc0823fe641fce4c02cc3c9" compoundref="_query_8cpp" startline="366" endline="384">Query::goToDefinition</referencedby>
-        <referencedby refid="class_query_1a93d20ec13ce86fbe1bb8d2ab41c8e6fc" compoundref="_query_8cpp" startline="1351" endline="1374">Query::goToImplementation</referencedby>
-        <referencedby refid="class_query_1a45f434616d6500835a4909868baab900" compoundref="_query_8cpp" startline="687" endline="720">Query::inlayHint</referencedby>
-        <referencedby refid="class_query_1ae75e21288ac81e436aa0f11511ca37b5" compoundref="_query_8cpp" startline="1488" endline="1522">Query::outgoingCalls</referencedby>
-        <referencedby refid="class_query_1a19eedb0b642e84b73eeff0f86ebfca37" compoundref="_query_8cpp" startline="1376" endline="1388">Query::prepareCallHierarchy</referencedby>
-        <referencedby refid="class_query_1a21687a112249c6880a2cb57ca485a0f1" compoundref="_query_8cpp" startline="1316" endline="1349">Query::workspaceSymbol</referencedby>
+        <references refid="class_query_1_1_entries_1ad0fca3236e8d658c7bd115ef090fcae7" compoundref="_query_8h" startline="766">json</references>
+        <references refid="class_query_1_1_entries_1aee66bf7e45fb7acbff32ea1c739402e2" compoundref="_query_8h" startline="767">limit</references>
+        <references refid="class_query_1_1_entries_1a1605b6168d39b777db1259c7124dd3b4" compoundref="_query_8h" startline="768" endline="768">total</references>
+        <referencedby refid="class_query_1aa9cfaf92dafcc6b78f8b5491e57568bb" compoundref="_query_8cpp" startline="770" endline="792">Query::appendDiagnostics</referencedby>
+        <referencedby refid="class_query_1a3dfd6773c5f65996d2084e1f93a5302e" compoundref="_query_8cpp" startline="893" endline="908">Query::appendFixItActions</referencedby>
+        <referencedby refid="class_query_1a146868e95f7182772eec60bb278e0a69" compoundref="_query_8cpp" startline="402" endline="443">Query::appendHoverDefinition</referencedby>
+        <referencedby refid="class_query_1ae17ff185bb1e794ada279d899f163030" compoundref="_query_8cpp" startline="1435" endline="1454">Query::appendIncomingRuns</referencedby>
+        <referencedby refid="class_query_1a8c7bc286de7e9e10477dfed9c7ef3462" compoundref="_query_8cpp" startline="805" endline="821">Query::appendOutlines</referencedby>
+        <referencedby refid="class_query_1a776fe9ad7d00ec8eb79a97020e35d63b" compoundref="_query_8cpp" startline="852" endline="871">Query::appendScopeCompletions</referencedby>
+        <referencedby refid="class_query_1a1036d66eedc0823fe641fce4c02cc3c9" compoundref="_query_8cpp" startline="382" endline="400">Query::goToDefinition</referencedby>
+        <referencedby refid="class_query_1a93d20ec13ce86fbe1bb8d2ab41c8e6fc" compoundref="_query_8cpp" startline="1365" endline="1388">Query::goToImplementation</referencedby>
+        <referencedby refid="class_query_1a45f434616d6500835a4909868baab900" compoundref="_query_8cpp" startline="701" endline="734">Query::inlayHint</referencedby>
+        <referencedby refid="class_query_1ae75e21288ac81e436aa0f11511ca37b5" compoundref="_query_8cpp" startline="1502" endline="1536">Query::outgoingCalls</referencedby>
+        <referencedby refid="class_query_1a19eedb0b642e84b73eeff0f86ebfca37" compoundref="_query_8cpp" startline="1390" endline="1402">Query::prepareCallHierarchy</referencedby>
+        <referencedby refid="class_query_1a21687a112249c6880a2cb57ca485a0f1" compoundref="_query_8cpp" startline="1331" endline="1363">Query::workspaceSymbol</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_query_1_1_entries_1aecc974271764d1d2f7ee4f75fe813eb2" prot="public" static="no" const="yes" explicit="no" inline="no" noexcept="yes" virt="non-virtual">
         <type>int</type>
@@ -206,10 +209,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Query.h" line="733" column="13" bodyfile="Query.cpp" bodystart="9" bodyend="12"/>
-        <references refid="class_query_1_1_entries_1a1605b6168d39b777db1259c7124dd3b4" compoundref="_query_8h" startline="738" endline="738">total</references>
-        <referencedby refid="class_query_1a8987d37ccfeb4d6ca3da7f1c61d07141" compoundref="_query_8h" startline="755" endline="792">Query::applyToArrayResult</referencedby>
-        <referencedby refid="class_query_1a1036d66eedc0823fe641fce4c02cc3c9" compoundref="_query_8cpp" startline="366" endline="384">Query::goToDefinition</referencedby>
+        <location file="Query.h" line="763" column="13" bodyfile="Query.cpp" bodystart="27" bodyend="30"/>
+        <references refid="class_query_1_1_entries_1a1605b6168d39b777db1259c7124dd3b4" compoundref="_query_8h" startline="768" endline="768">total</references>
+        <referencedby refid="class_query_1a8987d37ccfeb4d6ca3da7f1c61d07141" compoundref="_query_8h" startline="785" endline="822">Query::applyToArrayResult</referencedby>
+        <referencedby refid="class_query_1a1036d66eedc0823fe641fce4c02cc3c9" compoundref="_query_8cpp" startline="382" endline="400">Query::goToDefinition</referencedby>
       </memberdef>
     </sectiondef>
     <briefdescription>
@@ -228,7 +231,7 @@
       </node>
       <node id="2">
         <label>jam::MemoryBlock</label>
-        <link refid="classjam_1_1MemoryBlock" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1MemoryBlock" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="3" relation="usage">
           <edgelabel>buffer</edgelabel>
         </childnode>
@@ -248,7 +251,7 @@
         <label>std::unique_ptr&lt; std::byte[]&gt;</label>
       </node>
     </collaborationgraph>
-    <location file="Query.h" line="690" column="5" bodyfile="Query.h" bodystart="691" bodyend="741"/>
+    <location file="Query.h" line="720" column="5" bodyfile="Query.h" bodystart="721" bodyend="771"/>
     <listofallmembers>
       <member refid="class_query_1_1_entries_1a36f3db451dc36ed1a079f2d4a18ed007" prot="public" virt="non-virtual"><scope>Query::Entries</scope><name>add</name></member>
       <member refid="class_query_1_1_entries_1a68e2210eb6ddbef33a94bd9595636038" prot="public" virt="non-virtual"><scope>Query::Entries</scope><name>Entries</name></member>

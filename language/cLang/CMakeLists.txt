@@ -15,7 +15,7 @@
 ******************************************************************************]]
 
 cmake_minimum_required (VERSION 3.20)
-set (CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
+set (CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 project (language LANGUAGES CXX)
 
 set (CMAKE_CXX_STANDARD 17)
@@ -32,7 +32,7 @@ if (APPLE)
     target_link_libraries (language PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../Builds/language/core/liblanguageCore.a" "-framework Cocoa" "-framework Foundation" "-framework IOKit" "-framework Security" "-framework QuartzCore" "-framework CoreServices")
 elseif (WIN32)
     target_compile_definitions (language PRIVATE _CRT_SECURE_NO_WARNINGS)
-    target_link_libraries (language PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../Builds/language/core/languageCore.lib")
+    target_link_libraries (language PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../Builds/language/core/languageCore.lib" advapi32 shell32 ole32 version ws2_32 iphlpapi user32 dbghelp)
 endif ()
 
 # ==============================================================================

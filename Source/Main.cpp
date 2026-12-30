@@ -9,12 +9,6 @@
 #include "Manifest.h"
 #include "SchemaSuite.h"
 #include "StdioClientProbe.h"
-#if JAM_WINDOWS
-#include <io.h>
-#include <windows.h>
-#else
-#include <unistd.h>
-#endif
 
 static void writeBytes (FILE* stream, const void* data, size_t size)
 {
@@ -86,20 +80,6 @@ static void writeVersion()
 }
 
 /**
- * @brief Tells whether stdout is a terminal.
- *
- * @return @c true when stdout is a terminal.
- */
-static bool isTerminalOutput() noexcept
-{
-#if JAM_WINDOWS
-    return _isatty (_fileno (stdout)) != 0;
-#else
-    return isatty (fileno (stdout)) != 0;
-#endif
-}
-
-/**
  * @brief Prints the banner and the help text to stdout.
  *
  * The help text is the binary resource files::lingHelp.
@@ -107,7 +87,7 @@ static bool isTerminalOutput() noexcept
 static void printBannerAndHelp()
 {
     const BinaryData::Raw binary { files::lingHelp };
-    jam::String newlineText;
+    jam::String newlineText {};
     jam::Codec::Utf8::appendEncoded (newlineText, Chars::newline);
 
     printBanner();
@@ -275,16 +255,11 @@ public:
      * toolchain argument after it. The daemon run starts when the first argument is the daemon word
      * and the second argument names an existing file. The operation run starts when the second argument
      * names an existing file and the first argument is not the daemon word. Any other argument list runs
-     * the command line, which sets the exit code and quits. On Windows, the console output code page is
-     * set to UTF-8. On a terminal, the screen is erased first.
+     * the command line, which sets the exit code and quits. On a terminal, the screen is erased first.
      */
     void initialise (const jam::String&) override
     {
-#if JAM_WINDOWS
-        SetConsoleOutputCP (CP_UTF8);
-#endif
-
-        if (isTerminalOutput())
+        if (jam::ConsoleApplication::isTerminalOutput())
         {
             const BinaryData::Raw erase { files::screenErase };
             EXPECT (erase.exists());
@@ -354,9 +329,9 @@ private:
             EXPECT (isCopied);
         }
 
-        jam::WaitableEvent finished;
+        jam::WaitableEvent finished {};
         int exitCode { EXIT_FAILURE };
-        jam::Subprocess subprocess;
+        jam::Subprocess subprocess {};
 
         subprocess.launch (jam::Strings { jam::String { Id::cast.toString() }, files::languageSpell },
                            folder,
@@ -473,7 +448,7 @@ private:
         const auto manifestFile { getExistingManifestFile (arguments, manifestIndex) };
         const auto toolchainArgument { getToolchainArgument (arguments, manifestIndex) };
         const int index { manifestIndex + 1 + (toolchainArgument.isNotEmpty() ? 1 : 0) };
-        jam::Strings requestArguments;
+        jam::Strings requestArguments {};
         jam::Properties request { jam::Identifier::toType (Id::request) };
 
         for (int argumentIndex { index }; argumentIndex < arguments.size(); ++argumentIndex)
@@ -501,7 +476,7 @@ private:
     {
         if (property == Id::documents)
         {
-            jam::String rows;
+            jam::String rows {};
 
             processor->applyToDocuments ([&rows] (std::string_view path, const jam::Document& document, const Index& index) { appendDocument (rows, path, document, index); });
             jam::String::appendDecimal (rows, jam::PropertyConvert::toInt (model.getProperties().getProperty (Id::documents)));
@@ -526,22 +501,22 @@ private:
     jam::SharedInstance<jam::Profiler> profiler { std::in_place, jam::Profiler::defaultCapacity };
 #endif
     /** @brief The state model of the run. The application owns it. */
-    LINGModel model;
-    jam::ConsoleApplication commands;
+    LINGModel model {};
+    jam::ConsoleApplication commands {};
     /** @brief The processor that parses the files of the model. It holds the model by reference. */
-    std::unique_ptr<Processor> processor;
+    std::unique_ptr<Processor> processor {};
     /** @brief The manifest reading. It reads the manifest when the manifest path changes. The manifest run and the daemon run create it. */
-    std::unique_ptr<Manifest> manifest;
+    std::unique_ptr<Manifest> manifest {};
     /** @brief The attachment that prints each change of the overlay message to stderr. */
     jam::Parameters::Attachment message;
     /** @brief The inter-process lock of the daemon name. The daemon run takes it, and it stays held while the daemon runs. */
-    std::unique_ptr<jam::InterProcessLock> lock;
+    std::unique_ptr<jam::InterProcessLock> lock {};
     /** @brief The socket server of the daemon. The daemon run creates it. */
-    std::unique_ptr<Server> server;
+    std::unique_ptr<Server> server {};
     /** @brief The operation run. It sends the request to the daemon and prints the reply. */
-    std::unique_ptr<Operation> operation;
-    std::unique_ptr<Relay> relay;
-    std::unique_ptr<ToolRelay> toolRelay;
+    std::unique_ptr<Operation> operation {};
+    std::unique_ptr<Relay> relay {};
+    std::unique_ptr<ToolRelay> toolRelay {};
 
     JAM_DECLARE_NON_COPYABLE (Application)
 };

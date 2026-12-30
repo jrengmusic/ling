@@ -12,7 +12,7 @@
         <name>addRules</name>
         <qualifiedname>SwapValidator::addRules</qualifiedname>
         <param>
-          <type><ref refid="structjam_1_1Document_1_1Validator_1aa11d09ff96a0a5ea8eb8f4fe5adbc0dc" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Rules</ref> &amp;</type>
+          <type><ref refid="structjam_1_1Document_1_1Validator_1aa11d09ff96a0a5ea8eb8f4fe5adbc0dc" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">Rules</ref> &amp;</type>
           <declname>rules</declname>
         </param>
         <briefdescription>
@@ -50,7 +50,7 @@
     </sectiondef>
     <sectiondef kind="public-func">
       <memberdef kind="function" id="struct_swap_validator_1abe28c28edda7b07691d9b273cc7e3b2e" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
-        <type>const <ref refid="structjam_1_1Document_1_1Validator_1aa11d09ff96a0a5ea8eb8f4fe5adbc0dc" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Rules</ref> &amp;</type>
+        <type>const <ref refid="structjam_1_1Document_1_1Validator_1aa11d09ff96a0a5ea8eb8f4fe5adbc0dc" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">Rules</ref> &amp;</type>
         <definition>const SwapValidator::Rules &amp; SwapValidator::getRules</definition>
         <argsstring>() const override</argsstring>
         <name>getRules</name>
@@ -76,7 +76,7 @@
     <detaileddescription>
 <para>A swap file stays on the disk after an update of ling, and the layout of a tree can change between two versions. The check runs before the first use of the tree. After it, a reader can get the stamps of the root without a test.</para>
 <para>It does not compare the hashes. <computeroutput><ref refid="class_index_1a5f73ae84fc8272afc9cfde0b2f29e741" kindref="member">Index::readSwapFile()</ref></computeroutput> does that, because only the caller knows the expected values.</para>
-<para><programlisting filename=".cpp"><codeline><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>document<sp/>{<sp/><ref refid="structjam_1_1Document_1a2c45dd3c6adbb27232f2445286070362" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document::getValid</ref><sp/>(<ref refid="namespacefiles_1a060e7cbd6fb4e810ae47de23a2d4cd02" kindref="member">language</ref>-&gt;read<sp/>(text,<sp/>bytes),<sp/>SwapValidator<sp/>{})<sp/>};</highlight></codeline>
+<para><programlisting filename=".cpp"><codeline><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>document<sp/>{<sp/><ref refid="structjam_1_1Document_1a2c45dd3c6adbb27232f2445286070362" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document::getValid</ref><sp/>(<ref refid="namespacefiles_1a060e7cbd6fb4e810ae47de23a2d4cd02" kindref="member">language</ref>-&gt;read<sp/>(text,<sp/>bytes),<sp/>SwapValidator<sp/>{})<sp/>};</highlight></codeline>
 <codeline><highlight class="normal"></highlight></codeline>
 <codeline><highlight class="normal"></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(document<sp/>==<sp/></highlight><highlight class="keyword">nullptr</highlight><highlight class="normal">)</highlight></codeline>
 <codeline><highlight class="normal"><sp/><sp/><sp/><sp/>parseAgain<sp/>(text);</highlight></codeline>
@@ -91,7 +91,7 @@
       </node>
       <node id="2">
         <label>jam::Document::Validator</label>
-        <link refid="structjam_1_1Document_1_1Validator" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="structjam_1_1Document_1_1Validator" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
     </inheritancegraph>
     <collaborationgraph>
@@ -103,7 +103,7 @@
       </node>
       <node id="2">
         <label>jam::Document::Validator</label>
-        <link refid="structjam_1_1Document_1_1Validator" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="structjam_1_1Document_1_1Validator" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
     </collaborationgraph>
     <location file="SwapValidator.h" line="26" column="1" bodyfile="SwapValidator.h" bodystart="27" bodyend="43"/>

@@ -1,8 +1,8 @@
 import { expect } from "bun:test";
 import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { findSymbolLineColumn1Based, readLines } from "./cases";
-import { createIsolatedEnv, exitTimeoutCode, makeTempDirectory, McpSession, recordExpected, runCli, setFileTime, stripDebugBanner, writeCompileDatabase, type ProcessResult } from "./lanes";
+import { awaitWholeIndex, findSymbolLineColumn1Based, readLines } from "./cases";
+import { createCppFixtureCopy, createIsolatedEnv, createTempDirectory, exitTimeoutCode, McpSession, recordExpected, runCli, setFileTime, stripDebugBanner, writeCompileDatabase, type IsolatedEnv, type ProcessResult, type TempDirectory } from "./lanes";
 import { LspClient, flattenSymbols, toFileUri, utf16ToByteOffset, type LspDocumentSymbol } from "./lsp-client";
 
 export const manifestFileName = "project-info.md";
@@ -111,15 +111,15 @@ export function laneManifestText(withDebugLane: boolean): string {
     ]);
 }
 
-export function makeLaneProject(prefix: string, builds: readonly LaneBuild[], withDebugLane: boolean): string {
-    const root = makeTempDirectory(prefix);
-    writeFileSync(join(root, manifestFileName), laneManifestText(withDebugLane), "utf8");
-    mkdirSync(join(root, "lane"), { recursive: true });
-    writeFileSync(join(root, laneDebugSource), laneDebugSourceText, "utf8");
-    writeFileSync(join(root, laneReleaseSource), laneReleaseSourceText, "utf8");
+export function createLaneProject(prefix: string, builds: readonly LaneBuild[], withDebugLane: boolean, owner?: IsolatedEnv): TempDirectory {
+    const root = createTempDirectory(prefix, owner);
+    writeFileSync(join(root.path, manifestFileName), laneManifestText(withDebugLane), "utf8");
+    mkdirSync(join(root.path, "lane"), { recursive: true });
+    writeFileSync(join(root.path, laneDebugSource), laneDebugSourceText, "utf8");
+    writeFileSync(join(root.path, laneReleaseSource), laneReleaseSourceText, "utf8");
     for (const build of builds) {
-        writeCompileDatabase(root, [laneSources[build.folder]!], build.folder);
-        setFileTime(join(root, build.folder, ninjaLogName), build.logEpochSeconds);
+        writeCompileDatabase(root.path, [laneSources[build.folder]!], build.folder);
+        setFileTime(join(root.path, build.folder, ninjaLogName), build.logEpochSeconds);
     }
     return root;
 }
@@ -165,11 +165,37 @@ export async function withMcpSession(root: string, env: Record<string, string>, 
 }
 
 export async function withIsolatedEnv(prefix: string, run: (env: Record<string, string>) => Promise<void>): Promise<void> {
-    const isolated = await createIsolatedEnv(prefix);
-    try {
-        await run(isolated.env);
-    } finally {
-        await isolated.cleanup();
+    await using isolated = await createIsolatedEnv(prefix);
+    await run(isolated.env);
+}
+
+export interface CppLane
+{
+    fixtureDir: TempDirectory;
+    fixtureRoot: string;
+    isolated: IsolatedEnv;
+    manifestPath: string;
+}
+
+export async function setupCppLane(envPrefix: string, fixturePrefix: string): Promise<CppLane>
+{
+    const isolated = await createIsolatedEnv(envPrefix);
+    const fixtureDir = createCppFixtureCopy(fixturePrefix, isolated);
+    const fixtureRoot = fixtureDir.path;
+    const manifestPath = join(fixtureRoot, manifestFileName);
+    await awaitWholeIndex(manifestPath, fixtureRoot, isolated.env, cppShapeHeader, shapeWord);
+    return { fixtureDir, fixtureRoot, isolated, manifestPath };
+}
+
+export async function teardownCppLane(fixtureDir: TempDirectory | undefined, isolated: IsolatedEnv | undefined): Promise<void>
+{
+    try
+    {
+        await fixtureDir?.[Symbol.asyncDispose]();
+    }
+    finally
+    {
+        await isolated?.[Symbol.asyncDispose]();
     }
 }
 

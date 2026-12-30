@@ -156,7 +156,7 @@ jam::Properties Processor::getUnit (std::string_view path) const
 
 jam::Array<char> Processor::getArguments (const jam::Properties& unit) const
 {
-    jam::Array<char> arguments;
+    jam::Array<char> arguments {};
     const auto argumentsValue { unit.getProperty (Id::arguments) };
 
     if (const auto* unitArguments { std::get_if<jam::Strings> (&argumentsValue) }; unitArguments != nullptr)
@@ -174,7 +174,7 @@ void Processor::addArgument (jam::Array<char>& arguments, std::string_view argum
 
 jam::Array<const char*> Processor::getArgumentPointers (const jam::Array<char>& arguments)
 {
-    jam::Array<const char*> pointers;
+    jam::Array<const char*> pointers {};
 
     for (int position { 0 }; position < arguments.size(); ++position)
         if (position == 0 or arguments.at (position - 1) == static_cast<char> (Chars::nullCharacter))
@@ -332,7 +332,7 @@ jam::Identifier Processor::getScope (const jam::Properties& request) const
 jam::Array<int> Processor::getUnitRows (const jam::Properties& request) const
 {
     const auto files { model.getTree (Id::files) };
-    jam::Array<int> rows;
+    jam::Array<int> rows {};
 
     if (getScope (request) == Id::files)
     {
@@ -375,7 +375,7 @@ jam::Array<int> Processor::getFailedRows (const jam::Properties& request) const
 jam::String Processor::getMessage (const jam::Array<int>& rows) const
 {
     const auto files { model.getTree (Id::files) };
-    jam::Strings messages;
+    jam::Strings messages {};
 
     for (const auto rowIndex : rows)
     {
@@ -554,7 +554,7 @@ void Processor::runRequests()
 {
     for (const auto& connection : model.getTree (Id::connections))
     {
-        jam::Array<jam::Properties> pending;
+        jam::Array<jam::Properties> pending {};
 
         for (const auto& request : connection)
             if (isRequestReady (request))
@@ -862,7 +862,7 @@ void Processor::childRemoved (jam::Properties&, jam::Properties& childWhichHasBe
 void Processor::clearUnusedRequests()
 {
     const auto files { model.getTree (Id::files) };
-    jam::HashSet<int> activeUnits;
+    jam::HashSet<int> activeUnits {};
     const auto addActiveUnit { [&activeUnits, &files] (int unitRow)
     {
         activeUnits.insert (unitRow);
@@ -897,12 +897,7 @@ void Processor::addJobs (const jam::Properties& files)
     index.addUnitRows (files);
     index.removeDocuments (files);
     nextIndexJobs.clear();
-
-    const auto manifest { jam::PropertyConvert::toString (model.getProperties().getProperty (Id::manifest)) };
-    const auto toolchainArgument { jam::PropertyConvert::toString (model.getProperties().getProperty (Id::toolchainArgument)) };
-
-    [[maybe_unused]] const auto isCreated { LINGModel::getCacheDirectory (jam::File { manifest }, toolchainArgument).createDirectory() };
-    EXPECT (isCreated.wasOk());
+    model.prepareProjectCaches();
 
     for (int rowIndex { 0 }; rowIndex < files.getNumChildren(); ++rowIndex)
     {
@@ -940,18 +935,25 @@ static std::shared_ptr<const Language> getBuiltInLanguage (std::string_view exte
 
 int Processor::addBuiltInLanguages()
 {
+    static constexpr std::string_view markdownExtension { "md" };
+    static constexpr std::string_view mermaidExtension { "mmd" };
+    static constexpr std::string_view jsonExtension { "json" };
+    static constexpr std::string_view cssExtension { "css" };
+    static constexpr std::string_view xmlExtension { "xml" };
+    static constexpr std::string_view htmlExtension { "html" };
+
     static const jam::HashMap<jam::String, std::shared_ptr<const Language> (*) (std::string_view)> builtInLanguages {
-        { "md", &getBuiltInLanguage<MarkdownLanguage> },
-        { "mmd", &getBuiltInLanguage<MermaidLanguage> },
-        { "json", &getBuiltInLanguage<JsonLanguage> },
-        { "css", &getBuiltInLanguage<CssLanguage> },
-        { "xml", &getBuiltInLanguage<XmlLanguage> },
-        { "html", &getBuiltInLanguage<HtmlLanguage> }
+        { jam::String { markdownExtension }, &getBuiltInLanguage<MarkdownLanguage> },
+        { jam::String { mermaidExtension }, &getBuiltInLanguage<MermaidLanguage> },
+        { jam::String { jsonExtension }, &getBuiltInLanguage<JsonLanguage> },
+        { jam::String { cssExtension }, &getBuiltInLanguage<CssLanguage> },
+        { jam::String { xmlExtension }, &getBuiltInLanguage<XmlLanguage> },
+        { jam::String { htmlExtension }, &getBuiltInLanguage<HtmlLanguage> }
     };
 
     const auto& languages { *map::Languages::getInstance() };
     const auto hash { static_cast<int64_t> (LINGModel::getBuildHash()) };
-    jam::Strings extensions;
+    jam::Strings extensions {};
 
     for (const auto& [extension, name] : languages)
         extensions.add (extension);
@@ -962,7 +964,7 @@ int Processor::addBuiltInLanguages()
 
     for (const auto extension : extensions)
     {
-        jam::Strings languageExtensions;
+        jam::Strings languageExtensions {};
         jam::Properties languageRow { jam::Identifier::toType (Id::language) };
 
         languageExtensions.add (extension);
@@ -1263,8 +1265,8 @@ void Processor::IndexJob::addSymbols()
 {
     const auto pointers (getArgumentPointers (arguments));
     const auto configPointers (getArgumentPointers (configArguments));
-    jam::Array<const char*> bufferPathPointers;
-    jam::Array<const char*> bufferTextPointers;
+    jam::Array<const char*> bufferPathPointers {};
+    jam::Array<const char*> bufferTextPointers {};
     jam::LanguageCallbacks callbacks {};
 
     for (const auto& bufferPath : bufferPaths)
@@ -1483,8 +1485,8 @@ void Processor::addIndexJob (jam::Properties row, int rowIndex)
 {
     auto arguments (getArguments (row));
     auto [configArguments, configCounts] { getConfig() };
-    jam::Array<jam::String> bufferPaths;
-    jam::Array<jam::String> bufferTexts;
+    jam::Array<jam::String> bufferPaths {};
+    jam::Array<jam::String> bufferTexts {};
 
     if (const auto running { indexJobs.find (rowIndex) }; running != indexJobs.end())
     {
@@ -1507,7 +1509,7 @@ void Processor::addIndexJob (jam::Properties row, int rowIndex)
         bufferTexts.add (jam::PropertyConvert::toString (buffer.getProperty (Id::text)));
     }
 
-    jam::HashMap<jam::String, std::unique_ptr<Index::DocumentJob>> documentJobs;
+    jam::HashMap<jam::String, std::unique_ptr<Index::DocumentJob>> documentJobs {};
 
     if (const auto unitFiles { index.unitOwners->files.find (rowIndex) }; unitFiles != index.unitOwners->files.end())
     {
@@ -1538,7 +1540,7 @@ void Processor::addIndexJobs()
 {
     const auto files { model.getTree (Id::files) };
 
-    jam::HashSet<int> prerequisiteRows;
+    jam::HashSet<int> prerequisiteRows {};
     bool hasUnrequestedUnits { false };
 
     for (const auto& file : files)
@@ -1563,7 +1565,7 @@ void Processor::addIndexJobs()
                 or not jam::PropertyConvert::toBool (files.getChild (prerequisite).getProperty (Id::isIndexed));
         });
     } };
-    jam::Array<int> waitingRows;
+    jam::Array<int> waitingRows {};
 
     for (const auto& [rowIndex, job] : nextIndexJobs)
         if (not indexJobs.contains (rowIndex) and isWaiting (rowIndex))
@@ -1573,7 +1575,7 @@ void Processor::addIndexJobs()
         addPrerequisiteJobs (files, files.getChild (rowIndex), Index::UnitOwners::noRow);
 
     const bool hasParsePriority { not hasUnrequestedUnits and not parseJobs.isEmpty() };
-    jam::Array<int> rows;
+    jam::Array<int> rows {};
 
     for (const auto& [rowIndex, job] : nextIndexJobs)
         if (not indexJobs.contains (rowIndex) and not isWaiting (rowIndex) and (not hasParsePriority or prerequisiteRows.contains (rowIndex)))
@@ -1612,7 +1614,7 @@ void Processor::addIndexJobs()
 
     if (not rows.isEmpty())
     {
-        jam::Array<int> startedRows;
+        jam::Array<int> startedRows {};
 
         for (const auto& [rowIndex, job] : indexJobs)
             startedRows.add (rowIndex);
@@ -1654,11 +1656,11 @@ void Processor::addParseJobs (const jam::Properties& request)
 
     if (getScope (request) == Id::files)
     {
-        jam::Array<std::unique_ptr<FileTimesJob>> jobs;
+        jam::Array<std::unique_ptr<FileTimesJob>> jobs {};
 
         for (int rowIndex { 0 }; rowIndex < files.getNumChildren(); rowIndex += FileTimesJob::maximumRowCount)
         {
-            jobs.add (std::make_unique<FileTimesJob> (index, jam::Range<int> { rowIndex, std::min (rowIndex + FileTimesJob::maximumRowCount, files.getNumChildren()) }));
+            jobs.add (std::make_unique<FileTimesJob> (index, jam::Range<int> { rowIndex, jam::Utilities::findMinimum (rowIndex + FileTimesJob::maximumRowCount, files.getNumChildren()) }));
             pool.get().addJob (jobs.last().get(), false);
         }
 
@@ -1898,10 +1900,10 @@ std::unique_ptr<Processor::UnitsJob> Processor::getUnitsJob (const jam::Properti
 {
     const auto manifest { jam::PropertyConvert::toString (model.getProperties().getProperty (Id::manifest)) };
     const auto toolchainArgument { jam::PropertyConvert::toString (model.getProperties().getProperty (Id::toolchainArgument)) };
-    jam::Array<char> arguments;
-    jam::Array<int> argumentCounts;
-    jam::HashMap<jam::String, int> families;
-    jam::Array<jam::File> roots;
+    jam::Array<char> arguments {};
+    jam::Array<int> argumentCounts {};
+    jam::HashMap<jam::String, int> families {};
+    jam::Array<jam::File> roots {};
 
     for (const auto& row : toolchain)
     {
@@ -1929,8 +1931,8 @@ std::unique_ptr<Processor::UnitsJob> Processor::getUnitsJob (const jam::Properti
     for (const auto& root : model.getTree (Id::roots))
         roots.add (jam::File { jam::PropertyConvert::toString (root.getProperty (Id::path)) });
 
-    jam::Strings buildFiles;
-    jam::Strings initialMessages;
+    jam::Strings buildFiles {};
+    jam::Strings initialMessages {};
     const auto buildFilesValue { toolchain.getProperty (Id::buildFiles) };
 
     if (const auto* toolchainBuildFiles { std::get_if<jam::Strings> (&buildFilesValue) }; toolchainBuildFiles != nullptr)
@@ -1940,7 +1942,7 @@ std::unique_ptr<Processor::UnitsJob> Processor::getUnitsJob (const jam::Properti
     if (toolchain.hasProperty (Id::message))
         initialMessages.addIfNotAlreadyThere (jam::PropertyConvert::toString (toolchain.getProperty (Id::message)));
 
-    jam::HashMap<int, std::shared_ptr<const Language>> jobLanguages;
+    jam::HashMap<int, std::shared_ptr<const Language>> jobLanguages {};
     jobLanguages.reserve (index.languages.size());
 
     for (const auto& [family, language] : index.languages)
@@ -2067,7 +2069,7 @@ void Processor::UnitsJob::addUnit (void* context, const char* path, const char* 
     const auto family { job.families.contains (extension) ? job.families.at (extension) : FileRow::noFamily };
     const int rowIndex { job.getOrCreatePathIndex (unitPath, family) };
     const int rowFamily { job.fileRows.at (rowIndex).family };
-    jam::Strings unitArguments;
+    jam::Strings unitArguments {};
 
     for (const auto* argument : jam::Span<const char* const> { arguments, static_cast<size_t> (argumentCount) })
         unitArguments.add (std::string_view { argument });
@@ -2110,7 +2112,7 @@ int Processor::UnitsJob::getOrCreatePathIndex (std::string_view path, int family
 
 jam::Array<int> Processor::UnitsJob::getOrCreatePathIndices (const char* const* filePaths, int filePathCount, int family)
 {
-    jam::Array<int> pathIndices;
+    jam::Array<int> pathIndices {};
 
     for (const auto* filePath : jam::Span<const char* const> { filePaths, static_cast<size_t> (filePathCount) })
     {
@@ -2123,7 +2125,7 @@ jam::Array<int> Processor::UnitsJob::getOrCreatePathIndices (const char* const* 
 
 jam::Array<int> Processor::UnitsJob::getOrCreateDependencyIndices (const char* const* filePaths, int filePathCount, int family)
 {
-    jam::Array<int> pathIndices;
+    jam::Array<int> pathIndices {};
 
     for (const auto* filePath : jam::Span<const char* const> { filePaths, static_cast<size_t> (filePathCount) })
     {
@@ -2139,7 +2141,7 @@ jam::Array<int> Processor::UnitsJob::getOrCreateDependencyIndices (const char* c
 
 int64_t Processor::UnitsJob::getParsedSize (const FileRow& unit) const
 {
-    jam::HashSet<int> precompiledRows;
+    jam::HashSet<int> precompiledRows {};
     int64_t parsedSize { unit.size };
 
     for (const auto prerequisite : unit.prerequisites)
@@ -2153,8 +2155,10 @@ int64_t Processor::UnitsJob::getParsedSize (const FileRow& unit) const
     return parsedSize;
 }
 
+static constexpr std::string_view fileTimesJobName { "FileTimes" };
+
 Processor::FileTimesJob::FileTimesJob (const Index& indexToUse, jam::Range<int> rowsToUse)
-    : jam::ThreadPoolJob { jam::String { "FileTimes" } }
+    : jam::ThreadPoolJob { jam::String { fileTimesJobName } }
     , index { indexToUse }
     , rows { rowsToUse }
 {

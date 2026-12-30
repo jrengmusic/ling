@@ -1,9 +1,9 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { dlopen, FFIType, suffix } from "bun:ffi";
-import { existsSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { awaitWholeIndex } from "./cases";
-import { cacheSubdirectory, coldCppTimeoutMs, createIsolatedEnv, makeCppFixtureCopy, type IsolatedEnv } from "./lanes";
+import { cacheSubdirectory, coldCppTimeoutMs, createCppFixtureCopy, createIsolatedEnv, singleTestTimeoutMs, type IsolatedEnv, type TempDirectory } from "./lanes";
 import { cppShapeHeader, manifestFileName, shapeWord } from "./fixtures";
 
 const languageSubdirectory = "language";
@@ -15,20 +15,23 @@ const tokensLanguagesExport = "ling_get_languages";
 
 describe("carried page and tokens libraries", () => {
     let isolated: IsolatedEnv;
-    let root: string;
+    let root: TempDirectory;
     let libraryCache: string;
 
     beforeAll(async () => {
-        root = makeCppFixtureCopy("ling-carried-fixture-");
         isolated = await createIsolatedEnv("ling-carried-test-");
+        root = createCppFixtureCopy("ling-carried-fixture-", isolated);
         libraryCache = join(isolated.env.HOME!, cacheSubdirectory, languageSubdirectory);
-        await awaitWholeIndex(join(root, manifestFileName), root, isolated.env, cppShapeHeader, shapeWord);
+        await awaitWholeIndex(join(root.path, manifestFileName), root.path, isolated.env, cppShapeHeader, shapeWord);
     }, coldCppTimeoutMs);
 
     afterAll(async () => {
-        await isolated.cleanup();
-        rmSync(root, { recursive: true, force: true });
-    });
+        try {
+            await isolated?.[Symbol.asyncDispose]();
+        } finally {
+            await root?.[Symbol.asyncDispose]();
+        }
+    }, singleTestTimeoutMs);
 
     function findCarriedLibrary(libraryName: string): string {
         if (!existsSync(libraryCache)) throw new Error(`no unpacked language cache: ${libraryCache}`);
@@ -47,16 +50,22 @@ describe("carried page and tokens libraries", () => {
             [pageWriteExport]: { args: [], returns: FFIType.void },
             [pageRunExport]: { args: [], returns: FFIType.void },
         });
-        expect(typeof handle.symbols[pageWriteExport]).toBe("function");
-        expect(typeof handle.symbols[pageRunExport]).toBe("function");
-        handle.close();
+        try {
+            expect(typeof handle.symbols[pageWriteExport]).toBe("function");
+            expect(typeof handle.symbols[pageRunExport]).toBe("function");
+        } finally {
+            handle.close();
+        }
     });
 
     test("the tokens library loads and ling_get_languages returns a non-null pointer", () => {
         const handle = dlopen(findCarriedLibrary(tokensLibraryName), {
             [tokensLanguagesExport]: { args: [], returns: FFIType.ptr },
         });
-        expect(handle.symbols[tokensLanguagesExport]()).not.toBeNull();
-        handle.close();
+        try {
+            expect(handle.symbols[tokensLanguagesExport]()).not.toBeNull();
+        } finally {
+            handle.close();
+        }
     });
 });

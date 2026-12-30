@@ -1,15 +1,18 @@
 import { describe, expect, test } from "bun:test";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { findSymbolLineColumn1Based, locationKeys, readLines, symbolKeys } from "./cases";
 import {
     candidateBinary,
     coldCppTimeoutMs,
     copyBuiltProject,
     createIsolatedEnv,
-    makeTempDirectory,
+    createTempDirectory,
+    projectDir,
     referenceBinary,
     runCli,
+    type IsolatedEnv,
+    type TempDirectory,
 } from "./lanes";
 import { manifestFileName } from "./fixtures";
 import { fromFileUri, type LspDocumentSymbol } from "./lsp-client";
@@ -57,22 +60,26 @@ interface WorkspaceSymbolLike {
     location: { uri: string; range: { start: { line: number; character: number } } };
 }
 
+const devDir = resolve(projectDir, "..");
+const poemsDir = resolve(devDir, "..");
+const juceModulesPath = join(poemsDir, "JUCE", "modules").replaceAll("\\", "/");
+
 const parityProjects: ParityProject[] = [
     {
         name: "jam",
-        folder: "/Users/jreng/Documents/Poems/dev/jam",
+        folder: join(devDir, "jam"),
         headerFile: join("jam_core", "zip", "jam_CodecDeflate.h"),
         workspaceQuery: "String",
     },
     {
         name: "cast",
-        folder: "/Users/jreng/Documents/Poems/dev/cast",
+        folder: join(devDir, "cast"),
         headerFile: join("Source", "Writer.h"),
         workspaceQuery: "Writer",
     },
     {
         name: "user_modules",
-        folder: "/Users/jreng/Documents/Poems/kuassa/user_modules",
+        folder: join(poemsDir, "kuassa", "user_modules"),
         headerFile: join("kuassa_core", "text", "kuassa_String.h"),
         workspaceQuery: "String",
     },
@@ -118,8 +125,40 @@ function documentKeys(result: unknown): Set<string> {
     return symbolKeys(Array.isArray(result) ? (result as LspDocumentSymbol[]) : []);
 }
 
+function replaceRoot(text: string, root: string): string {
+    let normalized = text;
+    if (process.platform === "win32") {
+        const slashRoot = root.replaceAll("\\", "/");
+        const driveLetter = /^[A-Za-z]:/.test(slashRoot) ? slashRoot[0]! : "";
+        const escapedBackslash = JSON.stringify(root).slice(1, -1);
+        const doubleEscapedBackslash = JSON.stringify(escapedBackslash).slice(1, -1);
+
+        if (driveLetter.length > 0) {
+            const drivePattern = `[${driveLetter.toUpperCase()}${driveLetter.toLowerCase()}]`;
+            const escapePart = (value: string): string => value.slice(2).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const encodedUriPattern = new RegExp(`/${drivePattern}(?:%3[Aa]|:)${escapePart(slashRoot)}`, "g");
+            const slashPattern = new RegExp(`${drivePattern}:${escapePart(slashRoot)}`, "g");
+            const doubleBackslashPattern = new RegExp(`${drivePattern}:${escapePart(doubleEscapedBackslash)}`, "g");
+            const backslashPattern = new RegExp(`${drivePattern}:${escapePart(escapedBackslash)}`, "g");
+            normalized = normalized
+                .replace(encodedUriPattern, rootPlaceholder)
+                .replace(slashPattern, rootPlaceholder)
+                .replace(doubleBackslashPattern, rootPlaceholder)
+                .replace(backslashPattern, rootPlaceholder);
+        } else {
+            normalized = normalized
+                .split(slashRoot).join(rootPlaceholder)
+                .split(doubleEscapedBackslash).join(rootPlaceholder)
+                .split(escapedBackslash).join(rootPlaceholder);
+        }
+
+        normalized = normalized.replace(/<root>(?:(?:\\\\\\\\|\\\\|\/)[^"\\\s|:]+)+/g, (segment) => segment.replace(/\\\\\\\\|\\\\/g, "/"));
+    }
+    return normalized.split(root).join(rootPlaceholder);
+}
+
 function withPlaceholder(keys: Set<string>, root: string): Set<string> {
-    return new Set([...keys].map((key) => key.split(root).join(rootPlaceholder)));
+    return new Set([...keys].map((key) => replaceRoot(key, root)));
 }
 
 async function queryBinary(
@@ -142,7 +181,7 @@ async function queryBinary(
         document: withPlaceholder(documentKeys(document), root),
         definition: withPlaceholder(locationKeys(definition), root),
         references: withPlaceholder(locationKeys(references), root),
-        hover: JSON.parse(JSON.stringify(hover).split(root).join(rootPlaceholder)),
+        hover: JSON.parse(replaceRoot(JSON.stringify(hover), root)),
     };
 }
 
@@ -192,9 +231,9 @@ async function unprovenEntries(missing: string[], reference: unknown, root: stri
     return unproven;
 }
 
-function copyProjectTo(project: ParityProject, prefix: string): string {
-    const root = makeTempDirectory(prefix);
-    copyBuiltProject(project.folder, root);
+function copyProjectTo(project: ParityProject, prefix: string, owner?: IsolatedEnv): TempDirectory {
+    const root = createTempDirectory(prefix, owner);
+    copyBuiltProject(project.folder, root.path);
     return root;
 }
 
@@ -209,45 +248,38 @@ function setReferenceModuleDeclarations(root: string): void {
 for (const project of parityProjects) {
     describe(`parity on ${project.name}`, () => {
         test("candidate holds every reference answer for the fixed queries", async () => {
-            const candidateRoot = copyProjectTo(project, `ling-parity-candidate-${project.name}-`);
-            const referenceRoot = copyProjectTo(project, `ling-parity-reference-${project.name}-`);
-            setReferenceModuleDeclarations(referenceRoot);
-            const candidateEnv = await createIsolatedEnv(`ling-parity-candidate-home-${project.name}-`, true, candidateBinary);
-            const referenceEnv = await createIsolatedEnv(`ling-parity-reference-home-${project.name}-`, true, referenceBinary);
+            await using candidateEnv = await createIsolatedEnv(`ling-parity-candidate-home-${project.name}-`, true, candidateBinary);
+            await using referenceEnv = await createIsolatedEnv(`ling-parity-reference-home-${project.name}-`, true, referenceBinary);
+            await using candidateRoot = copyProjectTo(project, `ling-parity-candidate-${project.name}-`, candidateEnv);
+            await using referenceRoot = copyProjectTo(project, `ling-parity-reference-${project.name}-`, referenceEnv);
+            setReferenceModuleDeclarations(referenceRoot.path);
 
-            try {
-                const plan = buildPlan(project, candidateRoot);
-                const candidateConfigDir = join(candidateEnv.env.HOME!, ".config", "ling");
-                mkdirSync(candidateConfigDir, { recursive: true });
-                writeFileSync(join(candidateConfigDir, "cLang.md"), [
-                    "## module declarations", "", "| begin | end | available | define |", "| --- | --- | --- | --- |",
-                    "| BEGIN_JUCE_MODULE_DECLARATION | END_JUCE_MODULE_DECLARATION | JUCE_MODULE_AVAILABLE_ | JUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1 |", "",
-                    "## module paths", "", "| prefix | path |", "| --- | --- |", "| juce_ | Documents/Poems/JUCE/modules |", "",
-                    "## platform macros", "", "| name | platform |", "| --- | --- |", "| JUCE_MAC | mac |", "| JUCE_WINDOWS | windows |", "| JUCE_LINUX | linux |", "",
-                    "## ignored macros", "", "| value |", "| --- |", "| JUCE_IOS |", "| JUCE_ANDROID |", "| JUCE_BSD |", "| JUCE_MSVC |", "| JUCE_GCC |", "| JUCE_INTEL |", "| JUCE_BIG_ENDIAN |", "| JUCE_GUI_BASICS_H_INCLUDED |", "| JUCE_APP_CONFIG_HEADER |", "",
-                    "## ignored units", "", "| value |", "| --- |", "| juce_binarydata_ |", "| juce_graphics_Harfbuzz.cpp |", "| juce_graphics_Sheenbidi.c |", "| juce_audio_processors_headless_ara.cpp |", "| juce_audio_processors_headless_lv2_libs.cpp |", "| juce_core_CompilationTime.cpp |", "",
-                ].join("\n"), "utf8");
-                const candidate = await queryBinary(candidateBinary, candidateRoot, candidateEnv.env, plan);
-                const referenceWarmup = [renameOperation, manifestPathOf(referenceRoot), plan.headerFile, String(plan.line), String(plan.column)];
-                for (let attempt = 0; attempt < referenceAttempts && (await runCli(referenceWarmup, referenceRoot, referenceEnv.env, referenceBinary)).code !== 0; attempt += 1);
-                const reference = await queryBinary(referenceBinary, referenceRoot, referenceEnv.env, plan);
-                expect(reference.workspace.size).toBeGreaterThan(0);
-                expect(reference.document.size).toBeGreaterThan(0);
-                expect(reference.definition.size).toBeGreaterThan(0);
-                expect(reference.references.size).toBeGreaterThan(0);
-                expect(reference.hover).not.toBeNull();
+            const plan = buildPlan(project, candidateRoot.path);
+            const candidateConfigDir = join(candidateEnv.env.HOME!, ".config", "ling");
+            mkdirSync(candidateConfigDir, { recursive: true });
+            writeFileSync(join(candidateConfigDir, "cLang.md"), [
+                "## module declarations", "", "| begin | end | available | define |", "| --- | --- | --- | --- |",
+                "| BEGIN_JUCE_MODULE_DECLARATION | END_JUCE_MODULE_DECLARATION | JUCE_MODULE_AVAILABLE_ | JUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1 |", "",
+                "## module paths", "", "| prefix | path |", "| --- | --- |", `| juce_ | ${juceModulesPath} |`, "",
+                "## platform macros", "", "| name | platform |", "| --- | --- |", "| JUCE_MAC | mac |", "| JUCE_WINDOWS | windows |", "| JUCE_LINUX | linux |", "",
+                "## ignored macros", "", "| value |", "| --- |", "| JUCE_IOS |", "| JUCE_ANDROID |", "| JUCE_BSD |", "| JUCE_MSVC |", "| JUCE_GCC |", "| JUCE_INTEL |", "| JUCE_BIG_ENDIAN |", "| JUCE_GUI_BASICS_H_INCLUDED |", "| JUCE_APP_CONFIG_HEADER |", "",
+                "## ignored units", "", "| value |", "| --- |", "| juce_binarydata_ |", "| juce_graphics_Harfbuzz.cpp |", "| juce_graphics_Sheenbidi.c |", "| juce_audio_processors_headless_ara.cpp |", "| juce_audio_processors_headless_lv2_libs.cpp |", "| juce_core_CompilationTime.cpp |", "",
+            ].join("\n"), "utf8");
+            const candidate = await queryBinary(candidateBinary, candidateRoot.path, candidateEnv.env, plan);
+            const referenceWarmup = [renameOperation, manifestPathOf(referenceRoot.path), plan.headerFile, String(plan.line), String(plan.column)];
+            for (let attempt = 0; attempt < referenceAttempts && (await runCli(referenceWarmup, referenceRoot.path, referenceEnv.env, referenceBinary)).code !== 0; attempt += 1);
+            const reference = await queryBinary(referenceBinary, referenceRoot.path, referenceEnv.env, plan);
+            expect(reference.workspace.size).toBeGreaterThan(0);
+            expect(reference.document.size).toBeGreaterThan(0);
+            expect(reference.definition.size).toBeGreaterThan(0);
+            expect(reference.references.size).toBeGreaterThan(0);
+            expect(reference.hover).not.toBeNull();
 
-                expect(await unprovenEntries(missingEntries(reference.workspace, candidate.workspace), reference.workspaceResult, candidateRoot, candidateEnv.env)).toEqual([]);
-                expect(missingEntries(reference.document, candidate.document)).toEqual([]);
-                expect(missingEntries(reference.definition, candidate.definition)).toEqual([]);
-                expect(missingEntries(reference.references, candidate.references)).toEqual([]);
-                expect(candidate.hover).toEqual(reference.hover);
-            } finally {
-                await candidateEnv.cleanup();
-                await referenceEnv.cleanup();
-                rmSync(candidateRoot, { recursive: true, force: true });
-                rmSync(referenceRoot, { recursive: true, force: true });
-            }
+            expect(await unprovenEntries(missingEntries(reference.workspace, candidate.workspace), reference.workspaceResult, candidateRoot.path, candidateEnv.env)).toEqual([]);
+            expect(missingEntries(reference.document, candidate.document)).toEqual([]);
+            expect(missingEntries(reference.definition, candidate.definition)).toEqual([]);
+            expect(missingEntries(reference.references, candidate.references)).toEqual([]);
+            expect(candidate.hover).toEqual(reference.hover);
         }, coldCppTimeoutMs);
     });
 }

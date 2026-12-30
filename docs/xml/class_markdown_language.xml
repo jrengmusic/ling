@@ -6,7 +6,7 @@
     <includes refid="_markdown_language_8h" local="no">MarkdownLanguage.h</includes>
     <sectiondef kind="public-func">
       <memberdef kind="function" id="class_markdown_language_1a16950073290c6ceceb96bed1ab7124c7" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
-        <type>std::pair&lt; std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;, std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt; &gt;</type>
+        <type>std::pair&lt; std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;, std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt; &gt;</type>
         <definition>std::pair&lt; std::unique_ptr&lt; jam::Document &gt;, std::unique_ptr&lt; SymbolDocument &gt; &gt; MarkdownLanguage::parse</definition>
         <argsstring>(std::string_view text, std::string_view path) const override</argsstring>
         <name>parse</name>
@@ -52,7 +52,7 @@
         <references refid="structjam_1_1MarkdownDocument_1aafef572f4603f1b412f60f5cdf767ee3">jam::MarkdownDocument::parse</references>
       </memberdef>
       <memberdef kind="function" id="class_markdown_language_1ad9d4e0ca972b7494b7490fd4219cb237" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
-        <type>std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;</type>
+        <type>std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;</type>
         <definition>std::unique_ptr&lt; jam::Document &gt; MarkdownLanguage::read</definition>
         <argsstring>(std::string_view text, std::string_view stored) const override</argsstring>
         <name>read</name>
@@ -210,7 +210,7 @@
       </node>
       <node id="4">
         <label>jam::String</label>
-        <link refid="classjam_1_1String" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1String" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="5" relation="usage">
           <edgelabel>storage</edgelabel>
         </childnode>

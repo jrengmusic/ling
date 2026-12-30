@@ -1,14 +1,15 @@
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, join, resolve } from "node:path";
+import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 
 export const projectDir = join(import.meta.dir, "..");
 export const testDir = import.meta.dir;
 export const builtinFixtureDir = join(testDir, "builtin");
 export const cppFixtureDir = join(testDir, "cpp");
 export const expectedDir = join(testDir, "expected");
-export const defaultLingBinary = join(projectDir, "Builds", "Release", "ling");
-export const defaultReferenceBinary = join(projectDir, "..", "jam", "cli-backup", "ling");
+const binaryExtension = process.platform === "win32" ? ".exe" : "";
+export const defaultLingBinary = join(projectDir, "Builds", "Release", `ling${binaryExtension}`);
+export const defaultReferenceBinary = join(projectDir, "..", "jam", "cli-backup", `ling${binaryExtension}`);
 
 export const candidateBinary = process.env.LING_BINARY ? resolve(process.env.LING_BINARY) : defaultLingBinary;
 export const referenceBinary = process.env.LING_REFERENCE_BINARY ? resolve(process.env.LING_REFERENCE_BINARY) : defaultReferenceBinary;
@@ -22,15 +23,21 @@ const mcpClientCapabilitiesMember = "io.modelcontextprotocol/clientCapabilities"
 export const coldCppTimeoutMs = 360000;
 export const singleTestTimeoutMs = 60000;
 export const defaultCloseTimeoutMs = 10000;
+const removeDirectoryMaxAttempts = 20;
+const removeDirectoryRetryDelayMs = 150;
+const retryableRemoveErrorCodes = new Set(["EACCES", "EBUSY", "EPERM"]);
 export const exitTimeoutCode = -1;
 const daemonReadyTimeoutMs = 15000;
 const daemonPollIntervalMs = 10;
 const processProbeSignal = 0;
 const daemonOperation = "daemon";
 const daemonStopSignal = "SIGTERM";
+const noSuchProcessErrorCode = "ESRCH";
 export const cacheSubdirectory = join(".cache", "ling");
 const configSubdirectory = join(".config", "ling");
 export const portFileExtension = ".port";
+export const manifestOwnerFileName = ".manifest";
+export const projectHashPattern = /^[0-9a-f]{8,16}$/;
 const homeEnvName = "HOME";
 const localAppDataEnvName = "LOCALAPPDATA";
 const cfFixedUserHomeEnvName = "CFFIXED_USER_HOME";
@@ -42,7 +49,7 @@ export const compileDatabasePath = join(compileDatabaseFolder, compileDatabaseNa
 const compilerCommand = "clang++";
 const compilerStandardFlag = "-std=c++17";
 const plainBannerPattern = /^JAM v0\.0\.1\r?\n/gm;
-const ansiBannerPattern = /\x1b\[[0-9;]*m[\s\S]*? v0\.0\.1\r?\n/g;
+const ansiBannerPattern = /(?:^\x1b\[[0-9;]*m|^[ \u2591\u2588]*\u2591\u2588)[\s\S]*? v0\.0\.1\r?\n/gm;
 const objectExtension = ".o";
 const ninjaFileName = "build.ninja";
 const ninjaCommand = "ninja";
@@ -51,12 +58,11 @@ const ninjaRuleName = "cxx";
 const ninjaDepsMode = "gcc";
 const ninjaSuccessExitCode = 0;
 const touchRuleName = "touch";
-const touchCommand = "touch $out";
+const touchCommand = process.platform === "win32" ? "cmd /c type nul > $out" : "touch $out";
 const ninjaToolFlag = "-t";
 const ninjaDepsTool = "deps";
 const dependencyHeadPattern = /^(.+): #deps \d+/;
 const dependencyLinePrefix = "    ";
-const absolutePathPrefix = "/";
 const depfileExtension = ".d";
 const sourceFolderName = "Source";
 const builtProjectExcludedNames: readonly string[] = [".git", ".cache", "Builds", "docs"];
@@ -84,14 +90,79 @@ export interface ProcessResult {
     stderr: Uint8Array;
 }
 
-export interface IsolatedEnv {
+const liveTempDirectories = new Set<string>();
+let isExitSweepRegistered = false;
+
+function registerExitSweep(): void {
+    if (isExitSweepRegistered) return;
+    isExitSweepRegistered = true;
+    process.once("exit", () => {
+        for (const directory of liveTempDirectories) {
+            try {
+                rmSync(directory, { recursive: true, force: true });
+            } catch (error) {
+                if ((error as NodeJS.ErrnoException).code !== "ENOENT")
+                    console.error(`failed to remove temp directory ${directory}:`, error);
+            }
+        }
+        liveTempDirectories.clear();
+    });
+}
+
+export interface IsolatedEnv extends AsyncDisposable {
     env: Record<string, string>;
+    adoptDeferredDirectory: (directory: string) => boolean;
     cleanup: () => Promise<void>;
     getPeakMemoryBytes: () => number;
 }
 
-export function makeTempDirectory(prefix: string): string {
-    return realpathSync(mkdtempSync(join(tmpdir(), prefix)));
+export class TempDirectory implements AsyncDisposable {
+    readonly path: string;
+    private readonly owner?: IsolatedEnv;
+    private disposed = false;
+
+    constructor(prefix: string, owner?: IsolatedEnv) {
+        registerExitSweep();
+        this.path = realpathSync(mkdtempSync(join(tmpdir(), prefix)));
+        this.owner = owner;
+        liveTempDirectories.add(this.path);
+    }
+
+    toString(): string {
+        return this.path;
+    }
+
+    async [Symbol.asyncDispose](): Promise<void> {
+        if (this.disposed) return;
+        this.disposed = true;
+
+        const cachePath = join(this.path, cacheSubdirectory);
+        if (this.owner !== undefined) {
+            if (existsSync(cachePath)) {
+                try {
+                    await removeDirectory(cachePath);
+                } catch (error) {
+                    const code = (error as NodeJS.ErrnoException).code;
+                    if (code === undefined || !retryableRemoveErrorCodes.has(code)) {
+                        throw error;
+                    }
+                }
+            }
+            if (this.owner.adoptDeferredDirectory(this.path)) {
+                return;
+            }
+        }
+
+        if (existsSync(cachePath)) {
+            await removeDirectory(cachePath);
+        }
+        await removeDirectory(this.path);
+        liveTempDirectories.delete(this.path);
+    }
+}
+
+export function createTempDirectory(prefix: string, owner?: IsolatedEnv): TempDirectory {
+    return new TempDirectory(prefix, owner);
 }
 
 export function copyFixture(sourceDir: string, targetDir: string, excludedNames: readonly string[] = []): void {
@@ -120,13 +191,18 @@ interface DependencyRecord
     deps: string[];
 }
 
+function escapeNinjaPath (path: string): string
+{
+    return path.replaceAll("$", "$$").replaceAll(":", "$:").replaceAll(" ", "$ ");
+}
+
 function ninjaFileText (rules: readonly NinjaRule[], edges: readonly NinjaEdge[]): string
 {
     const lines: string[] = [];
     for (const rule of rules)
         lines.push(`rule ${rule.name}`, `  command = ${rule.command}`, `  deps = ${ninjaDepsMode}`, `  depfile = $out${depfileExtension}`, "");
     for (const edge of edges)
-        lines.push(`build ${edge.output}: ${edge.rule} ${edge.inputs.join(" ")}`);
+        lines.push(`build ${escapeNinjaPath(edge.output)}: ${edge.rule} ${edge.inputs.map(escapeNinjaPath).join(" ")}`);
     return `${lines.join("\n")}\n`;
 }
 
@@ -179,7 +255,7 @@ export function writeCompileDatabase(
     });
     const entries = compiles.map((compile) => ({
         directory: projectRoot,
-        command: `${compilerCommand} ${compilerStandardFlag}${flags} -c ${compile.file} -o ${compile.object}`,
+        command: `${compilerCommand} ${compilerStandardFlag}${flags} -c "${compile.file}" -o "${compile.object}"`,
         file: compile.file,
         output: compile.object,
     }));
@@ -236,7 +312,7 @@ function writeDependencyRecord (sourceDir: string, sourceBuildFolder: string, ta
 {
     const listing = Bun.spawnSync([ninjaCommand, ninjaTargetDirectoryFlag, sourceBuildFolder, ninjaToolFlag, ninjaDepsTool], { stdout: "pipe", stderr: "pipe" });
     if (listing.exitCode !== ninjaSuccessExitCode) throw new Error(`ninja -t deps failed in ${sourceBuildFolder}:\n${listing.stderr.toString()}`);
-    const records = parseDependencyRecords(listing.stdout.toString()).filter((record) => !record.output.startsWith(absolutePathPrefix));
+    const records = parseDependencyRecords(listing.stdout.toString()).filter((record) => !isAbsolute(record.output));
     for (const record of records) {
         const outputPath = join(targetBuildFolder, record.output);
         mkdirSync(dirname(outputPath), { recursive: true });
@@ -252,10 +328,10 @@ export function setFileTime(filePath: string, epochSeconds: number): void {
     utimesSync(filePath, epochSeconds, epochSeconds);
 }
 
-export function makeCppFixtureCopy(prefix: string): string {
-    const root = makeTempDirectory(prefix);
-    copyFixture(cppFixtureDir, root);
-    writeCompileDatabase(root, cppFixtureSources);
+export function createCppFixtureCopy(prefix: string, owner?: IsolatedEnv): TempDirectory {
+    const root = createTempDirectory(prefix, owner);
+    copyFixture(cppFixtureDir, root.path);
+    writeCompileDatabase(root.path, cppFixtureSources);
     return root;
 }
 
@@ -285,12 +361,30 @@ async function awaitDaemonPort(cacheDir: string, daemon: DaemonHandle): Promise<
     }
 }
 
+export async function removeDirectory(path: string, maxAttempts = removeDirectoryMaxAttempts): Promise<void> {
+    for (let attempt = 1; attempt <= maxAttempts; ++attempt) {
+        try {
+            rmSync(path, { recursive: true, force: true });
+            return;
+        } catch (error) {
+            const code = (error as NodeJS.ErrnoException).code;
+            if (attempt === maxAttempts || code === undefined || !retryableRemoveErrorCodes.has(code)) {
+                throw error;
+            }
+            await Bun.sleep(removeDirectoryRetryDelayMs);
+        }
+    }
+}
+
 export async function createIsolatedEnv(prefix: string, startsDaemon = true, binary = lingBinary): Promise<IsolatedEnv> {
-    const homeDir = realpathSync(mkdtempSync(join(tmpdir(), prefix)));
+    const home = new TempDirectory(prefix);
+    const homeDir = home.path;
     const cacheDir = join(homeDir, cacheSubdirectory);
     mkdirSync(cacheDir, { recursive: true });
     mkdirSync(join(homeDir, configSubdirectory), { recursive: true });
     const env = buildEnv(homeDir);
+    const deferredDirectories = new Set<string>();
+    let disposed = false;
 
     let daemon: DaemonHandle | null = null;
     if (startsDaemon) {
@@ -301,23 +395,66 @@ export async function createIsolatedEnv(prefix: string, startsDaemon = true, bin
             stdout: "ignore",
             stderr: "ignore",
         });
-        await awaitDaemonPort(cacheDir, daemon);
+        try {
+            await awaitDaemonPort(cacheDir, daemon);
+        } catch (error) {
+            daemon.kill(daemonStopSignal);
+            await daemon.exited;
+            await home[Symbol.asyncDispose]();
+            throw error;
+        }
     }
+
+    const dispose = async (): Promise<void> => {
+        if (disposed) return;
+        disposed = true;
+
+        if (daemon !== null) {
+            daemon.kill(daemonStopSignal);
+            await daemon.exited;
+        }
+
+        await stopDaemonsOf(homeDir, binary);
+
+        let firstError: unknown;
+        const results = await Promise.allSettled(
+            [...deferredDirectories].map(async (directory) => {
+                if (existsSync(directory)) {
+                    await removeDirectory(directory);
+                }
+                liveTempDirectories.delete(directory);
+            }),
+        );
+        for (const result of results) {
+            if (result.status === "rejected" && firstError === undefined) {
+                firstError = result.reason;
+            }
+        }
+        deferredDirectories.clear();
+
+        try {
+            await home[Symbol.asyncDispose]();
+        } catch (error) {
+            if (firstError === undefined) firstError = error;
+        }
+
+        if (firstError !== undefined) throw firstError;
+    };
 
     return {
         env,
+        adoptDeferredDirectory: (directory: string) => {
+            if (disposed) return false;
+            deferredDirectories.add(directory);
+            return true;
+        },
         getPeakMemoryBytes: () => {
             const usage = daemon?.resourceUsage();
             if (usage === undefined) throw new Error("daemon has no resource usage before its exit");
             return usage.maxRSS;
         },
-        cleanup: async () => {
-            if (daemon !== null) {
-                daemon.kill(daemonStopSignal);
-                await daemon.exited;
-            }
-            rmSync(homeDir, { recursive: true, force: true });
-        },
+        cleanup: dispose,
+        [Symbol.asyncDispose]: dispose,
     };
 }
 
@@ -339,6 +476,43 @@ async function waitForPidExit(pid: number, timeoutMs: number): Promise<void> {
 }
 
 export async function listDaemonPids(homeDir: string, binary = lingBinary): Promise<number[]> {
+    if (process.platform === "win32") {
+        const cacheDir = join(homeDir, cacheSubdirectory);
+        if (!existsSync(cacheDir)) return [];
+
+        const ports = new Set(
+            readdirSync(cacheDir)
+                .filter((entryName) => entryName.endsWith(portFileExtension))
+                .map((entryName) => readFileSync(join(cacheDir, entryName), "utf8").trim())
+                .filter((text) => text.length > 0),
+        );
+        if (ports.size === 0) return [];
+
+        const listing = Bun.spawn(["netstat", "-ano", "-p", "tcp"], { stdout: "pipe", stderr: "pipe" });
+        const [listingText, errorText, exitCode] = await Promise.all([
+            new Response(listing.stdout).text(),
+            new Response(listing.stderr).text(),
+            listing.exited,
+        ]);
+        if (exitCode !== 0)
+            throw new Error(`netstat failed with code ${exitCode}: ${errorText.trim()}`);
+
+        const pids = new Set<number>();
+        for (const line of listingText.split(/\r?\n/)) {
+            const parts = line.trim().split(/\s+/);
+            if (parts.length >= 5 && (parts[2] === "0.0.0.0:0" || parts[2] === "[::]:0")) {
+                const localAddress = parts[1]!;
+                const colonIndex = localAddress.lastIndexOf(":");
+                const port = colonIndex >= 0 ? localAddress.slice(colonIndex + 1) : "";
+                if (ports.has(port)) {
+                    const pid = Number(parts[4]);
+                    if (Number.isInteger(pid) && pid > 0) pids.add(pid);
+                }
+            }
+        }
+        return Array.from(pids);
+    }
+
     const listing = Bun.spawn(psArguments, { stdout: "pipe", stderr: "ignore" });
     const listingText = await new Response(listing.stdout).text();
     await listing.exited;
@@ -352,9 +526,19 @@ export async function listDaemonPids(homeDir: string, binary = lingBinary): Prom
     });
 }
 
+function stopProcess(pid: number): void {
+    try {
+        process.kill(pid, daemonStopSignal);
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== noSuchProcessErrorCode) {
+            throw error;
+        }
+    }
+}
+
 export async function stopDaemonsOf(homeDir: string, binary = lingBinary): Promise<number[]> {
     const pids = await listDaemonPids(homeDir, binary);
-    for (const pid of pids) process.kill(pid, daemonStopSignal);
+    for (const pid of pids) stopProcess(pid);
     for (const pid of pids) await waitForPidExit(pid, defaultCloseTimeoutMs);
     return pids;
 }

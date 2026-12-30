@@ -168,7 +168,7 @@ public:
      * @return Extensions without the dot. Empty when the construction file has no `extensions` section. The language then
      *         gets no file, so the caller must report it.
      */
-    static jam::Strings getLanguageExtensions (std::string_view text, const jam::String& origin);
+    static jam::Strings getLanguageExtensions (std::string_view text, std::string_view origin);
 
     /**
      * @brief Returns the path of the language library in a language folder.
@@ -273,6 +273,29 @@ public:
     jam::File getOrCreateSwapFile (const jam::File& file, std::string_view extension) const;
 
     /**
+     * @brief Synchronizes project cache metadata across the global cache folder and every workspace swap folder.
+     *
+     * When `Id::manifest` exists on disk, updates `<cacheRoot>/<projectName>` and each root's `<swap>/<projectName>`
+     * directory via `updateProjectCache()` so background workers see current manifest linkage before writing swap artifacts.
+     * Call this when opening or reloading an active manifest; call `pruneOrphanedCache()` instead to clean up deleted manifests.
+     *
+     * @code{.cpp}
+     * model.setManifest (manifestFile);
+     * model.prepareProjectCaches();
+     * @endcode
+     */
+    void prepareProjectCaches();
+
+    /**
+     * @brief Removes project cache subdirectories whose manifest file no longer exists on disk.
+     *
+     * Acquires a cross-process `jam::InterProcessLock` per parent cache directory before deleting `<projectName>`
+     * recursively, preventing orphaned fixture or deleted-workspace swap folders from accumulating while concurrent
+     * `ling` daemons share the global cache root.
+     */
+    void pruneOrphanedCache();
+
+    /**
      * @brief Tells whether a file belongs to the project, so that ling does not index the headers of the system.
      *
      * @param roots  Root folders of the project.
@@ -324,6 +347,15 @@ private:
      * @param event  Type of the change. Not used, because each listener reads the file again.
      */
     void fileChanged (const jam::File& file, jam::FileWatcher::Event event) override;
+    /**
+     * @brief Invokes @p operation for the global cache directory and every workspace root swap directory.
+     *
+     * No-ops when `Id::manifest` is empty; otherwise derives `<projectName>` once from `Id::manifest` and
+     * `Id::toolchainArgument` so `prepareProjectCaches()` and `pruneOrphanedCache()` traverse identical paths.
+     *
+     * @param operation  Callback receiving `(parentDirectory, projectDirectory, manifestFile, projectName)`.
+     */
+    void applyToProjectCaches (jam::FixedSizeFunction<jam::Function::pointerCapacity, void (const jam::File&, const jam::File&, const jam::File&, std::string_view)> operation);
 
     /** @brief Property-tree listener wiring model mutations to `watcher`. */
     PropertiesListener propertiesListener { *this };

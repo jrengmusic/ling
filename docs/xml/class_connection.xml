@@ -7,7 +7,7 @@
     <includes refid="_connection_8h" local="no">Connection.h</includes>
     <sectiondef kind="public-type">
       <memberdef kind="typedef" id="class_connection_1ae951019f59ee05325c9afd71cb9dcb7b" prot="public" static="no">
-        <type><ref refid="classjam_1_1FixedSizeFunction" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::FixedSizeFunction</ref>&lt; <ref refid="structjam_1_1Function_1ae0c82daeeeb7f4c4eaf062d55601f5cd" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Function::pointerCapacity</ref> *2, void(<ref refid="class_connection" kindref="compound">Connection</ref> &amp;, <ref refid="classjam_1_1Properties" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;, const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;, std::string_view)&gt;</type>
+        <type><ref refid="classjam_1_1FixedSizeFunction" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::FixedSizeFunction</ref>&lt; <ref refid="structjam_1_1Function_1ae0c82daeeeb7f4c4eaf062d55601f5cd" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Function::pointerCapacity</ref> *2, void(<ref refid="class_connection" kindref="compound">Connection</ref> &amp;, <ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;, const <ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;, std::string_view)&gt;</type>
         <definition>using Connection::Attach = jam::FixedSizeFunction&lt;jam::Function::pointerCapacity * 2, void (Connection&amp;, jam::Properties&amp;, const jam::File&amp;, std::string_view)&gt;</definition>
         <argsstring></argsstring>
         <name>Attach</name>
@@ -23,7 +23,7 @@
         <location file="Connection.h" line="45" column="5" bodyfile="Connection.h" bodystart="45" bodyend="-1"/>
       </memberdef>
       <memberdef kind="typedef" id="class_connection_1adb2f5b09b0db143a2111f0157b2871ed" prot="public" static="no">
-        <type><ref refid="classjam_1_1FixedSizeFunction" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::FixedSizeFunction</ref>&lt; <ref refid="structjam_1_1Function_1ae0c82daeeeb7f4c4eaf062d55601f5cd" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Function::pointerCapacity</ref> *2, void(<ref refid="classjam_1_1Properties" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;)&gt;</type>
+        <type><ref refid="classjam_1_1FixedSizeFunction" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::FixedSizeFunction</ref>&lt; <ref refid="structjam_1_1Function_1ae0c82daeeeb7f4c4eaf062d55601f5cd" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Function::pointerCapacity</ref> *2, void(<ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;)&gt;</type>
         <definition>using Connection::Detach = jam::FixedSizeFunction&lt;jam::Function::pointerCapacity * 2, void (jam::Properties&amp;)&gt;</definition>
         <argsstring></argsstring>
         <name>Detach</name>
@@ -41,7 +41,7 @@
     </sectiondef>
     <sectiondef kind="private-attrib">
       <memberdef kind="variable" id="class_connection_1a26432575991b48175a23f5f234182617" prot="private" static="no" mutable="no">
-        <type><ref refid="classjam_1_1Owner" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Owner</ref>&lt; <ref refid="class_connection" kindref="compound">Connection</ref> &gt; &amp;</type>
+        <type><ref refid="classjam_1_1Owner" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Owner</ref>&lt; <ref refid="class_connection" kindref="compound">Connection</ref> &gt; &amp;</type>
         <definition>jam::Owner&lt;Connection&gt;&amp; Connection::connections</definition>
         <argsstring></argsstring>
         <name>connections</name>
@@ -89,7 +89,7 @@
         <referencedby refid="class_connection_1a23c012c1e2740f1e11efe2253220fa1d" compoundref="_connection_8cpp" startline="28" endline="34">connectionLost</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_connection_1a720ff06b317216fb03db0d79653ee69e" prot="private" static="no" mutable="no">
-        <type><ref refid="classjam_1_1Properties" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref></type>
+        <type><ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref></type>
         <definition>jam::Properties Connection::state</definition>
         <argsstring></argsstring>
         <name>state</name>
@@ -117,7 +117,7 @@
         <name>Connection</name>
         <qualifiedname>Connection::Connection</qualifiedname>
         <param>
-          <type><ref refid="classjam_1_1Owner" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Owner</ref>&lt; <ref refid="class_connection" kindref="compound">Connection</ref> &gt; &amp;</type>
+          <type><ref refid="classjam_1_1Owner" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Owner</ref>&lt; <ref refid="class_connection" kindref="compound">Connection</ref> &gt; &amp;</type>
           <declname>newConnections</declname>
         </param>
         <param>
@@ -191,7 +191,7 @@
         <name>isIn</name>
         <qualifiedname>Connection::isIn</qualifiedname>
         <param>
-          <type>const <ref refid="classjam_1_1Properties" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;</type>
+          <type>const <ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;</type>
           <declname>connectionsTree</declname>
         </param>
         <briefdescription>
@@ -270,7 +270,7 @@
         <qualifiedname>Connection::messageReceived</qualifiedname>
         <reimplements refid="classjam_1_1InterprocessConnection_1ae8bd98116d8970f4568dea6bc0a1d2b9">messageReceived</reimplements>
         <param>
-          <type>const <ref refid="classjam_1_1MemoryBlock" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::MemoryBlock</ref> &amp;</type>
+          <type>const <ref refid="classjam_1_1MemoryBlock" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::MemoryBlock</ref> &amp;</type>
           <declname>message</declname>
         </param>
         <briefdescription>
@@ -305,7 +305,7 @@
         <references refid="class_connection_1a1ecede0572be60b1610299dc4d438db4" compoundref="_connection_8h" startline="98">onAttach</references>
         <references refid="classjam_1_1Properties_1a3df542bc8cba1ec873e704fc101204ae">jam::Properties::readFromData</references>
         <references refid="structlsp_1_1_error_codes_1a4bfc5f156c37968ff58a2402d47ffb31" compoundref="_lsp_8h" startline="284" endline="284">lsp::ErrorCodes::RequestCancelled</references>
-        <references refid="class_query_1a91bed95e5c9347313380d9a0497537e1" compoundref="_query_8cpp" startline="36" endline="41">Query::setError</references>
+        <references refid="class_query_1a91bed95e5c9347313380d9a0497537e1" compoundref="_query_8cpp" startline="54" endline="59">Query::setError</references>
         <references refid="class_connection_1a720ff06b317216fb03db0d79653ee69e" compoundref="_connection_8h" startline="100">state</references>
         <references refid="namespace_id_1a3551a5cff3df87c66f119854225528f1" compoundref="_generated_8cpp" startline="134" endline="134">Id::toolchainArgument</references>
         <references refid="namespacejam_1_1PropertyConvert_1a12114cddf02ac961ec61511249b5b155">jam::PropertyConvert::toString</references>
@@ -319,11 +319,11 @@
         <qualifiedname>Connection::propertyChanged</qualifiedname>
         <reimplements refid="classjam_1_1Properties_1_1Listener_1addbd65d21c5d78b033ee3cfac30109ba">propertyChanged</reimplements>
         <param>
-          <type><ref refid="classjam_1_1Properties" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;</type>
+          <type><ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;</type>
           <declname>tree</declname>
         </param>
         <param>
-          <type>const <ref refid="classjam_1_1Identifier" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Identifier</ref> &amp;</type>
+          <type>const <ref refid="classjam_1_1Identifier" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Identifier</ref> &amp;</type>
           <declname>property</declname>
         </param>
         <briefdescription>
@@ -398,17 +398,17 @@
       </node>
       <node id="3">
         <label>jam::AsyncUpdater</label>
-        <link refid="classjam_1_1AsyncUpdater" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1AsyncUpdater" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
       <node id="2">
         <label>jam::InterprocessConnection</label>
-        <link refid="classjam_1_1InterprocessConnection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1InterprocessConnection" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="3" relation="private-inheritance">
         </childnode>
       </node>
       <node id="4">
         <label>jam::Properties::Listener</label>
-        <link refid="classjam_1_1Properties_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1Properties_1_1Listener" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
     </inheritancegraph>
     <collaborationgraph>
@@ -434,19 +434,19 @@
       </node>
       <node id="19">
         <label>jam::Array&lt; jam::InterprocessConnection::IncomingEvent &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="20" relation="public-inheritance">
         </childnode>
       </node>
       <node id="23">
         <label>jam::Array&lt; std::unique_ptr&lt; ObjectClass &gt; &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="20" relation="public-inheritance">
         </childnode>
       </node>
       <node id="3">
         <label>jam::AsyncUpdater</label>
-        <link refid="classjam_1_1AsyncUpdater" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1AsyncUpdater" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="4" relation="usage">
           <edgelabel>pending</edgelabel>
           <edgelabel>queued</edgelabel>
@@ -461,26 +461,26 @@
       </node>
       <node id="17">
         <label>jam::CriticalSection</label>
-        <link refid="classjam_1_1CriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1CriticalSection" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="18" relation="usage">
           <edgelabel>mutex</edgelabel>
         </childnode>
       </node>
       <node id="20">
         <label>jam::DummyCriticalSection</label>
-        <link refid="classjam_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1DummyCriticalSection" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
       <node id="24">
         <label>jam::FixedSizeFunction&lt; jam::Function::pointerCapacity *2, void(Connection &amp;, jam::Properties &amp;, const jam::File &amp;, std::string_view)&gt;</label>
-        <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1FixedSizeFunction" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
       <node id="25">
         <label>jam::FixedSizeFunction&lt; jam::Function::pointerCapacity *2, void(jam::Properties &amp;)&gt;</label>
-        <link refid="classjam_1_1FixedSizeFunction" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1FixedSizeFunction" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
       <node id="2">
         <label>jam::InterprocessConnection</label>
-        <link refid="classjam_1_1InterprocessConnection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1InterprocessConnection" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="3" relation="private-inheritance">
         </childnode>
         <childnode refid="6" relation="usage">
@@ -499,7 +499,7 @@
       </node>
       <node id="7">
         <label>jam::InterprocessTransport</label>
-        <link refid="classjam_1_1InterprocessTransport" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1InterprocessTransport" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="8" relation="usage">
           <edgelabel>socket</edgelabel>
         </childnode>
@@ -512,43 +512,43 @@
       </node>
       <node id="12">
         <label>jam::NamedPipe</label>
-        <link refid="classjam_1_1NamedPipe" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1NamedPipe" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="10" relation="usage">
           <edgelabel>native</edgelabel>
         </childnode>
       </node>
       <node id="22">
         <label>jam::Owner&lt; Connection &gt;</label>
-        <link refid="classjam_1_1Owner" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1Owner" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="23" relation="usage">
           <edgelabel>entries</edgelabel>
         </childnode>
       </node>
       <node id="26">
         <label>jam::Properties</label>
-        <link refid="classjam_1_1Properties" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1Properties" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="27" relation="usage">
           <edgelabel>object</edgelabel>
         </childnode>
       </node>
       <node id="21">
         <label>jam::Properties::Listener</label>
-        <link refid="classjam_1_1Properties_1_1Listener" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1Properties_1_1Listener" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
       <node id="27">
         <label>jam::SharedObject&lt; Data &gt;</label>
-        <link refid="classjam_1_1SharedObject" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1SharedObject" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
       <node id="9">
         <label>jam::StreamingSocket</label>
-        <link refid="classjam_1_1StreamingSocket" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1StreamingSocket" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="10" relation="usage">
           <edgelabel>native</edgelabel>
         </childnode>
       </node>
       <node id="13">
         <label>jam::String</label>
-        <link refid="classjam_1_1String" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1String" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="14" relation="usage">
           <edgelabel>storage</edgelabel>
         </childnode>

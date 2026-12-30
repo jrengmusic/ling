@@ -19,6 +19,7 @@
 static constexpr std::string_view baseSheet { "style.css" };
 static constexpr std::string_view pageSheet { "page.css" };
 static constexpr std::string_view sheetSeparator { "/" };
+static constexpr const char* unknownExceptionMessage { "ling_page: unknown exception" };
 
 static int getTerminalColumns()
 {
@@ -27,15 +28,17 @@ static int getTerminalColumns()
     return columns > 0 ? columns : defaultColumns;
 }
 
-static void addStyleSheet (jam::Strings& names, std::string_view folder, const jam::String& text)
+static std::optional<jam::String> getStyleSheetName (std::string_view folder, const jam::String& text)
 {
-    jam::String name;
+    jam::String name {};
     jam::String::appendBytes (name, folder);
     jam::String::appendBytes (name, sheetSeparator);
     jam::String::appendBytes (name, baseSheet);
 
-    if (jam::CssDocument::getOrCreate (jam::Identifier { name }, [text] { return text; }) != nullptr)
-        names.add (name);
+    if (jam::CssDocument::getOrCreate (jam::Identifier { name }, [&text] { return text; }) != nullptr)
+        return name;
+
+    return std::nullopt;
 }
 
 static jam::Strings getStyleSheets (std::string_view themeSheet, std::string_view gridSheet)
@@ -43,15 +46,19 @@ static jam::Strings getStyleSheets (std::string_view themeSheet, std::string_vie
     static constexpr std::string_view themeFolder { "theme" };
     static constexpr std::string_view gridFolder { "grid" };
     static constexpr std::string_view pageFolder { "page" };
-    jam::Strings names;
+    jam::Strings names {};
     names.add (baseSheet);
-    addStyleSheet (names, pageFolder, BinaryData::getString (jam::Strings::fromView (pageSheet)));
+
+    if (const auto pageName { getStyleSheetName (pageFolder, BinaryData::getString (jam::Strings::fromView (pageSheet))) }; pageName.has_value())
+        names.add (*pageName);
 
     if (not themeSheet.empty())
-        addStyleSheet (names, themeFolder, jam::String { themeSheet });
+        if (const auto themeName { getStyleSheetName (themeFolder, jam::String { themeSheet }) }; themeName.has_value())
+            names.add (*themeName);
 
     if (not gridSheet.empty())
-        addStyleSheet (names, gridFolder, jam::String { gridSheet });
+        if (const auto gridName { getStyleSheetName (gridFolder, jam::String { gridSheet }) }; gridName.has_value())
+            names.add (*gridName);
 
     return names;
 }
@@ -76,7 +83,7 @@ static jam::Document::Tokens getSyntax (std::string_view text, const jam::Docume
         { map::SyntaxTokenType::identifier, static_cast<int> (map::ColourId::markdownCodeTextColourId) }
     };
 
-    jam::Document::Tokens syntax;
+    jam::Document::Tokens syntax {};
 
     for (const auto& token : tokens)
     {
@@ -93,7 +100,7 @@ static jam::Document::Tokens getSyntax (std::string_view text, const jam::Docume
 
 static jam::Document::Numbers getNumbers (jam::Span<const int> values, jam::Range<int> lineIndexes)
 {
-    jam::Document::Numbers numbers;
+    jam::Document::Numbers numbers {};
 
     if (not values.empty())
     {
@@ -108,7 +115,7 @@ static jam::Document::Numbers getNumbers (jam::Span<const int> values, jam::Rang
 
 static jam::Document::Tokens getHighlights (jam::Span<const jam::Range<int>> highlights, jam::Range<int> lines)
 {
-    jam::Document::Tokens highlightTokens;
+    jam::Document::Tokens highlightTokens {};
 
     for (const auto& highlight : highlights)
     {
@@ -138,7 +145,7 @@ static void addBlocks (jam::TerminalPage& page, std::string_view text, const jam
                        jam::Span<const jam::Range<int>> highlights)
 {
     static constexpr int firstLineNumber { 1 };
-    static const jam::HashMap<jam::Identifier, jam::PropertyValue> emptyProperties;
+    static const jam::HashMap<jam::Identifier, jam::PropertyValue> emptyProperties {};
     size_t lineOffset { 0 };
     int lineNumber { firstLineNumber };
 
@@ -192,6 +199,7 @@ int ling_write_page (std::string_view text, const jam::Document::Tokens& tokens,
 {
     try
     {
+        const jam::ScopedJamInitialiser jamInitialiser {};
         jam::SharedInstance<jam::SharedDocuments> documents { std::in_place };
         auto page { getTerminalPage (themeSheet, gridSheet) };
 
@@ -203,8 +211,14 @@ int ling_write_page (std::string_view text, const jam::Document::Tokens& tokens,
         page->writeToStream (output);
         return 1;
     }
+    catch (const std::exception& error)
+    {
+        jam::Logger::write (error.what());
+        return 0;
+    }
     catch (...)
     {
+        jam::Logger::write (unknownExceptionMessage);
         return 0;
     }
 }
@@ -221,12 +235,13 @@ int ling_run_page (std::string_view text, const jam::Document::Tokens& tokens, c
 {
     try
     {
+        const jam::ScopedJamInitialiser jamInitialiser {};
         jam::SharedInstance<jam::SharedDocuments> documents { std::in_place };
         auto page { getTerminalPage (themeSheet, gridSheet) };
 
         setPage (*page, text, tokens, properties, columns, isWrapping, lines, numbers, changes, highlights);
 
-        jam::TerminalReader reader;
+        jam::TerminalReader reader {};
         const auto bounds { reader.getBounds() };
 
         if ((isAlwaysShown or page->getContentHeight() > bounds.getHeight()) and reader.open())
@@ -237,8 +252,14 @@ int ling_run_page (std::string_view text, const jam::Document::Tokens& tokens, c
 
         return 0;
     }
+    catch (const std::exception& error)
+    {
+        jam::Logger::write (error.what());
+        return 0;
+    }
     catch (...)
     {
+        jam::Logger::write (unknownExceptionMessage);
         return 0;
     }
 }

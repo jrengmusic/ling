@@ -6,7 +6,7 @@
     <includes refid="_json_language_8h" local="no">JsonLanguage.h</includes>
     <sectiondef kind="public-func">
       <memberdef kind="function" id="class_json_language_1a507a367e299725444076b9eefa9ac095" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
-        <type>std::pair&lt; std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;, std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt; &gt;</type>
+        <type>std::pair&lt; std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;, std::unique_ptr&lt; <ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref> &gt; &gt;</type>
         <definition>std::pair&lt; std::unique_ptr&lt; jam::Document &gt;, std::unique_ptr&lt; SymbolDocument &gt; &gt; JsonLanguage::parse</definition>
         <argsstring>(std::string_view text, std::string_view path) const override</argsstring>
         <name>parse</name>
@@ -52,7 +52,7 @@
         <references refid="structjam_1_1JsonLanguageDocument_1a33c0915771c3959896ad8ca7eec0c9f4">jam::JsonLanguageDocument::parse</references>
       </memberdef>
       <memberdef kind="function" id="class_json_language_1ade5fc1586302357eecb7a4349dba9595" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
-        <type>std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;</type>
+        <type>std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;</type>
         <definition>std::unique_ptr&lt; jam::Document &gt; JsonLanguage::read</definition>
         <argsstring>(std::string_view text, std::string_view stored) const override</argsstring>
         <name>read</name>
@@ -101,7 +101,7 @@
 <para>Gives the symbols of a JSON file, for an outline and a jump in a large file. </para>
     </briefdescription>
     <detaileddescription>
-<para>Each key is a declaration. <computeroutput><ref refid="structmap_1_1_json_elements" kindref="compound">map::JsonElements</ref></computeroutput> states this, and <computeroutput>map::JsonTokenType</computeroutput> states the color of each token. It uses <computeroutput><ref refid="structjam_1_1JsonLanguageDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonLanguageDocument</ref></computeroutput> and not <computeroutput><ref refid="structjam_1_1JsonDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref></computeroutput>, because an editor needs a tree with a range for each element.</para>
+<para>Each key is a declaration. <computeroutput><ref refid="structmap_1_1_json_elements" kindref="compound">map::JsonElements</ref></computeroutput> states this, and <computeroutput>map::JsonTokenType</computeroutput> states the color of each token. It uses <computeroutput><ref refid="structjam_1_1JsonLanguageDocument" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::JsonLanguageDocument</ref></computeroutput> and not <computeroutput><ref refid="structjam_1_1JsonDocument" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::JsonDocument</ref></computeroutput>, because an editor needs a tree with a range for each element.</para>
 <para><programlisting filename=".cpp"><codeline><highlight class="keyword">const</highlight><highlight class="normal"><sp/>JsonLanguage<sp/>json<sp/>{<sp/></highlight><highlight class="stringliteral">&quot;json&quot;</highlight><highlight class="normal"><sp/>};</highlight></codeline>
 <codeline><highlight class="normal"></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>[document,<sp/>symbols]<sp/>{<sp/>json.<ref refid="class_json_language_1a507a367e299725444076b9eefa9ac095" kindref="member">parse</ref><sp/>(text,<sp/>path)<sp/>};</highlight></codeline>
 </programlisting></para>
@@ -149,7 +149,7 @@
       </node>
       <node id="4">
         <label>jam::String</label>
-        <link refid="classjam_1_1String" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1String" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="5" relation="usage">
           <edgelabel>storage</edgelabel>
         </childnode>

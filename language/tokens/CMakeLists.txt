@@ -15,7 +15,7 @@
 ******************************************************************************]]
 
 cmake_minimum_required (VERSION 3.20)
-set (CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
+set (CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 set (CMAKE_OSX_DEPLOYMENT_TARGET "11.0")
 project (tokens LANGUAGES CXX)
 

@@ -649,6 +649,8 @@
     <member refid="class_l_i_n_g_model_1a055b77230b0b31892a514cee80299922" kind="function"><name>hasEmptyFiles</name></member>
     <member refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" kind="function"><name>getSwapFile</name></member>
     <member refid="class_l_i_n_g_model_1a801e5e7e08c49d3344de2cd857fc0e19" kind="function"><name>getOrCreateSwapFile</name></member>
+    <member refid="class_l_i_n_g_model_1ad05171f39aeb337cf38b5c3fbc2281b3" kind="function"><name>prepareProjectCaches</name></member>
+    <member refid="class_l_i_n_g_model_1a502c5bf10a75ab292bb24ad533391361" kind="function"><name>pruneOrphanedCache</name></member>
     <member refid="class_l_i_n_g_model_1a4093bd2465a3c37aeb3e0dc419c31a5b" kind="function"><name>getDefaultThreads</name></member>
     <member refid="class_l_i_n_g_model_1a4de8bb802ca34682e04d68d418226185" kind="function"><name>getProjectName</name></member>
     <member refid="class_l_i_n_g_model_1a34bae73d28d3750d923f907361a3dd42" kind="function"><name>getBuildHash</name></member>
@@ -657,13 +659,14 @@
     <member refid="class_l_i_n_g_model_1ad0f5e7290f2a345c0c0772995732b65c" kind="function"><name>getCacheDirectory</name></member>
     <member refid="class_l_i_n_g_model_1a08502041cbed9bfe93dbbea32e10d17c" kind="function"><name>getConfigDirectory</name></member>
     <member refid="class_l_i_n_g_model_1a2b7273ba432d51bc957c13e7b9b2d4ed" kind="function"><name>getLanguageDirectories</name></member>
-    <member refid="class_l_i_n_g_model_1ac6f991ed0c8d031d0cc92674b03b502f" kind="function"><name>getLanguageExtensions</name></member>
+    <member refid="class_l_i_n_g_model_1a0d7c3f173a021ace8a1590b694f0e166" kind="function"><name>getLanguageExtensions</name></member>
     <member refid="class_l_i_n_g_model_1a621cd6583a60d6da9dc0190e4fec2486" kind="function"><name>getLanguageLibrary</name></member>
     <member refid="class_l_i_n_g_model_1a8350b9ca49e20832694688d9ca1b822e" kind="function"><name>getCacheDirectory</name></member>
     <member refid="class_l_i_n_g_model_1a17b9cb0005f4c3bbdafe4f898c13fc13" kind="function"><name>getProjectDirectory</name></member>
     <member refid="class_l_i_n_g_model_1a018cb145de467065df8179f1f6af1bbc" kind="function"><name>getManifestFile</name></member>
     <member refid="class_l_i_n_g_model_1a04bfe6d89c8f7552485fc3bec8b01403" kind="function"><name>isWithinRoots</name></member>
     <member refid="class_l_i_n_g_model_1a79282b48fb912957cd70c2ad32eb3640" kind="function"><name>fileChanged</name></member>
+    <member refid="class_l_i_n_g_model_1aca126b4a1c31e8cb474ca830d7f77d94" kind="function"><name>applyToProjectCaches</name></member>
   </compound>
   <compound refid="class_manifest" kind="class"><name>Manifest</name>
     <member refid="class_manifest_1ad9ba3fd686009e0c081e691f7058d292" kind="variable"><name>threadCount</name></member>
@@ -1035,6 +1038,9 @@
     <member refid="class_query_1abef92811a10526b8b6033f084456379b" kind="function"><name>isValidRequest</name></member>
     <member refid="class_query_1a3a310487f65f41fe740aefffde5bb454" kind="function"><name>getCommand</name></member>
     <member refid="class_query_1acc6e19e77e1737b8643a72f33c264f4f" kind="function"><name>getArgumentShape</name></member>
+    <member refid="class_query_1a80bc9f3e8a2151ba0bce325f0a08dfee" kind="function"><name>getRequestArguments</name></member>
+    <member refid="class_query_1ac8c30d7a01f995cd6c2155e262a38ee3" kind="function"><name>getPositionEncoding</name></member>
+    <member refid="class_query_1a4cf0d8278ca6bd8bda6b30af72212237" kind="function"><name>getHoverDefinition</name></member>
     <member refid="class_query_1a8292d92d33e99104badc503c26a5a9d9" kind="function"><name>getCounterpart</name></member>
     <member refid="class_query_1ac9af666194b2fbdecc2fe17e765e5ece" kind="function"><name>applyToSymbolFile</name></member>
     <member refid="class_query_1ac903e4910b9e5dc359c6a75fad56d228" kind="function"><name>getOccurrences</name></member>
@@ -1637,7 +1643,17 @@
   <compound refid="_library_language_8h" kind="file"><name>LibraryLanguage.h</name>
   </compound>
   <compound refid="_l_i_n_g_model_8cpp" kind="file"><name>LINGModel.cpp</name>
+    <member refid="_l_i_n_g_model_8cpp_1a50047ec2f52be7067444dd230eddd22b" kind="variable"><name>platformLanguageLibrary</name></member>
+    <member refid="_l_i_n_g_model_8cpp_1a6e307b83a569f03530b04b54cea3ca90" kind="variable"><name>manifestOwnerFileName</name></member>
+    <member refid="_l_i_n_g_model_8cpp_1ae05bfe232c6c662df7be288746b7e358" kind="variable"><name>minProjectHashLength</name></member>
+    <member refid="_l_i_n_g_model_8cpp_1a2a9d06b45232a6157bbadcfd11a7174f" kind="variable"><name>maxProjectHashLength</name></member>
+    <member refid="_l_i_n_g_model_8cpp_1a9ab7fbbaf89dda69c43f45b76ffc41bf" kind="variable"><name>cacheLockPrefix</name></member>
+    <member refid="_l_i_n_g_model_8cpp_1a2a90258b3c940994d152bf86d5fb1808" kind="variable"><name>cacheLockTimeoutMs</name></member>
     <member refid="_l_i_n_g_model_8cpp_1aab2cdacc749c48949605e73f2df24819" kind="function"><name>addWatchedFolder</name></member>
+    <member refid="_l_i_n_g_model_8cpp_1a210e87491c57d9b6602edeacb681ffb4" kind="function"><name>isProjectHashName</name></member>
+    <member refid="_l_i_n_g_model_8cpp_1ad2bd0668b67bb88b0a484d1e97f575c7" kind="function"><name>writeOwnerMarker</name></member>
+    <member refid="_l_i_n_g_model_8cpp_1a6838199a8a7e37334eb96a7b3ed07eca" kind="function"><name>pruneStaleProjectCaches</name></member>
+    <member refid="_l_i_n_g_model_8cpp_1a7fb30569c8120e51993772037bf6f489" kind="function"><name>updateProjectCache</name></member>
   </compound>
   <compound refid="_l_i_n_g_model_8h" kind="file"><name>LINGModel.h</name>
   </compound>
@@ -1649,7 +1665,6 @@
     <member refid="_main_8cpp_1a43cbd620e1da709b5406298d3a9bb252" kind="function"><name>getErrorLine</name></member>
     <member refid="_main_8cpp_1a9e829d663254bc1194b28d474a86f897" kind="function"><name>printError</name></member>
     <member refid="_main_8cpp_1a2bbde775f6db9f0e32cf9455a2ead1b7" kind="function"><name>writeVersion</name></member>
-    <member refid="_main_8cpp_1a6f06085b02e0ad301adcc85196bbb128" kind="function"><name>isTerminalOutput</name></member>
     <member refid="_main_8cpp_1a7f683cefdf7f675f09e36661ce8df7cc" kind="function"><name>printBannerAndHelp</name></member>
     <member refid="_main_8cpp_1abd8e3e0c9ee489448a684ef75400212a" kind="function"><name>getManifestFile</name></member>
     <member refid="_main_8cpp_1a1ebe78636f0fa10c524178045b8bfcbe" kind="function"><name>getExistingManifestFile</name></member>
@@ -1675,6 +1690,7 @@
   <compound refid="_operation_8h" kind="file"><name>Operation.h</name>
   </compound>
   <compound refid="_processor_8cpp" kind="file"><name>Processor.cpp</name>
+    <member refid="_processor_8cpp_1ae14441b8bbf2561096e6daabb4689fbe" kind="variable"><name>fileTimesJobName</name></member>
     <member refid="_processor_8cpp_1a61430133ebe2530b1286c114efba7070" kind="function"><name>getIntBlock</name></member>
     <member refid="_processor_8cpp_1ac0c085d4329cde4b8dc4cbd7fa2cdcae" kind="function"><name>getBuiltInLanguage</name></member>
   </compound>

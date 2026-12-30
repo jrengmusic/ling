@@ -645,16 +645,16 @@ public:
          */
         struct FileBuilder
         {
-            uint32_t pathOffset { 0 };
-            uint32_t pathLength { 0 };
-            jam::Array<SymbolRecord> symbols;
-            jam::Array<CompletionRecord> completions;
-            jam::Array<HoverEntry> hovers;
-            jam::Array<InlayHintEntry> inlayHints;
-            jam::Array<DiagnosticEntry> diagnostics;
-            jam::Array<OutlineEntry> outlines;
-            jam::Array<FixItEntry> fixIts;
-            jam::Array<DeclarationEntry> declarations;
+            uint32_t pathOffset { 0 };///< Byte offset of this file's canonical UTF-8 path in `Builder::stringPool`.
+            uint32_t pathLength { 0 };///< Byte length of this file's canonical UTF-8 path in `Builder::stringPool`.
+            jam::Array<SymbolRecord> symbols;///< Symbol occurrences collected for this file prior to offset sorting in `build()`.
+            jam::Array<CompletionRecord> completions;///< Scope completion candidates collected for declarations in this file.
+            jam::Array<HoverEntry> hovers;///< Hover signature, documentation, and definition-span entries indexed by `SymbolRecord::hover`.
+            jam::Array<InlayHintEntry> inlayHints;///< Parameter and deduced-type inlay hints collected for this file.
+            jam::Array<DiagnosticEntry> diagnostics;///< Compiler diagnostics collected in emission order for this file.
+            jam::Array<OutlineEntry> outlines;///< Hierarchical document-outline entries collected for this file.
+            jam::Array<FixItEntry> fixIts;///< Compiler quick-fix replacement spans attached to diagnostics in this file.
+            jam::Array<DeclarationEntry> declarations;///< Declaration dependency entries tracking outgoing symbol uses for `impact()`.
             jam::Array<SymbolRecord> namedUses;///< Uses from `addNamedUse()`. The member `symbol` holds the hash of the name.
             jam::Array<SymbolRecord> namedSymbols;///< Records from `addNamedSymbols()`. They wait here, because `names` holds indices of `symbols`.
         };
@@ -697,7 +697,7 @@ public:
     };
 
     /**
-     * @brief Maps a symbol file, and checks that it is complete, correct and current.
+     * @brief Loads a symbol file (memory-mapped on non-Windows, owned jam::MemoryBlock on Windows), and checks that it is complete, correct and current.
      *
      * @param swapFile      File to map. It can be absent.
      * @param hash          Hash of the inputs of the unit.

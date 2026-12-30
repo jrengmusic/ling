@@ -703,7 +703,7 @@ jam_link_module_libraries(jam_plugin_client          "AudioToolbox, CoreAudio, C
 jam_link_module_libraries(jam_profiler               ""                                                              ""                                                                                         ""       "")
 jam_link_module_libraries(jam_style                  ""                                                              ""                                                                                         ""       ".")
 jam_link_module_libraries(jam_syntax_tree            ""                                                              ""                                                                                         ""       "")
-jam_link_module_libraries(jam_terminal               ""                                                              ""                                                                                         ""       "")
+jam_link_module_libraries(jam_terminal               ""                                                              "kernel32"                                                                                 ""       "")
 jam_link_module_libraries(jam_tui                    ""                                                              ""                                                                                         ""       "")
 jam_link_module_libraries(jam_vulkan                 "Cocoa QuartzCore Metal IOSurface"                              "d3d11 dxgi dcomp"                                                                         "vulkan" "")
 jam_link_module_libraries(jam_web                    ""                                                              ""                                                                                         ""       ".")
@@ -990,11 +990,6 @@ elseif(WIN32)
     set(CAST_PACK_platform "Windows")
 endif()
 
-if(WIN32)
-    string(TOLOWER "${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}" CAST_PACK_architecture)
-    set(CAST_PACK_platform "${CAST_PACK_platform} ${CAST_PACK_architecture}")
-endif()
-
 file(GLOB CAST_BINARY_FILES CONFIGURE_DEPENDS
 Source/tools.json
 language/cLang/cast/construction.md
@@ -1037,6 +1032,11 @@ target_link_libraries(${PROJECT_NAME} PRIVATE ${PROJECT_NAME}_BinaryData)
 include(CheckIPOSupported)
 
 set(CAST_POST_BUILD_DEPENDS $<TARGET_FILE:${PROJECT_NAME}>)
+
+if(WIN32)
+    string(TOLOWER "${CMAKE_CXX_COMPILER_ARCHITECTURE_ID}" CAST_PACK_architecture)
+    set(CAST_PACK_platform "${CAST_PACK_platform} ${CAST_PACK_architecture}")
+endif()
 
 set(CAST_PACK_ARCHIVE "${CMAKE_SOURCE_DIR}/${CAST_PACK_folder}/ling v${PROJECT_VERSION} ${CAST_PACK_platform}.${CAST_PACK_format}")
 

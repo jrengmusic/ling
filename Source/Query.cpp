@@ -1,5 +1,23 @@
 #include "Query.h"
 
+jam::Strings Query::getRequestArguments (const jam::Properties& request)
+{
+    const auto argumentsValue { request.getProperty (Id::arguments) };
+    return std::get<jam::Strings> (argumentsValue);
+}
+
+jam::String Query::getPositionEncoding (const jam::Properties& request)
+{
+    return jam::PropertyConvert::toString (request.getProperty (Id::positionEncoding));
+}
+
+std::tuple<const SymbolDocument*, const SymbolDocument::HoverEntry*, std::string_view> Query::getHoverDefinition (const Index& index, int pathIndex, const SymbolDocument::SymbolRecord& hoverRecord)
+{
+    const auto& [unitPathIndex, file] { index.symbolFiles.at (pathIndex) };
+    const auto& symbolDocument { *index.symbolDocuments.at (unitPathIndex) };
+    const auto& hoverEntry { symbolDocument.getHovers (*file).at (static_cast<uint32_t> (hoverRecord.hover)) };
+    return { &symbolDocument, &hoverEntry, symbolDocument.getString (hoverEntry.pathOffset, hoverEntry.pathLength) };
+}
 Query::Entries::Entries (jam::MemoryBlock& newJson, size_t newLimit)
     : json { newJson }
     , limit { newLimit }
@@ -72,8 +90,7 @@ bool Query::isValidRequest (const jam::Properties& request)
     static constexpr int rangeArgumentCount { 5 };
     static constexpr int fileArgumentCount { 1 };
 
-    const auto argumentsValue { request.getProperty (Id::arguments) };
-    const auto& arguments { std::get<jam::Strings> (argumentsValue) };
+    const auto arguments { getRequestArguments (request) };
     const auto shape { getArgumentShape (getCommand (request)) };
 
     if (shape == Id::position)
@@ -134,8 +151,7 @@ jam::File Query::getCounterpart (const jam::File& file, const Index& index)
 
 jam::File Query::getFile (const jam::Properties& request)
 {
-    const auto argumentsValue { request.getProperty (Id::arguments) };
-    const auto& arguments { std::get<jam::Strings> (argumentsValue) };
+    const auto arguments { getRequestArguments (request) };
 
     return jam::File { jam::PropertyConvert::toString (request.getProperty (Id::directory)) }.getChildFile (arguments.at (fileIndex));
 }
@@ -389,29 +405,29 @@ void Query::appendHoverDefinition (Entries& entries, int pathIndex, const jam::D
 
     if (hoverRecord != nullptr)
     {
-        const auto& [unitPathIndex, file] { index.symbolFiles.at (pathIndex) };
-        const auto& symbolDocument { *index.symbolDocuments.at (unitPathIndex) };
-        const auto& hoverEntry { symbolDocument.getHovers (*file).at (static_cast<uint32_t> (hoverRecord->hover)) };
-        const auto definitionPath { symbolDocument.getString (hoverEntry.pathOffset, hoverEntry.pathLength) };
+        const auto [symbolDocumentPointer, hoverEntryPointer, definitionPath] { getHoverDefinition (index, pathIndex, *hoverRecord) };
+        jam::ignoreUnused (symbolDocumentPointer);
+        const auto& hoverEntry { *hoverEntryPointer };
+        const std::string_view resolvedDefinitionPath { definitionPath };
 
-        if (not definitionPath.empty())
+        if (not resolvedDefinitionPath.empty())
         {
-            entries.add ([&hoverEntry, &index, definitionPath, encoding] (jam::MemoryBlock& json)
+            entries.add ([&hoverEntry, &index, resolvedDefinitionPath, encoding] (jam::MemoryBlock& json)
             {
-                jam::JsonWriter::appendObject (json, [&hoverEntry, &index, definitionPath, encoding] (jam::MemoryBlock& members)
+                jam::JsonWriter::appendObject (json, [&hoverEntry, &index, resolvedDefinitionPath, encoding] (jam::MemoryBlock& members)
                 {
+                    const jam::File definitionFile { resolvedDefinitionPath };
                     jam::JsonWriter::appendKey (members, lsp::Member::uri);
-                    appendUri (members, jam::File { definitionPath });
+                    appendUri (members, definitionFile);
                     jam::JsonWriter::appendKey (members, lsp::Member::range);
 
-                    if (const auto* definitionDocument { index.getOrCreateDocument (index.paths.indexOf (definitionPath)) }; definitionDocument != nullptr)
+                    if (const auto* definitionDocument { index.getOrCreateDocument (index.paths.indexOf (definitionFile.getFullPathName())) }; definitionDocument != nullptr)
                     {
                         appendRange (members, *definitionDocument, definitionDocument->getByteOffset (static_cast<uint32_t> (hoverEntry.line), static_cast<uint32_t> (hoverEntry.column)), definitionDocument->getByteOffset (static_cast<uint32_t> (hoverEntry.endLine), static_cast<uint32_t> (hoverEntry.endColumn)), encoding);
                     }
                     else
                     {
-                        const auto source { jam::File { definitionPath }.loadFileAsString() };
-
+                        const auto source { definitionFile.loadFileAsString() };
                         jam::JsonWriter::appendObject (members, [&hoverEntry, &source, encoding] (jam::MemoryBlock& range)
                         {
                             jam::JsonWriter::appendKey (range, lsp::Member::start);
@@ -499,7 +515,7 @@ void Query::documentHighlight (jam::Properties& request, const Index& index) con
 
 void Query::rename (jam::Properties& request, const Index& index, jam::ThreadPool& pool) const
 {
-    const auto encodingText { jam::PropertyConvert::toString (request.getProperty (Id::positionEncoding)) };
+    const auto encodingText { getPositionEncoding (request) };
     const std::string_view encoding { encodingText };
     const auto newName { jam::PropertyConvert::toString (request.getProperty (Id::newName)) };
     int64_t symbol { SymbolDocument::noSymbol };
@@ -549,7 +565,7 @@ void Query::rename (jam::Properties& request, const Index& index, jam::ThreadPoo
 
 void Query::hover (jam::Properties& request, const Index& index) const
 {
-    const auto encodingText { jam::PropertyConvert::toString (request.getProperty (Id::positionEncoding)) };
+    const auto encodingText { getPositionEncoding (request) };
     const std::string_view encoding { encodingText };
     int hoverPathIndex { 0 };
     const jam::Document::Element* hoverElement { nullptr };
@@ -574,16 +590,17 @@ void Query::hover (jam::Properties& request, const Index& index) const
         {
             const auto& hoverDocument { *index.getOrCreateDocument (hoverPathIndex) };
             const auto& hoverToken { hoverElement->get<jam::Document::Tokens> (Id::nameTokens)->at (hoverTokenIndex) };
-            const auto& [unitPathIndex, file] { index.symbolFiles.at (hoverPathIndex) };
-            const auto& symbolDocument { *index.symbolDocuments.at (unitPathIndex) };
-            const auto& hoverEntry { symbolDocument.getHovers (*file).at (static_cast<uint32_t> (hoverRecord->hover)) };
+            const auto [symbolDocumentPointer, hoverEntryPointer, definitionPath] { getHoverDefinition (index, hoverPathIndex, *hoverRecord) };
+            const auto& symbolDocument { *symbolDocumentPointer };
+            const auto& hoverEntry { *hoverEntryPointer };
             const auto hover { symbolDocument.getString (hoverEntry.hoverOffset, hoverEntry.hoverLength) };
-            const auto definitionPath { symbolDocument.getString (hoverEntry.pathOffset, hoverEntry.pathLength) };
             std::string_view definition {};
 
             if (not definitionPath.empty())
             {
-                if (const auto* definitionDocument { index.getOrCreateDocument (index.paths.indexOf (definitionPath)) }; definitionDocument != nullptr)
+                const jam::File definitionFile { definitionPath };
+
+                if (const auto* definitionDocument { index.getOrCreateDocument (index.paths.indexOf (definitionFile.getFullPathName())) }; definitionDocument != nullptr)
                     definition = definitionDocument->getView (jam::Document::Token { definitionDocument->getByteOffset (static_cast<uint32_t> (hoverEntry.line), static_cast<uint32_t> (hoverEntry.column)),
                                                                                      definitionDocument->getByteOffset (static_cast<uint32_t> (hoverEntry.endLine), static_cast<uint32_t> (hoverEntry.endColumn)) });
             }
@@ -624,8 +641,7 @@ void Query::semanticTokens (jam::Properties& request, const Index& index) const
 
 void Query::semanticTokensRange (jam::Properties& request, const Index& index) const
 {
-    const auto argumentsValue { request.getProperty (Id::arguments) };
-    const auto& arguments { std::get<jam::Strings> (argumentsValue) };
+    const auto arguments { getRequestArguments (request) };
 
     applyToDocument (request, index, [this, &index, &arguments] (jam::MemoryBlock& message, int pathIndex, const jam::Document& document, std::string_view encoding)
     {
@@ -638,8 +654,7 @@ void Query::semanticTokensRange (jam::Properties& request, const Index& index) c
 
 void Query::selectionRange (jam::Properties& request, const Index& index) const
 {
-    const auto argumentsValue { request.getProperty (Id::arguments) };
-    const auto& arguments { std::get<jam::Strings> (argumentsValue) };
+    const auto arguments { getRequestArguments (request) };
 
     applyToDocument (request, index, [&arguments] (jam::MemoryBlock& message, int, const jam::Document& document, std::string_view encoding)
     {
@@ -656,8 +671,7 @@ void Query::textObject (jam::Properties& request, const Index& index) const
 {
     const auto typeName { jam::PropertyConvert::toString (request.getProperty (Id::type)) };
     const jam::Identifier scopeName { jam::PropertyConvert::toString (request.getProperty (Id::scope)) };
-    const auto argumentsValue { request.getProperty (Id::arguments) };
-    const auto& arguments { std::get<jam::Strings> (argumentsValue) };
+    const auto arguments { getRequestArguments (request) };
 
     applyToDocument (request, index, [&index, &arguments, &typeName, scopeName] (jam::MemoryBlock& message, int, const jam::Document& document, std::string_view encoding)
     {
@@ -731,7 +745,7 @@ void Query::diagnostics (jam::Properties& request, const Index& index) const
 
 void Query::publishDiagnostics (jam::Properties& request, const Index& index) const
 {
-    const auto encodingText { jam::PropertyConvert::toString (request.getProperty (Id::positionEncoding)) };
+    const auto encodingText { getPositionEncoding (request) };
     const std::string_view encoding { encodingText };
 
     setNotification (request, lsp::Method::publishDiagnostics, [&index, &request, encoding] (jam::MemoryBlock& message)
@@ -968,8 +982,7 @@ void Query::appendFileCodeActions (Entries& entries, const jam::File& file, cons
 
 void Query::codeAction (jam::Properties& request, const Index& index) const
 {
-    const auto argumentsValue { request.getProperty (Id::arguments) };
-    const auto& arguments { std::get<jam::Strings> (argumentsValue) };
+    const auto arguments { getRequestArguments (request) };
 
     applyToArrayResult (request, [&index, &request, &arguments] (Entries& entries, std::string_view encoding)
     {
@@ -1000,8 +1013,7 @@ void Query::completion (jam::Properties& request, const Index& index) const
     {
         applyToPosition (request, [this, &index, &entries, &request, encoding] (int pathIndex, const jam::Document& document, const jam::Document::Element& element, int tokenIndex)
         {
-            const auto argumentsValue { request.getProperty (Id::arguments) };
-            const auto& arguments { std::get<jam::Strings> (argumentsValue) };
+            const auto arguments { getRequestArguments (request) };
             const auto& token { element.get<jam::Document::Tokens> (Id::nameTokens)->at (tokenIndex) };
             const auto prefixEnd { jam::Utilities::findMinimum (getOffset (document, arguments, lineIndex, encoding), token.span.getEnd()) };
             jam::String prefixQuery;
@@ -1252,7 +1264,10 @@ jam::Range<size_t> Query::getInnerRange (const jam::Document& document, const ja
         return {};
 
     if (delimiters > 0)
+    {
+        EXPECT (body.offset() >= delimiterCount);
         return { body.offset() - delimiterCount, body.offset() + body.length() + delimiterCount };
+    }
 
     const auto view { document.getView (body) };
     const auto trimmed { jam::String::trim (view) };
@@ -1315,8 +1330,7 @@ Query::Matches Query::getMatches (const jam::Fuzzy::Pattern& pattern, const Inde
 
 void Query::workspaceSymbol (jam::Properties& request, const Index& index) const
 {
-    const auto argumentsValue { request.getProperty (Id::arguments) };
-    const auto& arguments { std::get<jam::Strings> (argumentsValue) };
+    const auto arguments { getRequestArguments (request) };
 
     applyToArrayResult (request, [this, &index, &arguments] (Entries& entries, std::string_view encoding)
     {
@@ -1558,7 +1572,7 @@ void Query::appendAffected (jam::MemoryBlock& entries, std::string_view path, co
 
 void Query::impact (jam::Properties& request, const Index& index) const
 {
-    const auto encodingText { jam::PropertyConvert::toString (request.getProperty (Id::positionEncoding)) };
+    const auto encodingText { getPositionEncoding (request) };
     const std::string_view encoding { encodingText };
 
     setResult (request, [this, &index, &request, encoding] (jam::MemoryBlock& message)

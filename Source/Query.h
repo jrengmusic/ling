@@ -456,6 +456,36 @@ private:
     static constexpr bool shouldNormalize { true };
 
     /**
+     * @brief Extracts the positional `Id::arguments` array from a validated request property row.
+     *
+     * @param request  Request property tree populated by `Processor` or the CLI/MCP router.
+     * @return Positional string arguments stored under `Id::arguments`.
+     */
+    static jam::Strings getRequestArguments (const jam::Properties& request);
+
+    /**
+     * @brief Returns the negotiated LSP column encoding (`Id::positionEncoding`) attached to @p request.
+     *
+     * @param request  Request property tree carrying client encoding metadata.
+     * @return Encoding identifier (such as UTF-8 or UTF-16) used to convert byte offsets into column coordinates.
+     */
+    static jam::String getPositionEncoding (const jam::Properties& request);
+
+    /**
+     * @brief Resolves the owning `SymbolDocument`, `HoverEntry`, and target file path for a hover-bearing symbol record.
+     *
+     * Looks up `index.symbolFiles[pathIndex]` to locate the translation unit's memory-mapped `SymbolDocument`,
+     * indexes its per-file hover table via `hoverRecord.hover`, and slices the definition path directly from the
+     * document's string pool without heap allocation.
+     *
+     * @param index        Index holding `symbolFiles` and memory-mapped `symbolDocuments`.
+     * @param pathIndex    Indexed file slot owning @p hoverRecord.
+     * @param hoverRecord  Symbol occurrence whose `hover` index is valid (`>= 0`).
+     * @return Tuple of `(symbolDocument, hoverEntry, definitionFilePath)`.
+     */
+    static std::tuple<const SymbolDocument*, const SymbolDocument::HoverEntry*, std::string_view> getHoverDefinition (const Index& index, int pathIndex, const SymbolDocument::SymbolRecord& hoverRecord);
+
+    /**
      * @brief Resolves the first indexed counterpart file for @p file using its language's counterpart extensions.
      *
      * Checks the same directory first, then falls back to stem matches across @p index.
@@ -733,9 +763,9 @@ private:
         int getTotal() const noexcept;
 
     private:
-        jam::MemoryBlock& json;
-        const size_t limit;
-        int total { 0 };
+        jam::MemoryBlock& json;///< Destination JSON array buffer receiving serialized entries while below `limit`.
+        const size_t limit;///< Maximum byte threshold on `json` before `add()` switches to count-only truncation.
+        int total { 0 };///< Total logical entries observed across all `add()` calls, including truncated entries.
 
         JAM_DECLARE_NON_COPYABLE (Entries)
     };
@@ -1669,8 +1699,8 @@ private:
      * result order.
      *
      * @param pattern  The parsed query.
+     * @param index    The index that holds the documents and the symbol maps.
      * @return Tuples of the score, the path index, and the element.
-     * @param index  The index that holds the documents and the symbol maps.
      */
     Matches getMatches (const jam::Fuzzy::Pattern& pattern, const Index& index) const;
 

@@ -84,7 +84,7 @@ export function readMcpBaselineLines(): string[] {
 }
 
 export function findSymbolLineColumn1Based(lines: string[], word: string): { line: number; column: number } {
-    const escaped = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const escaped = escapeRegExp(word);
     const pattern = new RegExp(`(?<![A-Za-z0-9_])${escaped}(?![A-Za-z0-9_])`);
     for (let index = 0; index < lines.length; index += 1) {
         const trimmed = lines[index]!.trimStart();
@@ -510,8 +510,44 @@ export function expectNonEmptyAnswer(answerBody: unknown): void {
     expect(answerBody).not.toEqual([]);
 }
 
+function escapeRegExp(text: string): string {
+    return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 function normalizeAnswer(answer: unknown, fixtureRoot: string): unknown {
-    return JSON.parse(JSON.stringify(answer).split(fixtureRoot).join(fixturePlaceholder));
+    let serialized = JSON.stringify(answer);
+
+    if (process.platform === "win32") {
+        const slashPath = fixtureRoot.replaceAll("\\", "/");
+        const driveLetter = /^[A-Za-z]:/.test(slashPath) ? slashPath[0]! : "";
+        const escapedBackslash = JSON.stringify(fixtureRoot).slice(1, -1);
+        const doubleEscapedBackslash = JSON.stringify(escapedBackslash).slice(1, -1);
+
+        if (driveLetter.length > 0) {
+            const drivePattern = `[${driveLetter.toUpperCase()}${driveLetter.toLowerCase()}]`;
+            const slashRest = escapeRegExp(slashPath.slice(2));
+            const backslashRest = escapeRegExp(escapedBackslash.slice(2));
+            const doubleBackslashRest = escapeRegExp(doubleEscapedBackslash.slice(2));
+            const encodedUriPattern = new RegExp(`/${drivePattern}(?:%3[Aa]|:)${slashRest}`, "g");
+            const slashPattern = new RegExp(`${drivePattern}:${slashRest}`, "g");
+            const doubleBackslashPattern = new RegExp(`${drivePattern}:${doubleBackslashRest}`, "g");
+            const backslashPattern = new RegExp(`${drivePattern}:${backslashRest}`, "g");
+            serialized = serialized
+                .replace(encodedUriPattern, fixturePlaceholder)
+                .replace(slashPattern, fixturePlaceholder)
+                .replace(doubleBackslashPattern, fixturePlaceholder)
+                .replace(backslashPattern, fixturePlaceholder);
+        } else {
+            serialized = serialized
+                .replaceAll(slashPath, fixturePlaceholder)
+                .replaceAll(doubleEscapedBackslash, fixturePlaceholder)
+                .replaceAll(escapedBackslash, fixturePlaceholder);
+        }
+
+        serialized = serialized.replace(/<fixture>(?:(?:\\\\\\\\|\\\\|\/)[^"\\\s:]+)+/g, (segment) => segment.replace(/\\\\\\\\|\\\\/g, "/"));
+    }
+
+    return JSON.parse(serialized.split(fixtureRoot).join(fixturePlaceholder));
 }
 
 export function expectAnswer(caseName: string, answer: unknown, fixtureRoot: string): void {

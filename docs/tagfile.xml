@@ -290,6 +290,76 @@
       <anchor>aab2cdacc749c48949605e73f2df24819</anchor>
       <arglist>(jam::FileWatcher &amp;watcher, jam::File folder)</arglist>
     </member>
+    <member kind="function" static="yes">
+      <type>static bool</type>
+      <name>isProjectHashName</name>
+      <anchorfile>_l_i_n_g_model_8cpp.html</anchorfile>
+      <anchor>a210e87491c57d9b6602edeacb681ffb4</anchor>
+      <arglist>(std::string_view name) noexcept</arglist>
+    </member>
+    <member kind="function" static="yes">
+      <type>static void</type>
+      <name>writeOwnerMarker</name>
+      <anchorfile>_l_i_n_g_model_8cpp.html</anchorfile>
+      <anchor>ad2bd0668b67bb88b0a484d1e97f575c7</anchor>
+      <arglist>(const jam::File &amp;directory, const jam::File &amp;manifest)</arglist>
+    </member>
+    <member kind="function" static="yes">
+      <type>static void</type>
+      <name>pruneStaleProjectCaches</name>
+      <anchorfile>_l_i_n_g_model_8cpp.html</anchorfile>
+      <anchor>a6838199a8a7e37334eb96a7b3ed07eca</anchor>
+      <arglist>(const jam::File &amp;parentDirectory, std::string_view activeProjectName)</arglist>
+    </member>
+    <member kind="function" static="yes">
+      <type>static void</type>
+      <name>updateProjectCache</name>
+      <anchorfile>_l_i_n_g_model_8cpp.html</anchorfile>
+      <anchor>a7fb30569c8120e51993772037bf6f489</anchor>
+      <arglist>(const jam::File &amp;parentDirectory, const jam::File &amp;projectDirectory, const jam::File &amp;manifestFile, std::string_view projectName)</arglist>
+    </member>
+    <member kind="variable" static="yes">
+      <type>static const jam::Identifier &amp;</type>
+      <name>platformLanguageLibrary</name>
+      <anchorfile>_l_i_n_g_model_8cpp.html</anchorfile>
+      <anchor>a50047ec2f52be7067444dd230eddd22b</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" static="yes">
+      <type>static constexpr std::string_view</type>
+      <name>manifestOwnerFileName</name>
+      <anchorfile>_l_i_n_g_model_8cpp.html</anchorfile>
+      <anchor>a6e307b83a569f03530b04b54cea3ca90</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" static="yes">
+      <type>static constexpr size_t</type>
+      <name>minProjectHashLength</name>
+      <anchorfile>_l_i_n_g_model_8cpp.html</anchorfile>
+      <anchor>ae05bfe232c6c662df7be288746b7e358</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" static="yes">
+      <type>static constexpr size_t</type>
+      <name>maxProjectHashLength</name>
+      <anchorfile>_l_i_n_g_model_8cpp.html</anchorfile>
+      <anchor>a2a9d06b45232a6157bbadcfd11a7174f</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" static="yes">
+      <type>static constexpr std::string_view</type>
+      <name>cacheLockPrefix</name>
+      <anchorfile>_l_i_n_g_model_8cpp.html</anchorfile>
+      <anchor>a9ab7fbbaf89dda69c43f45b76ffc41bf</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" static="yes">
+      <type>static constexpr int</type>
+      <name>cacheLockTimeoutMs</name>
+      <anchorfile>_l_i_n_g_model_8cpp.html</anchorfile>
+      <anchor>a2a90258b3c940994d152bf86d5fb1808</anchor>
+      <arglist></arglist>
+    </member>
   </compound>
   <compound kind="file">
     <name>LINGModel.h</name>
@@ -348,13 +418,6 @@
       <anchorfile>_main_8cpp.html</anchorfile>
       <anchor>a2bbde775f6db9f0e32cf9455a2ead1b7</anchor>
       <arglist>()</arglist>
-    </member>
-    <member kind="function" static="yes">
-      <type>static bool</type>
-      <name>isTerminalOutput</name>
-      <anchorfile>_main_8cpp.html</anchorfile>
-      <anchor>a6f06085b02e0ad301adcc85196bbb128</anchor>
-      <arglist>() noexcept</arglist>
     </member>
     <member kind="function" static="yes">
       <type>static void</type>
@@ -531,6 +594,13 @@
       <anchorfile>_processor_8cpp.html</anchorfile>
       <anchor>ac0c085d4329cde4b8dc4cbd7fa2cdcae</anchor>
       <arglist>(std::string_view extension)</arglist>
+    </member>
+    <member kind="variable" static="yes">
+      <type>static constexpr std::string_view</type>
+      <name>fileTimesJobName</name>
+      <anchorfile>_processor_8cpp.html</anchorfile>
+      <anchor>ae14441b8bbf2561096e6daabb4689fbe</anchor>
+      <arglist></arglist>
     </member>
   </compound>
   <compound kind="file">
@@ -4942,6 +5012,20 @@
       <anchor>a801e5e7e08c49d3344de2cd857fc0e19</anchor>
       <arglist>(const jam::File &amp;file, std::string_view extension) const</arglist>
     </member>
+    <member kind="function">
+      <type>void</type>
+      <name>prepareProjectCaches</name>
+      <anchorfile>class_l_i_n_g_model.html</anchorfile>
+      <anchor>ad05171f39aeb337cf38b5c3fbc2281b3</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function">
+      <type>void</type>
+      <name>pruneOrphanedCache</name>
+      <anchorfile>class_l_i_n_g_model.html</anchorfile>
+      <anchor>a502c5bf10a75ab292bb24ad533391361</anchor>
+      <arglist>()</arglist>
+    </member>
     <member kind="function" static="yes">
       <type>static int</type>
       <name>getDefaultThreads</name>
@@ -5002,8 +5086,8 @@
       <type>static jam::Strings</type>
       <name>getLanguageExtensions</name>
       <anchorfile>class_l_i_n_g_model.html</anchorfile>
-      <anchor>ac6f991ed0c8d031d0cc92674b03b502f</anchor>
-      <arglist>(std::string_view text, const jam::String &amp;origin)</arglist>
+      <anchor>a0d7c3f173a021ace8a1590b694f0e166</anchor>
+      <arglist>(std::string_view text, std::string_view origin)</arglist>
     </member>
     <member kind="function" static="yes">
       <type>static jam::File</type>
@@ -5074,6 +5158,13 @@
       <anchorfile>class_l_i_n_g_model.html</anchorfile>
       <anchor>a79282b48fb912957cd70c2ad32eb3640</anchor>
       <arglist>(const jam::File &amp;file, jam::FileWatcher::Event event) override</arglist>
+    </member>
+    <member kind="function" protection="private">
+      <type>void</type>
+      <name>applyToProjectCaches</name>
+      <anchorfile>class_l_i_n_g_model.html</anchorfile>
+      <anchor>aca126b4a1c31e8cb474ca830d7f77d94</anchor>
+      <arglist>(jam::FixedSizeFunction&lt; jam::Function::pointerCapacity, void(const jam::File &amp;, const jam::File &amp;, const jam::File &amp;, std::string_view)&gt; operation)</arglist>
     </member>
     <member kind="variable" protection="private">
       <type>PropertiesListener</type>
@@ -7600,6 +7691,27 @@
       <anchorfile>class_query.html</anchorfile>
       <anchor>aca8ff1edf10e14fc5e1d7b5c5b13aa7c</anchor>
       <arglist>(const jam::Fuzzy::Pattern &amp;pattern, const jam::Document &amp;document, const jam::Document::Element &amp;element) const</arglist>
+    </member>
+    <member kind="function" protection="private" static="yes">
+      <type>static jam::Strings</type>
+      <name>getRequestArguments</name>
+      <anchorfile>class_query.html</anchorfile>
+      <anchor>a80bc9f3e8a2151ba0bce325f0a08dfee</anchor>
+      <arglist>(const jam::Properties &amp;request)</arglist>
+    </member>
+    <member kind="function" protection="private" static="yes">
+      <type>static jam::String</type>
+      <name>getPositionEncoding</name>
+      <anchorfile>class_query.html</anchorfile>
+      <anchor>ac8c30d7a01f995cd6c2155e262a38ee3</anchor>
+      <arglist>(const jam::Properties &amp;request)</arglist>
+    </member>
+    <member kind="function" protection="private" static="yes">
+      <type>static std::tuple&lt; const SymbolDocument *, const SymbolDocument::HoverEntry *, std::string_view &gt;</type>
+      <name>getHoverDefinition</name>
+      <anchorfile>class_query.html</anchorfile>
+      <anchor>a4cf0d8278ca6bd8bda6b30af72212237</anchor>
+      <arglist>(const Index &amp;index, int pathIndex, const SymbolDocument::SymbolRecord &amp;hoverRecord)</arglist>
     </member>
     <member kind="function" protection="private" static="yes">
       <type>static jam::File</type>

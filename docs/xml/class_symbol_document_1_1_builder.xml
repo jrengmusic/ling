@@ -6,7 +6,7 @@
     <innerclass refid="struct_symbol_document_1_1_builder_1_1_file_builder" prot="private">SymbolDocument::Builder::FileBuilder</innerclass>
     <sectiondef kind="private-attrib">
       <memberdef kind="variable" id="class_symbol_document_1_1_builder_1a69619d3fd582e28fe9793f938ad30d6e" prot="private" static="no" mutable="no">
-        <type><ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="struct_symbol_document_1_1_builder_1_1_file_builder" kindref="compound">FileBuilder</ref> &gt;</type>
+        <type><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="struct_symbol_document_1_1_builder_1_1_file_builder" kindref="compound">FileBuilder</ref> &gt;</type>
         <definition>jam::Array&lt;FileBuilder&gt; SymbolDocument::Builder::files</definition>
         <argsstring></argsstring>
         <name>files</name>
@@ -21,7 +21,7 @@
         <location file="SymbolDocument.h" line="690" column="20" bodyfile="SymbolDocument.h" bodystart="690" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="class_symbol_document_1_1_builder_1ab1dbf03d3458ea42dd02aa6c4d80dcbe" prot="private" static="no" mutable="no">
-        <type><ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; int64_t &gt;</type>
+        <type><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; int64_t &gt;</type>
         <definition>jam::Array&lt;int64_t&gt; SymbolDocument::Builder::typeSymbols</definition>
         <argsstring></argsstring>
         <name>typeSymbols</name>
@@ -35,10 +35,10 @@
         </inbodydescription>
         <location file="SymbolDocument.h" line="691" column="20" bodyfile="SymbolDocument.h" bodystart="691" bodyend="-1"/>
         <referencedby refid="class_symbol_document_1_1_builder_1a47e363168577c8fde56a9a4d7ed4dc21" compoundref="_symbol_document_8cpp" startline="180" endline="201">addSymbol</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1aff38fe5b00bf36bc375a692710a8e62e" compoundref="_symbol_document_8cpp" startline="608" endline="738">serialize</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1aff38fe5b00bf36bc375a692710a8e62e" compoundref="_symbol_document_8cpp" startline="612" endline="742">serialize</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_symbol_document_1_1_builder_1a65f1e2154b00ddd08640ee70f5b6d61d" prot="private" static="no" mutable="no">
-        <type><ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; int64_t &gt;</type>
+        <type><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; int64_t &gt;</type>
         <definition>jam::Array&lt;int64_t&gt; SymbolDocument::Builder::uses</definition>
         <argsstring></argsstring>
         <name>uses</name>
@@ -51,11 +51,11 @@
         <inbodydescription>
         </inbodydescription>
         <location file="SymbolDocument.h" line="692" column="20" bodyfile="SymbolDocument.h" bodystart="692" bodyend="-1"/>
-        <referencedby refid="class_symbol_document_1_1_builder_1acca111c8ea1a4efbffd08532729b53e7" compoundref="_symbol_document_8cpp" startline="508" endline="537">addUses</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1aff38fe5b00bf36bc375a692710a8e62e" compoundref="_symbol_document_8cpp" startline="608" endline="738">serialize</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1acca111c8ea1a4efbffd08532729b53e7" compoundref="_symbol_document_8cpp" startline="509" endline="538">addUses</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1aff38fe5b00bf36bc375a692710a8e62e" compoundref="_symbol_document_8cpp" startline="612" endline="742">serialize</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_symbol_document_1_1_builder_1ae731d5660b1846d9d9fbb79e61e0acfb" prot="private" static="no" mutable="no">
-        <type><ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
+        <type><ref refid="classjam_1_1String" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
         <definition>jam::String SymbolDocument::Builder::stringPool</definition>
         <argsstring></argsstring>
         <name>stringPool</name>
@@ -68,12 +68,12 @@
         <inbodydescription>
         </inbodydescription>
         <location file="SymbolDocument.h" line="693" column="21" bodyfile="SymbolDocument.h" bodystart="693" bodyend="-1"/>
-        <referencedby refid="class_symbol_document_1_1_builder_1a5713595af80e4af9d39434cabe39b629" compoundref="_symbol_document_8cpp" startline="593" endline="601">addString</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1a3964cd694db39abc49d9f6174ea98ca6" compoundref="_symbol_document_8cpp" startline="603" endline="606">getString</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1aff38fe5b00bf36bc375a692710a8e62e" compoundref="_symbol_document_8cpp" startline="608" endline="738">serialize</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1a5713595af80e4af9d39434cabe39b629" compoundref="_symbol_document_8cpp" startline="597" endline="605">addString</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1a3964cd694db39abc49d9f6174ea98ca6" compoundref="_symbol_document_8cpp" startline="607" endline="610">getString</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1aff38fe5b00bf36bc375a692710a8e62e" compoundref="_symbol_document_8cpp" startline="612" endline="742">serialize</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_symbol_document_1_1_builder_1a155bf590b7665d152b78fe12515093ff" prot="private" static="no" mutable="no">
-        <type><ref refid="classjam_1_1HashMap" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; <ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref>, int &gt;</type>
+        <type><ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; <ref refid="classjam_1_1String" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::String</ref>, int &gt;</type>
         <definition>jam::HashMap&lt;jam::String, int&gt; SymbolDocument::Builder::pathIndices</definition>
         <argsstring></argsstring>
         <name>pathIndices</name>
@@ -87,10 +87,11 @@
         </inbodydescription>
         <location file="SymbolDocument.h" line="694" column="22" bodyfile="SymbolDocument.h" bodystart="694" bodyend="-1"/>
         <referencedby refid="class_symbol_document_1_1_builder_1a69dbcd989fa1c2b7d521101c268ed9cb" compoundref="_symbol_document_8cpp" startline="159" endline="178">getOrCreateFile</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1a5375e7bbc29cc70af89a85ef3022c32e" compoundref="_symbol_document_8cpp" startline="352" endline="371">isDefinedOutside</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1a5375e7bbc29cc70af89a85ef3022c32e" compoundref="_symbol_document_8cpp" startline="353" endline="372">isDefinedOutside</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1afa10b2f2cc6258392a03fbfde993099f" compoundref="_symbol_document_8cpp" startline="552" endline="566">setPath</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_symbol_document_1_1_builder_1a39391a87e3120ea320499dba1ecad2f2" prot="private" static="no" mutable="no">
-        <type><ref refid="classjam_1_1Array" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; std::tuple&lt; int64_t, int, int &gt; &gt;</type>
+        <type><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; std::tuple&lt; int64_t, int, int &gt; &gt;</type>
         <definition>jam::Array&lt;std::tuple&lt;int64_t, int, int&gt; &gt; SymbolDocument::Builder::names</definition>
         <argsstring></argsstring>
         <name>names</name>
@@ -103,12 +104,12 @@
         <inbodydescription>
         </inbodydescription>
         <location file="SymbolDocument.h" line="695" column="20" bodyfile="SymbolDocument.h" bodystart="695" bodyend="-1"/>
-        <referencedby refid="class_symbol_document_1_1_builder_1ace0d302ac1791cfe307e3bbe044dea37" compoundref="_symbol_document_8cpp" startline="378" endline="381">addName</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1a8642708c708460fb8da4161ab493a9c7" compoundref="_symbol_document_8cpp" startline="481" endline="496">addNamedSymbols</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1a61d359028e123eb73f61b8a25537c906" compoundref="_symbol_document_8cpp" startline="402" endline="432">getNames</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1ace0d302ac1791cfe307e3bbe044dea37" compoundref="_symbol_document_8cpp" startline="379" endline="382">addName</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1a8642708c708460fb8da4161ab493a9c7" compoundref="_symbol_document_8cpp" startline="482" endline="497">addNamedSymbols</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1a61d359028e123eb73f61b8a25537c906" compoundref="_symbol_document_8cpp" startline="403" endline="433">getNames</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_symbol_document_1_1_builder_1ac8f8f976b54d4ca0f384bbc3bcf2b87e" prot="private" static="no" mutable="no">
-        <type><ref refid="namespacejam_1ac668c8f0483f7d4878364902a4fc2c06" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::HashSet</ref>&lt; int64_t &gt;</type>
+        <type><ref refid="namespacejam_1ac668c8f0483f7d4878364902a4fc2c06" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashSet</ref>&lt; int64_t &gt;</type>
         <definition>jam::HashSet&lt;int64_t&gt; SymbolDocument::Builder::innerNames</definition>
         <argsstring></argsstring>
         <name>innerNames</name>
@@ -121,8 +122,8 @@
         <inbodydescription>
         </inbodydescription>
         <location file="SymbolDocument.h" line="696" column="22" bodyfile="SymbolDocument.h" bodystart="696" bodyend="-1"/>
-        <referencedby refid="class_symbol_document_1_1_builder_1ab24e45c021cf18cd5bf44b3fdf068a09" compoundref="_symbol_document_8cpp" startline="383" endline="386">addInnerName</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1a2a3f89da004a533bf2354a5ff3a0de71" compoundref="_symbol_document_8cpp" startline="434" endline="479">addNamedSymbols</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1ab24e45c021cf18cd5bf44b3fdf068a09" compoundref="_symbol_document_8cpp" startline="384" endline="387">addInnerName</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1a2a3f89da004a533bf2354a5ff3a0de71" compoundref="_symbol_document_8cpp" startline="435" endline="480">addNamedSymbols</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
@@ -156,7 +157,7 @@
         <inbodydescription>
         </inbodydescription>
         <location file="SymbolDocument.h" line="325" column="13" bodyfile="SymbolDocument.cpp" bodystart="159" bodyend="178"/>
-        <references refid="class_symbol_document_1_1_builder_1a5713595af80e4af9d39434cabe39b629" compoundref="_symbol_document_8cpp" startline="593" endline="601">addString</references>
+        <references refid="class_symbol_document_1_1_builder_1a5713595af80e4af9d39434cabe39b629" compoundref="_symbol_document_8cpp" startline="597" endline="605">addString</references>
         <references refid="classjam_1_1HashMap_1ae3cb3c001d91422060b8e8fbd1208d26">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::end</references>
         <references refid="classjam_1_1HashMap_1af23c69cba9d0769612ed742375ca788e">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::find</references>
         <references refid="class_symbol_document_1_1_builder_1a155bf590b7665d152b78fe12515093ff" compoundref="_symbol_document_8h" startline="694">pathIndices</references>
@@ -264,7 +265,7 @@
 <parametername>role</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Bits from <computeroutput><ref refid="structjam_1_1LanguageRole" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageRole</ref></computeroutput>. </para>
+<para>Bits from <computeroutput><ref refid="structjam_1_1LanguageRole" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::LanguageRole</ref></computeroutput>. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -280,7 +281,7 @@
 <parametername>hover</parametername>
 </parameternamelist>
 <parameterdescription>
-<para><ref refid="class_index" kindref="compound">Index</ref> from <computeroutput><ref refid="class_symbol_document_1_1_builder_1a65b60de78ff24eee90d0ced66ed7b1c5" kindref="member">addHover()</ref></computeroutput> for the same file, or <computeroutput><ref refid="structjam_1_1LanguageCallbacks_1a41f0bf20e8cafe5a5f3e02c8be9355b4" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks::noHover</ref></computeroutput>. </para>
+<para><ref refid="class_index" kindref="compound">Index</ref> from <computeroutput><ref refid="class_symbol_document_1_1_builder_1a65b60de78ff24eee90d0ced66ed7b1c5" kindref="member">addHover()</ref></computeroutput> for the same file, or <computeroutput><ref refid="structjam_1_1LanguageCallbacks_1a41f0bf20e8cafe5a5f3e02c8be9355b4" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks::noHover</ref></computeroutput>. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -430,16 +431,18 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="356" column="13" bodyfile="SymbolDocument.cpp" bodystart="203" bodyend="222"/>
-        <references refid="class_symbol_document_1_1_builder_1a5713595af80e4af9d39434cabe39b629" compoundref="_symbol_document_8cpp" startline="593" endline="601">addString</references>
+        <location file="SymbolDocument.h" line="356" column="13" bodyfile="SymbolDocument.cpp" bodystart="203" bodyend="223"/>
+        <references refid="class_symbol_document_1_1_builder_1a5713595af80e4af9d39434cabe39b629" compoundref="_symbol_document_8cpp" startline="597" endline="605">addString</references>
         <references refid="struct_symbol_document_1_1_hover_entry_1ae9ca270f8ecb65ea8a093bc6220acb54" compoundref="_symbol_document_8h" startline="198" endline="198">SymbolDocument::HoverEntry::column</references>
         <references refid="struct_symbol_document_1_1_hover_entry_1aec99f0b509d350585244a5e7db393291" compoundref="_symbol_document_8h" startline="200" endline="200">SymbolDocument::HoverEntry::endColumn</references>
         <references refid="struct_symbol_document_1_1_hover_entry_1aee872ab5ec5182efe13a93afcedc05de" compoundref="_symbol_document_8h" startline="199" endline="199">SymbolDocument::HoverEntry::endLine</references>
+        <references refid="structjam_1_1File_1ae8d0ce57d7bb5f4be282d72842b748ef">jam::File::getFullPathName</references>
         <references refid="struct_symbol_document_1_1_hover_entry_1aa0ae4023d78b2c931198ff6dbd643c77" compoundref="_symbol_document_8h" startline="194" endline="194">SymbolDocument::HoverEntry::hoverLength</references>
         <references refid="struct_symbol_document_1_1_hover_entry_1a5825c0ae8e3ec88e94d58922d6aa745f" compoundref="_symbol_document_8h" startline="193" endline="193">SymbolDocument::HoverEntry::hoverOffset</references>
         <references refid="struct_symbol_document_1_1_hover_entry_1a79e97fb146380cc03fd15ae4cba02d3f" compoundref="_symbol_document_8h" startline="197" endline="197">SymbolDocument::HoverEntry::line</references>
         <references refid="struct_symbol_document_1_1_hover_entry_1a56611fc71e66d704479835dfee14b8ab" compoundref="_symbol_document_8h" startline="196" endline="196">SymbolDocument::HoverEntry::pathLength</references>
         <references refid="struct_symbol_document_1_1_hover_entry_1abc3fe30cd9ac8346549bb6309704f96f" compoundref="_symbol_document_8h" startline="195" endline="195">SymbolDocument::HoverEntry::pathOffset</references>
+        <references refid="classjam_1_1String_1abcae847670ba6459c74cce13744a7784">jam::String::view</references>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1_1_builder_1a93dac92124208831677f31423d5bee28" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -541,8 +544,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="372" column="14" bodyfile="SymbolDocument.cpp" bodystart="224" bodyend="238"/>
-        <references refid="class_symbol_document_1_1_builder_1a5713595af80e4af9d39434cabe39b629" compoundref="_symbol_document_8cpp" startline="593" endline="601">addString</references>
+        <location file="SymbolDocument.h" line="372" column="14" bodyfile="SymbolDocument.cpp" bodystart="225" bodyend="239"/>
+        <references refid="class_symbol_document_1_1_builder_1a5713595af80e4af9d39434cabe39b629" compoundref="_symbol_document_8cpp" startline="597" endline="605">addString</references>
         <references refid="struct_symbol_document_1_1_inlay_hint_entry_1a3c38f8866dfbf8c92ffcb3ce31105dc7" compoundref="_symbol_document_8h" startline="210" endline="210">SymbolDocument::InlayHintEntry::column</references>
         <references refid="struct_symbol_document_1_1_inlay_hint_entry_1ac39a600120f1ede02f979819659adb47" compoundref="_symbol_document_8h" startline="213" endline="213">SymbolDocument::InlayHintEntry::labelLength</references>
         <references refid="struct_symbol_document_1_1_inlay_hint_entry_1abf9eb65e66287647792ec6acf84bffc1" compoundref="_symbol_document_8h" startline="212" endline="212">SymbolDocument::InlayHintEntry::labelOffset</references>
@@ -651,8 +654,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="387" column="14" bodyfile="SymbolDocument.cpp" bodystart="240" bodyend="254"/>
-        <references refid="class_symbol_document_1_1_builder_1a5713595af80e4af9d39434cabe39b629" compoundref="_symbol_document_8cpp" startline="593" endline="601">addString</references>
+        <location file="SymbolDocument.h" line="387" column="14" bodyfile="SymbolDocument.cpp" bodystart="241" bodyend="255"/>
+        <references refid="class_symbol_document_1_1_builder_1a5713595af80e4af9d39434cabe39b629" compoundref="_symbol_document_8cpp" startline="597" endline="605">addString</references>
         <references refid="struct_symbol_document_1_1_diagnostic_entry_1aabac91337031444fa11e817f7c487cd3" compoundref="_symbol_document_8h" startline="226" endline="226">SymbolDocument::DiagnosticEntry::column</references>
         <references refid="struct_symbol_document_1_1_diagnostic_entry_1a8856a049f4b9ec8a3b7699f1898e6b0e" compoundref="_symbol_document_8h" startline="228" endline="228">SymbolDocument::DiagnosticEntry::endColumn</references>
         <references refid="struct_symbol_document_1_1_diagnostic_entry_1a1b9f82ea3a5d077367a4baa839bc78de" compoundref="_symbol_document_8h" startline="227" endline="227">SymbolDocument::DiagnosticEntry::endLine</references>
@@ -786,7 +789,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="403" column="13" bodyfile="SymbolDocument.cpp" bodystart="256" bodyend="273"/>
+        <location file="SymbolDocument.h" line="403" column="13" bodyfile="SymbolDocument.cpp" bodystart="257" bodyend="274"/>
         <references refid="struct_symbol_document_1_1_outline_entry_1adccf50efe28f906ceee4eb63322e22d2" compoundref="_symbol_document_8h" startline="244" endline="244">SymbolDocument::OutlineEntry::column</references>
         <references refid="struct_symbol_document_1_1_outline_entry_1a56cfe5ceb9a8389cd124644422a64f81" compoundref="_symbol_document_8h" startline="246" endline="246">SymbolDocument::OutlineEntry::endColumn</references>
         <references refid="struct_symbol_document_1_1_outline_entry_1ae115ae6739fe547da7a5f1dc582bbe16" compoundref="_symbol_document_8h" startline="245" endline="245">SymbolDocument::OutlineEntry::endLine</references>
@@ -886,8 +889,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="418" column="14" bodyfile="SymbolDocument.cpp" bodystart="275" bodyend="290"/>
-        <references refid="class_symbol_document_1_1_builder_1a5713595af80e4af9d39434cabe39b629" compoundref="_symbol_document_8cpp" startline="593" endline="601">addString</references>
+        <location file="SymbolDocument.h" line="418" column="14" bodyfile="SymbolDocument.cpp" bodystart="276" bodyend="291"/>
+        <references refid="class_symbol_document_1_1_builder_1a5713595af80e4af9d39434cabe39b629" compoundref="_symbol_document_8cpp" startline="597" endline="605">addString</references>
         <references refid="struct_symbol_document_1_1_completion_record_1a1f2e3d9ee04395985104a1cda8f8f588" compoundref="_symbol_document_8h" startline="178" endline="178">SymbolDocument::CompletionRecord::labelLength</references>
         <references refid="struct_symbol_document_1_1_completion_record_1a0a50c7339f4cf1c1810c58243c7b8e93" compoundref="_symbol_document_8h" startline="177" endline="177">SymbolDocument::CompletionRecord::labelOffset</references>
         <references refid="struct_symbol_document_1_1_completion_record_1a3441bf5c3fa4376a1fbdfe4338cc5769" compoundref="_symbol_document_8h" startline="175" endline="175">SymbolDocument::CompletionRecord::scope</references>
@@ -984,8 +987,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="432" column="14" bodyfile="SymbolDocument.cpp" bodystart="292" bodyend="305"/>
-        <references refid="class_symbol_document_1_1_builder_1a5713595af80e4af9d39434cabe39b629" compoundref="_symbol_document_8cpp" startline="593" endline="601">addString</references>
+        <location file="SymbolDocument.h" line="432" column="14" bodyfile="SymbolDocument.cpp" bodystart="293" bodyend="306"/>
+        <references refid="class_symbol_document_1_1_builder_1a5713595af80e4af9d39434cabe39b629" compoundref="_symbol_document_8cpp" startline="597" endline="605">addString</references>
         <references refid="struct_symbol_document_1_1_fix_it_entry_1a984cd80c3f1550e0e62195de6cbddd21" compoundref="_symbol_document_8h" startline="260" endline="260">SymbolDocument::FixItEntry::column</references>
         <references refid="struct_symbol_document_1_1_fix_it_entry_1a076e982f3008706543096edba45438d7" compoundref="_symbol_document_8h" startline="262" endline="262">SymbolDocument::FixItEntry::endColumn</references>
         <references refid="struct_symbol_document_1_1_fix_it_entry_1a6bb0b2bd966e8775cc5768157086bc4f" compoundref="_symbol_document_8h" startline="261" endline="261">SymbolDocument::FixItEntry::endLine</references>
@@ -1058,14 +1061,14 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="443" column="13" bodyfile="SymbolDocument.cpp" bodystart="307" bodyend="319"/>
+        <location file="SymbolDocument.h" line="443" column="13" bodyfile="SymbolDocument.cpp" bodystart="308" bodyend="320"/>
         <references refid="struct_symbol_document_1_1_declaration_entry_1aceafcbdc41ab118a7a1c74002603c53b" compoundref="_symbol_document_8h" startline="279" endline="279">SymbolDocument::DeclarationEntry::column</references>
         <references refid="struct_symbol_document_1_1_declaration_entry_1a90129996d5971afd7c2b05d1afef7e09" compoundref="_symbol_document_8h" startline="278" endline="278">SymbolDocument::DeclarationEntry::line</references>
         <references refid="struct_symbol_document_1_1_declaration_entry_1a72b6bf7dced533954faded3b469569ec" compoundref="_symbol_document_8h" startline="280" endline="280">SymbolDocument::DeclarationEntry::nameLength</references>
         <referencedby refid="class_language_1aae4d4a6898b9523508debdaac468310b" compoundref="_language_8cpp" startline="19" endline="43">Language::addDeclarationEntries</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1_1_builder_1af3592d415f888636934bcc317cfa83ec" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
-        <type><ref refid="classjam_1_1Span" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Span</ref>&lt; const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolRecord</ref> &gt;</type>
+        <type><ref refid="classjam_1_1Span" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Span</ref>&lt; const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolRecord</ref> &gt;</type>
         <definition>jam::Span&lt; const SymbolDocument::SymbolRecord &gt; SymbolDocument::Builder::getSymbols</definition>
         <argsstring>(int fileIndex) const</argsstring>
         <name>getSymbols</name>
@@ -1093,15 +1096,15 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="451" column="19" bodyfile="SymbolDocument.cpp" bodystart="321" bodyend="324"/>
+        <location file="SymbolDocument.h" line="451" column="19" bodyfile="SymbolDocument.cpp" bodystart="322" bodyend="325"/>
         <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="45" endline="72">Language::addDeclarations</referencedby>
         <referencedby refid="class_language_1a1788c093c1bda8931470a23182adeec1" compoundref="_language_8cpp" startline="165" endline="213">Language::addLinkedSymbols</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1a2a3f89da004a533bf2354a5ff3a0de71" compoundref="_symbol_document_8cpp" startline="434" endline="479">addNamedSymbols</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1a2a3f89da004a533bf2354a5ff3a0de71" compoundref="_symbol_document_8cpp" startline="435" endline="480">addNamedSymbols</referencedby>
         <referencedby refid="class_language_1ada69414f13ef179a0dd191ae7401779b" compoundref="_language_8cpp" startline="270" endline="275">Language::getSymbols</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1aa380acc197ec80622f1203140f2f85c6" compoundref="_symbol_document_8cpp" startline="326" endline="350">getSymbols</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1aa380acc197ec80622f1203140f2f85c6" compoundref="_symbol_document_8cpp" startline="327" endline="351">getSymbols</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1_1_builder_1aa380acc197ec80622f1203140f2f85c6" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
-        <type><ref refid="classjam_1_1Span" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Span</ref>&lt; const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolRecord</ref> &gt;</type>
+        <type><ref refid="classjam_1_1Span" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Span</ref>&lt; const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolRecord</ref> &gt;</type>
         <definition>jam::Span&lt; const SymbolDocument::SymbolRecord &gt; SymbolDocument::Builder::getSymbols</definition>
         <argsstring>(int fileIndex, int32_t line, int32_t column) const</argsstring>
         <name>getSymbols</name>
@@ -1156,8 +1159,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="467" column="19" bodyfile="SymbolDocument.cpp" bodystart="326" bodyend="350"/>
-        <references refid="class_symbol_document_1_1_builder_1af3592d415f888636934bcc317cfa83ec" compoundref="_symbol_document_8cpp" startline="321" endline="324">getSymbols</references>
+        <location file="SymbolDocument.h" line="467" column="19" bodyfile="SymbolDocument.cpp" bodystart="327" bodyend="351"/>
+        <references refid="structjam_1_1Utilities_1a8734feb260665683857e5154038860de">jam::Utilities::findMaximum</references>
+        <references refid="class_symbol_document_1_1_builder_1af3592d415f888636934bcc317cfa83ec" compoundref="_symbol_document_8cpp" startline="322" endline="325">getSymbols</references>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1_1_builder_1a5375e7bbc29cc70af89a85ef3022c32e" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type>bool</type>
@@ -1201,8 +1205,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="478" column="14" bodyfile="SymbolDocument.cpp" bodystart="352" bodyend="371"/>
-        <references refid="class_symbol_document_1_1_builder_1a3964cd694db39abc49d9f6174ea98ca6" compoundref="_symbol_document_8cpp" startline="603" endline="606">getString</references>
+        <location file="SymbolDocument.h" line="478" column="14" bodyfile="SymbolDocument.cpp" bodystart="353" bodyend="372"/>
+        <references refid="class_symbol_document_1_1_builder_1a3964cd694db39abc49d9f6174ea98ca6" compoundref="_symbol_document_8cpp" startline="607" endline="610">getString</references>
         <references refid="struct_symbol_document_1_1_symbol_record_1a0c3ef9cfb17bf2ee6e8dadd17a475143" compoundref="_symbol_document_8h" startline="162" endline="162">SymbolDocument::SymbolRecord::hover</references>
         <references refid="structjam_1_1LanguageCallbacks_1a41f0bf20e8cafe5a5f3e02c8be9355b4">jam::LanguageCallbacks::noHover</references>
         <references refid="class_symbol_document_1_1_builder_1a155bf590b7665d152b78fe12515093ff" compoundref="_symbol_document_8h" startline="694">pathIndices</references>
@@ -1232,7 +1236,7 @@
 <para>A compiler gives no record for a name in an <computeroutput>#if</computeroutput> region that no command selects, or in the body of a macro that no unit uses. A search for the uses of a declaration would then miss these places. The builder connects such a name to a declaration with the same text.</para>
 <para>This works in two steps, because a name can come before its declaration or in another file. <computeroutput><ref refid="class_symbol_document_1_1_builder_1ace0d302ac1791cfe307e3bbe044dea37" kindref="member">addName()</ref></computeroutput>, <computeroutput><ref refid="class_symbol_document_1_1_builder_1ab24e45c021cf18cd5bf44b3fdf068a09" kindref="member">addInnerName()</ref></computeroutput> and <computeroutput><ref refid="class_symbol_document_1_1_builder_1a48a42a02cbe0b82fe7c207186c5cef0e" kindref="member">addNamedUse()</ref></computeroutput> collect the names of all files, and then <computeroutput><ref refid="class_symbol_document_1_1_builder_1a8642708c708460fb8da4161ab493a9c7" kindref="member">addNamedSymbols()</ref></computeroutput> connects them.</para>
 <para><programlisting filename=".cpp"><codeline><highlight class="normal">builder.addName<sp/>(header,<sp/>declarationIndex,<sp/></highlight><highlight class="stringliteral">&quot;bufferSize&quot;</highlight><highlight class="normal">);</highlight></codeline>
-<codeline><highlight class="normal">builder.addNamedUse<sp/>(source,<sp/></highlight><highlight class="stringliteral">&quot;bufferSize&quot;</highlight><highlight class="normal">,<sp/>12,<sp/>5,<sp/><ref refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560ad7df63664e092d445c3779e56fc8a1bb" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageRole::reference</ref>,<sp/><ref refid="class_symbol_document_1a38f1218c26d80b32c72594ae4fdeed46" kindref="member">SymbolDocument::noDeclaration</ref>);</highlight></codeline>
+<codeline><highlight class="normal">builder.addNamedUse<sp/>(source,<sp/></highlight><highlight class="stringliteral">&quot;bufferSize&quot;</highlight><highlight class="normal">,<sp/>12,<sp/>5,<sp/><ref refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560ad7df63664e092d445c3779e56fc8a1bb" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::LanguageRole::reference</ref>,<sp/><ref refid="class_symbol_document_1a38f1218c26d80b32c72594ae4fdeed46" kindref="member">SymbolDocument::noDeclaration</ref>);</highlight></codeline>
 <codeline><highlight class="normal">builder.addNamedSymbols();</highlight></codeline>
 </programlisting></para>
 <para><parameterlist kind="param"><parameteritem>
@@ -1264,8 +1268,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="501" column="14" bodyfile="SymbolDocument.cpp" bodystart="378" bodyend="381"/>
-        <references refid="class_symbol_document_1_1_builder_1abc0fc155de3da3843466d16d75978601" compoundref="_symbol_document_8cpp" startline="373" endline="376">getNameHash</references>
+        <location file="SymbolDocument.h" line="501" column="14" bodyfile="SymbolDocument.cpp" bodystart="379" bodyend="382"/>
+        <references refid="class_symbol_document_1_1_builder_1abc0fc155de3da3843466d16d75978601" compoundref="_symbol_document_8cpp" startline="374" endline="377">getNameHash</references>
         <references refid="class_symbol_document_1_1_builder_1a39391a87e3120ea320499dba1ecad2f2" compoundref="_symbol_document_8h" startline="695">names</references>
         <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="45" endline="72">Language::addDeclarations</referencedby>
       </memberdef>
@@ -1297,8 +1301,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="510" column="14" bodyfile="SymbolDocument.cpp" bodystart="383" bodyend="386"/>
-        <references refid="class_symbol_document_1_1_builder_1abc0fc155de3da3843466d16d75978601" compoundref="_symbol_document_8cpp" startline="373" endline="376">getNameHash</references>
+        <location file="SymbolDocument.h" line="510" column="14" bodyfile="SymbolDocument.cpp" bodystart="384" bodyend="387"/>
+        <references refid="class_symbol_document_1_1_builder_1abc0fc155de3da3843466d16d75978601" compoundref="_symbol_document_8cpp" startline="374" endline="377">getNameHash</references>
         <references refid="class_symbol_document_1_1_builder_1ac8f8f976b54d4ca0f384bbc3bcf2b87e" compoundref="_symbol_document_8h" startline="696">innerNames</references>
         <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="45" endline="72">Language::addDeclarations</referencedby>
       </memberdef>
@@ -1374,7 +1378,7 @@
 <parametername>role</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Bits from <computeroutput><ref refid="structjam_1_1LanguageRole" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageRole</ref></computeroutput> for the record. </para>
+<para>Bits from <computeroutput><ref refid="structjam_1_1LanguageRole" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::LanguageRole</ref></computeroutput> for the record. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -1390,10 +1394,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="523" column="14" bodyfile="SymbolDocument.cpp" bodystart="388" bodyend="400"/>
+        <location file="SymbolDocument.h" line="523" column="14" bodyfile="SymbolDocument.cpp" bodystart="389" bodyend="401"/>
         <references refid="struct_symbol_document_1_1_symbol_record_1a23f80aa4ab77331e0b1ab7c731c1a091" compoundref="_symbol_document_8h" startline="158" endline="158">SymbolDocument::SymbolRecord::column</references>
         <references refid="struct_symbol_document_1_1_symbol_record_1a806fc0506e437fbee8c0ef0778045bae" compoundref="_symbol_document_8h" startline="165" endline="165">SymbolDocument::SymbolRecord::declaration</references>
-        <references refid="class_symbol_document_1_1_builder_1abc0fc155de3da3843466d16d75978601" compoundref="_symbol_document_8cpp" startline="373" endline="376">getNameHash</references>
+        <references refid="class_symbol_document_1_1_builder_1abc0fc155de3da3843466d16d75978601" compoundref="_symbol_document_8cpp" startline="374" endline="377">getNameHash</references>
         <references refid="struct_symbol_document_1_1_symbol_record_1a4e9b806e44148a09ed9f03a4f66ab813" compoundref="_symbol_document_8h" startline="157" endline="157">SymbolDocument::SymbolRecord::line</references>
         <references refid="struct_symbol_document_1_1_symbol_record_1a4651689f905e2c60d53b6d2c41800203" compoundref="_symbol_document_8h" startline="159" endline="159">SymbolDocument::SymbolRecord::nameLength</references>
         <references refid="struct_symbol_document_1_1_symbol_record_1a9e587fac690bd9a8b7dab7bf1ca8be80" compoundref="_symbol_document_8h" startline="160" endline="160">SymbolDocument::SymbolRecord::role</references>
@@ -1415,14 +1419,14 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="533" column="14" bodyfile="SymbolDocument.cpp" bodystart="481" bodyend="496"/>
-        <references refid="class_symbol_document_1_1_builder_1a8642708c708460fb8da4161ab493a9c7" compoundref="_symbol_document_8cpp" startline="481" endline="496">addNamedSymbols</references>
+        <location file="SymbolDocument.h" line="533" column="14" bodyfile="SymbolDocument.cpp" bodystart="482" bodyend="497"/>
+        <references refid="class_symbol_document_1_1_builder_1a8642708c708460fb8da4161ab493a9c7" compoundref="_symbol_document_8cpp" startline="482" endline="497">addNamedSymbols</references>
         <references refid="class_symbol_document_1_1_builder_1a39391a87e3120ea320499dba1ecad2f2" compoundref="_symbol_document_8h" startline="695">names</references>
-        <references refid="class_symbol_document_1_1_builder_1a582e6a33c6d08b73b75081d73d877577" compoundref="_symbol_document_8cpp" startline="564" endline="568">sortAndDeduplicate</references>
-        <referencedby refid="class_symbol_document_1_1_builder_1a8642708c708460fb8da4161ab493a9c7" compoundref="_symbol_document_8cpp" startline="481" endline="496">addNamedSymbols</referencedby>
+        <references refid="class_symbol_document_1_1_builder_1a582e6a33c6d08b73b75081d73d877577" compoundref="_symbol_document_8cpp" startline="568" endline="572">sortAndDeduplicate</references>
+        <referencedby refid="class_symbol_document_1_1_builder_1a8642708c708460fb8da4161ab493a9c7" compoundref="_symbol_document_8cpp" startline="482" endline="497">addNamedSymbols</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1_1_builder_1a5bff8bd16d62a0045652f954000092af" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
-        <type><ref refid="classjam_1_1Span" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Span</ref>&lt; const <ref refid="struct_symbol_document_1_1_outline_entry" kindref="compound">OutlineEntry</ref> &gt;</type>
+        <type><ref refid="classjam_1_1Span" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Span</ref>&lt; const <ref refid="struct_symbol_document_1_1_outline_entry" kindref="compound">OutlineEntry</ref> &gt;</type>
         <definition>jam::Span&lt; const SymbolDocument::OutlineEntry &gt; SymbolDocument::Builder::getOutlines</definition>
         <argsstring>(int fileIndex) const</argsstring>
         <name>getOutlines</name>
@@ -1450,7 +1454,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="541" column="19" bodyfile="SymbolDocument.cpp" bodystart="498" bodyend="501"/>
+        <location file="SymbolDocument.h" line="541" column="19" bodyfile="SymbolDocument.cpp" bodystart="499" bodyend="502"/>
         <referencedby refid="class_language_1a5ea26072e203fbe910bdde38feeb9044" compoundref="_language_8cpp" startline="74" endline="93">Language::addOutlines</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1_1_builder_1ac0e0d7a030c4a47ffc198cc2020e579f" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
@@ -1505,7 +1509,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="553" column="14" bodyfile="SymbolDocument.cpp" bodystart="503" bodyend="506"/>
+        <location file="SymbolDocument.h" line="553" column="14" bodyfile="SymbolDocument.cpp" bodystart="504" bodyend="507"/>
         <referencedby refid="class_language_1a414266e1b97a234ae6db671a68256fcd" compoundref="_language_8cpp" startline="45" endline="72">Language::addDeclarations</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1_1_builder_1acca111c8ea1a4efbffd08532729b53e7" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
@@ -1536,7 +1540,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="563" column="14" bodyfile="SymbolDocument.cpp" bodystart="508" bodyend="537"/>
+        <location file="SymbolDocument.h" line="563" column="14" bodyfile="SymbolDocument.cpp" bodystart="509" bodyend="538"/>
         <references refid="classjam_1_1Array_1a11f82d383b72419d9e9624cbe63f7767">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::add</references>
         <references refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560a312e669975fd2c712a8ae31e760279d8">jam::LanguageRole::declaration</references>
         <references refid="classjam_1_1Array_1a79e89487d47591c2c1dcceb7ba5aa61e">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::ensureStorageAllocated</references>
@@ -1561,7 +1565,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="570" column="13" bodyfile="SymbolDocument.cpp" bodystart="539" bodyend="542"/>
+        <location file="SymbolDocument.h" line="570" column="13" bodyfile="SymbolDocument.cpp" bodystart="540" bodyend="543"/>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1_1_builder_1a92e3f8099b3f320a4a52939eb8c5027c" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type>std::string_view</type>
@@ -1592,8 +1596,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="578" column="26" bodyfile="SymbolDocument.cpp" bodystart="544" bodyend="549"/>
-        <references refid="class_symbol_document_1_1_builder_1a3964cd694db39abc49d9f6174ea98ca6" compoundref="_symbol_document_8cpp" startline="603" endline="606">getString</references>
+        <location file="SymbolDocument.h" line="578" column="26" bodyfile="SymbolDocument.cpp" bodystart="545" bodyend="550"/>
+        <references refid="class_symbol_document_1_1_builder_1a3964cd694db39abc49d9f6174ea98ca6" compoundref="_symbol_document_8cpp" startline="607" endline="610">getString</references>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1_1_builder_1afa10b2f2cc6258392a03fbfde993099f" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -1635,9 +1639,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="589" column="14" bodyfile="SymbolDocument.cpp" bodystart="551" bodyend="562"/>
-        <references refid="class_symbol_document_1_1_builder_1a5713595af80e4af9d39434cabe39b629" compoundref="_symbol_document_8cpp" startline="593" endline="601">addString</references>
-        <references refid="class_symbol_document_1_1_builder_1a3964cd694db39abc49d9f6174ea98ca6" compoundref="_symbol_document_8cpp" startline="603" endline="606">getString</references>
+        <location file="SymbolDocument.h" line="589" column="14" bodyfile="SymbolDocument.cpp" bodystart="552" bodyend="566"/>
+        <references refid="class_symbol_document_1_1_builder_1a5713595af80e4af9d39434cabe39b629" compoundref="_symbol_document_8cpp" startline="597" endline="605">addString</references>
+        <references refid="class_symbol_document_1_1_builder_1a3964cd694db39abc49d9f6174ea98ca6" compoundref="_symbol_document_8cpp" startline="607" endline="610">getString</references>
+        <references refid="class_symbol_document_1_1_builder_1a155bf590b7665d152b78fe12515093ff" compoundref="_symbol_document_8h" startline="694">pathIndices</references>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1_1_builder_1a582e6a33c6d08b73b75081d73d877577" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -1655,13 +1660,13 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="599" column="14" bodyfile="SymbolDocument.cpp" bodystart="564" bodyend="568"/>
-        <references refid="class_symbol_document_1_1_builder_1a582e6a33c6d08b73b75081d73d877577" compoundref="_symbol_document_8cpp" startline="564" endline="568">sortAndDeduplicate</references>
+        <location file="SymbolDocument.h" line="599" column="14" bodyfile="SymbolDocument.cpp" bodystart="568" bodyend="572"/>
+        <references refid="class_symbol_document_1_1_builder_1a582e6a33c6d08b73b75081d73d877577" compoundref="_symbol_document_8cpp" startline="568" endline="572">sortAndDeduplicate</references>
         <referencedby refid="class_language_1a1788c093c1bda8931470a23182adeec1" compoundref="_language_8cpp" startline="165" endline="213">Language::addLinkedSymbols</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1a8642708c708460fb8da4161ab493a9c7" compoundref="_symbol_document_8cpp" startline="481" endline="496">addNamedSymbols</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1a8642708c708460fb8da4161ab493a9c7" compoundref="_symbol_document_8cpp" startline="482" endline="497">addNamedSymbols</referencedby>
         <referencedby refid="class_language_1a30f365850f07926eec953242ea9e0781" compoundref="_language_8cpp" startline="95" endline="163">Language::addSyntacticSymbols</referencedby>
         <referencedby refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="277" endline="298">Language::getSymbols</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1a582e6a33c6d08b73b75081d73d877577" compoundref="_symbol_document_8cpp" startline="564" endline="568">sortAndDeduplicate</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1a582e6a33c6d08b73b75081d73d877577" compoundref="_symbol_document_8cpp" startline="568" endline="572">sortAndDeduplicate</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1_1_builder_1a86b8a69fda4ea68a88bff337926a2a2e" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -1691,19 +1696,19 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="609" column="14" bodyfile="SymbolDocument.cpp" bodystart="570" bodyend="591"/>
+        <location file="SymbolDocument.h" line="609" column="14" bodyfile="SymbolDocument.cpp" bodystart="574" bodyend="595"/>
         <references refid="_symbol_document_8cpp_1a5c37a4eccca8963756fd380b9dc18b52" compoundref="_symbol_document_8cpp" startline="39" endline="53">removeDuplicateEntries</references>
         <references refid="_symbol_document_8cpp_1aa09fbf7ef6eedef216afe4c756e8547c" compoundref="_symbol_document_8cpp" startline="71" endline="99">removeDuplicateRecords</references>
         <references refid="_symbol_document_8cpp_1a77f9c45bdb580c50346bd15659ccec6c" compoundref="_symbol_document_8cpp" startline="116" endline="148">sortOutlineEntries</references>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1_1_builder_1a1b79243c6ccae9cd242902fc77e85f37" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
-        <type><ref refid="classjam_1_1Result" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref></type>
+        <type><ref refid="classjam_1_1Result" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref></type>
         <definition>jam::Result SymbolDocument::Builder::writeSwapFile</definition>
         <argsstring>(const jam::File &amp;swapFile, int64_t hash, int64_t languageHash, int family, Tier tier=Tier::semantic) const</argsstring>
         <name>writeSwapFile</name>
         <qualifiedname>SymbolDocument::Builder::writeSwapFile</qualifiedname>
         <param>
-          <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
           <declname>swapFile</declname>
         </param>
         <param>
@@ -1775,14 +1780,14 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="623" column="21" bodyfile="SymbolDocument.cpp" bodystart="740" bodyend="755"/>
+        <location file="SymbolDocument.h" line="623" column="21" bodyfile="SymbolDocument.cpp" bodystart="744" bodyend="759"/>
         <references refid="classjam_1_1Result_1ae432358f84824201bdff78fc8b205590">jam::Result::fail</references>
         <references refid="structtext_1_1_diagnostics_1afd5ad4b495053becd9fcab65cdf80ec7" compoundref="_text_8h" startline="48" endline="48">text::Diagnostics::failSwapWrite</references>
         <references refid="classjam_1_1FileOutputStream_1a127d646ec4ee3ef9d5244aa8debc1d48">jam::FileOutputStream::flush</references>
         <references refid="structjam_1_1File_1ae8d0ce57d7bb5f4be282d72842b748ef">jam::File::getFullPathName</references>
         <references refid="classjam_1_1FileOutputStream_1a0f7eec0fc0577b9e526e905ec719e9ab">jam::FileOutputStream::getStatus</references>
         <references refid="classjam_1_1FileOutputStream_1afbcadf7f38874900b9b4fcbfa01141b4">jam::FileOutputStream::openedOk</references>
-        <references refid="class_symbol_document_1_1_builder_1aff38fe5b00bf36bc375a692710a8e62e" compoundref="_symbol_document_8cpp" startline="608" endline="738">serialize</references>
+        <references refid="class_symbol_document_1_1_builder_1aff38fe5b00bf36bc375a692710a8e62e" compoundref="_symbol_document_8cpp" startline="612" endline="742">serialize</references>
         <references refid="classjam_1_1FileOutputStream_1a790a737f12975087a20eac5dc7342e64">jam::FileOutputStream::write</references>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1_1_builder_1a07d75298bd826155b819103528d7c16b" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
@@ -1852,8 +1857,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="637" column="25" bodyfile="SymbolDocument.cpp" bodystart="757" bodyend="760"/>
-        <references refid="class_symbol_document_1_1_builder_1aff38fe5b00bf36bc375a692710a8e62e" compoundref="_symbol_document_8cpp" startline="608" endline="738">serialize</references>
+        <location file="SymbolDocument.h" line="637" column="25" bodyfile="SymbolDocument.cpp" bodystart="761" bodyend="764"/>
+        <references refid="class_symbol_document_1_1_builder_1aff38fe5b00bf36bc375a692710a8e62e" compoundref="_symbol_document_8cpp" startline="612" endline="742">serialize</references>
         <referencedby refid="class_language_1aa97cb6a9cdef1e17579a2ef9b527287f" compoundref="_language_8cpp" startline="277" endline="298">Language::getSymbols</referencedby>
       </memberdef>
     </sectiondef>
@@ -1876,16 +1881,16 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="663" column="24" bodyfile="SymbolDocument.cpp" bodystart="373" bodyend="376"/>
+        <location file="SymbolDocument.h" line="663" column="24" bodyfile="SymbolDocument.cpp" bodystart="374" bodyend="377"/>
         <references refid="structjam_1_1Wyhash_1ae23ca315970a1ebef7583535095582a4">jam::Wyhash::hashBytes</references>
-        <referencedby refid="class_symbol_document_1_1_builder_1ab24e45c021cf18cd5bf44b3fdf068a09" compoundref="_symbol_document_8cpp" startline="383" endline="386">addInnerName</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1ace0d302ac1791cfe307e3bbe044dea37" compoundref="_symbol_document_8cpp" startline="378" endline="381">addName</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1a48a42a02cbe0b82fe7c207186c5cef0e" compoundref="_symbol_document_8cpp" startline="388" endline="400">addNamedUse</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1ab24e45c021cf18cd5bf44b3fdf068a09" compoundref="_symbol_document_8cpp" startline="384" endline="387">addInnerName</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1ace0d302ac1791cfe307e3bbe044dea37" compoundref="_symbol_document_8cpp" startline="379" endline="382">addName</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1a48a42a02cbe0b82fe7c207186c5cef0e" compoundref="_symbol_document_8cpp" startline="389" endline="401">addNamedUse</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-func">
       <memberdef kind="function" id="class_symbol_document_1_1_builder_1a61d359028e123eb73f61b8a25537c906" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
-        <type><ref refid="classjam_1_1Span" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Span</ref>&lt; const std::tuple&lt; int64_t, int, int &gt; &gt;</type>
+        <type><ref refid="classjam_1_1Span" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Span</ref>&lt; const std::tuple&lt; int64_t, int, int &gt; &gt;</type>
         <definition>jam::Span&lt; const std::tuple&lt; int64_t, int, int &gt; &gt; SymbolDocument::Builder::getNames</definition>
         <argsstring>(int64_t name, int fileIndex) const</argsstring>
         <name>getNames</name>
@@ -1927,9 +1932,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="673" column="19" bodyfile="SymbolDocument.cpp" bodystart="402" bodyend="432"/>
+        <location file="SymbolDocument.h" line="673" column="19" bodyfile="SymbolDocument.cpp" bodystart="403" bodyend="433"/>
         <references refid="class_symbol_document_1_1_builder_1a39391a87e3120ea320499dba1ecad2f2" compoundref="_symbol_document_8h" startline="695">names</references>
-        <referencedby refid="class_symbol_document_1_1_builder_1a2a3f89da004a533bf2354a5ff3a0de71" compoundref="_symbol_document_8cpp" startline="434" endline="479">addNamedSymbols</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1a2a3f89da004a533bf2354a5ff3a0de71" compoundref="_symbol_document_8cpp" startline="435" endline="480">addNamedSymbols</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1_1_builder_1a2a3f89da004a533bf2354a5ff3a0de71" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -1959,9 +1964,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="681" column="14" bodyfile="SymbolDocument.cpp" bodystart="434" bodyend="479"/>
-        <references refid="class_symbol_document_1_1_builder_1a61d359028e123eb73f61b8a25537c906" compoundref="_symbol_document_8cpp" startline="402" endline="432">getNames</references>
-        <references refid="class_symbol_document_1_1_builder_1af3592d415f888636934bcc317cfa83ec" compoundref="_symbol_document_8cpp" startline="321" endline="324">getSymbols</references>
+        <location file="SymbolDocument.h" line="681" column="14" bodyfile="SymbolDocument.cpp" bodystart="435" bodyend="480"/>
+        <references refid="class_symbol_document_1_1_builder_1a61d359028e123eb73f61b8a25537c906" compoundref="_symbol_document_8cpp" startline="403" endline="433">getNames</references>
+        <references refid="class_symbol_document_1_1_builder_1af3592d415f888636934bcc317cfa83ec" compoundref="_symbol_document_8cpp" startline="322" endline="325">getSymbols</references>
         <references refid="class_symbol_document_1_1_builder_1ac8f8f976b54d4ca0f384bbc3bcf2b87e" compoundref="_symbol_document_8h" startline="696">innerNames</references>
         <references refid="structjam_1_1LanguageCallbacks_1a41f0bf20e8cafe5a5f3e02c8be9355b4">jam::LanguageCallbacks::noHover</references>
         <references refid="structjam_1_1Union_1a1ea5d51075b691d9e08a751836b4cd88">jam::Union&lt; typename... Ts &gt;::pack</references>
@@ -1985,15 +1990,15 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="684" column="19" bodyfile="SymbolDocument.cpp" bodystart="593" bodyend="601"/>
+        <location file="SymbolDocument.h" line="684" column="19" bodyfile="SymbolDocument.cpp" bodystart="597" bodyend="605"/>
         <references refid="class_symbol_document_1_1_builder_1ae731d5660b1846d9d9fbb79e61e0acfb" compoundref="_symbol_document_8h" startline="693">stringPool</references>
-        <referencedby refid="class_symbol_document_1_1_builder_1adde8e236b020f2ac2272652b48fea2b9" compoundref="_symbol_document_8cpp" startline="275" endline="290">addCompletion</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1ac1f0a023178ab39f2d967f19364ae10d" compoundref="_symbol_document_8cpp" startline="240" endline="254">addDiagnostic</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1a33262f598987946a90b60043c260751b" compoundref="_symbol_document_8cpp" startline="292" endline="305">addFixIt</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1a65b60de78ff24eee90d0ced66ed7b1c5" compoundref="_symbol_document_8cpp" startline="203" endline="222">addHover</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1a93dac92124208831677f31423d5bee28" compoundref="_symbol_document_8cpp" startline="224" endline="238">addInlayHint</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1adde8e236b020f2ac2272652b48fea2b9" compoundref="_symbol_document_8cpp" startline="276" endline="291">addCompletion</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1ac1f0a023178ab39f2d967f19364ae10d" compoundref="_symbol_document_8cpp" startline="241" endline="255">addDiagnostic</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1a33262f598987946a90b60043c260751b" compoundref="_symbol_document_8cpp" startline="293" endline="306">addFixIt</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1a65b60de78ff24eee90d0ced66ed7b1c5" compoundref="_symbol_document_8cpp" startline="203" endline="223">addHover</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1a93dac92124208831677f31423d5bee28" compoundref="_symbol_document_8cpp" startline="225" endline="239">addInlayHint</referencedby>
         <referencedby refid="class_symbol_document_1_1_builder_1a69dbcd989fa1c2b7d521101c268ed9cb" compoundref="_symbol_document_8cpp" startline="159" endline="178">getOrCreateFile</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1afa10b2f2cc6258392a03fbfde993099f" compoundref="_symbol_document_8cpp" startline="551" endline="562">setPath</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1afa10b2f2cc6258392a03fbfde993099f" compoundref="_symbol_document_8cpp" startline="552" endline="566">setPath</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1_1_builder_1a3964cd694db39abc49d9f6174ea98ca6" prot="private" static="no" const="yes" explicit="no" inline="no" noexcept="yes" virt="non-virtual">
         <type>std::string_view</type>
@@ -2017,14 +2022,14 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="686" column="26" bodyfile="SymbolDocument.cpp" bodystart="603" bodyend="606"/>
+        <location file="SymbolDocument.h" line="686" column="26" bodyfile="SymbolDocument.cpp" bodystart="607" bodyend="610"/>
         <references refid="class_symbol_document_1_1_builder_1ae731d5660b1846d9d9fbb79e61e0acfb" compoundref="_symbol_document_8h" startline="693">stringPool</references>
-        <referencedby refid="class_symbol_document_1_1_builder_1a92e3f8099b3f320a4a52939eb8c5027c" compoundref="_symbol_document_8cpp" startline="544" endline="549">getPath</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1a5375e7bbc29cc70af89a85ef3022c32e" compoundref="_symbol_document_8cpp" startline="352" endline="371">isDefinedOutside</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1afa10b2f2cc6258392a03fbfde993099f" compoundref="_symbol_document_8cpp" startline="551" endline="562">setPath</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1a92e3f8099b3f320a4a52939eb8c5027c" compoundref="_symbol_document_8cpp" startline="545" endline="550">getPath</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1a5375e7bbc29cc70af89a85ef3022c32e" compoundref="_symbol_document_8cpp" startline="353" endline="372">isDefinedOutside</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1afa10b2f2cc6258392a03fbfde993099f" compoundref="_symbol_document_8cpp" startline="552" endline="566">setPath</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1_1_builder_1aff38fe5b00bf36bc375a692710a8e62e" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
-        <type><ref refid="classjam_1_1MemoryBlock" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::MemoryBlock</ref></type>
+        <type><ref refid="classjam_1_1MemoryBlock" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::MemoryBlock</ref></type>
         <definition>jam::MemoryBlock SymbolDocument::Builder::serialize</definition>
         <argsstring>(int64_t hash, int64_t languageHash, int family, Tier tier) const</argsstring>
         <name>serialize</name>
@@ -2053,7 +2058,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="688" column="26" bodyfile="SymbolDocument.cpp" bodystart="608" bodyend="738"/>
+        <location file="SymbolDocument.h" line="688" column="26" bodyfile="SymbolDocument.cpp" bodystart="612" bodyend="742"/>
         <references refid="_symbol_document_8cpp_1aa70454431aa0efa65dd30f2446d38f8f" compoundref="_symbol_document_8cpp" startline="15" endline="18">alignOffset</references>
         <references refid="struct_symbol_document_1_1_file_entry_1a4c665e5a4e415c240f1565991ce6693a" compoundref="_symbol_document_8h" startline="128" endline="128">SymbolDocument::FileEntry::completionsCount</references>
         <references refid="struct_symbol_document_1_1_header_1aae55975acc9abdd3ac03fbe3d88e6df6" compoundref="_symbol_document_8h" startline="88" endline="88">SymbolDocument::Header::completionsCount</references>
@@ -2114,8 +2119,8 @@
         <references refid="struct_symbol_document_1_1_header_1acc476140c040a20beffbdb33cea7933d" compoundref="_symbol_document_8h" startline="108" endline="108">SymbolDocument::Header::usesOffset</references>
         <references refid="struct_symbol_document_1_1_header_1ad99253407776e9525da095b228120767" compoundref="_symbol_document_8h" startline="76" endline="76">SymbolDocument::Header::versionLength</references>
         <references refid="struct_symbol_document_1_1_header_1a80765baaf2f0e4ff1220a6a03a0be8da" compoundref="_symbol_document_8h" startline="75" endline="75">SymbolDocument::Header::versionOffset</references>
-        <referencedby refid="class_symbol_document_1_1_builder_1a07d75298bd826155b819103528d7c16b" compoundref="_symbol_document_8cpp" startline="757" endline="760">buildInMemory</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1a1b79243c6ccae9cd242902fc77e85f37" compoundref="_symbol_document_8cpp" startline="740" endline="755">writeSwapFile</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1a07d75298bd826155b819103528d7c16b" compoundref="_symbol_document_8cpp" startline="761" endline="764">buildInMemory</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1a1b79243c6ccae9cd242902fc77e85f37" compoundref="_symbol_document_8cpp" startline="744" endline="759">writeSwapFile</referencedby>
       </memberdef>
     </sectiondef>
     <briefdescription>
@@ -2136,7 +2141,7 @@
 <para><programlisting filename=".cpp"><codeline><highlight class="normal">SymbolDocument::Builder<sp/>builder;</highlight></codeline>
 <codeline><highlight class="normal"></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>file<sp/>{<sp/>builder.<ref refid="class_symbol_document_1_1_builder_1a69dbcd989fa1c2b7d521101c268ed9cb" kindref="member">getOrCreateFile</ref><sp/>(path)<sp/>};</highlight></codeline>
 <codeline><highlight class="normal"></highlight></codeline>
-<codeline><highlight class="normal">builder.<ref refid="class_symbol_document_1_1_builder_1a47e363168577c8fde56a9a4d7ed4dc21" kindref="member">addSymbol</ref><sp/>(file,<sp/>symbol,<sp/>12,<sp/>5,<sp/>7,<sp/><ref refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560a312e669975fd2c712a8ae31e760279d8" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageRole::declaration</ref>,<sp/>type,<sp/><ref refid="structjam_1_1LanguageCallbacks_1a41f0bf20e8cafe5a5f3e02c8be9355b4" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks::noHover</ref>,<sp/></highlight><highlight class="keyword">nullptr</highlight><highlight class="normal">,<sp/>0,<sp/><ref refid="class_symbol_document_1a38f1218c26d80b32c72594ae4fdeed46" kindref="member">SymbolDocument::noDeclaration</ref>);</highlight></codeline>
+<codeline><highlight class="normal">builder.<ref refid="class_symbol_document_1_1_builder_1a47e363168577c8fde56a9a4d7ed4dc21" kindref="member">addSymbol</ref><sp/>(file,<sp/>symbol,<sp/>12,<sp/>5,<sp/>7,<sp/><ref refid="structjam_1_1LanguageRole_1aa57ab486efc0ee9fcf67aff944739560a312e669975fd2c712a8ae31e760279d8" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::LanguageRole::declaration</ref>,<sp/>type,<sp/><ref refid="structjam_1_1LanguageCallbacks_1a41f0bf20e8cafe5a5f3e02c8be9355b4" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks::noHover</ref>,<sp/></highlight><highlight class="keyword">nullptr</highlight><highlight class="normal">,<sp/>0,<sp/><ref refid="class_symbol_document_1a38f1218c26d80b32c72594ae4fdeed46" kindref="member">SymbolDocument::noDeclaration</ref>);</highlight></codeline>
 <codeline><highlight class="normal">builder.<ref refid="class_symbol_document_1_1_builder_1a582e6a33c6d08b73b75081d73d877577" kindref="member">sortAndDeduplicate</ref>();</highlight></codeline>
 <codeline><highlight class="normal"><ref refid="namespacefiles_1a060e7cbd6fb4e810ae47de23a2d4cd02" kindref="member">language</ref>.addDeclarations<sp/>(builder,<sp/>file,<sp/>*document,<sp/>path);</highlight></codeline>
 <codeline><highlight class="normal">builder.<ref refid="class_symbol_document_1_1_builder_1a8642708c708460fb8da4161ab493a9c7" kindref="member">addNamedSymbols</ref>();</highlight></codeline>
@@ -2171,46 +2176,46 @@
       </node>
       <node id="9">
         <label>jam::Array&lt; Bucket &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="3" relation="public-inheritance">
         </childnode>
       </node>
       <node id="2">
         <label>jam::Array&lt; SymbolDocument::Builder::FileBuilder &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="3" relation="public-inheritance">
         </childnode>
       </node>
       <node id="4">
         <label>jam::Array&lt; int64_t &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="3" relation="public-inheritance">
         </childnode>
       </node>
       <node id="10">
         <label>jam::Array&lt; std::tuple&lt; int64_t, int, int &gt; &gt;</label>
-        <link refid="classjam_1_1Array" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="3" relation="public-inheritance">
         </childnode>
       </node>
       <node id="3">
         <label>jam::DummyCriticalSection</label>
-        <link refid="classjam_1_1DummyCriticalSection" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1DummyCriticalSection" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
       <node id="11">
         <label>jam::HashMap&lt; Key, void, HashFn, KeyEqual, Bucket, false &gt;&lt; int64_t &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1HashMap" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
       <node id="8">
         <label>jam::HashMap&lt; jam::String, int &gt;</label>
-        <link refid="classjam_1_1HashMap" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1HashMap" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="9" relation="usage">
           <edgelabel>buckets</edgelabel>
         </childnode>
       </node>
       <node id="5">
         <label>jam::String</label>
-        <link refid="classjam_1_1String" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="classjam_1_1String" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="6" relation="usage">
           <edgelabel>storage</edgelabel>
         </childnode>

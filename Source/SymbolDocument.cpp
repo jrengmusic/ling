@@ -205,7 +205,8 @@ int SymbolDocument::Builder::addHover (int fileIndex, std::string_view text, std
     auto& hovers { files.at (fileIndex).hovers };
     const auto hoverIndex { hovers.size() };
     const auto [hoverOffset, hoverLength] { addString (text) };
-    const auto [pathOffset, pathLength] { addString (definitionPath) };
+    const jam::String canonicalDefinitionPath { not definitionPath.empty() ? jam::File { definitionPath }.getFullPathName() : jam::String {} };
+    const auto [pathOffset, pathLength] { addString (canonicalDefinitionPath.view()) };
     HoverEntry entry {};
 
     entry.hoverOffset = hoverOffset;
@@ -335,7 +336,7 @@ jam::Span<const SymbolDocument::SymbolRecord> SymbolDocument::Builder::getSymbol
     {
         const auto& candidate { *std::prev (last) };
 
-        if (candidate.line == line and column < candidate.column + std::max (candidate.nameLength, 1))
+        if (candidate.line == line and column < candidate.column + jam::Utilities::findMaximum (candidate.nameLength, 1))
         {
             const auto* first { std::partition_point (symbols.begin(), last, [&candidate] (const SymbolRecord& record)
             {
@@ -551,13 +552,16 @@ std::string_view SymbolDocument::Builder::getPath (int fileIndex) const
 void SymbolDocument::Builder::setPath (int fileIndex, std::string_view path)
 {
     auto& file { files.at (fileIndex) };
+    const auto oldPath { getString (file.pathOffset, file.pathLength) };
 
-    if (getString (file.pathOffset, file.pathLength).compare (path) != 0)
+    if (oldPath.compare (path) != 0)
     {
+        pathIndices.erase (oldPath);
         const auto [pathOffset, pathLength] { addString (path) };
 
         file.pathOffset = pathOffset;
         file.pathLength = pathLength;
+        pathIndices.set (jam::String { path }, fileIndex);
     }
 }
 
@@ -896,10 +900,17 @@ bool SymbolDocument::isValidBuffer (const uint8_t* data, size_t size, int64_t ha
 
 std::unique_ptr<SymbolDocument> SymbolDocument::open (const jam::File& swapFile, int64_t hash, int64_t languageHash, int family)
 {
+#if JAM_WINDOWS
+    jam::MemoryBlock owned { swapFile.loadFileAsData() };
+
+    if (isValidBuffer (static_cast<const uint8_t*> (owned.getData()), owned.getSize(), hash, languageHash, family))
+        return std::make_unique<SymbolDocument> (Access {}, std::move (owned));
+#else
     auto mapped { std::make_unique<jam::MemoryMappedFile> (swapFile, jam::MemoryMappedFile::AccessMode::readOnly) };
 
     if (isValidBuffer (static_cast<const uint8_t*> (mapped->getData()), mapped->getSize(), hash, languageHash, family))
         return std::make_unique<SymbolDocument> (Access {}, std::move (mapped));
+#endif
 
     return nullptr;
 }

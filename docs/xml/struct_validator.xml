@@ -12,7 +12,7 @@
         <name>addRules</name>
         <qualifiedname>Validator::addRules</qualifiedname>
         <param>
-          <type><ref refid="structjam_1_1Document_1_1Validator_1aa11d09ff96a0a5ea8eb8f4fe5adbc0dc" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Rules</ref> &amp;</type>
+          <type><ref refid="structjam_1_1Document_1_1Validator_1aa11d09ff96a0a5ea8eb8f4fe5adbc0dc" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">Rules</ref> &amp;</type>
           <declname>rules</declname>
         </param>
         <briefdescription>
@@ -76,7 +76,7 @@
         <referencedby refid="struct_validator_1a394659562ffe86296738ed5a5b14f80f" compoundref="_validator_8cpp" startline="231" endline="243">getRules</referencedby>
       </memberdef>
       <memberdef kind="function" id="struct_validator_1a052d8b774da199f8e014701b5dd97700" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type><ref refid="classjam_1_1String" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
+        <type><ref refid="classjam_1_1String" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
         <definition>jam::String Validator::getFlagValue</definition>
         <argsstring>(std::string_view flags, std::string_view flagName)</argsstring>
         <name>getFlagValue</name>
@@ -126,17 +126,17 @@
         <referencedby refid="_validator_8cpp_1a1d6fc0bc9bc375d3b98232b62d86777b" compoundref="_validator_8cpp" startline="93" endline="121">isValidRowBuild</referencedby>
       </memberdef>
       <memberdef kind="function" id="struct_validator_1a134bd899f00c700c5246c5180a86a48c" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
-        <type><ref refid="classjam_1_1Result" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref></type>
+        <type><ref refid="classjam_1_1Result" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref></type>
         <definition>jam::Result Validator::isValidBuild</definition>
         <argsstring>(const jam::MarkdownDocument &amp;manifest, const jam::File &amp;project, std::string_view toolchainArgument, std::string_view selectedLane)</argsstring>
         <name>isValidBuild</name>
         <qualifiedname>Validator::isValidBuild</qualifiedname>
         <param>
-          <type>const <ref refid="structjam_1_1MarkdownDocument" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::MarkdownDocument</ref> &amp;</type>
+          <type>const <ref refid="structjam_1_1MarkdownDocument" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::MarkdownDocument</ref> &amp;</type>
           <declname>manifest</declname>
         </param>
         <param>
-          <type>const <ref refid="structjam_1_1File" kindref="compound" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
           <declname>project</declname>
         </param>
         <param>
@@ -208,7 +208,7 @@
     </sectiondef>
     <sectiondef kind="public-func">
       <memberdef kind="function" id="struct_validator_1a394659562ffe86296738ed5a5b14f80f" prot="public" static="no" const="yes" explicit="no" inline="no" virt="virtual">
-        <type>const <ref refid="structjam_1_1Document_1_1Validator_1aa11d09ff96a0a5ea8eb8f4fe5adbc0dc" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">Rules</ref> &amp;</type>
+        <type>const <ref refid="structjam_1_1Document_1_1Validator_1aa11d09ff96a0a5ea8eb8f4fe5adbc0dc" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">Rules</ref> &amp;</type>
         <definition>const Validator::Rules &amp; Validator::getRules</definition>
         <argsstring>() const override</argsstring>
         <name>getRules</name>
@@ -234,7 +234,7 @@
     <detaileddescription>
 <para><computeroutput><ref refid="class_manifest" kindref="compound">Manifest</ref></computeroutput> runs the validator before it reads a table. After a result without an error, each alias has a value, each required column exists and is not empty, and each daemon number is positive. The code after it reads the cells with no test.</para>
 <para>Each failure names the table, the row and the column, so the user can go to the cell. The result of a rule holds all its failures and not only the first one.</para>
-<para><programlisting filename=".cpp"><codeline><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>manifest<sp/>{<sp/><ref refid="structjam_1_1Document_1a367d65133f164cf9421ff0c3ddf2bbf6" kindref="member" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml">jam::MarkdownDocument::parse</ref><sp/>(text,<sp/>file.getFullPathName())<sp/>};</highlight></codeline>
+<para><programlisting filename=".cpp"><codeline><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>manifest<sp/>{<sp/><ref refid="structjam_1_1Document_1a367d65133f164cf9421ff0c3ddf2bbf6" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::MarkdownDocument::parse</ref><sp/>(text,<sp/>file.getFullPathName())<sp/>};</highlight></codeline>
 <codeline><highlight class="normal"></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/><ref refid="namespace_id_1a857123a4ebc1323926e5881b03834837" kindref="member">result</ref><sp/>{<sp/>Validator<sp/>{}.isValid<sp/>(*manifest)<sp/>};</highlight></codeline>
 <codeline><highlight class="normal"></highlight></codeline>
 <codeline><highlight class="normal"></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(<ref refid="namespace_id_1a857123a4ebc1323926e5881b03834837" kindref="member">result</ref>.failed())</highlight></codeline>
@@ -250,11 +250,11 @@
       </node>
       <node id="3">
         <label>jam::Document::Validator</label>
-        <link refid="structjam_1_1Document_1_1Validator" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="structjam_1_1Document_1_1Validator" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
       <node id="2">
         <label>jam::MarkdownValidator</label>
-        <link refid="structjam_1_1MarkdownValidator" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="structjam_1_1MarkdownValidator" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="3" relation="public-inheritance">
         </childnode>
       </node>
@@ -268,11 +268,11 @@
       </node>
       <node id="3">
         <label>jam::Document::Validator</label>
-        <link refid="structjam_1_1Document_1_1Validator" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="structjam_1_1Document_1_1Validator" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
       <node id="2">
         <label>jam::MarkdownValidator</label>
-        <link refid="structjam_1_1MarkdownValidator" external="/Users/jreng/Documents/Poems/dev/jam/docs/tagfile.xml"/>
+        <link refid="structjam_1_1MarkdownValidator" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="3" relation="public-inheritance">
         </childnode>
       </node>

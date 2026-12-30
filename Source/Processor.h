@@ -1,8 +1,8 @@
-#pragma once
 /**
  * @file Processor.h
  * @brief The engine of ling: it keeps the index current and answers the requests.
  */
+#pragma once
 #include <jam.h>
 #include "generated/Generated.h"
 #include "LINGModel.h"

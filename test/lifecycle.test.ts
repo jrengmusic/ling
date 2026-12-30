@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { awaitWholeIndex, expectAnswer, findSymbolLineColumn1Based, readLines } from "./cases";
 import {
@@ -9,21 +9,23 @@ import {
     copyFixture,
     cppFixtureDir,
     cppFixtureSources,
+    createCppFixtureCopy,
     createIsolatedEnv,
+    createTempDirectory,
     exitTimeoutCode,
     lingBinary,
     listDaemonPids,
-    makeCppFixtureCopy,
-    makeTempDirectory,
     McpSession,
     portFileExtension,
     recordExpected,
+    removeDirectory,
     runCli,
     setFileTime,
     singleTestTimeoutMs,
     stopDaemonsOf,
     writeCompileDatabase,
     type IsolatedEnv,
+    type TempDirectory,
 } from "./lanes";
 import {
     characterOf,
@@ -31,6 +33,7 @@ import {
     cppAppFile,
     cppShapeHeader,
     corruptDatabaseText,
+    createLaneProject,
     documentSymbolOf,
     laneDebugFolder,
     laneDebugSource,
@@ -41,7 +44,6 @@ import {
     laneReleaseSource,
     laneReleaseSymbol,
     lspSymbolNames,
-    makeLaneProject,
     manifestFileName,
     newerLogEpochSeconds,
     ninjaLogName,
@@ -214,18 +216,18 @@ function writeBrokenCaller(root: string): void {
     writeFileSync(databasePath, JSON.stringify(broken), "utf8");
 }
 
-function makeCallerProject(prefix: string, count: number, includes: readonly string[]): string {
-    const root = makeTempDirectory(prefix);
+function createCallerProject(prefix: string, count: number, includes: readonly string[], owner?: IsolatedEnv): TempDirectory {
+    const root = createTempDirectory(prefix, owner);
     const callers = callerSourcesOf(count);
-    mkdirSync(join(root, "base"));
-    mkdirSync(join(root, "callers"));
-    writeFileSync(join(root, manifestFileName), `${laneManifestText(false)}${daemonTable}`, "utf8");
-    writeFileSync(join(root, targetHeader), ["#pragma once", ...includes, "", targetSignature, ""].join("\n"), "utf8");
-    writeFileSync(join(root, targetSource), ['#include "Target.h"', "", "int targetValue (int input)", "{", "    return input + 1;", "}", ""].join("\n"), "utf8");
+    mkdirSync(join(root.path, "base"));
+    mkdirSync(join(root.path, "callers"));
+    writeFileSync(join(root.path, manifestFileName), `${laneManifestText(false)}${daemonTable}`, "utf8");
+    writeFileSync(join(root.path, targetHeader), ["#pragma once", ...includes, "", targetSignature, ""].join("\n"), "utf8");
+    writeFileSync(join(root.path, targetSource), ['#include "Target.h"', "", "int targetValue (int input)", "{", "    return input + 1;", "}", ""].join("\n"), "utf8");
     callers.forEach((caller, index) => {
-        writeFileSync(join(root, caller), ['#include "../base/Target.h"', "", `int caller${index} (int input)`, "{", "    return targetValue (input);", "}", ""].join("\n"), "utf8");
+        writeFileSync(join(root.path, caller), ['#include "../base/Target.h"', "", `int caller${index} (int input)`, "{", "    return targetValue (input);", "}", ""].join("\n"), "utf8");
     });
-    writeCompileDatabase(root, [targetSource, ...callers]);
+    writeCompileDatabase(root.path, [targetSource, ...callers]);
     return root;
 }
 
@@ -304,45 +306,46 @@ async function referencePlacesOf(session: McpSession, place: string): Promise<st
 
 describe("watcher and cache lifecycle lane", () => {
     let isolated: IsolatedEnv;
-    const roots: string[] = [];
 
     beforeAll(async () => {
         isolated = await createIsolatedEnv("ling-lifecycle-test-");
     });
 
     afterAll(async () => {
-        await isolated.cleanup();
-        for (const root of roots) {
-            rmSync(root, { recursive: true, force: true });
-        }
-    });
+        await isolated[Symbol.asyncDispose]();
+    }, singleTestTimeoutMs);
 
-    function cppCopy(prefix: string): string {
-        const root = makeCppFixtureCopy(prefix);
-        roots.push(root);
-        return root;
+    function cppCopy(prefix: string): TempDirectory {
+        return createCppFixtureCopy(prefix, isolated);
     }
 
-    function callerCopy(prefix: string, count = callerCount, includes: readonly string[] = systemIncludes): string {
-        const root = makeCallerProject(prefix, count, includes);
-        roots.push(root);
-        return root;
+    function callerCopy(prefix: string, count = callerCount, includes: readonly string[] = systemIncludes): TempDirectory {
+        return createCallerProject(prefix, count, includes, isolated);
     }
 
-    async function indexedCallerCopy(prefix: string, count = callerCount, includes: readonly string[] = systemIncludes): Promise<string> {
+    async function indexedCallerCopy(prefix: string, count = callerCount, includes: readonly string[] = systemIncludes): Promise<TempDirectory> {
         const root = callerCopy(prefix, count, includes);
-        await awaitWholeIndex(join(root, manifestFileName), root, isolated.env, targetHeader, targetWord);
-        return root;
+        try {
+            await awaitWholeIndex(join(root.path, manifestFileName), root.path, isolated.env, targetHeader, targetWord);
+            return root;
+        } catch (error) {
+            await root[Symbol.asyncDispose]();
+            throw error;
+        }
     }
 
-    async function indexedSourceCopy(prefix: string, lines: readonly string[], word: string): Promise<string> {
-        const root = makeTempDirectory(prefix);
-        roots.push(root);
-        writeFileSync(join(root, singleSource), [...lines, ""].join("\n"), "utf8");
-        writeFileSync(join(root, manifestFileName), `${laneManifestText(false)}${daemonTable}`, "utf8");
-        writeCompileDatabase(root, [singleSource]);
-        await awaitWholeIndex(join(root, manifestFileName), root, isolated.env, singleSource, word);
-        return root;
+    async function indexedSourceCopy(prefix: string, lines: readonly string[], word: string): Promise<TempDirectory> {
+        const root = createTempDirectory(prefix, isolated);
+        try {
+            writeFileSync(join(root.path, singleSource), [...lines, ""].join("\n"), "utf8");
+            writeFileSync(join(root.path, manifestFileName), `${laneManifestText(false)}${daemonTable}`, "utf8");
+            writeCompileDatabase(root.path, [singleSource]);
+            await awaitWholeIndex(join(root.path, manifestFileName), root.path, isolated.env, singleSource, word);
+            return root;
+        } catch (error) {
+            await root[Symbol.asyncDispose]();
+            throw error;
+        }
     }
 
     async function referenceUrisOf(root: string, file: string, word: string): Promise<string[]> {
@@ -371,81 +374,79 @@ describe("watcher and cache lifecycle lane", () => {
     }
 
     test("W-01 cold cache: the first query creates the cache and exits 0", async () => {
-        const root = cppCopy("ling-W-01-");
-        rmSync(join(root, cacheSubdirectory), { recursive: true, force: true });
-        const manifestPath = join(root, manifestFileName);
-        const first = await documentSymbolOf(manifestPath, root, isolated.env);
+        await using root = cppCopy("ling-W-01-");
+        await removeDirectory(join(root.path, cacheSubdirectory));
+        const manifestPath = join(root.path, manifestFileName);
+        const first = await documentSymbolOf(manifestPath, root.path, isolated.env);
         expect(first.code).toBe(0);
-        expect(existsSync(join(root, cacheSubdirectory))).toBe(true);
-        await awaitWholeIndex(manifestPath, root, isolated.env, cppShapeHeader, shapeWord);
-        expectAnswer("lifecycle-W-01", await documentSymbolOf(manifestPath, root, isolated.env), root);
+        expect(existsSync(join(root.path, cacheSubdirectory))).toBe(true);
+        await awaitWholeIndex(manifestPath, root.path, isolated.env, cppShapeHeader, shapeWord);
+        expectAnswer("lifecycle-W-01", await documentSymbolOf(manifestPath, root.path, isolated.env), root.path);
     }, singleTestTimeoutMs);
 
     test("W-02 a build after the start is picked up without a restart", async () => {
-        const root = makeTempDirectory("ling-W-02-");
-        roots.push(root);
-        copyFixture(cppFixtureDir, root);
-        const manifestPath = join(root, manifestFileName);
-        const before = await documentSymbolOf(manifestPath, root, isolated.env);
-        expectAnswer("lifecycle-W-02-before", before, root);
+        await using root = createTempDirectory("ling-W-02-", isolated);
+        copyFixture(cppFixtureDir, root.path);
+        const manifestPath = join(root.path, manifestFileName);
+        const before = await documentSymbolOf(manifestPath, root.path, isolated.env);
+        expectAnswer("lifecycle-W-02-before", before, root.path);
 
-        writeCompileDatabase(root, cppFixtureSources);
-        const built = await waitUntil(async () => symbolCountOf(await documentSymbolOf(manifestPath, root, isolated.env)) > 0, watchTimeoutMs);
+        writeCompileDatabase(root.path, cppFixtureSources);
+        const built = await waitUntil(async () => symbolCountOf(await documentSymbolOf(manifestPath, root.path, isolated.env)) > 0, watchTimeoutMs);
         expect(built).toBe(true);
-        await awaitWholeIndex(manifestPath, root, isolated.env, cppShapeHeader, shapeWord);
-        expectAnswer("lifecycle-W-02-after", await documentSymbolOf(manifestPath, root, isolated.env), root);
+        await awaitWholeIndex(manifestPath, root.path, isolated.env, cppShapeHeader, shapeWord);
+        expectAnswer("lifecycle-W-02-after", await documentSymbolOf(manifestPath, root.path, isolated.env), root.path);
     }, edgeTestTimeoutMs);
 
     test("W-03 a damaged compile database is reported, then recovers when restored", async () => {
-        const root = cppCopy("ling-W-03-");
-        const manifestPath = join(root, manifestFileName);
-        await awaitWholeIndex(manifestPath, root, isolated.env, cppShapeHeader, shapeWord);
-        const before = await documentSymbolOf(manifestPath, root, isolated.env);
-        expectAnswer("lifecycle-W-03-before", before, root);
+        await using root = cppCopy("ling-W-03-");
+        const manifestPath = join(root.path, manifestFileName);
+        await awaitWholeIndex(manifestPath, root.path, isolated.env, cppShapeHeader, shapeWord);
+        const before = await documentSymbolOf(manifestPath, root.path, isolated.env);
+        expectAnswer("lifecycle-W-03-before", before, root.path);
 
-        writeFileSync(join(root, compileDatabasePath), corruptDatabaseText, "utf8");
-        const isReported = await waitUntil(async () => (await documentSymbolOf(manifestPath, root, isolated.env)).code !== 0, watchTimeoutMs);
+        writeFileSync(join(root.path, compileDatabasePath), corruptDatabaseText, "utf8");
+        const isReported = await waitUntil(async () => (await documentSymbolOf(manifestPath, root.path, isolated.env)).code !== 0, watchTimeoutMs);
         expect(isReported).toBe(true);
-        expectAnswer("lifecycle-W-03-damaged", await documentSymbolOf(manifestPath, root, isolated.env), root);
+        expectAnswer("lifecycle-W-03-damaged", await documentSymbolOf(manifestPath, root.path, isolated.env), root.path);
 
-        writeCompileDatabase(root, cppFixtureSources);
-        const recovered = await waitUntil(async () => symbolCountOf(await documentSymbolOf(manifestPath, root, isolated.env)) > 0, watchTimeoutMs);
+        writeCompileDatabase(root.path, cppFixtureSources);
+        const recovered = await waitUntil(async () => symbolCountOf(await documentSymbolOf(manifestPath, root.path, isolated.env)) > 0, watchTimeoutMs);
         expect(recovered).toBe(true);
-        await awaitWholeIndex(manifestPath, root, isolated.env, cppShapeHeader, shapeWord);
-        const after = await documentSymbolOf(manifestPath, root, isolated.env);
+        await awaitWholeIndex(manifestPath, root.path, isolated.env, cppShapeHeader, shapeWord);
+        const after = await documentSymbolOf(manifestPath, root.path, isolated.env);
         expect(after.stdout).toBe(before.stdout);
-        expectAnswer("lifecycle-W-03-recovered", after, root);
+        expectAnswer("lifecycle-W-03-recovered", after, root.path);
     }, edgeTestTimeoutMs);
 
     test("W-04 a newer Release .ninja_log switches a live Debug lane to Release", async () => {
-        const root = makeLaneProject("ling-W-04-", [{ folder: laneDebugFolder, logEpochSeconds: olderLogEpochSeconds }], true);
-        roots.push(root);
-        const manifestPath = join(root, manifestFileName);
-        await awaitWholeIndex(manifestPath, root, isolated.env, laneDebugSource, laneDebugSymbol);
-        const debugAnswer = toCommandAnswer(await runWorkspaceQuery(manifestPath, root, isolated.env, laneQuery));
+        await using root = createLaneProject("ling-W-04-", [{ folder: laneDebugFolder, logEpochSeconds: olderLogEpochSeconds }], true, isolated);
+        const manifestPath = join(root.path, manifestFileName);
+        await awaitWholeIndex(manifestPath, root.path, isolated.env, laneDebugSource, laneDebugSymbol);
+        const debugAnswer = toCommandAnswer(await runWorkspaceQuery(manifestPath, root.path, isolated.env, laneQuery));
         expect(debugAnswer.stdout).toContain(laneDebugSymbol);
-        expectAnswer("lifecycle-W-04-debug", debugAnswer, root);
+        expectAnswer("lifecycle-W-04-debug", debugAnswer, root.path);
 
-        writeCompileDatabase(root, [laneReleaseSource], laneReleaseFolder);
-        const logPath = join(root, laneReleaseFolder, ninjaLogName);
+        writeCompileDatabase(root.path, [laneReleaseSource], laneReleaseFolder);
+        const logPath = join(root.path, laneReleaseFolder, ninjaLogName);
         setFileTime(logPath, newerLogEpochSeconds);
 
         const switched = await waitUntil(async () => {
-            const answer = await runWorkspaceQuery(manifestPath, root, isolated.env, laneQuery);
+            const answer = await runWorkspaceQuery(manifestPath, root.path, isolated.env, laneQuery);
             return toCommandAnswer(answer).stdout.includes(laneReleaseSymbol);
         }, watchTimeoutMs);
         expect(switched).toBe(true);
-        await awaitWholeIndex(manifestPath, root, isolated.env, laneReleaseSource, laneReleaseSymbol);
-        expectAnswer("lifecycle-W-04-release", toCommandAnswer(await runWorkspaceQuery(manifestPath, root, isolated.env, laneQuery)), root);
+        await awaitWholeIndex(manifestPath, root.path, isolated.env, laneReleaseSource, laneReleaseSymbol);
+        expectAnswer("lifecycle-W-04-release", toCommandAnswer(await runWorkspaceQuery(manifestPath, root.path, isolated.env, laneQuery)), root.path);
     }, edgeTestTimeoutMs);
 
     test.skipIf(recordExpected)("W-05 an open header buffer resolves live edits, and didClose restores the disk state", async () => {
-        const root = cppCopy("ling-W-05-");
-        const manifestPath = join(root, manifestFileName);
-        const headerPath = join(root, cppShapeHeader);
-        await awaitWholeIndex(manifestPath, root, isolated.env, cppShapeHeader, shapeWord);
+        await using root = cppCopy("ling-W-05-");
+        const manifestPath = join(root.path, manifestFileName);
+        const headerPath = join(root.path, cppShapeHeader);
+        await awaitWholeIndex(manifestPath, root.path, isolated.env, cppShapeHeader, shapeWord);
 
-        await withLspClient(root, isolated.env, async (client) => {
+        await withLspClient(root.path, isolated.env, async (client) => {
             const documentRequest = () => client.request("textDocument/documentSymbol", { textDocument: { uri: toFileUri(headerPath) } }, singleTestTimeoutMs);
             const beforeOpen = (await documentRequest()).result;
 
@@ -463,71 +464,70 @@ describe("watcher and cache lifecycle lane", () => {
     }, edgeTestTimeoutMs);
 
     test("W-06 a disk edit of a header updates the index", async () => {
-        const root = cppCopy("ling-W-06-");
-        const manifestPath = join(root, manifestFileName);
-        const headerPath = join(root, cppShapeHeader);
-        await awaitWholeIndex(manifestPath, root, isolated.env, cppShapeHeader, shapeWord);
+        await using root = cppCopy("ling-W-06-");
+        const manifestPath = join(root.path, manifestFileName);
+        const headerPath = join(root.path, cppShapeHeader);
+        await awaitWholeIndex(manifestPath, root.path, isolated.env, cppShapeHeader, shapeWord);
 
         writeFileSync(headerPath, `${readFileSync(headerPath, "utf8")}\n${diskEditLine}\n`, "utf8");
-        const updated = await awaitDiskEdit(manifestPath, root, isolated.env, true);
+        const updated = await awaitDiskEdit(manifestPath, root.path, isolated.env, true);
         expect(updated).toBe(true);
-        await awaitWholeIndex(manifestPath, root, isolated.env, cppShapeHeader, diskEditSymbol);
-        expectAnswer("lifecycle-W-06", toCommandAnswer(await runWorkspaceQuery(manifestPath, root, isolated.env, diskEditSymbol)), root);
+        await awaitWholeIndex(manifestPath, root.path, isolated.env, cppShapeHeader, diskEditSymbol);
+        expectAnswer("lifecycle-W-06", toCommandAnswer(await runWorkspaceQuery(manifestPath, root.path, isolated.env, diskEditSymbol)), root.path);
     }, edgeTestTimeoutMs);
 
     test("W-07 cold, warm and post-reload answers are identical", async () => {
-        const root = cppCopy("ling-W-07-");
-        const manifestPath = join(root, manifestFileName);
-        const headerPath = join(root, cppShapeHeader);
+        await using root = cppCopy("ling-W-07-");
+        const manifestPath = join(root.path, manifestFileName);
+        const headerPath = join(root.path, cppShapeHeader);
         const impactOf = async (env: Record<string, string>): Promise<string> =>
-            toCommandAnswer(await runCli(["impact", manifestPath, ...cliPositionArguments(root, cppShapeHeader, shapeWord)], root, env)).stdout;
+            toCommandAnswer(await runCli(["impact", manifestPath, ...cliPositionArguments(root.path, cppShapeHeader, shapeWord)], root.path, env)).stdout;
 
-        await awaitWholeIndex(manifestPath, root, isolated.env, cppShapeHeader, shapeWord);
-        const cold = await documentSymbolOf(manifestPath, root, isolated.env);
+        await awaitWholeIndex(manifestPath, root.path, isolated.env, cppShapeHeader, shapeWord);
+        const cold = await documentSymbolOf(manifestPath, root.path, isolated.env);
         const coldImpact = await impactOf(isolated.env);
 
         await withIsolatedEnv("ling-W-07-warm-", async (env) => {
-            await awaitWholeIndex(manifestPath, root, env, cppShapeHeader, shapeWord);
-            expect((await documentSymbolOf(manifestPath, root, env)).stdout).toBe(cold.stdout);
+            await awaitWholeIndex(manifestPath, root.path, env, cppShapeHeader, shapeWord);
+            expect((await documentSymbolOf(manifestPath, root.path, env)).stdout).toBe(cold.stdout);
             expect(await impactOf(env)).toBe(coldImpact);
         });
 
         const original = readFileSync(headerPath, "utf8");
         writeFileSync(headerPath, `${original}\n${diskEditLine}\n`, "utf8");
-        const isAdded = await awaitDiskEdit(manifestPath, root, isolated.env, true);
+        const isAdded = await awaitDiskEdit(manifestPath, root.path, isolated.env, true);
         writeFileSync(headerPath, original, "utf8");
-        const isRemoved = await awaitDiskEdit(manifestPath, root, isolated.env, false);
+        const isRemoved = await awaitDiskEdit(manifestPath, root.path, isolated.env, false);
         expect(isAdded).toBe(true);
         expect(isRemoved).toBe(true);
-        await awaitWholeIndex(manifestPath, root, isolated.env, cppShapeHeader, shapeWord);
-        expect((await documentSymbolOf(manifestPath, root, isolated.env)).stdout).toBe(cold.stdout);
+        await awaitWholeIndex(manifestPath, root.path, isolated.env, cppShapeHeader, shapeWord);
+        expect((await documentSymbolOf(manifestPath, root.path, isolated.env)).stdout).toBe(cold.stdout);
         expect(await impactOf(isolated.env)).toBe(coldImpact);
-        expectAnswer("lifecycle-W-07", cold, root);
+        expectAnswer("lifecycle-W-07", cold, root.path);
     }, edgeTestTimeoutMs);
 
     test("T-02 an MCP server routes a file of a second project to that project's manifest", async () => {
-        const root = cppCopy("ling-T-02-");
-        copyFixture(builtinFixtureDir, join(root, "nested"));
-        await withMcpSession(root, isolated.env, async (session) => {
+        await using root = cppCopy("ling-T-02-");
+        copyFixture(builtinFixtureDir, join(root.path, "nested"));
+        await withMcpSession(root.path, isolated.env, async (session) => {
             const reply = await session.callTool("documentSymbol", { file: join("nested", "sample.md") });
             expect(reply.error).toBeUndefined();
             const result = reply.result as { isError?: boolean; structuredContent?: { tier?: string; result?: unknown[] } };
             expect(result.isError).not.toBe(true);
             expect(result.structuredContent?.tier).toBe(semanticTier);
             expect((result.structuredContent?.result ?? []).length).toBeGreaterThan(0);
-            expectAnswer("lifecycle-T-02", result, root);
+            expectAnswer("lifecycle-T-02", result, root.path);
         });
     }, singleTestTimeoutMs);
 
     test("T-03 a query on a C++ file of an unbuilt project fails fast with a message", async () => {
-        const root = makeTempDirectory("ling-T-03-");
-        roots.push(root);
-        copyFixture(cppFixtureDir, root);
-        await withMcpSession(root, isolated.env, async (session) => {
+        await using root = createTempDirectory("ling-T-03-", isolated);
+        copyFixture(cppFixtureDir, root.path);
+        await withMcpSession(root.path, isolated.env, async (session) => {
             const started = Date.now();
             const reply = await session.callTool("documentSymbol", { file: cppAppFile });
             expect(Date.now() - started).toBeLessThan(unbuiltReplyLimitMs);
-            expectAnswer("lifecycle-T-03", { error: reply.error, result: reply.result }, root);
+            expectAnswer("lifecycle-T-03", { error: reply.error, result: reply.result }, root.path);
         });
     }, singleTestTimeoutMs);
 
@@ -535,13 +535,13 @@ describe("watcher and cache lifecycle lane", () => {
         ["G-01 an edit of a source buffer keeps every answer complete", targetSource],
         ["G-02 an edit of a header buffer keeps every answer complete", targetHeader],
     ])("%s", async (title, editedFile) => {
-        const root = await indexedCallerCopy("ling-G-edit-");
-        await withLspClient(root, isolated.env, async (client) => {
-            const items = (await client.request("textDocument/prepareCallHierarchy", lspTargetParams(root, targetHeader), requestLimitMs)).result as unknown[];
+        await using root = await indexedCallerCopy("ling-G-edit-");
+        await withLspClient(root.path, isolated.env, async (client) => {
+            const items = (await client.request("textDocument/prepareCallHierarchy", lspTargetParams(root.path, targetHeader), requestLimitMs)).result as unknown[];
             const requests: Array<{ method: string; params: unknown }> = [
-                { method: "textDocument/references", params: lspTargetParams(root, targetSource) },
-                { method: "textDocument/definition", params: lspTargetParams(root, targetSource) },
-                { method: "textDocument/references", params: lspTargetParams(root, targetHeader) },
+                { method: "textDocument/references", params: lspTargetParams(root.path, targetSource) },
+                { method: "textDocument/definition", params: lspTargetParams(root.path, targetSource) },
+                { method: "textDocument/references", params: lspTargetParams(root.path, targetHeader) },
                 { method: "callHierarchy/incomingCalls", params: { item: items[0] } },
             ];
             const complete: string[][] = [];
@@ -552,7 +552,7 @@ describe("watcher and cache lifecycle lane", () => {
             expect(complete[1]!.length).toBeGreaterThan(0);
             expect(complete[2]!.length).toBe(referenceCount);
             expect(complete[3]!.length).toBe(callerCount);
-            const documentPath = join(root, editedFile);
+            const documentPath = join(root.path, editedFile);
             const documentText = readFileSync(documentPath, "utf8");
             await client.openDocument(documentPath, "cpp");
             for (const [index, request] of requests.entries()) {
@@ -564,14 +564,14 @@ describe("watcher and cache lifecycle lane", () => {
     }, edgeTestTimeoutMs);
 
     test("G-03 a new signature in a header buffer: the first answer is the final answer", async () => {
-        const root = await indexedCallerCopy("ling-G-03-");
-        await withLspClient(root, isolated.env, async (client) => {
-            const params = lspTargetParams(root, targetHeader);
-            const headerPath = join(root, targetHeader);
+        await using root = await indexedCallerCopy("ling-G-03-");
+        await withLspClient(root.path, isolated.env, async (client) => {
+            const params = lspTargetParams(root.path, targetHeader);
+            const headerPath = join(root.path, targetHeader);
             await client.openDocument(headerPath, "cpp");
             await client.changeDocument(headerPath, readFileSync(headerPath, "utf8").replace(targetSignature, targetNewSignature));
             const first = await client.request("textDocument/references", params, requestLimitMs);
-            await awaitWholeIndex(join(root, manifestFileName), root, isolated.env, targetHeader, targetWord);
+            await awaitWholeIndex(join(root.path, manifestFileName), root.path, isolated.env, targetHeader, targetWord);
             const final = await client.request("textDocument/references", params, requestLimitMs);
             expect(sortedKeys(first.result)).toEqual(sortedKeys(final.result));
             expect(sortedKeys(final.result).length).toBe(headerReferenceCount);
@@ -579,16 +579,16 @@ describe("watcher and cache lifecycle lane", () => {
     }, edgeTestTimeoutMs);
 
     test("G-04 an edit of two files of one unit keeps the symbols of both", async () => {
-        const root = await indexedCallerCopy("ling-G-04-");
-        await withLspClient(root, isolated.env, async (client) => {
+        await using root = await indexedCallerCopy("ling-G-04-");
+        await withLspClient(root.path, isolated.env, async (client) => {
             const files = [targetSource, targetHeader];
-            const symbolParams = (file: string) => ({ textDocument: { uri: toFileUri(join(root, file)) } });
+            const symbolParams = (file: string) => ({ textDocument: { uri: toFileUri(join(root.path, file)) } });
             const before: unknown[] = [];
             for (const file of files) {
                 before.push((await client.request("textDocument/documentSymbol", symbolParams(file), requestLimitMs)).result);
             }
             for (const file of files) {
-                const filePath = join(root, file);
+                const filePath = join(root.path, file);
                 await client.openDocument(filePath, "cpp");
                 await client.changeDocument(filePath, `${readFileSync(filePath, "utf8")}// edit\n`);
             }
@@ -604,33 +604,33 @@ describe("watcher and cache lifecycle lane", () => {
         ["G-05 a disk edit of a source keeps findReferences complete", targetSource],
         ["G-06 a disk edit of a header keeps findReferences complete", targetHeader],
     ])("%s", async (title, editedFile) => {
-        const root = await indexedCallerCopy("ling-G-disk-");
-        await withMcpSession(root, isolated.env, async (session) => {
-            const complete = await callTool<ArrayAnswer>(session, "findReferences", mcpTargetArguments(root, targetHeader));
+        await using root = await indexedCallerCopy("ling-G-disk-");
+        await withMcpSession(root.path, isolated.env, async (session) => {
+            const complete = await callTool<ArrayAnswer>(session, "findReferences", mcpTargetArguments(root.path, targetHeader));
             expect(complete.tier).toBe(semanticTier);
             expect(complete.result.length).toBe(referenceCount);
-            const editPath = join(root, editedFile);
+            const editPath = join(root.path, editedFile);
             writeFileSync(editPath, `${readFileSync(editPath, "utf8")}\n${diskEditLine}\n`, "utf8");
             const seen = await waitUntil(async () => {
-                const references = await callTool<ArrayAnswer>(session, "findReferences", mcpTargetArguments(root, targetHeader));
+                const references = await callTool<ArrayAnswer>(session, "findReferences", mcpTargetArguments(root.path, targetHeader));
                 expect(references.tier).toBe(semanticTier);
                 expect(sortedKeys(references.result)).toEqual(sortedKeys(complete.result));
                 const symbols = await callTool<ArrayAnswer>(session, "workspaceSymbol", { query: diskEditSymbol });
                 return symbols.result.length > 0;
             }, requestLimitMs);
             expect(seen).toBe(true);
-            const final = await callTool<ArrayAnswer>(session, "findReferences", mcpTargetArguments(root, targetHeader));
+            const final = await callTool<ArrayAnswer>(session, "findReferences", mcpTargetArguments(root.path, targetHeader));
             expect(final.tier).toBe(complete.tier);
             expect(sortedKeys(final.result)).toEqual(sortedKeys(complete.result));
         });
     }, edgeTestTimeoutMs);
 
     test("G-07 two requests on a cold start both answer", async () => {
-        const root = callerCopy("ling-G-07-");
-        await withLspClient(root, isolated.env, async (client) => {
+        await using root = callerCopy("ling-G-07-");
+        await withLspClient(root.path, isolated.env, async (client) => {
             const [hover, symbols] = await Promise.all([
-                client.request("textDocument/hover", lspTargetParams(root, targetSource), requestLimitMs),
-                client.request("textDocument/documentSymbol", { textDocument: { uri: toFileUri(join(root, targetSource)) } }, requestLimitMs),
+                client.request("textDocument/hover", lspTargetParams(root.path, targetSource), requestLimitMs),
+                client.request("textDocument/documentSymbol", { textDocument: { uri: toFileUri(join(root.path, targetSource)) } }, requestLimitMs),
             ]);
             expect(hover.result).not.toBeNull();
             expect((symbols.result as unknown[]).length).toBeGreaterThan(0);
@@ -638,9 +638,9 @@ describe("watcher and cache lifecycle lane", () => {
     }, edgeTestTimeoutMs);
 
     test("G-08 a new order of the compile database during the index loses no request", async () => {
-        const root = callerCopy("ling-G-08-");
-        await withLspClient(root, isolated.env, async (client) => {
-            const params = lspTargetParams(root, targetHeader);
+        await using root = callerCopy("ling-G-08-");
+        await withLspClient(root.path, isolated.env, async (client) => {
+            const params = lspTargetParams(root.path, targetHeader);
             let isAnswered = false;
             const first = client.request("textDocument/rename", { ...params, newName: renamedCallerWord }, requestLimitMs).then((reply) => {
                 isAnswered = true;
@@ -648,7 +648,7 @@ describe("watcher and cache lifecycle lane", () => {
             });
             await Bun.sleep(reorderDelayMs);
             expect(isAnswered).toBe(false);
-            writeCompileDatabase(root, [targetSource, ...callerSourcesOf(callerCount)].reverse());
+            writeCompileDatabase(root.path, [targetSource, ...callerSourcesOf(callerCount)].reverse());
             const settleDeadline = Date.now() + reloadSettleMs;
             while (Date.now() < settleDeadline) {
                 const reply = await client.request("textDocument/references", params, requestLimitMs);
@@ -664,16 +664,16 @@ describe("watcher and cache lifecycle lane", () => {
         ["G-09 an undone disk edit of a source gives the first answer again", [targetSource]],
         ["G-10 an undone disk edit of a unit and its header gives the first answer again", [targetSource, targetHeader]],
     ])("%s", async (title, editedFiles: string[]) => {
-        const root = await indexedCallerCopy("ling-G-undo-");
+        await using root = await indexedCallerCopy("ling-G-undo-");
         const askTools = async (session: McpSession): Promise<ArrayAnswer[]> => [
-            await callTool<ArrayAnswer>(session, "findReferences", mcpTargetArguments(root, targetHeader)),
+            await callTool<ArrayAnswer>(session, "findReferences", mcpTargetArguments(root.path, targetHeader)),
             await callTool<ArrayAnswer>(session, "documentSymbol", { file: targetSource }),
             await callTool<ArrayAnswer>(session, "documentSymbol", { file: targetHeader }),
         ];
         let first: ArrayAnswer[] = [];
-        await withMcpSession(root, isolated.env, async (session) => {
+        await withMcpSession(root.path, isolated.env, async (session) => {
             first = await askTools(session);
-            const originals = editedFiles.map((file) => ({ path: join(root, file), text: readFileSync(join(root, file), "utf8") }));
+            const originals = editedFiles.map((file) => ({ path: join(root.path, file), text: readFileSync(join(root.path, file), "utf8") }));
             for (const undoDelay of undoDelaysMs) {
                 for (const original of originals) {
                     writeFileSync(original.path, `\n${original.text}`, "utf8");
@@ -688,8 +688,8 @@ describe("watcher and cache lifecycle lane", () => {
             }
         });
         await withIsolatedEnv("ling-G-undo-second-", async (env) => {
-            await awaitWholeIndex(join(root, manifestFileName), root, env, targetHeader, targetWord);
-            await withMcpSession(root, env, async (session) => {
+            await awaitWholeIndex(join(root.path, manifestFileName), root.path, env, targetHeader, targetWord);
+            await withMcpSession(root.path, env, async (session) => {
                 const second = await askTools(session);
                 second.forEach((answer, index) => expect(answer).toEqual(first[index]!));
             });
@@ -697,24 +697,24 @@ describe("watcher and cache lifecycle lane", () => {
     }, edgeTestTimeoutMs);
 
     test("G-11 a unit that cannot index gives an error that names it", async () => {
-        const root = callerCopy("ling-G-11-");
-        writeBrokenCaller(root);
-        await withMcpSession(root, isolated.env, async (session) => {
-            const reply = await awaitUnitFailure(session, root);
+        await using root = callerCopy("ling-G-11-");
+        writeBrokenCaller(root.path);
+        await withMcpSession(root.path, isolated.env, async (session) => {
+            const reply = await awaitUnitFailure(session, root.path);
             expect(isToolError(reply)).toBe(true);
             expect(JSON.stringify(reply)).toContain("Caller0.cpp");
         });
     }, edgeTestTimeoutMs);
 
     test("G-12 the first answer of a cold start is not empty and states its tier", async () => {
-        const root = callerCopy("ling-G-12-");
-        writeFileSync(join(root, callerSourceOf(0)), `${readFileSync(join(root, callerSourceOf(0)), "utf8")}${otherTargetSource}`, "utf8");
-        await withMcpSession(root, isolated.env, async (session) => {
-            const first = await callTool<ArrayAnswer>(session, "findReferences", mcpTargetArguments(root, targetHeader));
+        await using root = callerCopy("ling-G-12-");
+        writeFileSync(join(root.path, callerSourceOf(0)), `${readFileSync(join(root.path, callerSourceOf(0)), "utf8")}${otherTargetSource}`, "utf8");
+        await withMcpSession(root.path, isolated.env, async (session) => {
+            const first = await callTool<ArrayAnswer>(session, "findReferences", mcpTargetArguments(root.path, targetHeader));
             expect(first.result.length).toBeGreaterThan(0);
             expect(tierNames).toContain(first.tier);
-            await awaitWholeIndex(join(root, manifestFileName), root, isolated.env, targetHeader, targetWord);
-            const final = await callTool<ArrayAnswer>(session, "findReferences", mcpTargetArguments(root, targetHeader));
+            await awaitWholeIndex(join(root.path, manifestFileName), root.path, isolated.env, targetHeader, targetWord);
+            const final = await callTool<ArrayAnswer>(session, "findReferences", mcpTargetArguments(root.path, targetHeader));
             expect(final.tier).toBe(semanticTier);
             expect(final.result.length).toBe(referenceCount);
             expect(first.tier === semanticTier).toBe(Bun.deepEquals(sortedKeys(first.result), sortedKeys(final.result)));
@@ -722,9 +722,9 @@ describe("watcher and cache lifecycle lane", () => {
     }, edgeTestTimeoutMs);
 
     test("G-13 impact states its total and holds the first 64 declarations", async () => {
-        const root = await indexedCallerCopy("ling-G-13-", manyCallerCount, []);
-        await withMcpSession(root, isolated.env, async (session) => {
-            const answer = await callTool<ImpactAnswer>(session, "impact", mcpTargetArguments(root, targetHeader));
+        await using root = await indexedCallerCopy("ling-G-13-", manyCallerCount, []);
+        await withMcpSession(root.path, isolated.env, async (session) => {
+            const answer = await callTool<ImpactAnswer>(session, "impact", mcpTargetArguments(root.path, targetHeader));
             expect(answer.tier).toBe(semanticTier);
             expect(answer.affected.length).toBe(affectedLimit);
             expect(answer.total).toBe(manyCallerCount);
@@ -734,28 +734,28 @@ describe("watcher and cache lifecycle lane", () => {
     }, edgeTestTimeoutMs);
 
     test("G-14 impact gives each declaration one time", async () => {
-        const root = callerCopy("ling-G-14-", 1, []);
-        writeFileSync(join(root, callerSourceOf(0)), chainSource, "utf8");
-        await awaitWholeIndex(join(root, manifestFileName), root, isolated.env, targetHeader, targetWord);
-        await withMcpSession(root, isolated.env, async (session) => {
-            const target = await callTool<ImpactAnswer>(session, "impact", mcpTargetArguments(root, targetHeader));
+        await using root = callerCopy("ling-G-14-", 1, []);
+        writeFileSync(join(root.path, callerSourceOf(0)), chainSource, "utf8");
+        await awaitWholeIndex(join(root.path, manifestFileName), root.path, isolated.env, targetHeader, targetWord);
+        await withMcpSession(root.path, isolated.env, async (session) => {
+            const target = await callTool<ImpactAnswer>(session, "impact", mcpTargetArguments(root.path, targetHeader));
             expect(affectedKeys(target)).toEqual(["combined 2", "recursive 1", "twice 1"]);
             expect(target.total).toBe(target.affected.length);
-            const chain = await callTool<ImpactAnswer>(session, "impact", mcpTargetArguments(root, callerSourceOf(0), chainWord));
+            const chain = await callTool<ImpactAnswer>(session, "impact", mcpTargetArguments(root.path, callerSourceOf(0), chainWord));
             expect(affectedKeys(chain)).toEqual(["combined 1", "recursive 1"]);
             expect(chain.total).toBe(chain.affected.length);
         });
     }, edgeTestTimeoutMs);
 
     test("G-15 impact reads the names of an open buffer", async () => {
-        const root = await indexedCallerCopy("ling-G-15-", 1, []);
-        const callerPath = join(root, callerSourceOf(0));
-        await withLspClient(root, isolated.env, async (client) => {
+        await using root = await indexedCallerCopy("ling-G-15-", 1, []);
+        const callerPath = join(root.path, callerSourceOf(0));
+        await withLspClient(root.path, isolated.env, async (client) => {
             await client.openDocument(callerPath, "cpp");
             await client.changeDocument(callerPath, readFileSync(callerPath, "utf8").replace(callerWord, renamedCallerWord));
-            await withMcpSession(root, isolated.env, async (session) => {
+            await withMcpSession(root.path, isolated.env, async (session) => {
                 const isRenamed = await waitUntil(async () => {
-                    const answer = await callTool<ImpactAnswer>(session, "impact", mcpTargetArguments(root, targetHeader));
+                    const answer = await callTool<ImpactAnswer>(session, "impact", mcpTargetArguments(root.path, targetHeader));
                     return answer.total === 1 && affectedKeys(answer).join() === `${renamedCallerWord} 1`;
                 }, watchTimeoutMs);
                 expect(isRenamed).toBe(true);
@@ -764,28 +764,28 @@ describe("watcher and cache lifecycle lane", () => {
     }, edgeTestTimeoutMs);
 
     test("G-16 a header keeps its symbols when its owner unit goes away", async () => {
-        const root = await indexedCallerCopy("ling-G-16-");
-        const manifestPath = join(root, manifestFileName);
-        expect((await operationAnswerOf<string | null>("switchSourceHeader", manifestPath, root, isolated.env, [targetHeader])).result).toBe(toFileUri(join(root, targetSource)));
-        await withMcpSession(root, isolated.env, async (session) => {
-            const complete = await callTool<ArrayAnswer>(session, "findReferences", mcpTargetArguments(root, targetHeader));
+        await using root = await indexedCallerCopy("ling-G-16-");
+        const manifestPath = join(root.path, manifestFileName);
+        expect((await operationAnswerOf<string | null>("switchSourceHeader", manifestPath, root.path, isolated.env, [targetHeader])).result).toBe(toFileUri(join(root.path, targetSource)));
+        await withMcpSession(root.path, isolated.env, async (session) => {
+            const complete = await callTool<ArrayAnswer>(session, "findReferences", mcpTargetArguments(root.path, targetHeader));
             expect(complete.result.length).toBe(referenceCount);
             const symbols = await callTool<ArrayAnswer>(session, "documentSymbol", { file: targetHeader });
-            writeCompileDatabase(root, callerSourcesOf(callerCount));
+            writeCompileDatabase(root.path, callerSourcesOf(callerCount));
             const isMoved = await waitUntil(async () => {
-                const references = await callTool<ArrayAnswer>(session, "findReferences", mcpTargetArguments(root, targetHeader));
+                const references = await callTool<ArrayAnswer>(session, "findReferences", mcpTargetArguments(root.path, targetHeader));
                 return references.tier === semanticTier && references.result.length === headerReferenceCount;
             }, watchTimeoutMs);
             expect(isMoved).toBe(true);
             expect(await callTool<ArrayAnswer>(session, "documentSymbol", { file: targetHeader })).toEqual(symbols);
         });
-        expect((await operationAnswerOf<string | null>("switchSourceHeader", manifestPath, root, isolated.env, [targetHeader])).result).toBeNull();
+        expect((await operationAnswerOf<string | null>("switchSourceHeader", manifestPath, root.path, isolated.env, [targetHeader])).result).toBeNull();
     }, edgeTestTimeoutMs);
 
     test("G-17 a column after the end of a line names nothing", async () => {
-        const root = await indexedCallerCopy("ling-G-17-", 1, []);
-        const callerUri = toFileUri(join(root, callerSourceOf(0)));
-        await withLspClient(root, isolated.env, async (client) => {
+        await using root = await indexedCallerCopy("ling-G-17-", 1, []);
+        const callerUri = toFileUri(join(root.path, callerSourceOf(0)));
+        await withLspClient(root.path, isolated.env, async (client) => {
             const empty = await client.request("textDocument/definition", { textDocument: { uri: callerUri }, position: { line: emptyCallerLine, character: columnInNextName } }, requestLimitMs);
             expect(empty.error).toBeUndefined();
             expect(sortedKeys(empty.result).length).toBe(0);
@@ -795,11 +795,10 @@ describe("watcher and cache lifecycle lane", () => {
     }, edgeTestTimeoutMs);
 
     test("G-18 a heading in a table cell with an escape gives an answer", async () => {
-        const root = makeTempDirectory("ling-G-18-");
-        roots.push(root);
-        copyFixture(builtinFixtureDir, root);
-        writeFileSync(join(root, "escape.md"), "# Escapes\n\n| # One \\| Two | b |\n|---|---|\n| # Three \\\\ | d |\n", "utf8");
-        await withMcpSession(root, isolated.env, async (session) => {
+        await using root = createTempDirectory("ling-G-18-", isolated);
+        copyFixture(builtinFixtureDir, root.path);
+        writeFileSync(join(root.path, "escape.md"), "# Escapes\n\n| # One \\| Two | b |\n|---|---|\n| # Three \\\\ | d |\n", "utf8");
+        await withMcpSession(root.path, isolated.env, async (session) => {
             const escaped = await callTool<ArrayAnswer>(session, "documentSymbol", { file: "escape.md" });
             expect(escaped.tier).toBe(semanticTier);
             expect(flattenSymbols(escaped.result as LspDocumentSymbol[]).map((symbol) => symbol.name)).toContain("Escapes");
@@ -809,51 +808,51 @@ describe("watcher and cache lifecycle lane", () => {
     }, edgeTestTimeoutMs);
 
     test("G-19 semantic tokens of a unit that cannot index give an answer", async () => {
-        const root = callerCopy("ling-G-19-");
-        writeBrokenCaller(root);
-        await withMcpSession(root, isolated.env, async (session) => {
-            expect(isToolError(await awaitUnitFailure(session, root))).toBe(true);
+        await using root = callerCopy("ling-G-19-");
+        writeBrokenCaller(root.path);
+        await withMcpSession(root.path, isolated.env, async (session) => {
+            expect(isToolError(await awaitUnitFailure(session, root.path))).toBe(true);
         });
-        await withLspClient(root, isolated.env, async (client) => {
-            const headerPath = join(root, targetHeader);
+        await withLspClient(root.path, isolated.env, async (client) => {
+            const headerPath = join(root.path, targetHeader);
             const fillerLines = Array.from({ length: longHeaderLineCount }, (_, index) => `int filler${index} (int input);`);
             await client.openDocument(headerPath, "cpp");
             await client.changeDocument(headerPath, `${readFileSync(headerPath, "utf8")}${fillerLines.join("\n")}\n`);
-            const reply = await client.request("textDocument/semanticTokens/full", { textDocument: { uri: toFileUri(join(root, callerSourceOf(0))) } }, requestLimitMs);
+            const reply = await client.request("textDocument/semanticTokens/full", { textDocument: { uri: toFileUri(join(root.path, callerSourceOf(0))) } }, requestLimitMs);
             expect(reply.error).toBeUndefined();
             expect((reply.result as { data: number[] }).data.length).toBeGreaterThan(0);
         });
     }, edgeTestTimeoutMs);
 
     test("G-20 a file that changed before the watcher reports it gives the answer of its new text", async () => {
-        const root = callerCopy("ling-G-20-", 1, []);
-        const manifestPath = join(root, manifestFileName);
+        await using root = callerCopy("ling-G-20-", 1, []);
+        const manifestPath = join(root.path, manifestFileName);
         writeFileSync(manifestPath, readFileSync(manifestPath, "utf8").replace(coalesceRow, slowCoalesceRow), "utf8");
-        await awaitWholeIndex(manifestPath, root, isolated.env, callerSourceOf(0), callerWord);
-        writeFileSync(join(root, targetSource), `${readFileSync(join(root, targetSource), "utf8")}int ${diskEditSymbol}() { return 0; }\n`, "utf8");
-        const documentAnswer = await operationAnswerOf<LspDocumentSymbol[]>("documentSymbol", manifestPath, root, isolated.env, [targetSource]);
+        await awaitWholeIndex(manifestPath, root.path, isolated.env, callerSourceOf(0), callerWord);
+        writeFileSync(join(root.path, targetSource), `${readFileSync(join(root.path, targetSource), "utf8")}int ${diskEditSymbol}() { return 0; }\n`, "utf8");
+        const documentAnswer = await operationAnswerOf<LspDocumentSymbol[]>("documentSymbol", manifestPath, root.path, isolated.env, [targetSource]);
         expect(documentAnswer.error).toBeUndefined();
         expect(flattenSymbols(documentAnswer.result).map((symbol) => symbol.name)).toContain(diskEditSymbol);
-        writeFileSync(join(root, targetHeader), `// edit\n${readFileSync(join(root, targetHeader), "utf8")}`, "utf8");
-        const definitionAnswer = await operationAnswerOf<LocationEntry[]>("goToDefinition", manifestPath, root, isolated.env, cliPositionArguments(root, callerSourceOf(0), targetWord));
+        writeFileSync(join(root.path, targetHeader), `// edit\n${readFileSync(join(root.path, targetHeader), "utf8")}`, "utf8");
+        const definitionAnswer = await operationAnswerOf<LocationEntry[]>("goToDefinition", manifestPath, root.path, isolated.env, cliPositionArguments(root.path, callerSourceOf(0), targetWord));
         expect(definitionAnswer.error).toBeUndefined();
-        const targetPosition = findSymbolLineColumn1Based(readLines(join(root, targetHeader)), targetWord);
-        expect(definitionAnswer.result.some((location) => location.uri === toFileUri(join(root, targetHeader)) && location.range.start.line === targetPosition.line - 1)).toBe(true);
-        expect(await renamedUrisOf(manifestPath, root, targetHeader, targetWord)).toEqual(sortedUrisOf(root, [targetHeader, targetSource, callerSourceOf(0)]));
+        const targetPosition = findSymbolLineColumn1Based(readLines(join(root.path, targetHeader)), targetWord);
+        expect(definitionAnswer.result.some((location) => location.uri === toFileUri(join(root.path, targetHeader)) && location.range.start.line === targetPosition.line - 1)).toBe(true);
+        expect(await renamedUrisOf(manifestPath, root.path, targetHeader, targetWord)).toEqual(sortedUrisOf(root.path, [targetHeader, targetSource, callerSourceOf(0)]));
     }, edgeTestTimeoutMs);
 
     test.each([
         ["G-21 a position counts utf-16 units", "utf-16"],
         ["G-22 a position counts utf-8 bytes", "utf-8"],
     ])("%s", async (title, encoding: string) => {
-        const root = callerCopy("ling-G-encoding-", 1, []);
-        writeFileSync(join(root, callerSourceOf(0)), wideSource, "utf8");
-        await awaitWholeIndex(join(root, manifestFileName), root, isolated.env, targetHeader, targetWord);
+        await using root = callerCopy("ling-G-encoding-", 1, []);
+        writeFileSync(join(root.path, callerSourceOf(0)), wideSource, "utf8");
+        await awaitWholeIndex(join(root.path, manifestFileName), root.path, isolated.env, targetHeader, targetWord);
         const wideLines = wideSource.split("\n");
         const wideLine = wideLines.findIndex((line) => line.includes(targetWord));
         const character = characterOf(wideLines[wideLine]!, targetWord, encoding);
-        const callerUri = toFileUri(join(root, callerSourceOf(0)));
-        await withLspClient(root, isolated.env, async (client) => {
+        const callerUri = toFileUri(join(root.path, callerSourceOf(0)));
+        await withLspClient(root.path, isolated.env, async (client) => {
             const params = { textDocument: { uri: callerUri }, position: { line: wideLine, character } };
             const definition = await client.request("textDocument/definition", params, requestLimitMs);
             expect(sortedKeys(definition.result).length).toBeGreaterThan(0);
@@ -864,14 +863,13 @@ describe("watcher and cache lifecycle lane", () => {
     }, edgeTestTimeoutMs);
 
     test("G-23 a glob row with an upper case extension stops no request", async () => {
-        const root = makeTempDirectory("ling-G-23-");
-        roots.push(root);
-        copyFixture(builtinFixtureDir, root);
-        writeFileSync(join(root, "UPPER.MD"), "# Upper\n", "utf8");
-        const manifestPath = join(root, manifestFileName);
+        await using root = createTempDirectory("ling-G-23-", isolated);
+        copyFixture(builtinFixtureDir, root.path);
+        writeFileSync(join(root.path, "UPPER.MD"), "# Upper\n", "utf8");
+        const manifestPath = join(root.path, manifestFileName);
         writeFileSync(manifestPath, `${readFileSync(manifestPath, "utf8")}${upperGlobTable}`, "utf8");
-        await awaitWholeIndex(manifestPath, root, isolated.env, "sample.md", "Overview");
-        await withMcpSession(root, isolated.env, async (session) => {
+        await awaitWholeIndex(manifestPath, root.path, isolated.env, "sample.md", "Overview");
+        await withMcpSession(root.path, isolated.env, async (session) => {
             const answer = await callTool<ArrayAnswer>(session, "documentSymbol", { file: "sample.md" });
             expect(answer.tier).toBe(semanticTier);
             expect(answer.result.length).toBeGreaterThan(0);
@@ -879,26 +877,24 @@ describe("watcher and cache lifecycle lane", () => {
     }, edgeTestTimeoutMs);
 
     test("G-24 a folder with no manifest indexes the files that a module includes", async () => {
-        const root = makeTempDirectory("ling-G-24-");
-        roots.push(root);
-        writeModule(root, "alpha", "", ["#include <generated/alpha_Values.h>"], ["int sharedUse()", "{", `    return ${moduleWord}();`, "}"]);
-        writeModulesManifest(root);
-        mkdirSync(join(root, "generated"));
-        for (const [relativePath, contents] of Object.entries(moduleFiles)) writeFileSync(join(root, relativePath), contents, "utf8");
+        await using root = createTempDirectory("ling-G-24-", isolated);
+        writeModule(root.path, "alpha", "", ["#include <generated/alpha_Values.h>"], ["int sharedUse()", "{", `    return ${moduleWord}();`, "}"]);
+        writeModulesManifest(root.path);
+        mkdirSync(join(root.path, "generated"));
+        for (const [relativePath, contents] of Object.entries(moduleFiles)) writeFileSync(join(root.path, relativePath), contents, "utf8");
         const alphaSource = join("alpha", "alpha.cpp");
-        expect(await renamedUrisOf(root, root, alphaSource, moduleWord)).toEqual(sortedUrisOf(root, [alphaSource, join("generated", "alpha_Values.h")]));
+        expect(await renamedUrisOf(root.path, root.path, alphaSource, moduleWord)).toEqual(sortedUrisOf(root.path, [alphaSource, join("generated", "alpha_Values.h")]));
     }, edgeTestTimeoutMs);
 
     test.skipIf(recordExpected)("G-25 a running MCP server answers after an install replaces its executable", async () => {
-        const installRoot = makeTempDirectory("ling-G-25-install-");
-        const root = makeTempDirectory("ling-G-25-");
-        roots.push(installRoot, root);
-        copyFixture(builtinFixtureDir, root);
-        const binary = join(installRoot, basename(lingBinary));
+        await using installRoot = createTempDirectory("ling-G-25-install-");
+        await using root = createTempDirectory("ling-G-25-");
+        copyFixture(builtinFixtureDir, root.path);
+        const binary = join(installRoot.path, basename(lingBinary));
         copyFileSync(lingBinary, binary);
-        const installed = await createIsolatedEnv("ling-G-25-home-", true, binary);
+        await using installed = await createIsolatedEnv("ling-G-25-home-", true, binary);
         const portFiles = (): string[] => readdirSync(join(installed.env.HOME!, cacheSubdirectory)).filter((name) => name.endsWith(portFileExtension));
-        const session = new McpSession(join(root, manifestFileName), root, installed.env, binary);
+        const session = new McpSession(join(root.path, manifestFileName), root.path, installed.env, binary);
         let closed = { code: exitTimeoutCode, stderr: "" };
         try {
             const first = await callTool<ArrayAnswer>(session, "documentSymbol", { file: "sample.md" });
@@ -917,19 +913,16 @@ describe("watcher and cache lifecycle lane", () => {
             expect(second).toEqual(first);
         } finally {
             closed = await session.close();
-            await stopDaemonsOf(installed.env.HOME!, binary);
-            await installed.cleanup();
         }
         expect(closed.code).toBe(0);
     }, edgeTestTimeoutMs);
 
     test("G-26 a folder with no manifest indexes each source of a module", async () => {
-        const root = makeTempDirectory("ling-G-26-");
-        roots.push(root);
-        writeModulesManifest(root);
-        mkdirSync(join(root, "gamma"));
-        mkdirSync(join(root, "beta", "vendor", "include"), { recursive: true });
-        for (const [relativePath, contents] of Object.entries(unitFiles)) writeFileSync(join(root, relativePath), contents, "utf8");
+        await using root = createTempDirectory("ling-G-26-");
+        writeModulesManifest(root.path);
+        mkdirSync(join(root.path, "gamma"));
+        mkdirSync(join(root.path, "beta", "vendor", "include"), { recursive: true });
+        for (const [relativePath, contents] of Object.entries(unitFiles)) writeFileSync(join(root.path, relativePath), contents, "utf8");
         const betaHeader = join("beta", "beta.h");
         const betaSource = join("beta", "beta.cpp");
         const extraSource = join("beta", "beta_Extra.cpp");
@@ -938,50 +931,48 @@ describe("watcher and cache lifecycle lane", () => {
             const configDir = join(g26Env.HOME!, ".config", "ling");
             mkdirSync(configDir, { recursive: true });
             writeFileSync(join(configDir, "cLang.md"), ["## module declarations", "", "| begin | end | available | define |", "| --- | --- | --- | --- |", "| BEGIN_CUSTOM_MODULE_DECLARATION | END_CUSTOM_MODULE_DECLARATION | CUSTOM_MODULE_AVAILABLE_ | |", ""].join("\n"), "utf8");
-            expect(await renamedUrisOf(root, root, betaSource, "betaExtra", g26Env)).toEqual(sortedUrisOf(root, [betaHeader, betaSource, extraSource]));
-            expect(await renamedUrisOf(root, root, extraSource, "extraValue", g26Env)).toEqual(sortedUrisOf(root, [extraSource, join("beta", "vendor", "Extra.h")]));
-            expect(await renamedUrisOf(root, root, extraSource, "searchedValue", g26Env)).toEqual(sortedUrisOf(root, [extraSource, join("beta", "vendor", "include", "beta_Search.h")]));
-            const plainAnswer = await operationAnswerOf<unknown[]>("diagnostics", root, root, g26Env, [join("beta", "beta_Plain.c")]);
+            expect(await renamedUrisOf(root.path, root.path, betaSource, "betaExtra", g26Env)).toEqual(sortedUrisOf(root.path, [betaHeader, betaSource, extraSource]));
+            expect(await renamedUrisOf(root.path, root.path, extraSource, "extraValue", g26Env)).toEqual(sortedUrisOf(root.path, [extraSource, join("beta", "vendor", "Extra.h")]));
+            expect(await renamedUrisOf(root.path, root.path, extraSource, "searchedValue", g26Env)).toEqual(sortedUrisOf(root.path, [extraSource, join("beta", "vendor", "include", "beta_Search.h")]));
+            const plainAnswer = await operationAnswerOf<unknown[]>("diagnostics", root.path, root.path, g26Env, [join("beta", "beta_Plain.c")]);
             expect(plainAnswer.error).toBeUndefined();
             expect(plainAnswer.result).toEqual([]);
-            expect(await renamedUrisOf(root, root, gammaSource, "betaValue", g26Env)).toEqual(sortedUrisOf(root, [gammaSource, betaHeader, betaSource]));
+            expect(await renamedUrisOf(root.path, root.path, gammaSource, "betaValue", g26Env)).toEqual(sortedUrisOf(root.path, [gammaSource, betaHeader, betaSource]));
         });
     }, edgeTestTimeoutMs);
 
     test("G-27 a relative include folder gives the records of its headers", async () => {
-        const root = makeTempDirectory("ling-G-27-");
-        roots.push(root);
-        mkdirSync(join(root, "include"));
-        mkdirSync(join(root, "src"));
-        writeFileSync(join(root, "include", "Relative.h"), "#pragma once\ninline int relativeValue() { return 1; }", "utf8");
-        writeFileSync(join(root, "src", "Use.cpp"), "#include \"Relative.h\"\n\nint use()\n{\n    return relativeValue();\n}", "utf8");
-        writeFileSync(join(root, manifestFileName), `${laneManifestText(false)}${daemonTable}`, "utf8");
-        writeCompileDatabase(root, [join("src", "Use.cpp")], undefined, ["-Iinclude", `-I${join(root, "include")}`]);
-        await awaitWholeIndex(join(root, manifestFileName), root, isolated.env, join("src", "Use.cpp"), "relativeValue");
-        await withMcpSession(root, isolated.env, async (session) => {
-            const answer = await callTool<ArrayAnswer>(session, "findReferences", mcpTargetArguments(root, join("src", "Use.cpp"), "relativeValue"));
+        await using root = createTempDirectory("ling-G-27-", isolated);
+        mkdirSync(join(root.path, "include"));
+        mkdirSync(join(root.path, "src"));
+        writeFileSync(join(root.path, "include", "Relative.h"), "#pragma once\ninline int relativeValue() { return 1; }", "utf8");
+        writeFileSync(join(root.path, "src", "Use.cpp"), "#include \"Relative.h\"\n\nint use()\n{\n    return relativeValue();\n}", "utf8");
+        writeFileSync(join(root.path, manifestFileName), `${laneManifestText(false)}${daemonTable}`, "utf8");
+        writeCompileDatabase(root.path, [join("src", "Use.cpp")], undefined, ["-Iinclude", `-I${join(root.path, "include")}`]);
+        await awaitWholeIndex(join(root.path, manifestFileName), root.path, isolated.env, join("src", "Use.cpp"), "relativeValue");
+        await withMcpSession(root.path, isolated.env, async (session) => {
+            const answer = await callTool<ArrayAnswer>(session, "findReferences", mcpTargetArguments(root.path, join("src", "Use.cpp"), "relativeValue"));
             expect(answer.tier).toBe(semanticTier);
             const uris = (answer.result as Array<{ uri: string }>).map((location) => location.uri);
-            expect(uris).toContain(toFileUri(join(root, "include", "Relative.h")));
-            expect(uris).toContain(toFileUri(join(root, "src", "Use.cpp")));
+            expect(uris).toContain(toFileUri(join(root.path, "include", "Relative.h")));
+            expect(uris).toContain(toFileUri(join(root.path, "src", "Use.cpp")));
         });
     }, edgeTestTimeoutMs);
 
     test("G-28 a saved tree that cannot be read does not stop the daemon", async () => {
-        const root = makeTempDirectory("ling-G-28-");
-        roots.push(root);
+        await using root = createTempDirectory("ling-G-28-", isolated);
         const smallSourceCount = 70;
         const largeFunctionCount = 4000;
         const smallWord = "smallValue7";
-        const largeSwapPath = join(root, cacheSubdirectory, "Large.cpp.swap");
+        const largeSwapPath = join(root.path, cacheSubdirectory, "Large.cpp.swap");
         const smallSources = Array.from({ length: smallSourceCount }, (_, index) => `small${index}.cpp`);
-        for (const [index, source] of smallSources.entries()) writeFileSync(join(root, source), `int smallValue${index}() { return ${index}; }\n`, "utf8");
+        for (const [index, source] of smallSources.entries()) writeFileSync(join(root.path, source), `int smallValue${index}() { return ${index}; }\n`, "utf8");
         const largeText = Array.from({ length: largeFunctionCount }, (_, index) => `int largeValue${index}() { return ${index}; }`).join("\n");
-        writeFileSync(join(root, "Large.cpp"), `${largeText}\n`, "utf8");
-        writeFileSync(join(root, manifestFileName), `${laneManifestText(false)}${daemonTable}`, "utf8");
-        writeCompileDatabase(root, [...smallSources, "Large.cpp"]);
-        await awaitWholeIndex(join(root, manifestFileName), root, isolated.env, "Large.cpp", "largeValue0");
-        await withMcpSession(root, isolated.env, async (session) => {
+        writeFileSync(join(root.path, "Large.cpp"), `${largeText}\n`, "utf8");
+        writeFileSync(join(root.path, manifestFileName), `${laneManifestText(false)}${daemonTable}`, "utf8");
+        writeCompileDatabase(root.path, [...smallSources, "Large.cpp"]);
+        await awaitWholeIndex(join(root.path, manifestFileName), root.path, isolated.env, "Large.cpp", "largeValue0");
+        await withMcpSession(root.path, isolated.env, async (session) => {
             const large = await callTool<ArrayAnswer>(session, "workspaceSymbol", { query: "largeValue" });
             expect(large.result.length).toBeGreaterThan(0);
             for (const source of smallSources) await callTool<ArrayAnswer>(session, "documentSymbol", { file: source });
@@ -993,18 +984,17 @@ describe("watcher and cache lifecycle lane", () => {
     }, edgeTestTimeoutMs);
 
     test("G-29 a compiled file keeps the declarations that the compiler does not report", async () => {
-        const root = makeTempDirectory("ling-G-29-");
-        roots.push(root);
+        await using root = createTempDirectory("ling-G-29-", isolated);
         const linkedHeaderText = ["#pragma once", "extern \"C\"", "{", "struct LinkedShape", "{", "    int linkedSide;", "};", "int linkedValue (int side);", "}", ""].join("\n");
         const linkedSourceLines = ["#include \"Linked.h\"", "#define CHOSEN 1", "", "int linkedValue (int side)", "{", "    return side;", "}", "", "namespace held", "{", "struct Holder", "{", "    Holder();", "    ~Holder();", "};", "#ifdef OPTION_ONE", "int optionValue()", "{", "    return 2;", "}", "#endif", "#ifndef CHOSEN", "int skippedValue()", "{", "    return 1;", "}", "#endif", "}", ""];
-        writeFileSync(join(root, "Linked.h"), linkedHeaderText, "utf8");
-        writeFileSync(join(root, "Linked.cpp"), linkedSourceLines.join("\n"), "utf8");
-        writeFileSync(join(root, manifestFileName), `${laneManifestText(false)}${daemonTable}`, "utf8");
-        writeCompileDatabase(root, ["Linked.cpp"]);
-        await awaitWholeIndex(join(root, manifestFileName), root, isolated.env, "Linked.cpp", "linkedValue");
-        const sourceUri = toFileUri(join(root, "Linked.cpp"));
-        const destructorLine = readLines(join(root, "Linked.cpp")).findIndex((line) => line.includes("~Holder();"));
-        await withMcpSession(root, isolated.env, async (session) => {
+        writeFileSync(join(root.path, "Linked.h"), linkedHeaderText, "utf8");
+        writeFileSync(join(root.path, "Linked.cpp"), linkedSourceLines.join("\n"), "utf8");
+        writeFileSync(join(root.path, manifestFileName), `${laneManifestText(false)}${daemonTable}`, "utf8");
+        writeCompileDatabase(root.path, ["Linked.cpp"]);
+        await awaitWholeIndex(join(root.path, manifestFileName), root.path, isolated.env, "Linked.cpp", "linkedValue");
+        const sourceUri = toFileUri(join(root.path, "Linked.cpp"));
+        const destructorLine = readLines(join(root.path, "Linked.cpp")).findIndex((line) => line.includes("~Holder();"));
+        await withMcpSession(root.path, isolated.env, async (session) => {
             const headerAnswer = await callTool<ArrayAnswer>(session, "documentSymbol", { file: "Linked.h" });
             expect(headerAnswer.tier).toBe(semanticTier);
             const headerNames = flattenSymbols(headerAnswer.result as LspDocumentSymbol[]).map((symbol) => symbol.name);
@@ -1030,45 +1020,45 @@ describe("watcher and cache lifecycle lane", () => {
     }, edgeTestTimeoutMs);
 
     test("G-30 a saved tree that is damaged keeps the answer and is written again", async () => {
-        const root = await indexedCallerCopy("ling-G-30-", manyCallerCount, []);
-        const manifestPath = join(root, manifestFileName);
-        const swapPath = join(root, cacheSubdirectory, "base", "Target.cpp.swap");
-        const complete = await operationAnswerOf<unknown[]>("documentSymbol", manifestPath, root, isolated.env, [targetSource]);
+        await using root = await indexedCallerCopy("ling-G-30-", manyCallerCount, []);
+        const manifestPath = join(root.path, manifestFileName);
+        const swapPath = join(root.path, cacheSubdirectory, "base", "Target.cpp.swap");
+        const complete = await operationAnswerOf<unknown[]>("documentSymbol", manifestPath, root.path, isolated.env, [targetSource]);
         expect(complete.error).toBeUndefined();
         expect(complete.result.length).toBeGreaterThan(0);
         expect(existsSync(swapPath)).toBe(true);
-        await withMcpSession(root, isolated.env, async (session) => {
+        await withMcpSession(root.path, isolated.env, async (session) => {
             for (const source of callerSourcesOf(manyCallerCount)) await callTool<ArrayAnswer>(session, "documentSymbol", { file: source });
         });
         writeFileSync(swapPath, damagedTreeText, "utf8");
-        expect(await operationAnswerOf<unknown[]>("documentSymbol", manifestPath, root, isolated.env, [targetSource])).toEqual(complete);
+        expect(await operationAnswerOf<unknown[]>("documentSymbol", manifestPath, root.path, isolated.env, [targetSource])).toEqual(complete);
         expect(readFileSync(swapPath, "utf8")).not.toBe(damagedTreeText);
     }, edgeTestTimeoutMs);
 
     test("G-31 a definition answer of the compiler tier holds the definition in another unit", async () => {
-        const root = callerCopy("ling-G-31-");
-        await withMcpSession(root, isolated.env, async (session) => {
+        await using root = callerCopy("ling-G-31-");
+        await withMcpSession(root.path, isolated.env, async (session) => {
             let answer: ArrayAnswer = { tier: "", result: [], total: 0 };
             expect(await waitUntil(async () => {
-                answer = await callTool<ArrayAnswer>(session, "goToDefinition", mcpTargetArguments(root, callerSourceOf(0)));
+                answer = await callTool<ArrayAnswer>(session, "goToDefinition", mcpTargetArguments(root.path, callerSourceOf(0)));
                 return answer.tier === semanticTier;
             }, requestLimitMs)).toBe(true);
             const uris = (answer.result as Array<{ uri: string }>).map((location) => location.uri);
-            expect(uris).toContain(toFileUri(join(root, targetSource)));
-            expect(uris).toContain(toFileUri(join(root, targetHeader)));
+            expect(uris).toContain(toFileUri(join(root.path, targetSource)));
+            expect(uris).toContain(toFileUri(join(root.path, targetHeader)));
         });
     }, edgeTestTimeoutMs);
 
     test("G-32 a file outside the project gives an error at once, and an editor gets one message", async () => {
-        const root = await indexedCallerCopy("ling-G-32-", 1, []);
-        const outsidePath = join(root, "Outside.cpp");
+        await using root = await indexedCallerCopy("ling-G-32-", 1, []);
+        const outsidePath = join(root.path, "Outside.cpp");
         writeFileSync(outsidePath, "int outsideValue() { return 0; }\n", "utf8");
-        await withMcpSession(root, isolated.env, async (session) => {
+        await withMcpSession(root.path, isolated.env, async (session) => {
             const reply = await session.callTool("documentSymbol", { file: "Outside.cpp" }, requestLimitMs);
             expect(isToolError(reply)).toBe(true);
             expect(JSON.stringify(reply)).toContain(`Outside.cpp: ${outsideFileText}`);
         });
-        await withLspClient(root, isolated.env, async (client) => {
+        await withLspClient(root.path, isolated.env, async (client) => {
             await client.openDocument(outsidePath, "cpp");
             const reply = await client.request("textDocument/documentSymbol", { textDocument: { uri: toFileUri(outsidePath) } }, requestLimitMs);
             expect(reply.error).toBeUndefined();
@@ -1084,21 +1074,20 @@ describe("watcher and cache lifecycle lane", () => {
         ["G-33 a definition outside the project counts its column in utf-16 units", "utf-16"],
         ["G-33 a definition outside the project counts its column in utf-8 bytes", "utf-8"],
     ])("%s", async (title, encoding: string) => {
-        const farRoot = makeTempDirectory("ling-G-33-far-");
-        roots.push(farRoot);
-        const farHeader = join(farRoot, "Far.h");
+        await using farRoot = createTempDirectory("ling-G-33-far-", isolated);
+        const farHeader = join(farRoot.path, "Far.h");
         writeFileSync(farHeader, "#pragma once\n/* éé */ inline int farValue (int input) { return input; }\n", "utf8");
-        const root = callerCopy("ling-G-33-", 1, []);
-        writeFileSync(join(root, callerSourceOf(0)), `#include "${farHeader}"\n\nint near0 (int input) { return farValue (input); }\n`, "utf8");
-        await awaitWholeIndex(join(root, manifestFileName), root, isolated.env, callerSourceOf(0), "farValue");
-        const callerLines = readLines(join(root, callerSourceOf(0)));
+        await using root = callerCopy("ling-G-33-", 1, []);
+        writeFileSync(join(root.path, callerSourceOf(0)), `#include "${farHeader.replaceAll("\\", "/")}"\n\nint near0 (int input) { return farValue (input); }\n`, "utf8");
+        await awaitWholeIndex(join(root.path, manifestFileName), root.path, isolated.env, callerSourceOf(0), "farValue");
+        const callerLines = readLines(join(root.path, callerSourceOf(0)));
         const callerLine = callerLines.findIndex((line) => line.includes("farValue"));
         const callerCharacter = characterOf(callerLines[callerLine]!, "farValue", encoding);
         const farLines = readLines(farHeader);
         const farLine = 1;
         const character = characterOf(farLines[farLine]!, "inline", encoding);
-        await withLspClient(root, isolated.env, async (client) => {
-            const params = { textDocument: { uri: toFileUri(join(root, callerSourceOf(0))) }, position: { line: callerLine, character: callerCharacter } };
+        await withLspClient(root.path, isolated.env, async (client) => {
+            const params = { textDocument: { uri: toFileUri(join(root.path, callerSourceOf(0))) }, position: { line: callerLine, character: callerCharacter } };
             const definition = await client.request("textDocument/definition", params, requestLimitMs);
             const locations = definition.result as LocationEntry[];
             expect(locations).toHaveLength(1);
@@ -1109,99 +1098,94 @@ describe("watcher and cache lifecycle lane", () => {
     }, edgeTestTimeoutMs);
 
     test("G-34 a region that changes the text of a root header gives its uses", async () => {
-        const root = makeTempDirectory("ling-G-34-");
-        roots.push(root);
-        writeModule(root, "base", "", [`int ${baseWord}();`, "#if BASE_OPTION", "#include <absent_Option.h>", optionLine, "#endif"], [`int ${baseWord}()`, "{", "    return 1;", "}"]);
-        writeModulesManifest(root);
-        for (const name of optionModules) writeModule(root, name, "base", ["#include <base/base.h>"], ["#if BASE_OPTION", `int ${name}Value()`, "{", `    return ${optionWord}();`, "}", "", `int ${name}Extra()`, "{", `    return ${optionNewWord}();`, "}", "#endif"]);
-        writeModule(root, "plain", "base", ["#include <base/base.h>"], ["#if PLAIN_OPTION && ! __has_include (<absent_Plain.h>)", "int plainValue()", "{", `    return ${baseWord}();`, "}", "#endif"]);
-        const optionUris = sortedUrisOf(root, [baseHeader, ...optionModules.map((name) => join(name, `${name}.cpp`))]);
-        await awaitWholeIndex(root, root, isolated.env, baseHeader, baseWord);
-        expect(await referenceUrisOf(root, baseHeader, baseWord)).toEqual(sortedUrisOf(root, [baseHeader, join("base", "base.cpp"), join("plain", "plain.cpp")]));
-        expect(await referenceUrisOf(root, baseHeader, optionWord)).toEqual(optionUris);
-        writeFileSync(join(root, baseHeader), readFileSync(join(root, baseHeader), "utf8").replace(optionLine, `${optionLine}\n${optionNewLine}`), "utf8");
-        await awaitWholeIndex(root, root, isolated.env, baseHeader, baseWord);
-        expect(await referenceUrisOf(root, baseHeader, optionNewWord)).toEqual(optionUris);
+        await using root = createTempDirectory("ling-G-34-", isolated);
+        writeModule(root.path, "base", "", [`int ${baseWord}();`, "#if BASE_OPTION", "#include <absent_Option.h>", optionLine, "#endif"], [`int ${baseWord}()`, "{", "    return 1;", "}"]);
+        writeModulesManifest(root.path);
+        for (const name of optionModules) writeModule(root.path, name, "base", ["#include <base/base.h>"], ["#if BASE_OPTION", `int ${name}Value()`, "{", `    return ${optionWord}();`, "}", "", `int ${name}Extra()`, "{", `    return ${optionNewWord}();`, "}", "#endif"]);
+        writeModule(root.path, "plain", "base", ["#include <base/base.h>"], ["#if PLAIN_OPTION && ! __has_include (<absent_Plain.h>)", "int plainValue()", "{", `    return ${baseWord}();`, "}", "#endif"]);
+        const optionUris = sortedUrisOf(root.path, [baseHeader, ...optionModules.map((name) => join(name, `${name}.cpp`))]);
+        await awaitWholeIndex(root.path, root.path, isolated.env, baseHeader, baseWord);
+        expect(await referenceUrisOf(root.path, baseHeader, baseWord)).toEqual(sortedUrisOf(root.path, [baseHeader, join("base", "base.cpp"), join("plain", "plain.cpp")]));
+        expect(await referenceUrisOf(root.path, baseHeader, optionWord)).toEqual(optionUris);
+        writeFileSync(join(root.path, baseHeader), readFileSync(join(root.path, baseHeader), "utf8").replace(optionLine, `${optionLine}\n${optionNewLine}`), "utf8");
+        await awaitWholeIndex(root.path, root.path, isolated.env, baseHeader, baseWord);
+        expect(await referenceUrisOf(root.path, baseHeader, optionNewWord)).toEqual(optionUris);
     }, edgeTestTimeoutMs);
 
     test("G-35 a shared header belongs to the module that finds it", async () => {
-        const root = makeTempDirectory("ling-G-35-");
-        roots.push(root);
-        writeModule(root, "alpha", "", ["int alphaValue();"], ["#include <shared_Vendor.h>", "", "int alphaValue()", "{", "    return 1;", "}"]);
-        writeModulesManifest(root);
-        writeModule(root, "delta", "", ["int deltaValue();"], ["#include <shared_Vendor.h>", "", "int deltaValue()", "{", `    return ${vendorWord}();`, "}"], "../vendor/include");
-        mkdirSync(join(root, "vendor", "include"), { recursive: true });
-        writeFileSync(join(root, vendorHeader), `#pragma once\ninline int ${vendorWord}() { return 1; }\n`, "utf8");
-        await awaitWholeIndex(root, root, isolated.env, vendorHeader, vendorWord);
-        expect(await referenceUrisOf(root, vendorHeader, vendorWord)).toEqual(sortedUrisOf(root, [vendorHeader, join("delta", "delta.cpp")]));
+        await using root = createTempDirectory("ling-G-35-", isolated);
+        writeModule(root.path, "alpha", "", ["int alphaValue();"], ["#include <shared_Vendor.h>", "", "int alphaValue()", "{", "    return 1;", "}"]);
+        writeModulesManifest(root.path);
+        writeModule(root.path, "delta", "", ["int deltaValue();"], ["#include <shared_Vendor.h>", "", "int deltaValue()", "{", `    return ${vendorWord}();`, "}"], "../vendor/include");
+        mkdirSync(join(root.path, "vendor", "include"), { recursive: true });
+        writeFileSync(join(root.path, vendorHeader), `#pragma once\ninline int ${vendorWord}() { return 1; }\n`, "utf8");
+        await awaitWholeIndex(root.path, root.path, isolated.env, vendorHeader, vendorWord);
+        expect(await referenceUrisOf(root.path, vendorHeader, vendorWord)).toEqual(sortedUrisOf(root.path, [vendorHeader, join("delta", "delta.cpp")]));
     }, edgeTestTimeoutMs);
 
     test("G-36 a region in a file that one platform does not read gives its uses", async () => {
-        const root = makeTempDirectory("ling-G-36-");
-        roots.push(root);
-        writeModule(root, "base", "", [`int ${baseWord}();`], [`int ${baseWord}()`, "{", "    return 1;", "}", "", "#if defined (_WIN32)", "int windowsValue()", "{", "    return 2;", "}", "#else", "#include \"entry.cpp\"", "#endif"]);
-        writeModulesManifest(root);
-        writeFileSync(join(root, "base", "entry.cpp"), ["#if ENTRY_OPTION", "int entryValue()", "{", `    return ${baseWord}();`, "}", "#endif", ""].join("\n"), "utf8");
-        await awaitWholeIndex(root, root, isolated.env, baseHeader, baseWord);
-        expect(await referenceUrisOf(root, baseHeader, baseWord)).toEqual(sortedUrisOf(root, [baseHeader, join("base", "base.cpp"), join("base", "entry.cpp")]));
+        await using root = createTempDirectory("ling-G-36-", isolated);
+        const otherPlatformMacro = process.platform === "win32" ? "__APPLE__" : "_WIN32";
+        writeModule(root.path, "base", "", [`int ${baseWord}();`], [`int ${baseWord}()`, "{", "    return 1;", "}", "", `#if defined (${otherPlatformMacro})`, "int otherPlatformValue()", "{", "    return 2;", "}", "#else", "#include \"entry.cpp\"", "#endif"]);
+        writeModulesManifest(root.path);
+        writeFileSync(join(root.path, "base", "entry.cpp"), ["#if ENTRY_OPTION", "int entryValue()", "{", `    return ${baseWord}();`, "}", "#endif", ""].join("\n"), "utf8");
+        await awaitWholeIndex(root.path, root.path, isolated.env, baseHeader, baseWord);
+        expect(await referenceUrisOf(root.path, baseHeader, baseWord)).toEqual(sortedUrisOf(root.path, [baseHeader, join("base", "base.cpp"), join("base", "entry.cpp")]));
     }, edgeTestTimeoutMs);
 
     test("G-37 a macro name in a directive gives its definition", async () => {
-        const root = makeTempDirectory("ling-G-37-");
-        roots.push(root);
+        await using root = createTempDirectory("ling-G-37-", isolated);
         const source = join("base", "base.cpp");
         const heldOptionCount = 4;
-        writeModule(root, "base", "", [`int ${baseWord}();`], ["#define HELD_OPTION 1", "", `int ${baseWord}()`, "{", "    return HELD_OPTION;", "}", "", "#if 0", "int heldValue()", "{", "#if HELD_OPTION", "    return 1;", "#endif", "    return 0;", "}", "#endif", "", "#define HELD_CHECK(value) \\", "    ((value) + HELD_OPTION)"]);
-        writeModulesManifest(root);
-        await awaitWholeIndex(root, root, isolated.env, baseHeader, baseWord);
-        const places = readLines(join(root, source)).map((text, index) => ({ line: index + 1, column: text.indexOf("HELD_OPTION") + 1 })).filter((place) => place.column > 0);
+        writeModule(root.path, "base", "", [`int ${baseWord}();`], ["#define HELD_OPTION 1", "", `int ${baseWord}()`, "{", "    return HELD_OPTION;", "}", "", "#if 0", "int heldValue()", "{", "#if HELD_OPTION", "    return 1;", "#endif", "    return 0;", "}", "#endif", "", "#define HELD_CHECK(value) \\", "    ((value) + HELD_OPTION)"]);
+        writeModulesManifest(root.path);
+        await awaitWholeIndex(root.path, root.path, isolated.env, baseHeader, baseWord);
+        const places = readLines(join(root.path, source)).map((text, index) => ({ line: index + 1, column: text.indexOf("HELD_OPTION") + 1 })).filter((place) => place.column > 0);
         expect(places).toHaveLength(heldOptionCount);
         for (const place of places.slice(1)) {
-            const answer = await operationAnswerOf<LocationEntry[]>("goToDefinition", root, root, isolated.env, [source, String(place.line), String(place.column)]);
+            const answer = await operationAnswerOf<LocationEntry[]>("goToDefinition", root.path, root.path, isolated.env, [source, String(place.line), String(place.column)]);
             expect(answer.error).toBeUndefined();
-            expect(answer.result.map((location) => [location.uri, location.range.start.line + 1])).toEqual([[toFileUri(join(root, source)), places[0]!.line]]);
+            expect(answer.result.map((location) => [location.uri, location.range.start.line + 1])).toEqual([[toFileUri(join(root.path, source)), places[0]!.line]]);
         }
     }, edgeTestTimeoutMs);
 
     test("G-38 a region with many errors gives its uses", async () => {
-        const root = makeTempDirectory("ling-G-38-");
-        roots.push(root);
+        await using root = createTempDirectory("ling-G-38-", isolated);
         const unknownLineCount = 25;
         const unknownLines = Array.from({ length: unknownLineCount }, (value, index) => `UnknownType${index} unknown${index};`);
-        writeModule(root, "base", "", [`int ${baseWord}();`, "template <typename Value> struct Box { Value value; };", "Box<int> boxValue();"], [`int ${baseWord}()`, "{", "    return 1;", "}", "", "#if HELD_OPTION", ...unknownLines, "int heldValue()", "{", "    return boxValue().value;", "}", "#endif"]);
-        writeModulesManifest(root);
-        await awaitWholeIndex(root, root, isolated.env, baseHeader, baseWord);
-        expect(await referenceUrisOf(root, baseHeader, "boxValue")).toEqual(sortedUrisOf(root, [baseHeader, join("base", "base.cpp")]));
+        writeModule(root.path, "base", "", [`int ${baseWord}();`, "template <typename Value> struct Box { Value value; };", "Box<int> boxValue();"], [`int ${baseWord}()`, "{", "    return 1;", "}", "", "#if HELD_OPTION", ...unknownLines, "int heldValue()", "{", "    return boxValue().value;", "}", "#endif"]);
+        writeModulesManifest(root.path);
+        await awaitWholeIndex(root.path, root.path, isolated.env, baseHeader, baseWord);
+        expect(await referenceUrisOf(root.path, baseHeader, "boxValue")).toEqual(sortedUrisOf(root.path, [baseHeader, join("base", "base.cpp")]));
     }, edgeTestTimeoutMs);
 
     test("G-39 an argument below an implicit conversion gives its parameter", async () => {
-        const root = makeTempDirectory("ling-G-39-");
-        roots.push(root);
+        await using root = createTempDirectory("ling-G-39-", isolated);
         const source = join("base", "base.cpp");
         const callLine = "    return convertedValue (makeText (heldCode));";
-        writeModule(root, "base", "", [`int ${baseWord}();`, "struct Text { int value; operator int() const { return value; } };", "Text makeText (int codepoint);", "int convertedValue (int length);", "static constexpr int heldCode { 7 };"], [`int ${baseWord}()`, "{", callLine, "}"]);
-        writeModulesManifest(root);
-        await awaitWholeIndex(root, root, isolated.env, baseHeader, baseWord);
-        const line = readLines(join(root, source)).indexOf(callLine) + 1;
-        const answer = await runCli(["hover", root, source, String(line), String(callLine.indexOf("heldCode") + 1)], root, isolated.env);
+        writeModule(root.path, "base", "", [`int ${baseWord}();`, "struct Text { int value; operator int() const { return value; } };", "Text makeText (int codepoint);", "int convertedValue (int length);", "static constexpr int heldCode { 7 };"], [`int ${baseWord}()`, "{", callLine, "}"]);
+        writeModulesManifest(root.path);
+        await awaitWholeIndex(root.path, root.path, isolated.env, baseHeader, baseWord);
+        const line = readLines(join(root.path, source)).indexOf(callLine) + 1;
+        const answer = await runCli(["hover", root.path, source, String(line), String(callLine.indexOf("heldCode") + 1)], root.path, isolated.env);
         expect(toCommandAnswer(answer).stdout).toContain("Passed as codepoint");
     }, edgeTestTimeoutMs);
 
     test("G-40 a request with no argument gives an error and stops no daemon", async () => {
-        const root = await indexedCallerCopy("ling-G-40-", 1, []);
+        await using root = await indexedCallerCopy("ling-G-40-", 1, []);
         const daemonPids = await listDaemonPids(isolated.env.HOME!);
         expect(daemonPids).toHaveLength(1);
-        const answer = await operationAnswerOf<unknown>("hover", join(root, manifestFileName), root, isolated.env, []);
+        const answer = await operationAnswerOf<unknown>("hover", join(root.path, manifestFileName), root.path, isolated.env, []);
         expect(answer.error?.code).toBe(invalidParamsCode);
         expect(await listDaemonPids(isolated.env.HOME!)).toEqual(daemonPids);
     }, edgeTestTimeoutMs);
 
     test("G-41 a compile database with fewer files during the index loses no request", async () => {
-        const root = callerCopy("ling-G-41-");
+        await using root = callerCopy("ling-G-41-");
         const daemonPids = await listDaemonPids(isolated.env.HOME!);
         expect(daemonPids).toHaveLength(1);
-        await withLspClient(root, isolated.env, async (client) => {
-            const params = lspTargetParams(root, targetHeader);
+        await withLspClient(root.path, isolated.env, async (client) => {
+            const params = lspTargetParams(root.path, targetHeader);
             let isAnswered = false;
             const first = client.request("textDocument/rename", { ...params, newName: renamedCallerWord }, requestLimitMs).then((reply) => {
                 isAnswered = true;
@@ -1209,7 +1193,7 @@ describe("watcher and cache lifecycle lane", () => {
             });
             await Bun.sleep(reorderDelayMs);
             expect(isAnswered).toBe(false);
-            writeCompileDatabase(root, [targetSource]);
+            writeCompileDatabase(root.path, [targetSource]);
             expect((await first).error).toBeUndefined();
             expect(await waitUntil(async () => {
                 const reply = await client.request("textDocument/references", params, requestLimitMs);
@@ -1221,16 +1205,16 @@ describe("watcher and cache lifecycle lane", () => {
     }, edgeTestTimeoutMs);
 
     test("G-42 an editor that ends with no didClose leaves the disk state", async () => {
-        const root = await indexedCallerCopy("ling-G-42-", 1, []);
-        const headerPath = join(root, targetHeader);
-        await withMcpSession(root, isolated.env, async (session) => {
+        await using root = await indexedCallerCopy("ling-G-42-", 1, []);
+        const headerPath = join(root.path, targetHeader);
+        await withMcpSession(root.path, isolated.env, async (session) => {
             const holdsOpenSymbol = async (): Promise<boolean> => {
                 const answer = await callTool<ArrayAnswer>(session, "documentSymbol", { file: targetHeader });
                 return flattenSymbols(answer.result as LspDocumentSymbol[]).some((symbol) => symbol.name === openHeaderSymbol);
             };
-            const client = new LspClient(join(root, manifestFileName), root, isolated.env);
+            const client = new LspClient(join(root.path, manifestFileName), root.path, isolated.env);
             try {
-                expect((await client.initialize(toFileUri(root))).error).toBeUndefined();
+                expect((await client.initialize(toFileUri(root.path))).error).toBeUndefined();
                 await client.notify("initialized", {});
                 await client.openDocument(headerPath, "cpp");
                 await client.changeDocument(headerPath, `${readFileSync(headerPath, "utf8")}\n${openHeaderLine}\n`);
@@ -1243,21 +1227,21 @@ describe("watcher and cache lifecycle lane", () => {
     }, edgeTestTimeoutMs);
 
     test("G-43 a rename at a constructor name renames the class", async () => {
-        const root = await indexedSourceCopy("ling-G-43-", holderLines, holderWord);
-        expect(await renamedPlacesOf(root, placeOf(holderLines, "    Holder();", holderWord))).toEqual(placesOf(holderLines, holderWord));
+        await using root = await indexedSourceCopy("ling-G-43-", holderLines, holderWord);
+        expect(await renamedPlacesOf(root.path, placeOf(holderLines, "    Holder();", holderWord))).toEqual(placesOf(holderLines, holderWord));
     }, edgeTestTimeoutMs);
 
     test("G-44 a rename changes the name in the body of a macro", async () => {
         const lines = ["int heldValue() { return 1; }", "", "#define READ_VALUE() heldValue()", "", "int readMacro() { return READ_VALUE(); }", "", "int readDirect() { return heldValue(); }"];
-        const root = await indexedSourceCopy("ling-G-44-", lines, "heldValue");
-        expect(await renamedPlacesOf(root, placeOf(lines, "int heldValue() { return 1; }", "heldValue"))).toEqual(placesOf(lines, "heldValue"));
+        await using root = await indexedSourceCopy("ling-G-44-", lines, "heldValue");
+        expect(await renamedPlacesOf(root.path, placeOf(lines, "int heldValue() { return 1; }", "heldValue"))).toEqual(placesOf(lines, "heldValue"));
     }, edgeTestTimeoutMs);
 
     test("G-45 a destructor name gives its declaration and its definition", async () => {
-        const root = await indexedSourceCopy("ling-G-45-", holderLines, holderWord);
+        await using root = await indexedSourceCopy("ling-G-45-", holderLines, holderWord);
         const declarationPlace = placeOf(holderLines, "    ~Holder();", holderWord);
         const destructorPlaces = [declarationPlace, placeOf(holderLines, "Holder::~Holder() {}", holderWord)].sort();
-        await withMcpSession(root, isolated.env, async (session) => {
+        await withMcpSession(root.path, isolated.env, async (session) => {
             const definition = await callTool<ArrayAnswer>(session, "goToDefinition", placeArguments(declarationPlace));
             expect(startKeysOf(definition.result as LocationEntry[])).toEqual(expect.arrayContaining(destructorPlaces));
             const items = await callTool<ArrayAnswer>(session, "prepareCallHierarchy", placeArguments(declarationPlace));
@@ -1269,8 +1253,8 @@ describe("watcher and cache lifecycle lane", () => {
         const prefix = "pick";
         const useLine = "    return pickAlpha();";
         const lines = ["int pickAlpha() { return 1; }", "int pickBeta() { return 2; }", "", "int usePick()", "{", useLine, "}"];
-        const root = await indexedSourceCopy("ling-G-46-", lines, "pickAlpha");
-        await withMcpSession(root, isolated.env, async (session) => {
+        await using root = await indexedSourceCopy("ling-G-46-", lines, "pickAlpha");
+        await withMcpSession(root.path, isolated.env, async (session) => {
             const start = placeArguments(placeOf(lines, useLine, "pickAlpha"));
             const answer = await callTool<ArrayAnswer>(session, "completion", { ...start, column: start.column + prefix.length });
             const labels = (answer.result as Array<{ label: string }>).map((item) => item.label);
@@ -1313,8 +1297,8 @@ describe("watcher and cache lifecycle lane", () => {
             "}",
             "#endif",
         ];
-        const root = await indexedSourceCopy("ling-G-47-", lines, holderWord);
-        await withMcpSession(root, isolated.env, async (session) => {
+        await using root = await indexedSourceCopy("ling-G-47-", lines, holderWord);
+        await withMcpSession(root.path, isolated.env, async (session) => {
             const classPlace = placeOf(lines, "struct Holder", holderWord);
             expect(await referencePlacesOf(session, classPlace)).toEqual(placesOf(lines, holderWord));
             const implementation = await callTool<ArrayAnswer>(session, "goToImplementation", placeArguments(classPlace));
@@ -1351,8 +1335,8 @@ describe("watcher and cache lifecycle lane", () => {
             "}",
             "#endif",
         ];
-        const root = await indexedSourceCopy("ling-G-48-", lines, "before");
-        await withMcpSession(root, isolated.env, async (session) => {
+        await using root = await indexedSourceCopy("ling-G-48-", lines, "before");
+        await withMcpSession(root.path, isolated.env, async (session) => {
             for (const word of ["ready", "flags", "mask", "index", "total"]) {
                 const found = findSymbolLineColumn1Based(lines, word);
                 expect(await referencePlacesOf(session, `${found.line - 1}:${found.column - 1}`)).toEqual(placesOf(lines, word));
@@ -1382,8 +1366,8 @@ describe("watcher and cache lifecycle lane", () => {
             "#endif",
         ];
         const operatorCount = 2;
-        const root = await indexedSourceCopy("ling-G-49-", lines, "before");
-        await withMcpSession(root, isolated.env, async (session) => {
+        await using root = await indexedSourceCopy("ling-G-49-", lines, "before");
+        await withMcpSession(root.path, isolated.env, async (session) => {
             const answer = await callTool<ArrayAnswer>(session, "documentSymbol", { file: singleSource });
             const names = flattenSymbols(answer.result as LspDocumentSymbol[]).map((symbol) => symbol.name);
             expect(names.filter((name) => name === "operator")).toHaveLength(operatorCount);
@@ -1408,8 +1392,8 @@ describe("watcher and cache lifecycle lane", () => {
             "void run (Value (*callback) (int), int count);",
             "#endif",
         ];
-        const root = await indexedSourceCopy("ling-G-50-", lines, "before");
-        await withMcpSession(root, isolated.env, async (session) => {
+        await using root = await indexedSourceCopy("ling-G-50-", lines, "before");
+        await withMcpSession(root.path, isolated.env, async (session) => {
             const answer = await callTool<ArrayAnswer>(session, "documentSymbol", { file: singleSource });
             const names = flattenSymbols(answer.result as LspDocumentSymbol[]).map((symbol) => symbol.name);
             expect(names).toEqual(expect.arrayContaining(["Reader", "current", "Holder", "field", "method", "run", "callback", "count"]));
@@ -1428,18 +1412,18 @@ describe("watcher and cache lifecycle lane", () => {
             ...Array.from({ length: functionCount }, (_, index) => `int largeValue${index}() { return shared(); }`),
             "}",
         ];
-        const root = await indexedSourceCopy("ling-G-51-", lines, "shared");
-        const manifestPath = join(root, manifestFileName);
-        const toolPosition = mcpTargetArguments(root, singleSource, "shared");
-        const cliPosition = cliPositionArguments(root, singleSource, "shared");
+        await using root = await indexedSourceCopy("ling-G-51-", lines, "shared");
+        const manifestPath = join(root.path, manifestFileName);
+        const toolPosition = mcpTargetArguments(root.path, singleSource, "shared");
+        const cliPosition = cliPositionArguments(root.path, singleSource, "shared");
         const flatCalls = [
             { name: "workspaceSymbol", toolArguments: { query: "largeValue" }, cliArguments: ["largeValue"] },
             { name: "findReferences", toolArguments: toolPosition, cliArguments: cliPosition },
             { name: "incomingCalls", toolArguments: toolPosition, cliArguments: cliPosition },
         ];
-        await withMcpSession(root, isolated.env, async (session) => {
+        await withMcpSession(root.path, isolated.env, async (session) => {
             for (const call of flatCalls) {
-                const complete = await operationAnswerOf<unknown[]>(call.name, manifestPath, root, isolated.env, call.cliArguments);
+                const complete = await operationAnswerOf<unknown[]>(call.name, manifestPath, root.path, isolated.env, call.cliArguments);
                 const reply = await session.callTool(call.name, call.toolArguments, requestLimitMs);
                 const answer = (reply.result as { structuredContent: ArrayAnswer }).structuredContent;
                 expect(Buffer.byteLength(JSON.stringify(reply), "utf8")).toBeLessThan(replyLimitBytes);
@@ -1449,7 +1433,7 @@ describe("watcher and cache lifecycle lane", () => {
                 expect(answer.result).toEqual(complete.result.slice(0, answer.result.length));
             }
 
-            const completeTree = await operationAnswerOf<LspDocumentSymbol[]>("documentSymbol", manifestPath, root, isolated.env, [singleSource]);
+            const completeTree = await operationAnswerOf<LspDocumentSymbol[]>("documentSymbol", manifestPath, root.path, isolated.env, [singleSource]);
             const reply = await session.callTool("documentSymbol", { file: singleSource }, requestLimitMs);
             const tree = (reply.result as { structuredContent: ArrayAnswer }).structuredContent;
             expect(Buffer.byteLength(JSON.stringify(reply), "utf8")).toBeLessThan(replyLimitBytes);
@@ -1464,8 +1448,8 @@ describe("watcher and cache lifecycle lane", () => {
 
     test("G-52 an exact query finds a short name", async () => {
         const lines = ["int in() { return 1; }", "int index() { return 2; }", "int input() { return 3; }"];
-        const root = await indexedSourceCopy("ling-G-52-", lines, "in");
-        await withMcpSession(root, isolated.env, async (session) => {
+        await using root = await indexedSourceCopy("ling-G-52-", lines, "in");
+        await withMcpSession(root.path, isolated.env, async (session) => {
             const answer = await callTool<ArrayAnswer>(session, "workspaceSymbol", { query: "^in$" });
             expect((answer.result as WorkspaceEntry[]).map((entry) => entry.name)).toEqual(["in"]);
             expect(answer.total).toBe(1);
@@ -1475,38 +1459,38 @@ describe("watcher and cache lifecycle lane", () => {
     test("G-53 a result too large for one message gives a tool error", async () => {
         const callCount = 30000;
         const lines = ["int shared() { return 1; }", "", "void callMany()", "{", ...Array.from({ length: callCount }, () => "    shared();"), "}"];
-        const root = await indexedSourceCopy("ling-G-53-", lines, "shared");
-        await withMcpSession(root, isolated.env, async (session) => {
-            const refused = await session.callTool("incomingCalls", mcpTargetArguments(root, singleSource, "shared"), requestLimitMs);
+        await using root = await indexedSourceCopy("ling-G-53-", lines, "shared");
+        await withMcpSession(root.path, isolated.env, async (session) => {
+            const refused = await session.callTool("incomingCalls", mcpTargetArguments(root.path, singleSource, "shared"), requestLimitMs);
             expect(isToolError(refused)).toBe(true);
             expect(JSON.stringify(refused)).toContain("Result too large: use a more exact request");
             const answer = await callTool<ArrayAnswer>(session, "workspaceSymbol", { query: "^callMany$" });
             expect(answer.total).toBe(1);
         });
     }, edgeTestTimeoutMs);
+
     test("invalid cLang.md recovers on fix and config edit updates symbols", async () => {
-        const root = makeTempDirectory("ling-config-recovery-");
-        roots.push(root);
-        writeModule(root, "alpha", "", [], ["int alphaFn() { return 1; }"]);
-        writeModulesManifest(root);
+        await using root = createTempDirectory("ling-config-recovery-");
+        writeModule(root.path, "alpha", "", [], ["int alphaFn() { return 1; }"]);
+        writeModulesManifest(root.path);
         await withIsolatedEnv("ling-config-recovery-home-", async (env) => {
             const configDir = join(env.HOME!, ".config", "ling");
             const configFile = join(configDir, "cLang.md");
             mkdirSync(configDir, { recursive: true });
             writeFileSync(configFile, "## platform macros\n\n| name | platform |\n| --- | --- |\n| FOO_PLAT | solaris |\n", "utf8");
-            const badAnswer = toCommandAnswer(await runCli(["documentSymbol", root, join("alpha", "alpha.cpp")], root, env));
+            const badAnswer = toCommandAnswer(await runCli(["documentSymbol", root.path, join("alpha", "alpha.cpp")], root.path, env));
             expect(badAnswer.code).toBe(1);
             expect(badAnswer.stderr).toContain("unknown platform");
             writeFileSync(configFile, "## platform macros\n\n| name | platform |\n| --- | --- |\n| FOO_PLAT | mac |\n", "utf8");
-            const recovered = await waitUntil(async () => (await operationAnswerOf<unknown[]>("documentSymbol", root, root, env, [join("alpha", "alpha.cpp")])).error === undefined, watchTimeoutMs);
+            const recovered = await waitUntil(async () => (await operationAnswerOf<unknown[]>("documentSymbol", root.path, root.path, env, [join("alpha", "alpha.cpp")])).error === undefined, watchTimeoutMs);
             expect(recovered).toBe(true);
-            await awaitWholeIndex(root, root, env, join("alpha", "alpha.cpp"), "alphaFn");
-            const symbolFiles = listFilesUnder(join(root, cacheSubdirectory)).filter((file) => file.endsWith(".symbols")).sort();
+            await awaitWholeIndex(root.path, root.path, env, join("alpha", "alpha.cpp"), "alphaFn");
+            const symbolFiles = listFilesUnder(join(root.path, cacheSubdirectory)).filter((file) => file.endsWith(".symbols")).sort();
             expect(symbolFiles.length).toBeGreaterThan(0);
             const bytesBefore = symbolFiles.map((file) => readFileSync(file).toString("hex")).join("\n");
             writeFileSync(configFile, "## platform macros\n\n| name | platform |\n| --- | --- |\n| BAR_PLAT | linux |\n", "utf8");
             const rehashed = await waitUntil(async () => {
-                await operationAnswerOf<unknown[]>("documentSymbol", root, root, env, [join("alpha", "alpha.cpp")]);
+                await operationAnswerOf<unknown[]>("documentSymbol", root.path, root.path, env, [join("alpha", "alpha.cpp")]);
                 const bytesAfter = symbolFiles.map((file) => readFileSync(file).toString("hex")).join("\n");
                 return bytesAfter !== bytesBefore;
             }, watchTimeoutMs);
@@ -1515,39 +1499,37 @@ describe("watcher and cache lifecycle lane", () => {
     }, edgeTestTimeoutMs);
 
     test("carried cLang indexes .cc files when language dir is empty", async () => {
-        const root = makeTempDirectory("ling-carried-clang-");
-        roots.push(root);
-        writeFileSync(join(root, manifestFileName), laneManifestText(false), "utf8");
-        writeFileSync(join(root, "sample.cc"), "int carriedValue() { return 7; }\n", "utf8");
-        writeCompileDatabase(root, ["sample.cc"]);
+        await using root = createTempDirectory("ling-carried-clang-");
+        writeFileSync(join(root.path, manifestFileName), laneManifestText(false), "utf8");
+        writeFileSync(join(root.path, "sample.cc"), "int carriedValue() { return 7; }\n", "utf8");
+        writeCompileDatabase(root.path, ["sample.cc"]);
         await withIsolatedEnv("ling-carried-clang-home-", async (env) => {
             expect(existsSync(join(env.HOME!, ".config", "ling", "language"))).toBe(false);
-            await awaitWholeIndex(join(root, manifestFileName), root, env, "sample.cc", "carriedValue");
-            const answer = await operationAnswerOf<LspDocumentSymbol[]>("documentSymbol", join(root, manifestFileName), root, env, ["sample.cc"]);
+            await awaitWholeIndex(join(root.path, manifestFileName), root.path, env, "sample.cc", "carriedValue");
+            const answer = await operationAnswerOf<LspDocumentSymbol[]>("documentSymbol", join(root.path, manifestFileName), root.path, env, ["sample.cc"]);
             expect(answer.error).toBeUndefined();
             expect(flattenSymbols(answer.result).map((symbol) => symbol.name)).toContain("carriedValue");
         });
     }, edgeTestTimeoutMs);
 
     test("runtime config tables drive module paths, ignored units, platform macros, and ignored macros", async () => {
-        const root = makeTempDirectory("ling-config-tables-");
-        const externalRoot = makeTempDirectory("ling-config-ext-");
-        roots.push(root, externalRoot);
-        writeModule(externalRoot, "ext_lib", "", [], ["int extFn() { return 2; }"]);
-        writeModulesManifest(root);
-        writeModulesManifest(externalRoot);
-        writeFileSync(join(root, "skip_me.cpp"), "int skippedFn() { return 3; }\n", "utf8");
-        writeFileSync(join(root, "keep_me.cpp"), "#ifdef CUSTOM_PLAT\nint keptPlatFn() { return 4; }\n#endif\n#ifdef CUSTOM_IGN\nint keptIgnFn() { return 5; }\n#endif\n", "utf8");
+        await using root = createTempDirectory("ling-config-tables-");
+        await using externalRoot = createTempDirectory("ling-config-ext-");
+        writeModule(externalRoot.path, "ext_lib", "", [], ["int extFn() { return 2; }"]);
+        writeModulesManifest(root.path);
+        writeModulesManifest(externalRoot.path);
+        writeFileSync(join(root.path, "skip_me.cpp"), "int skippedFn() { return 3; }\n", "utf8");
+        writeFileSync(join(root.path, "keep_me.cpp"), "#ifdef CUSTOM_PLAT\nint keptPlatFn() { return 4; }\n#endif\n#ifdef CUSTOM_IGN\nint keptIgnFn() { return 5; }\n#endif\n", "utf8");
         await withIsolatedEnv("ling-config-tables-home-", async (env) => {
             const configDir = join(env.HOME!, ".config", "ling");
             mkdirSync(configDir, { recursive: true });
             writeFileSync(join(configDir, "cLang.md"), [
-                "## module paths", "", "| prefix | path |", "| --- | --- |", `| ext_ | ${externalRoot} |`, "",
+                "## module paths", "", "| prefix | path |", "| --- | --- |", `| ext_ | ${externalRoot.path} |`, "",
                 "## ignored units", "", "| value |", "| --- |", "| skip_me.cpp |", "",
                 "## platform macros", "", "| name | platform |", "| --- | --- |", "| CUSTOM_PLAT | mac |", "",
                 "## ignored macros", "", "| value |", "| --- |", "| CUSTOM_IGN |", "",
             ].join("\n"), "utf8");
-            const answer = await operationAnswerOf<unknown[]>("documentSymbol", root, root, env, ["keep_me.cpp"]);
+            const answer = await operationAnswerOf<unknown[]>("documentSymbol", root.path, root.path, env, ["keep_me.cpp"]);
             expect(answer.error).toBeUndefined();
         });
     }, edgeTestTimeoutMs);

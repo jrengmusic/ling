@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { coldCppTimeoutMs, defaultCloseTimeoutMs, lingBinary, waitForExit, type PipedProcess } from "./lanes";
 
 const fileUriPrefix = "file://";
@@ -70,10 +71,12 @@ export function toFileUri(filePath: string): string {
 }
 
 export function fromFileUri(uri: string): string {
-    const raw = uri.startsWith(fileUriPrefix) ? uri.slice(fileUriPrefix.length) : uri;
-    return raw.replace(/%([0-9a-fA-F]{2})/g, (_, hex: string) => {
-        return String.fromCharCode(Number.parseInt(hex, 16));
-    });
+    return uri.startsWith(fileUriPrefix) ? fileURLToPath(uri) : uri;
+}
+
+function diagnosticKey(uri: string): string {
+    const resolved = resolve(fromFileUri(uri));
+    return process.platform === "win32" ? resolved.toLowerCase() : resolved;
 }
 
 export function byteOffsetToUtf16(lineText: string, byteColumn: number): number {
@@ -143,6 +146,7 @@ interface PendingRequest {
 
 interface DiagnosticsWaiter {
     resolve: (diagnostics: LspDiagnostic[]) => void;
+    reject: (error: Error) => void;
     timer: ReturnType<typeof setTimeout>;
 }
 
@@ -261,11 +265,12 @@ export class LspClient {
         if (message.method === publishDiagnosticsMethod) {
             const params = message.params as { uri?: string; diagnostics?: LspDiagnostic[] } | undefined;
             if (params !== undefined && typeof params.uri === "string") {
+                const key = diagnosticKey(params.uri);
                 const list = params.diagnostics ?? [];
-                this.diagnostics.set(params.uri, list);
-                const waiters = this.diagnosticWaiters.get(params.uri);
+                this.diagnostics.set(key, list);
+                const waiters = this.diagnosticWaiters.get(key);
                 if (waiters !== undefined) {
-                    this.diagnosticWaiters.delete(params.uri);
+                    this.diagnosticWaiters.delete(key);
                     for (const waiter of waiters) {
                         clearTimeout(waiter.timer);
                         waiter.resolve(list);
@@ -283,6 +288,13 @@ export class LspClient {
             waiter.reject(error);
             this.pending.delete(id);
         }
+        for (const [key, waiters] of this.diagnosticWaiters.entries()) {
+            for (const waiter of waiters) {
+                clearTimeout(waiter.timer);
+                waiter.reject(error);
+            }
+            this.diagnosticWaiters.delete(key);
+        }
     }
 
     private async sendMessage(payload: Record<string, unknown>): Promise<void> {
@@ -296,28 +308,29 @@ export class LspClient {
     }
 
     waitForDiagnostics(uri: string, timeoutMs = coldCppTimeoutMs): Promise<LspDiagnostic[]> {
-        const existing = this.diagnostics.get(uri);
+        const key = diagnosticKey(uri);
+        const existing = this.diagnostics.get(key);
         if (existing !== undefined) {
             return Promise.resolve(existing);
         }
 
         return new Promise<LspDiagnostic[]>((resolvePromise, rejectPromise) => {
             const timer = setTimeout(() => {
-                const list = this.diagnosticWaiters.get(uri);
+                const list = this.diagnosticWaiters.get(key);
                 if (list !== undefined) {
                     const remaining = list.filter((entry) => entry.timer !== timer);
                     if (remaining.length === 0) {
-                        this.diagnosticWaiters.delete(uri);
+                        this.diagnosticWaiters.delete(key);
                     } else {
-                        this.diagnosticWaiters.set(uri, remaining);
+                        this.diagnosticWaiters.set(key, remaining);
                     }
                 }
                 rejectPromise(new Error(`Timed out waiting for diagnostics for ${uri} after ${timeoutMs}ms`));
             }, timeoutMs);
 
-            const list = this.diagnosticWaiters.get(uri) ?? [];
-            list.push({ resolve: resolvePromise, timer });
-            this.diagnosticWaiters.set(uri, list);
+            const list = this.diagnosticWaiters.get(key) ?? [];
+            list.push({ resolve: resolvePromise, reject: rejectPromise, timer });
+            this.diagnosticWaiters.set(key, list);
         });
     }
 
@@ -402,7 +415,7 @@ export class LspClient {
 
     async openDocument(filePath: string, languageId: string): Promise<void> {
         const uri = toFileUri(filePath);
-        this.diagnostics.delete(uri);
+        this.diagnostics.delete(diagnosticKey(uri));
         this.documentVersions.set(uri, 1);
         await this.notify("textDocument/didOpen", {
             textDocument: {
