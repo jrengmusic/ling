@@ -12,14 +12,14 @@
         <qualifiedname>SymbolDocument::HoverEntry::hoverOffset</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
-<para>Byte offset of the hover text in the string pool. </para>
+<para>Byte offset of the hover signature in the uncompressed hover stream (read via <ref refid="class_symbol_document_1a089bcc474d382ada1b15b1a179f0510c" kindref="member">getHoverText()</ref>). </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="193" column="18" bodyfile="SymbolDocument.h" bodystart="193" bodyend="193"/>
-        <referencedby refid="class_symbol_document_1_1_builder_1a65b60de78ff24eee90d0ced66ed7b1c5" compoundref="_symbol_document_8cpp" startline="203" endline="223">SymbolDocument::Builder::addHover</referencedby>
+        <location file="SymbolDocument.h" line="203" column="18" bodyfile="SymbolDocument.h" bodystart="203" bodyend="203"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1ac0f9e1596641a51232c8ee0d89364662" compoundref="_symbol_document_8cpp" startline="205" endline="238">SymbolDocument::Builder::addHover</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_hover_entry_1aa0ae4023d78b2c931198ff6dbd643c77" prot="public" static="no" mutable="no">
         <type>uint32_t</type>
@@ -29,14 +29,14 @@
         <qualifiedname>SymbolDocument::HoverEntry::hoverLength</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
-<para>Byte length of the hover text. </para>
+<para>Byte length of the hover signature in the uncompressed hover stream. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="194" column="18" bodyfile="SymbolDocument.h" bodystart="194" bodyend="194"/>
-        <referencedby refid="class_symbol_document_1_1_builder_1a65b60de78ff24eee90d0ced66ed7b1c5" compoundref="_symbol_document_8cpp" startline="203" endline="223">SymbolDocument::Builder::addHover</referencedby>
+        <location file="SymbolDocument.h" line="204" column="18" bodyfile="SymbolDocument.h" bodystart="204" bodyend="204"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1ac0f9e1596641a51232c8ee0d89364662" compoundref="_symbol_document_8cpp" startline="205" endline="238">SymbolDocument::Builder::addHover</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_hover_entry_1abc3fe30cd9ac8346549bb6309704f96f" prot="public" static="no" mutable="no">
         <type>uint32_t</type>
@@ -46,14 +46,14 @@
         <qualifiedname>SymbolDocument::HoverEntry::pathOffset</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
-<para>Byte offset of the definition path in the string pool. </para>
+<para>Byte offset of the canonical definition path in stringPool (read via <ref refid="class_symbol_document_1a709803faed5ba02f84e8c1cad1a4606a" kindref="member">getString()</ref>). </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="195" column="18" bodyfile="SymbolDocument.h" bodystart="195" bodyend="195"/>
-        <referencedby refid="class_symbol_document_1_1_builder_1a65b60de78ff24eee90d0ced66ed7b1c5" compoundref="_symbol_document_8cpp" startline="203" endline="223">SymbolDocument::Builder::addHover</referencedby>
+        <location file="SymbolDocument.h" line="205" column="18" bodyfile="SymbolDocument.h" bodystart="205" bodyend="205"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1ac0f9e1596641a51232c8ee0d89364662" compoundref="_symbol_document_8cpp" startline="205" endline="238">SymbolDocument::Builder::addHover</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_hover_entry_1a56611fc71e66d704479835dfee14b8ab" prot="public" static="no" mutable="no">
         <type>uint32_t</type>
@@ -63,14 +63,14 @@
         <qualifiedname>SymbolDocument::HoverEntry::pathLength</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
-<para>Byte length of the definition path. </para>
+<para>Byte length of the canonical definition path in stringPool. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="196" column="18" bodyfile="SymbolDocument.h" bodystart="196" bodyend="196"/>
-        <referencedby refid="class_symbol_document_1_1_builder_1a65b60de78ff24eee90d0ced66ed7b1c5" compoundref="_symbol_document_8cpp" startline="203" endline="223">SymbolDocument::Builder::addHover</referencedby>
+        <location file="SymbolDocument.h" line="206" column="18" bodyfile="SymbolDocument.h" bodystart="206" bodyend="206"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1ac0f9e1596641a51232c8ee0d89364662" compoundref="_symbol_document_8cpp" startline="205" endline="238">SymbolDocument::Builder::addHover</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_hover_entry_1a79e97fb146380cc03fd15ae4cba02d3f" prot="public" static="no" mutable="no">
         <type>int32_t</type>
@@ -80,14 +80,14 @@
         <qualifiedname>SymbolDocument::HoverEntry::line</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
-<para>1-based start line of the hovered or defined range. </para>
+<para>1-based start line of the definition range. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="197" column="17" bodyfile="SymbolDocument.h" bodystart="197" bodyend="197"/>
-        <referencedby refid="class_symbol_document_1_1_builder_1a65b60de78ff24eee90d0ced66ed7b1c5" compoundref="_symbol_document_8cpp" startline="203" endline="223">SymbolDocument::Builder::addHover</referencedby>
+        <location file="SymbolDocument.h" line="207" column="17" bodyfile="SymbolDocument.h" bodystart="207" bodyend="207"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1ac0f9e1596641a51232c8ee0d89364662" compoundref="_symbol_document_8cpp" startline="205" endline="238">SymbolDocument::Builder::addHover</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_hover_entry_1ae9ca270f8ecb65ea8a093bc6220acb54" prot="public" static="no" mutable="no">
         <type>int32_t</type>
@@ -97,14 +97,14 @@
         <qualifiedname>SymbolDocument::HoverEntry::column</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
-<para>1-based start column of the hovered or defined range. </para>
+<para>1-based start byte column of the definition range. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="198" column="17" bodyfile="SymbolDocument.h" bodystart="198" bodyend="198"/>
-        <referencedby refid="class_symbol_document_1_1_builder_1a65b60de78ff24eee90d0ced66ed7b1c5" compoundref="_symbol_document_8cpp" startline="203" endline="223">SymbolDocument::Builder::addHover</referencedby>
+        <location file="SymbolDocument.h" line="208" column="17" bodyfile="SymbolDocument.h" bodystart="208" bodyend="208"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1ac0f9e1596641a51232c8ee0d89364662" compoundref="_symbol_document_8cpp" startline="205" endline="238">SymbolDocument::Builder::addHover</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_hover_entry_1aee872ab5ec5182efe13a93afcedc05de" prot="public" static="no" mutable="no">
         <type>int32_t</type>
@@ -114,14 +114,14 @@
         <qualifiedname>SymbolDocument::HoverEntry::endLine</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
-<para>1-based end line of the range. </para>
+<para>1-based end line of the definition range. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="199" column="17" bodyfile="SymbolDocument.h" bodystart="199" bodyend="199"/>
-        <referencedby refid="class_symbol_document_1_1_builder_1a65b60de78ff24eee90d0ced66ed7b1c5" compoundref="_symbol_document_8cpp" startline="203" endline="223">SymbolDocument::Builder::addHover</referencedby>
+        <location file="SymbolDocument.h" line="209" column="17" bodyfile="SymbolDocument.h" bodystart="209" bodyend="209"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1ac0f9e1596641a51232c8ee0d89364662" compoundref="_symbol_document_8cpp" startline="205" endline="238">SymbolDocument::Builder::addHover</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_hover_entry_1aec99f0b509d350585244a5e7db393291" prot="public" static="no" mutable="no">
         <type>int32_t</type>
@@ -131,23 +131,26 @@
         <qualifiedname>SymbolDocument::HoverEntry::endColumn</qualifiedname>
         <initializer>{ 0 }</initializer>
         <briefdescription>
-<para>1-based end column of the range. </para>
+<para>1-based end byte column of the definition range. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="200" column="17" bodyfile="SymbolDocument.h" bodystart="200" bodyend="200"/>
-        <referencedby refid="class_symbol_document_1_1_builder_1a65b60de78ff24eee90d0ced66ed7b1c5" compoundref="_symbol_document_8cpp" startline="203" endline="223">SymbolDocument::Builder::addHover</referencedby>
+        <location file="SymbolDocument.h" line="210" column="17" bodyfile="SymbolDocument.h" bodystart="210" bodyend="210"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1ac0f9e1596641a51232c8ee0d89364662" compoundref="_symbol_document_8cpp" startline="205" endline="238">SymbolDocument::Builder::addHover</referencedby>
       </memberdef>
     </sectiondef>
     <briefdescription>
-<para>The text for a symbol under the cursor, and the range of its definition. </para>
+<para>Signature text and definition span for a symbol, deduplicated across the entire unit. </para>
     </briefdescription>
     <detaileddescription>
-<para>Many records of a file share one entry. </para>
+<para>Included headers and repeated references across files share one <computeroutput><ref refid="struct_symbol_document_1_1_hover_entry" kindref="compound">HoverEntry</ref></computeroutput> in <computeroutput><ref refid="class_symbol_document_1ac87d5a0323b1bd57e6411f4ab9fac40d" kindref="member">getHovers()</ref></computeroutput>. Pass the entry to <computeroutput><ref refid="class_symbol_document_1a089bcc474d382ada1b15b1a179f0510c" kindref="member">getHoverText()</ref></computeroutput> to inflate its signature from the compressed hover stream. Pass <computeroutput><ref refid="struct_symbol_document_1_1_hover_entry_1abc3fe30cd9ac8346549bb6309704f96f" kindref="member">pathOffset</ref></computeroutput> and <computeroutput><ref refid="struct_symbol_document_1_1_hover_entry_1a56611fc71e66d704479835dfee14b8ab" kindref="member">pathLength</ref></computeroutput> to <computeroutput><ref refid="class_symbol_document_1a709803faed5ba02f84e8c1cad1a4606a" kindref="member">getString()</ref></computeroutput> to read the definition path without decompression.</para>
+<para><simplesect kind="see"><para><ref refid="class_symbol_document_1ac87d5a0323b1bd57e6411f4ab9fac40d" kindref="member">getHovers</ref>, <ref refid="class_symbol_document_1a089bcc474d382ada1b15b1a179f0510c" kindref="member">getHoverText</ref>, <ref refid="struct_symbol_document_1_1_hover_block_entry" kindref="compound">HoverBlockEntry</ref> </para>
+</simplesect>
+</para>
     </detaileddescription>
-    <location file="SymbolDocument.h" line="191" column="5" bodyfile="SymbolDocument.h" bodystart="192" bodyend="201"/>
+    <location file="SymbolDocument.h" line="201" column="5" bodyfile="SymbolDocument.h" bodystart="202" bodyend="211"/>
     <listofallmembers>
       <member refid="struct_symbol_document_1_1_hover_entry_1ae9ca270f8ecb65ea8a093bc6220acb54" prot="public" virt="non-virtual"><scope>SymbolDocument::HoverEntry</scope><name>column</name></member>
       <member refid="struct_symbol_document_1_1_hover_entry_1aec99f0b509d350585244a5e7db393291" prot="public" virt="non-virtual"><scope>SymbolDocument::HoverEntry</scope><name>endColumn</name></member>

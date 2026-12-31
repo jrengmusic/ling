@@ -14,10 +14,12 @@ jam::String Query::getPositionEncoding (const jam::Properties& request)
 std::tuple<const SymbolDocument*, const SymbolDocument::HoverEntry*, std::string_view> Query::getHoverDefinition (const Index& index, int pathIndex, const SymbolDocument::SymbolRecord& hoverRecord)
 {
     const auto& [unitPathIndex, file] { index.symbolFiles.at (pathIndex) };
+    jam::Utilities::ignoreUnused (file);
     const auto& symbolDocument { *index.symbolDocuments.at (unitPathIndex) };
-    const auto& hoverEntry { symbolDocument.getHovers (*file).at (static_cast<uint32_t> (hoverRecord.hover)) };
+    const auto& hoverEntry { symbolDocument.getHovers().at (static_cast<uint32_t> (hoverRecord.hover)) };
     return { &symbolDocument, &hoverEntry, symbolDocument.getString (hoverEntry.pathOffset, hoverEntry.pathLength) };
 }
+
 Query::Entries::Entries (jam::MemoryBlock& newJson, size_t newLimit)
     : json { newJson }
     , limit { newLimit }
@@ -139,6 +141,7 @@ jam::File Query::getCounterpart (const jam::File& file, const Index& index)
                 for (const auto rowIndex : stemRowIndices)
                 {
                     const jam::File candidate { jam::PropertyConvert::toString (fileRows.getChild (rowIndex).getProperty (Id::path)) };
+
                     if (std::any_of (extensions.begin(), extensions.end(), [&candidate] (std::string_view extension) { return candidate.hasFileExtension (extension); }))
                         return candidate;
                 }
@@ -405,18 +408,17 @@ void Query::appendHoverDefinition (Entries& entries, int pathIndex, const jam::D
 
     if (hoverRecord != nullptr)
     {
-        const auto [symbolDocumentPointer, hoverEntryPointer, definitionPath] { getHoverDefinition (index, pathIndex, *hoverRecord) };
-        jam::ignoreUnused (symbolDocumentPointer);
-        const auto& hoverEntry { *hoverEntryPointer };
-        const std::string_view resolvedDefinitionPath { definitionPath };
+        const auto [symbols, entry, definitionPath] { getHoverDefinition (index, pathIndex, *hoverRecord) };
+        jam::Utilities::ignoreUnused (symbols);
+        const auto& hoverEntry { *entry };
 
-        if (not resolvedDefinitionPath.empty())
+        if (not definitionPath.empty())
         {
-            entries.add ([&hoverEntry, &index, resolvedDefinitionPath, encoding] (jam::MemoryBlock& json)
+            entries.add ([&hoverEntry, &index, definitionPath, encoding] (jam::MemoryBlock& json)
             {
-                jam::JsonWriter::appendObject (json, [&hoverEntry, &index, resolvedDefinitionPath, encoding] (jam::MemoryBlock& members)
+                jam::JsonWriter::appendObject (json, [&hoverEntry, &index, definitionPath, encoding] (jam::MemoryBlock& members)
                 {
-                    const jam::File definitionFile { resolvedDefinitionPath };
+                    const jam::File definitionFile { definitionPath };
                     jam::JsonWriter::appendKey (members, lsp::Member::uri);
                     appendUri (members, definitionFile);
                     jam::JsonWriter::appendKey (members, lsp::Member::range);
@@ -590,10 +592,10 @@ void Query::hover (jam::Properties& request, const Index& index) const
         {
             const auto& hoverDocument { *index.getOrCreateDocument (hoverPathIndex) };
             const auto& hoverToken { hoverElement->get<jam::Document::Tokens> (Id::nameTokens)->at (hoverTokenIndex) };
-            const auto [symbolDocumentPointer, hoverEntryPointer, definitionPath] { getHoverDefinition (index, hoverPathIndex, *hoverRecord) };
-            const auto& symbolDocument { *symbolDocumentPointer };
-            const auto& hoverEntry { *hoverEntryPointer };
-            const auto hover { symbolDocument.getString (hoverEntry.hoverOffset, hoverEntry.hoverLength) };
+            const auto [symbols, entry, definitionPath] { getHoverDefinition (index, hoverPathIndex, *hoverRecord) };
+            const auto& symbolDocument { *symbols };
+            const auto& hoverEntry { *entry };
+            const auto hover { symbolDocument.getHoverText (hoverEntry) };
             std::string_view definition {};
 
             if (not definitionPath.empty())
@@ -615,7 +617,7 @@ void Query::hover (jam::Properties& request, const Index& index) const
 
                     jam::JsonWriter::appendKey (contents, lsp::Member::value);
                     jam::Codec::Utf8::appendEncoded (contents, Chars::doubleQuote);
-                    jam::JsonWriter::appendStringBody (contents, hover);
+                    jam::JsonWriter::appendStringBody (contents, hover.view());
                     jam::JsonWriter::appendStringBody (contents, definition);
                     jam::Codec::Utf8::appendEncoded (contents, Chars::doubleQuote);
                 });

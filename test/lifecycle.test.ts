@@ -65,6 +65,7 @@ import {
 import { flattenSymbols, LspClient, toFileUri, type LspDocumentSymbol, type LspRange } from "./lsp-client";
 
 const watchTimeoutMs = 60000;
+const hashedSymbolPattern = /\.[0-9a-f]{1,16}\.symbols$/;
 const reloadSettleMs = 3000;
 const unbuiltReplyLimitMs = 10000;
 const openHeaderSymbol = "zzOpenHeaderFunction";
@@ -1487,14 +1488,21 @@ describe("watcher and cache lifecycle lane", () => {
             await awaitWholeIndex(root.path, root.path, env, join("alpha", "alpha.cpp"), "alphaFn");
             const symbolFiles = listFilesUnder(join(root.path, cacheSubdirectory)).filter((file) => file.endsWith(".symbols")).sort();
             expect(symbolFiles.length).toBeGreaterThan(0);
-            const bytesBefore = symbolFiles.map((file) => readFileSync(file).toString("hex")).join("\n");
+            for (const symbolFile of symbolFiles) {
+                expect(hashedSymbolPattern.test(symbolFile)).toBe(true);
+            }
             writeFileSync(configFile, "## platform macros\n\n| name | platform |\n| --- | --- |\n| BAR_PLAT | linux |\n", "utf8");
+            let symbolFilesAfter: string[] = [];
             const rehashed = await waitUntil(async () => {
                 await operationAnswerOf<unknown[]>("documentSymbol", root.path, root.path, env, [join("alpha", "alpha.cpp")]);
-                const bytesAfter = symbolFiles.map((file) => readFileSync(file).toString("hex")).join("\n");
-                return bytesAfter !== bytesBefore;
+                symbolFilesAfter = listFilesUnder(join(root.path, cacheSubdirectory)).filter((file) => file.endsWith(".symbols")).sort();
+                return symbolFilesAfter.length === symbolFiles.length
+                    && symbolFilesAfter.some((file, index) => file !== symbolFiles[index]);
             }, watchTimeoutMs);
             expect(rehashed).toBe(true);
+            for (const symbolFile of symbolFilesAfter) {
+                expect(hashedSymbolPattern.test(symbolFile)).toBe(true);
+            }
         });
     }, edgeTestTimeoutMs);
 
@@ -1531,6 +1539,32 @@ describe("watcher and cache lifecycle lane", () => {
             ].join("\n"), "utf8");
             const answer = await operationAnswerOf<unknown[]>("documentSymbol", root.path, root.path, env, ["keep_me.cpp"]);
             expect(answer.error).toBeUndefined();
+        });
+    }, edgeTestTimeoutMs);
+
+    test("editing a C++ source file replaces its content-addressed symbol file and prunes the old hash", async () => {
+        await using root = createTempDirectory("ling-hashed-symbols-");
+        writeFileSync(join(root.path, manifestFileName), laneManifestText(false), "utf8");
+        const sourcePath = join(root.path, "sample.cpp");
+        writeFileSync(sourcePath, "int beforeEditValue() { return 1; }\n", "utf8");
+        writeCompileDatabase(root.path, ["sample.cpp"]);
+        await withIsolatedEnv("ling-hashed-symbols-home-", async (env) => {
+            await awaitWholeIndex(join(root.path, manifestFileName), root.path, env, "sample.cpp", "beforeEditValue");
+            const beforeFiles = listFilesUnder(join(root.path, cacheSubdirectory)).filter((file) => file.endsWith(".symbols")).sort();
+            expect(beforeFiles.length).toBe(1);
+            expect(hashedSymbolPattern.test(beforeFiles[0]!)).toBe(true);
+            writeFileSync(sourcePath, "int afterEditValue() { return 2; }\n", "utf8");
+            let afterFiles: string[] = [];
+            const updated = await waitUntil(async () => {
+                const answer = await operationAnswerOf<LspDocumentSymbol[]>("documentSymbol", join(root.path, manifestFileName), root.path, env, ["sample.cpp"]);
+                if (answer.error !== undefined || !flattenSymbols(answer.result).map((symbol) => symbol.name).includes("afterEditValue")) {
+                    return false;
+                }
+                afterFiles = listFilesUnder(join(root.path, cacheSubdirectory)).filter((file) => file.endsWith(".symbols")).sort();
+                return afterFiles.length === 1 && afterFiles[0] !== beforeFiles[0];
+            }, watchTimeoutMs);
+            expect(updated).toBe(true);
+            expect(hashedSymbolPattern.test(afterFiles[0]!)).toBe(true);
         });
     }, edgeTestTimeoutMs);
 });

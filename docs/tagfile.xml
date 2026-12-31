@@ -292,6 +292,13 @@
     </member>
     <member kind="function" static="yes">
       <type>static bool</type>
+      <name>isLowerHex</name>
+      <anchorfile>_l_i_n_g_model_8cpp.html</anchorfile>
+      <anchor>a084d3a45137d3a4a447a4fd412332eed</anchor>
+      <arglist>(std::string_view text, size_t minLength, size_t maxLength) noexcept</arglist>
+    </member>
+    <member kind="function" static="yes">
+      <type>static bool</type>
       <name>isProjectHashName</name>
       <anchorfile>_l_i_n_g_model_8cpp.html</anchorfile>
       <anchor>a210e87491c57d9b6602edeacb681ffb4</anchor>
@@ -351,6 +358,13 @@
       <name>cacheLockPrefix</name>
       <anchorfile>_l_i_n_g_model_8cpp.html</anchorfile>
       <anchor>a9ab7fbbaf89dda69c43f45b76ffc41bf</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" static="yes">
+      <type>static constexpr std::string_view</type>
+      <name>failCacheLock</name>
+      <anchorfile>_l_i_n_g_model_8cpp.html</anchorfile>
+      <anchor>a9fcd2bf86759369eccec8baffcf0e3f0</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable" static="yes">
@@ -819,6 +833,7 @@
     <class kind="struct">SymbolDocument::SymbolRecord</class>
     <class kind="struct">SymbolDocument::CompletionRecord</class>
     <class kind="struct">SymbolDocument::HoverEntry</class>
+    <class kind="struct">SymbolDocument::HoverBlockEntry</class>
     <class kind="struct">SymbolDocument::InlayHintEntry</class>
     <class kind="struct">SymbolDocument::DiagnosticEntry</class>
     <class kind="struct">SymbolDocument::OutlineEntry</class>
@@ -1137,8 +1152,8 @@
       <type>int</type>
       <name>addHover</name>
       <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
-      <anchor>a65b60de78ff24eee90d0ced66ed7b1c5</anchor>
-      <arglist>(int fileIndex, std::string_view text, std::string_view definitionPath, int32_t line, int32_t column, int32_t endLine, int32_t endColumn)</arglist>
+      <anchor>ac0f9e1596641a51232c8ee0d89364662</anchor>
+      <arglist>(std::string_view text, std::string_view definitionPath, int32_t line, int32_t column, int32_t endLine, int32_t endColumn)</arglist>
     </member>
     <member kind="function">
       <type>void</type>
@@ -1323,6 +1338,13 @@
       <arglist>(std::string_view text)</arglist>
     </member>
     <member kind="function" protection="private">
+      <type>std::pair&lt; uint32_t, uint32_t &gt;</type>
+      <name>addHoverString</name>
+      <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
+      <anchor>a95b5a43984ea4fabd8a4d669c2f7a1ab</anchor>
+      <arglist>(std::string_view text)</arglist>
+    </member>
+    <member kind="function" protection="private">
       <type>std::string_view</type>
       <name>getString</name>
       <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
@@ -1369,6 +1391,48 @@
       <name>stringPool</name>
       <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
       <anchor>ae731d5660b1846d9d9fbb79e61e0acfb</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="private">
+      <type>jam::Array&lt; HoverEntry &gt;</type>
+      <name>hovers</name>
+      <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
+      <anchor>a7c1150671df09dcd0874bc1bdf155240</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="private">
+      <type>jam::HashMap&lt; uint64_t, int &gt;</type>
+      <name>hoverIndices</name>
+      <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
+      <anchor>a159036aa05d7c954d30855ba84c592f4</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="private">
+      <type>jam::HashMap&lt; jam::String, std::pair&lt; uint32_t, uint32_t &gt; &gt;</type>
+      <name>stringIndices</name>
+      <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
+      <anchor>a98f9bc0477f0e339153ea3e4589c9de6</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="private">
+      <type>jam::String</type>
+      <name>hoverPool</name>
+      <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
+      <anchor>afb93b2a02bb37897c8cc710bfae1239c</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="private">
+      <type>jam::HashMap&lt; jam::String, std::pair&lt; uint32_t, uint32_t &gt; &gt;</type>
+      <name>hoverStringIndices</name>
+      <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
+      <anchor>a45eba4528092a3974041a0e126c94d24</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable" protection="private">
+      <type>jam::Array&lt; std::pair&lt; uint32_t, uint32_t &gt; &gt;</type>
+      <name>hoverRanges</name>
+      <anchorfile>class_symbol_document_1_1_builder.html</anchorfile>
+      <anchor>af5019922258b8ec104f250f41d4f9e40</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable" protection="private">
@@ -1698,6 +1762,13 @@
       <name>connectToDaemon</name>
       <anchorfile>class_client.html</anchorfile>
       <anchor>a03fbf335433a66624210457ba50f83fb</anchor>
+      <arglist>()</arglist>
+    </member>
+    <member kind="function" protection="private">
+      <type>void</type>
+      <name>startWatching</name>
+      <anchorfile>class_client.html</anchorfile>
+      <anchor>a269b800125824b5f60b109a15ba0ed9d</anchor>
       <arglist>()</arglist>
     </member>
     <member kind="function" protection="private">
@@ -2747,13 +2818,6 @@
       <arglist></arglist>
     </member>
     <member kind="variable">
-      <type>jam::Array&lt; HoverEntry &gt;</type>
-      <name>hovers</name>
-      <anchorfile>struct_symbol_document_1_1_builder_1_1_file_builder.html</anchorfile>
-      <anchor>a16c89312213a95855d34d066c015cb69</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
       <type>jam::Array&lt; InlayHintEntry &gt;</type>
       <name>inlayHints</name>
       <anchorfile>struct_symbol_document_1_1_builder_1_1_file_builder.html</anchorfile>
@@ -2846,20 +2910,6 @@
       <name>completionsCount</name>
       <anchorfile>struct_symbol_document_1_1_file_entry.html</anchorfile>
       <anchor>a4c665e5a4e415c240f1565991ce6693a</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>uint32_t</type>
-      <name>hoversStart</name>
-      <anchorfile>struct_symbol_document_1_1_file_entry.html</anchorfile>
-      <anchor>a0fb77dcac4d00b9cc3b1e856f4e8f708</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="variable">
-      <type>uint32_t</type>
-      <name>hoversCount</name>
-      <anchorfile>struct_symbol_document_1_1_file_entry.html</anchorfile>
-      <anchor>a755c9788f282cb96cce2d66bb01f6ecf</anchor>
       <arglist></arglist>
     </member>
     <member kind="variable">
@@ -3409,6 +3459,73 @@
       <name>stringPoolSize</name>
       <anchorfile>struct_symbol_document_1_1_header.html</anchorfile>
       <anchor>ac402805028b01a8044f50b352c92a5c6</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>uint64_t</type>
+      <name>hoverBlocksOffset</name>
+      <anchorfile>struct_symbol_document_1_1_header.html</anchorfile>
+      <anchor>a5a384f467b2e385cfb123651cc7aa778</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>uint32_t</type>
+      <name>hoverBlocksCount</name>
+      <anchorfile>struct_symbol_document_1_1_header.html</anchorfile>
+      <anchor>ac6b7c2355bdc726038262bc0e4a1278c</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>uint32_t</type>
+      <name>hoverBlocksPadding</name>
+      <anchorfile>struct_symbol_document_1_1_header.html</anchorfile>
+      <anchor>ac70433b66ae62636a41415499b49e593</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>uint64_t</type>
+      <name>hoverDataOffset</name>
+      <anchorfile>struct_symbol_document_1_1_header.html</anchorfile>
+      <anchor>ae9a5b2632b1942308ca7c3c2c3a3f253</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>uint64_t</type>
+      <name>hoverDataSize</name>
+      <anchorfile>struct_symbol_document_1_1_header.html</anchorfile>
+      <anchor>a5e756769ba125e050bfaa25b37f5ad77</anchor>
+      <arglist></arglist>
+    </member>
+  </compound>
+  <compound kind="struct">
+    <name>SymbolDocument::HoverBlockEntry</name>
+    <filename>struct_symbol_document_1_1_hover_block_entry.html</filename>
+    <member kind="variable">
+      <type>uint32_t</type>
+      <name>uncompressedOffset</name>
+      <anchorfile>struct_symbol_document_1_1_hover_block_entry.html</anchorfile>
+      <anchor>a538b6b1944ad8fc819cd9ec8041ffd93</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>uint32_t</type>
+      <name>uncompressedLength</name>
+      <anchorfile>struct_symbol_document_1_1_hover_block_entry.html</anchorfile>
+      <anchor>a39075c66d6dec59ec962fce7188bdf24</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>uint32_t</type>
+      <name>compressedOffset</name>
+      <anchorfile>struct_symbol_document_1_1_hover_block_entry.html</anchorfile>
+      <anchor>aee9b801f22f0a3fc2210d304fff2f741</anchor>
+      <arglist></arglist>
+    </member>
+    <member kind="variable">
+      <type>uint32_t</type>
+      <name>compressedLength</name>
+      <anchorfile>struct_symbol_document_1_1_hover_block_entry.html</anchorfile>
+      <anchor>a394b576ea6cf07e50bb643a41dc8f8ca</anchor>
       <arglist></arglist>
     </member>
   </compound>
@@ -5116,6 +5233,20 @@
       <anchorfile>class_l_i_n_g_model.html</anchorfile>
       <anchor>a018cb145de467065df8179f1f6af1bbc</anchor>
       <arglist>(const jam::File &amp;folder, std::string_view fileName)</arglist>
+    </member>
+    <member kind="function" static="yes">
+      <type>static jam::File</type>
+      <name>getSwapFile</name>
+      <anchorfile>class_l_i_n_g_model.html</anchorfile>
+      <anchor>a57716fd02d6a65771ce000da0bf77e8c</anchor>
+      <arglist>(const jam::File &amp;swapFile, int64_t hash)</arglist>
+    </member>
+    <member kind="function" static="yes">
+      <type>static void</type>
+      <name>pruneStaleSwapFiles</name>
+      <anchorfile>class_l_i_n_g_model.html</anchorfile>
+      <anchor>a2d92678e0e504ccd55d629b29ff6f927</anchor>
+      <arglist>(const jam::File &amp;baseSwapFile, const jam::File &amp;activeFile)</arglist>
     </member>
     <member kind="function" static="yes">
       <type>static bool</type>
@@ -9019,6 +9150,7 @@
     <class kind="struct">SymbolDocument::SymbolRecord</class>
     <class kind="struct">SymbolDocument::CompletionRecord</class>
     <class kind="struct">SymbolDocument::HoverEntry</class>
+    <class kind="struct">SymbolDocument::HoverBlockEntry</class>
     <class kind="struct">SymbolDocument::InlayHintEntry</class>
     <class kind="struct">SymbolDocument::DiagnosticEntry</class>
     <class kind="struct">SymbolDocument::OutlineEntry</class>
@@ -9068,8 +9200,8 @@
       <type>jam::Span&lt; const HoverEntry &gt;</type>
       <name>getHovers</name>
       <anchorfile>class_symbol_document.html</anchorfile>
-      <anchor>a53fa9791c204aba41da4a4414cd53034</anchor>
-      <arglist>(const FileEntry &amp;file) const noexcept</arglist>
+      <anchor>ac87d5a0323b1bd57e6411f4ab9fac40d</anchor>
+      <arglist>() const noexcept</arglist>
     </member>
     <member kind="function">
       <type>jam::Span&lt; const InlayHintEntry &gt;</type>
@@ -9119,6 +9251,13 @@
       <anchorfile>class_symbol_document.html</anchorfile>
       <anchor>a709803faed5ba02f84e8c1cad1a4606a</anchor>
       <arglist>(uint32_t offset, uint32_t length) const noexcept</arglist>
+    </member>
+    <member kind="function">
+      <type>jam::String</type>
+      <name>getHoverText</name>
+      <anchorfile>class_symbol_document.html</anchorfile>
+      <anchor>a089bcc474d382ada1b15b1a179f0510c</anchor>
+      <arglist>(const HoverEntry &amp;hover) const</arglist>
     </member>
     <member kind="function">
       <type>int64_t</type>

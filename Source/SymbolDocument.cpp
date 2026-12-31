@@ -10,6 +10,8 @@ static_assert (std::is_trivially_copyable_v<SymbolDocument::DiagnosticEntry>);
 static_assert (std::is_trivially_copyable_v<SymbolDocument::OutlineEntry>);
 static_assert (std::is_trivially_copyable_v<SymbolDocument::FixItEntry>);
 static_assert (std::is_trivially_copyable_v<SymbolDocument::DeclarationEntry>);
+static_assert (std::is_trivially_copyable_v<SymbolDocument::HoverBlockEntry>);
+static_assert (sizeof (SymbolDocument::HoverEntry) == sizeof (uint32_t) * 4u + sizeof (int32_t) * 4u);
 
 template <typename Entry>
 static constexpr uint64_t alignOffset (uint64_t offset, uint32_t count, uint64_t alignment) noexcept
@@ -200,11 +202,9 @@ void SymbolDocument::Builder::addSymbol (int fileIndex, int64_t symbol, int32_t 
     files.at (fileIndex).symbols.add (record);
 }
 
-int SymbolDocument::Builder::addHover (int fileIndex, std::string_view text, std::string_view definitionPath, int32_t line, int32_t column, int32_t endLine, int32_t endColumn)
+int SymbolDocument::Builder::addHover (std::string_view text, std::string_view definitionPath, int32_t line, int32_t column, int32_t endLine, int32_t endColumn)
 {
-    auto& hovers { files.at (fileIndex).hovers };
-    const auto hoverIndex { hovers.size() };
-    const auto [hoverOffset, hoverLength] { addString (text) };
+    const auto [hoverOffset, hoverLength] { addHoverString (text) };
     const jam::String canonicalDefinitionPath { not definitionPath.empty() ? jam::File { definitionPath }.getFullPathName() : jam::String {} };
     const auto [pathOffset, pathLength] { addString (canonicalDefinitionPath.view()) };
     HoverEntry entry {};
@@ -217,7 +217,22 @@ int SymbolDocument::Builder::addHover (int fileIndex, std::string_view text, std
     entry.column = column;
     entry.endLine = endLine;
     entry.endColumn = endColumn;
+
+    const auto key { jam::Wyhash::hashBytes (&entry, sizeof (HoverEntry)) };
+
+    if (const auto stored { hoverIndices.find (key) }; stored != hoverIndices.end())
+    {
+        const auto& [storedKey, existingIndex] { *stored };
+        jam::Utilities::ignoreUnused (storedKey);
+
+        if (std::memcmp (&hovers.at (existingIndex), &entry, sizeof (HoverEntry)) == 0)
+            return existingIndex;
+    }
+
+    const auto hoverIndex { hovers.size() };
+
     hovers.add (entry);
+    hoverIndices.try_emplace (key, hoverIndex);
 
     return hoverIndex;
 }
@@ -354,7 +369,7 @@ bool SymbolDocument::Builder::isDefinedOutside (int fileIndex, const SymbolRecor
 {
     if (record.hover != jam::LanguageCallbacks::noHover)
     {
-        const auto& hover { files.at (fileIndex).hovers.at (record.hover) };
+        const auto& hover { hovers.at (record.hover) };
 
         if (hover.pathLength > 0)
         {
@@ -435,7 +450,6 @@ jam::Span<const std::tuple<int64_t, int, int>> SymbolDocument::Builder::getNames
 void SymbolDocument::Builder::addNamedSymbols (int fileIndex)
 {
     auto& file { files.at (fileIndex) };
-    jam::HashMap<uint64_t, int> hoverIndices;
 
     for (const auto& use : file.namedUses)
     {
@@ -453,18 +467,6 @@ void SymbolDocument::Builder::addNamedSymbols (int fileIndex)
             for (const auto& [name, declaredFileIndex, symbolIndex] : declared)
             {
                 auto named { files.at (declaredFileIndex).symbols.at (symbolIndex) };
-
-                if (declaredFileIndex != fileIndex and named.hover != jam::LanguageCallbacks::noHover)
-                {
-                    const auto [hoverEntry, isHoverAdded] { hoverIndices.try_emplace (jam::Union<int, int>::pack (declaredFileIndex, named.hover).bits, file.hovers.size()) };
-                    const auto& [hoverKey, hoverIndex] { *hoverEntry };
-
-                    if (isHoverAdded)
-                        file.hovers.add (files.at (declaredFileIndex).hovers.at (named.hover));
-
-                    named.hover = hoverIndex;
-                }
-
                 named.line = use.line;
                 named.column = use.column;
                 named.nameLength = use.nameLength;
@@ -596,12 +598,67 @@ void SymbolDocument::Builder::sortAndDeduplicate (int fileIndex)
 
 std::pair<uint32_t, uint32_t> SymbolDocument::Builder::addString (std::string_view text)
 {
-    const auto offset { static_cast<uint32_t> (stringPool.size()) };
-    const auto length { static_cast<uint32_t> (text.size()) };
+    if (not text.empty())
+    {
+        if (const auto stored { stringIndices.find (text) }; stored != stringIndices.end())
+        {
+            const auto& [key, range] { *stored };
+            jam::Utilities::ignoreUnused (key);
+            return range;
+        }
 
-    stringPool.append (text);
+        const auto offset { static_cast<uint32_t> (stringPool.size()) };
+        const auto length { static_cast<uint32_t> (text.size()) };
 
-    return { offset, length };
+        stringPool.append (text);
+        stringIndices.try_emplace (jam::String { text }, std::make_pair (offset, length));
+
+        return { offset, length };
+    }
+
+    return { 0u, 0u };
+}
+
+std::pair<uint32_t, uint32_t> SymbolDocument::Builder::addHoverString (std::string_view text)
+{
+    static constexpr uint32_t hoverBlockSize { 32768u };
+
+    if (not text.empty())
+    {
+        if (const auto stored { hoverStringIndices.find (text) }; stored != hoverStringIndices.end())
+        {
+            const auto& [key, range] { *stored };
+            jam::Utilities::ignoreUnused (key);
+            return range;
+        }
+
+        const auto offset { static_cast<uint32_t> (hoverPool.size()) };
+        const auto length { static_cast<uint32_t> (text.size()) };
+
+        if (hoverRanges.isEmpty())
+        {
+            hoverRanges.add ({ offset, 0u });
+        }
+        else
+        {
+            const auto& [uncompressedOffset, uncompressedLength] { hoverRanges.last() };
+            jam::Utilities::ignoreUnused (uncompressedOffset);
+
+            if (uncompressedLength > 0u and static_cast<uint64_t> (uncompressedLength) + length > hoverBlockSize)
+                hoverRanges.add ({ offset, 0u });
+        }
+
+        auto& [uncompressedOffset, uncompressedLength] { hoverRanges.last() };
+        jam::Utilities::ignoreUnused (uncompressedOffset);
+
+        hoverPool.append (text);
+        uncompressedLength += length;
+        hoverStringIndices.try_emplace (jam::String { text }, std::make_pair (offset, length));
+
+        return { offset, length };
+    }
+
+    return { 0u, 0u };
 }
 
 std::string_view SymbolDocument::Builder::getString (uint32_t offset, uint32_t length) const noexcept
@@ -611,8 +668,26 @@ std::string_view SymbolDocument::Builder::getString (uint32_t offset, uint32_t l
 
 jam::MemoryBlock SymbolDocument::Builder::serialize (int64_t hash, int64_t languageHash, int family, Tier tier) const
 {
+    static constexpr int hoverCompressionLevel { 1 };
+
     Header header {};
     const std::string_view version { ProjectInfo::versionString };
+    jam::Array<HoverBlockEntry> hoverBlocks;
+    jam::MemoryBlock hoverData;
+
+    for (const auto& [uncompressedOffset, uncompressedLength] : hoverRanges)
+    {
+        const jam::Span<const uint8_t> chunk { reinterpret_cast<const uint8_t*> (hoverPool.data()) + uncompressedOffset, uncompressedLength };
+        const auto compressed (jam::Codec::Deflate::compress (chunk, jam::Codec::Deflate::Format::zlib, hoverCompressionLevel));
+        HoverBlockEntry block {};
+
+        block.uncompressedOffset = uncompressedOffset;
+        block.uncompressedLength = uncompressedLength;
+        block.compressedOffset = static_cast<uint32_t> (hoverData.getSize());
+        block.compressedLength = static_cast<uint32_t> (compressed.getSize());
+        hoverData.append (compressed.getData(), compressed.getSize());
+        hoverBlocks.add (block);
+    }
 
     header.magic = fileMagic;
     header.formatVersion = currentFormatVersion;
@@ -621,14 +696,15 @@ jam::MemoryBlock SymbolDocument::Builder::serialize (int64_t hash, int64_t langu
     header.family = family;
     header.tier = static_cast<uint32_t> (tier);
     header.filesCount = static_cast<uint32_t> (files.size());
+    header.hoversCount = static_cast<uint32_t> (hovers.size());
     header.typeSymbolsCount = static_cast<uint32_t> (typeSymbols.size());
     header.usesCount = static_cast<uint32_t> (uses.size());
+    header.hoverBlocksCount = static_cast<uint32_t> (hoverBlocks.size());
 
     for (const auto& file : files)
     {
         header.symbolsCount += static_cast<uint32_t> (file.symbols.size());
         header.completionsCount += static_cast<uint32_t> (file.completions.size());
-        header.hoversCount += static_cast<uint32_t> (file.hovers.size());
         header.inlayHintsCount += static_cast<uint32_t> (file.inlayHints.size());
         header.diagnosticsCount += static_cast<uint32_t> (file.diagnostics.size());
         header.outlinesCount += static_cast<uint32_t> (file.outlines.size());
@@ -675,7 +751,14 @@ jam::MemoryBlock SymbolDocument::Builder::serialize (int64_t hash, int64_t langu
     header.versionOffset = static_cast<uint32_t> (stringPool.size());
     header.versionLength = static_cast<uint32_t> (version.size());
     header.stringPoolSize = static_cast<uint64_t> (stringPool.size() + version.size());
-    header.totalBytes = header.stringPoolOffset + header.stringPoolSize;
+
+    const uint64_t afterStringPool { alignOffset<uint8_t> (header.stringPoolOffset + header.stringPoolSize, 0u, sectionAlignment) };
+
+    header.hoverBlocksOffset = afterStringPool;
+    cursor = alignOffset<HoverBlockEntry> (afterStringPool, header.hoverBlocksCount, sectionAlignment);
+    header.hoverDataOffset = cursor;
+    header.hoverDataSize = static_cast<uint64_t> (hoverData.getSize());
+    header.totalBytes = header.hoverDataOffset + header.hoverDataSize;
 
     jam::MemoryBlock bytes { static_cast<size_t> (header.totalBytes), true };
     auto* destination { static_cast<uint8_t*> (bytes.getData()) };
@@ -686,7 +769,6 @@ jam::MemoryBlock SymbolDocument::Builder::serialize (int64_t hash, int64_t langu
 
     uint32_t symbolsCursor { 0 };
     uint32_t completionsCursor { 0 };
-    uint32_t hoversCursor { 0 };
     uint32_t inlayHintsCursor { 0 };
     uint32_t diagnosticsCursor { 0 };
     uint32_t outlinesCursor { 0 };
@@ -703,8 +785,6 @@ jam::MemoryBlock SymbolDocument::Builder::serialize (int64_t hash, int64_t langu
         entry.symbolsCount = static_cast<uint32_t> (file.symbols.size());
         entry.completionsStart = completionsCursor;
         entry.completionsCount = static_cast<uint32_t> (file.completions.size());
-        entry.hoversStart = hoversCursor;
-        entry.hoversCount = static_cast<uint32_t> (file.hovers.size());
         entry.inlayHintsStart = inlayHintsCursor;
         entry.inlayHintsCount = static_cast<uint32_t> (file.inlayHints.size());
         entry.diagnosticsStart = diagnosticsCursor;
@@ -721,7 +801,6 @@ jam::MemoryBlock SymbolDocument::Builder::serialize (int64_t hash, int64_t langu
 
         symbolsCursor += copyArray (destination, header.symbolsOffset, symbolsCursor, file.symbols);
         completionsCursor += copyArray (destination, header.completionsOffset, completionsCursor, file.completions);
-        hoversCursor += copyArray (destination, header.hoversOffset, hoversCursor, file.hovers);
         inlayHintsCursor += copyArray (destination, header.inlayHintsOffset, inlayHintsCursor, file.inlayHints);
         diagnosticsCursor += copyArray (destination, header.diagnosticsOffset, diagnosticsCursor, file.diagnostics);
         outlinesCursor += copyArray (destination, header.outlinesOffset, outlinesCursor, file.outlines);
@@ -729,6 +808,7 @@ jam::MemoryBlock SymbolDocument::Builder::serialize (int64_t hash, int64_t langu
         declarationsCursor += copyArray (destination, header.declarationsOffset, declarationsCursor, file.declarations);
     }
 
+    copyArray (destination, header.hoversOffset, 0, hovers);
     copyArray (destination, header.typeSymbolsOffset, 0, typeSymbols);
     copyArray (destination, header.usesOffset, 0, uses);
 
@@ -737,6 +817,11 @@ jam::MemoryBlock SymbolDocument::Builder::serialize (int64_t hash, int64_t langu
 
     if (not version.empty())
         std::memcpy (destination + header.stringPoolOffset + header.versionOffset, version.data(), version.size());
+
+    copyArray (destination, header.hoverBlocksOffset, 0, hoverBlocks);
+
+    if (hoverData.getSize() > 0)
+        std::memcpy (destination + header.hoverDataOffset, hoverData.getData(), hoverData.getSize());
 
     return bytes;
 }
@@ -806,7 +891,10 @@ bool SymbolDocument::isValidBuffer (const uint8_t* data, size_t size, int64_t ha
         or not isSectionValid<DeclarationEntry> (header.declarationsOffset, header.declarationsCount, totalBytes)
         or not isSectionValid<int64_t> (header.usesOffset, header.usesCount, totalBytes)
         or header.stringPoolOffset > totalBytes
-        or header.stringPoolSize > totalBytes - header.stringPoolOffset)
+        or header.stringPoolSize > totalBytes - header.stringPoolOffset
+        or not isSectionValid<HoverBlockEntry> (header.hoverBlocksOffset, header.hoverBlocksCount, totalBytes)
+        or header.hoverDataOffset > totalBytes
+        or header.hoverDataSize > totalBytes - header.hoverDataOffset)
         return false;
 
     if (not isRangeValid (header.versionOffset, header.versionLength, header.stringPoolSize))
@@ -828,13 +916,13 @@ bool SymbolDocument::isValidBuffer (const uint8_t* data, size_t size, int64_t ha
     const jam::Span<const FixItEntry> fixIts { reinterpret_cast<const FixItEntry*> (data + header.fixItsOffset), static_cast<size_t> (header.fixItsCount) };
     const jam::Span<const OutlineEntry> outlines { reinterpret_cast<const OutlineEntry*> (data + header.outlinesOffset), static_cast<size_t> (header.outlinesCount) };
     const jam::Span<const DeclarationEntry> declarations { reinterpret_cast<const DeclarationEntry*> (data + header.declarationsOffset), static_cast<size_t> (header.declarationsCount) };
+    const jam::Span<const HoverBlockEntry> hoverBlocks { reinterpret_cast<const HoverBlockEntry*> (data + header.hoverBlocksOffset), static_cast<size_t> (header.hoverBlocksCount) };
 
     for (const auto& file : files)
     {
         if (not isRangeValid (file.pathOffset, file.pathLength, header.stringPoolSize)
             or not isRangeValid (file.symbolsStart, file.symbolsCount, header.symbolsCount)
             or not isRangeValid (file.completionsStart, file.completionsCount, header.completionsCount)
-            or not isRangeValid (file.hoversStart, file.hoversCount, header.hoversCount)
             or not isRangeValid (file.inlayHintsStart, file.inlayHintsCount, header.inlayHintsCount)
             or not isRangeValid (file.diagnosticsStart, file.diagnosticsCount, header.diagnosticsCount)
             or not isRangeValid (file.outlinesStart, file.outlinesCount, header.outlinesCount)
@@ -849,7 +937,7 @@ bool SymbolDocument::isValidBuffer (const uint8_t* data, size_t size, int64_t ha
             if (not isRangeValid (record.typeSymbolsStart, record.typeSymbolsCount, header.typeSymbolsCount) or not isPositionValid (record.line, record.column))
                 return false;
 
-            if (record.hover != jam::LanguageCallbacks::noHover and (record.hover < 0 or static_cast<uint32_t> (record.hover) >= file.hoversCount))
+            if (record.hover != jam::LanguageCallbacks::noHover and (record.hover < 0 or static_cast<uint32_t> (record.hover) >= header.hoversCount))
                 return false;
 
             if (record.declaration != noDeclaration and (record.declaration < 0 or static_cast<uint32_t> (record.declaration) >= file.declarationsCount))
@@ -873,11 +961,44 @@ bool SymbolDocument::isValidBuffer (const uint8_t* data, size_t size, int64_t ha
             or not isRangeValid (completion.snippetOffset, completion.snippetLength, header.stringPoolSize))
             return false;
 
+    uint64_t expectedUncompressedOffset { 0 };
+
+    for (const auto& block : hoverBlocks)
+    {
+        if (block.uncompressedOffset != expectedUncompressedOffset
+            or block.uncompressedLength == 0u
+            or not isRangeValid (block.compressedOffset, block.compressedLength, header.hoverDataSize)
+            or expectedUncompressedOffset + block.uncompressedLength > std::numeric_limits<uint32_t>::max())
+            return false;
+
+        expectedUncompressedOffset += block.uncompressedLength;
+    }
+
     for (const auto& hover : hovers)
-        if (not isRangeValid (hover.hoverOffset, hover.hoverLength, header.stringPoolSize)
-            or not isRangeValid (hover.pathOffset, hover.pathLength, header.stringPoolSize)
+    {
+        if (not isRangeValid (hover.pathOffset, hover.pathLength, header.stringPoolSize)
             or (hover.pathLength > 0 and (not isPositionValid (hover.line, hover.column) or not isPositionValid (hover.endLine, hover.endColumn))))
             return false;
+
+        if (hover.hoverLength > 0u)
+        {
+            if (hoverBlocks.empty())
+                return false;
+
+            const auto* after { std::partition_point (hoverBlocks.begin(), hoverBlocks.end(), [&hover] (const HoverBlockEntry& block)
+            {
+                return block.uncompressedOffset <= hover.hoverOffset;
+            }) };
+
+            if (after == hoverBlocks.begin())
+                return false;
+
+            const auto& block { *std::prev (after) };
+
+            if (static_cast<uint64_t> (hover.hoverOffset - block.uncompressedOffset) + static_cast<uint64_t> (hover.hoverLength) > static_cast<uint64_t> (block.uncompressedLength))
+                return false;
+        }
+    }
 
     for (const auto& inlayHint : inlayHints)
         if (not isRangeValid (inlayHint.labelOffset, inlayHint.labelLength, header.stringPoolSize) or not isPositionValid (inlayHint.line, inlayHint.column))
@@ -900,17 +1021,11 @@ bool SymbolDocument::isValidBuffer (const uint8_t* data, size_t size, int64_t ha
 
 std::unique_ptr<SymbolDocument> SymbolDocument::open (const jam::File& swapFile, int64_t hash, int64_t languageHash, int family)
 {
-#if JAM_WINDOWS
-    jam::MemoryBlock owned { swapFile.loadFileAsData() };
-
-    if (isValidBuffer (static_cast<const uint8_t*> (owned.getData()), owned.getSize(), hash, languageHash, family))
-        return std::make_unique<SymbolDocument> (Access {}, std::move (owned));
-#else
     auto mapped { std::make_unique<jam::MemoryMappedFile> (swapFile, jam::MemoryMappedFile::AccessMode::readOnly) };
 
-    if (isValidBuffer (static_cast<const uint8_t*> (mapped->getData()), mapped->getSize(), hash, languageHash, family))
+    if (mapped->isValid()
+        and isValidBuffer (static_cast<const uint8_t*> (mapped->getData()), mapped->getSize(), hash, languageHash, family))
         return std::make_unique<SymbolDocument> (Access {}, std::move (mapped));
-#endif
 
     return nullptr;
 }
@@ -958,11 +1073,11 @@ jam::Span<const SymbolDocument::CompletionRecord> SymbolDocument::getCompletions
     return getTable<CompletionRecord> (header.completionsOffset, file.completionsStart, file.completionsCount);
 }
 
-jam::Span<const SymbolDocument::HoverEntry> SymbolDocument::getHovers (const FileEntry& file) const noexcept
+jam::Span<const SymbolDocument::HoverEntry> SymbolDocument::getHovers() const noexcept
 {
     const auto& header { getHeader() };
 
-    return getTable<HoverEntry> (header.hoversOffset, file.hoversStart, file.hoversCount);
+    return getTable<HoverEntry> (header.hoversOffset, 0, header.hoversCount);
 }
 
 jam::Span<const SymbolDocument::InlayHintEntry> SymbolDocument::getInlayHints (const FileEntry& file) const noexcept
@@ -1012,4 +1127,25 @@ std::string_view SymbolDocument::getString (uint32_t offset, uint32_t length) co
     const auto& header { getHeader() };
 
     return std::string_view { reinterpret_cast<const char*> (base + header.stringPoolOffset + offset), length };
+}
+
+jam::String SymbolDocument::getHoverText (const HoverEntry& hover) const
+{
+    if (hover.hoverLength > 0u)
+    {
+        const auto& header { getHeader() };
+        const auto hoverBlocks { getTable<HoverBlockEntry> (header.hoverBlocksOffset, 0, header.hoverBlocksCount) };
+        const auto* after { std::partition_point (hoverBlocks.begin(), hoverBlocks.end(), [&hover] (const HoverBlockEntry& block)
+        {
+            return block.uncompressedOffset <= hover.hoverOffset;
+        }) };
+        const auto& block { *std::prev (after) };
+        const jam::Span<const uint8_t> packed { base + header.hoverDataOffset + block.compressedOffset, static_cast<size_t> (block.compressedLength) };
+        const auto [unpacked, result] { jam::Codec::Deflate::decompress (packed, jam::Codec::Deflate::Format::zlib, static_cast<size_t> (block.uncompressedLength)) };
+
+        EXPECT (result.wasOk() and unpacked.getSize() == static_cast<size_t> (block.uncompressedLength));
+        return jam::String { std::string_view { static_cast<const char*> (unpacked.getData()) + (hover.hoverOffset - block.uncompressedOffset), static_cast<size_t> (hover.hoverLength) } };
+    }
+
+    return jam::String {};
 }

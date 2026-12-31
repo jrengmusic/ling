@@ -9762,6 +9762,7 @@ private:
 
     static std::shared_ptr<const PrecompiledHeader> getOrCreatePrecompiledHeader (const LibClang& libclang, TranslationUnit translationUnit, const std::string& path, std::filesystem::file_time_type time, const char* wrapper, const PrecompiledHeader* baseHeader, bool isTextual)
     {
+        static constexpr std::size_t maxCachedHeaders { 8 };
         static std::mutex headersMutex;
         static std::vector<std::shared_ptr<const PrecompiledHeader>> headers;
 
@@ -9769,14 +9770,25 @@ private:
         const auto stored { std::find_if (headers.begin(), headers.end(), [&path] (const std::shared_ptr<const PrecompiledHeader>& header) { return header->path.compare (path) == 0; }) };
 
         if (stored != headers.end() and (*stored)->time == time)
-            return *stored;
+        {
+            std::rotate (stored, std::next (stored), headers.end());
+            return headers.back();
+        }
 
         const auto candidate { std::make_shared<const PrecompiledHeader> (libclang, translationUnit, path, time, wrapper, baseHeader, isTextual) };
 
         if (stored != headers.end())
+        {
             *stored = candidate;
+            std::rotate (stored, std::next (stored), headers.end());
+        }
         else if (time != std::filesystem::file_time_type::min())
+        {
+            if (headers.size() >= maxCachedHeaders)
+                headers.erase (headers.begin());
+
             headers.push_back (candidate);
+        }
 
         return candidate;
     }

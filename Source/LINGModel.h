@@ -48,16 +48,21 @@ public:
      */
     LINGModel();
 
-    /** @brief Stops the file watcher and the tree listener before the trees go away, so that no late event reaches them. */
+    /**
+     * @brief Stops the file watcher and tree listener, then prunes orphaned project caches.
+     *
+     * Detaches both listeners before destruction so no late disk or property event reaches the trees. Calls
+     * `pruneOrphanedCache()` afterward to remove swap folders whose manifest no longer exists on disk.
+     */
     ~LINGModel() override;
 
     /**
-     * @brief Reports one message to the user.
+     * @brief Publishes a user-facing message asynchronously through the `Id::overlay` parameter slot.
      *
-     * The owner of the model decides where it goes: the application prints it to stderr, and the daemon sends it to
-     * each client as `window/showMessage`. A new message replaces the old one.
+     * Safe to call from worker or message threads via `storeValue()`. The CLI prints the flushed message to stderr,
+     * and the daemon sends it to clients as `window/showMessage`. Each write replaces the previous message.
      *
-     * @param text  Text of the message, at most 4096 bytes.
+     * @param text  UTF-8 message text, at most 4096 bytes.
      */
     void setMessage (std::string_view text);
 
@@ -65,12 +70,14 @@ public:
     static constexpr int defaultTimeoutMs { 60000 };
 
     /**
-     * @brief Returns the number of worker threads for this machine.
+     * @brief Returns the bounded worker-thread count for a `ling` thread pool on this machine.
      *
-     * Two CPUs stay free, so that the editor and the build stay responsive while ling indexes. The result is at
-     * least 2, so that one long unit does not stop all other work.
+     * Leaves 2 CPUs free so the editor and build stay responsive during indexing, and clamps the count to `[2, 8]`.
+     * At least 2 workers prevent one long unit from blocking parse jobs. The upper bound of 8 limits 8 MiB worker
+     * stacks and thread-local compiler sessions on many-core hosts.
      *
-     * @return Number of threads.
+     * @return Worker count in the closed range `[2, 8]`.
+     * @see Processor::getPoolOptions
      */
     static int getDefaultThreads();
 
@@ -245,55 +252,104 @@ public:
     bool hasEmptyFiles() const;
 
     /**
-     * @brief Returns the path of a swap file for a source file.
+     * @brief Returns the base swap-file path for a source file without creating directories.
      *
-     * A swap file goes into the cache folder of the root that holds the source, so that two projects with the same
-     * framework share the work. When more than one root holds the file, the longest path wins. The path in the cache
-     * depends on the extension:
-     * - `files::lingSwap`: the syntax tree. It depends only on the text, so all projects share it.
-     * - `files::lingSymbols`: the symbols. They depend on the compiler flags, so each project has its own folder.
+     * Places the swap file in the cache folder of the deepest project root containing `file`, so workspaces sharing
+     * a framework root reuse cached trees. The layout depends on `extension`:
+     * - `files::lingSwap`: syntax tree cache that all projects share because it depends only on source text.
+     * - `files::lingSymbols`: base `.symbols` path under the project's hash subfolder. Pass it with the unit stamp
+     *   to `getSwapFile (const jam::File&, int64_t)` to address the immutable file on disk.
      *
-     * A file outside all roots goes to the cache folder of the project, under a hash of its path.
+     * A file outside all roots maps to a path-hashed file inside the project's global cache folder.
      *
      * @param file       Source file.
-     * @param extension  Extension of the swap file.
-     * @return Path of the swap file. The file and its folder can be absent.
+     * @param extension  Swap file extension (`files::lingSwap` or `files::lingSymbols`).
+     * @return Base swap-file path. The file and its parent folder need not exist.
+     * @see getOrCreateSwapFile, pruneStaleSwapFiles
      */
     jam::File getSwapFile (const jam::File& file, std::string_view extension) const;
 
     /**
-     * @brief Returns the path of a swap file and creates its folder.
+     * @brief Derives a content-addressed sibling swap path by inserting the hex stamp before the extension.
      *
-     * Use it before a write. Use `getSwapFile()` for a read, so that a lookup does not change the disk.
+     * Windows prevents in-place overwrites on a memory-mapped `.symbols` file while any process maps it. Giving
+     * each 64-bit stamp its own `<stem>.<hash>.<ext>` file name makes every published `.symbols` file immutable.
+     * `SymbolDocument::open()` then maps it read-only on every platform without private-heap copies.
+     *
+     * Touches no directory on disk. Call `getOrCreateSwapFile()` first before writing so the parent folder exists,
+     * then pass that base path and the unit stamp here.
+     *
+     * @code{.cpp}
+     * const auto baseSwapFile { model.getOrCreateSwapFile (unitFile, files::lingSymbols) };
+     * const auto activeFile { LINGModel::getSwapFile (baseSwapFile, unitStamp) };
+     * @endcode
+     *
+     * @param swapFile  Base unhashed swap path from `getSwapFile()` or `getOrCreateSwapFile()`.
+     * @param hash      64-bit content stamp that this function formats in lowercase hexadecimal.
+     * @return Sibling file path `<stem>.<hash>.<ext>`.
+     * @see getOrCreateSwapFile, pruneStaleSwapFiles
+     */
+    static jam::File getSwapFile (const jam::File& swapFile, int64_t hash);
+
+    /**
+     * @brief Returns the base swap-file path for a source file and creates its parent folder.
+     *
+     * Call this function before writing a swap file. Call `getSwapFile()` for read-only lookups so cache misses leave
+     * the disk unchanged.
      *
      * @param file       Source file.
-     * @param extension  Extension of the swap file.
-     * @return Path of the swap file. Its folder exists.
+     * @param extension  Swap file extension (`files::lingSwap` or `files::lingSymbols`).
+     * @return Base swap-file path whose parent folder exists when `Id::manifest` is empty or present on disk.
+     * @see getSwapFile
      */
     jam::File getOrCreateSwapFile (const jam::File& file, std::string_view extension) const;
 
     /**
-     * @brief Synchronizes project cache metadata across the global cache folder and every workspace swap folder.
+     * @brief Writes manifest ownership markers and prunes orphaned sibling project folders across all cache roots.
      *
      * When `Id::manifest` exists on disk, updates `<cacheRoot>/<projectName>` and each root's `<swap>/<projectName>`
-     * directory via `updateProjectCache()` so background workers see current manifest linkage before writing swap artifacts.
-     * Call this when opening or reloading an active manifest; call `pruneOrphanedCache()` instead to clean up deleted manifests.
+     * folder under a cross-process lock. Call this function when loading or reloading an active manifest. Call
+     * `pruneOrphanedCache()` when cleaning up a deleted manifest.
      *
      * @code{.cpp}
-     * model.setManifest (manifestFile);
+     * model.getProperties().setProperty (Id::manifest, manifestFile.getFullPathName());
      * model.prepareProjectCaches();
      * @endcode
+     *
+     * @see pruneOrphanedCache
      */
     void prepareProjectCaches();
 
     /**
-     * @brief Removes project cache subdirectories whose manifest file no longer exists on disk.
+     * @brief Deletes this project's cache folders when its manifest file no longer exists on disk.
      *
-     * Acquires a cross-process `jam::InterProcessLock` per parent cache directory before deleting `<projectName>`
-     * recursively, preventing orphaned fixture or deleted-workspace swap folders from accumulating while concurrent
-     * `ling` daemons share the global cache root.
+     * Acquires a cross-process `jam::InterProcessLock` on each parent cache directory before deleting `<projectName>`
+     * recursively. Deleted workspaces and temporary test fixtures therefore leave no orphaned swap folders behind.
+     *
+     * @see prepareProjectCaches, pruneStaleSwapFiles
      */
     void pruneOrphanedCache();
+
+    /**
+     * @brief Deletes superseded sibling swap files for one unit while keeping `activeFile`.
+     *
+     * Content-addressed writes leave older `<stem>.<hash>.<ext>` snapshots behind after source edits or compiler
+     * flag changes. This function scans the parent folder of `baseSwapFile` and deletes `baseSwapFile` itself plus
+     * any sibling matching `<stem>.<hex>.<ext>` (1 to 16 lowercase hex digits) other than `activeFile`.
+     *
+     * Ignores deletion failures deliberately. Another process on Windows can still map an older snapshot read-only.
+     * A later write or `pruneOrphanedCache()` deletes it after unmap.
+     *
+     * @code{.cpp}
+     * const auto baseSwapFile { model.getSwapFile (jam::File { unitPath }, files::lingSymbols) };
+     * LINGModel::pruneStaleSwapFiles (baseSwapFile, temporary.getTargetFile());
+     * @endcode
+     *
+     * @param baseSwapFile  Unhashed base swap path identifying the stem, extension, and parent folder.
+     * @param activeFile    Newly mapped content-addressed swap file that must stay on disk.
+     * @see getSwapFile, Index::addBindings
+     */
+    static void pruneStaleSwapFiles (const jam::File& baseSwapFile, const jam::File& activeFile);
 
     /**
      * @brief Tells whether a file belongs to the project, so that ling does not index the headers of the system.
@@ -312,27 +368,27 @@ private:
     struct PropertiesListener final : jam::Properties::Listener
     {
         /**
-         * @brief Constructs the listener bound to `ownerToUse`.
+         * @brief Binds the listener to `ownerToUse`.
          *
-         * @param ownerToUse  Owning `LINGModel` whose watcher is updated on tree changes.
+         * @param ownerToUse  Owning `LINGModel` whose `watcher` and `pathRows` follow tree mutations.
          */
         explicit PropertiesListener (LINGModel& ownerToUse);
         /**
-         * @brief Watches the project folder when `Id::manifest` changes, and sets the watcher coalescing when `Id::coalesce` changes.
+         * @brief Watches the project folder on `Id::manifest` changes and updates coalesce delay on `Id::coalesce` changes.
          *
          * @param tree      Property tree whose property changed.
          * @param property  Identifier of the changed property.
          */
         void propertyChanged (jam::Properties& tree, const jam::Identifier& property) override;
         /**
-         * @brief Starts watching newly added file, build-file, or language folders.
+         * @brief Indexes `Id::files` rows into `pathRows` and registers file, build-file, and language folders on `watcher`.
          *
-         * @param parentTree             Parent tree receiving the new child.
+         * @param parentTree             Parent tree that received the child.
          * @param childWhichHasBeenAdded Newly appended child tree.
          */
         void childAdded (jam::Properties& parentTree, jam::Properties& childWhichHasBeenAdded) override;
 
-        /** @brief Owning model instance notified on property-tree changes. */
+        /** @brief Owning model whose `watcher` and `pathRows` this listener updates. */
         LINGModel& owner;
     };
 
@@ -348,18 +404,18 @@ private:
      */
     void fileChanged (const jam::File& file, jam::FileWatcher::Event event) override;
     /**
-     * @brief Invokes @p operation for the global cache directory and every workspace root swap directory.
+     * @brief Calls `operation` for the global cache folder and every workspace root swap folder.
      *
-     * No-ops when `Id::manifest` is empty; otherwise derives `<projectName>` once from `Id::manifest` and
-     * `Id::toolchainArgument` so `prepareProjectCaches()` and `pruneOrphanedCache()` traverse identical paths.
+     * Does nothing when `Id::manifest` is empty. Otherwise computes `<projectName>` once from `Id::manifest` and
+     * `Id::toolchainArgument` so `prepareProjectCaches()` and `pruneOrphanedCache()` visit the exact same folders.
      *
      * @param operation  Callback receiving `(parentDirectory, projectDirectory, manifestFile, projectName)`.
      */
     void applyToProjectCaches (jam::FixedSizeFunction<jam::Function::pointerCapacity, void (const jam::File&, const jam::File&, const jam::File&, std::string_view)> operation);
 
-    /** @brief Property-tree listener wiring model mutations to `watcher`. */
+    /** @brief Tree listener that registers watched folders and refreshes `pathRows`. */
     PropertiesListener propertiesListener { *this };
-    /** @brief Directory watcher reporting changes for manifest, build, language, and source files. */
+    /** @brief Directory watcher that reports disk edits on manifest, build, language, and source files. */
     jam::FileWatcher watcher;
 
     JAM_DECLARE_NON_COPYABLE (LINGModel)

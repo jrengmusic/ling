@@ -85,8 +85,8 @@ The project name is a hash of the manifest path and the word. The daemon name is
 build.
 
 The swap file of a syntax tree is `<root>/.cache/ling/<relative path>.swap`. The symbols of a unit
-are in `<root>/.cache/ling/<project name>/<relative path>.symbols`. A file outside all roots has its
-swap file in `<cache>/<project name>/`.
+are in `<root>/.cache/ling/<project name>/<relative path>.<hash>.symbols`. A file outside all roots
+has its swap file in `<cache>/<project name>/`.
 
 Each daemon name runs one daemon. A second `ling daemon` with the same name exits at once.
 

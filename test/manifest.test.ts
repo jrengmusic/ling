@@ -149,13 +149,17 @@ describe("manifest validation lane", () => {
         ["V-10 a truncated symbol file is rejected and the answer is unchanged", (bytes: Uint8Array) => bytes.subarray(0, bytes.length / 2)],
         ["V-11 a symbol file with a damaged header is rejected and the answer is unchanged", (bytes: Uint8Array) => bytes.map((byte, index) => (index < damagedHeaderBytes ? byte ^ invertMask : byte))],
     ])("%s", async (title, damage: (bytes: Uint8Array) => Uint8Array) => {
-        await using root = createCppFixtureCopy("ling-V-symbols-", isolated);
+        await using root = createCppFixtureCopy("ling-V-symbols-");
         const manifestPath = join(root.path, manifestFileName);
-        await awaitWholeIndex(manifestPath, root.path, isolated.env, cppShapeHeader, shapeWord);
-        const fresh = await documentSymbolOf(manifestPath, root.path, isolated.env);
         const found = findSymbolLineColumn1Based(readLines(join(root.path, cppShapeHeader)), shapeWord);
         const referencesArguments = [manifestPath, cppShapeHeader, String(found.line), String(found.column)];
-        const freshReferences = toCommandAnswer(await runCli(["findReferences", ...referencesArguments], root.path, isolated.env));
+        let freshStdout = "";
+        let freshReferencesStdout = "";
+        await withIsolatedEnv("ling-V-symbols-first-", async (env) => {
+            await awaitWholeIndex(manifestPath, root.path, env, cppShapeHeader, shapeWord);
+            freshStdout = (await documentSymbolOf(manifestPath, root.path, env)).stdout;
+            freshReferencesStdout = toCommandAnswer(await runCli(["findReferences", ...referencesArguments], root.path, env)).stdout;
+        });
         const symbolFiles = listFilesUnder(join(root.path, cacheSubdirectory)).filter((file) => file.endsWith(symbolFileExtension));
         expect(symbolFiles.length).toBeGreaterThan(0);
         for (const symbolFile of symbolFiles) {
@@ -163,8 +167,8 @@ describe("manifest validation lane", () => {
         }
         await withIsolatedEnv("ling-V-symbols-second-", async (env) => {
             await awaitWholeIndex(manifestPath, root.path, env, cppShapeHeader, shapeWord);
-            expect((await documentSymbolOf(manifestPath, root.path, env)).stdout).toBe(fresh.stdout);
-            expect(toCommandAnswer(await runCli(["findReferences", ...referencesArguments], root.path, env)).stdout).toBe(freshReferences.stdout);
+            expect((await documentSymbolOf(manifestPath, root.path, env)).stdout).toBe(freshStdout);
+            expect(toCommandAnswer(await runCli(["findReferences", ...referencesArguments], root.path, env)).stdout).toBe(freshReferencesStdout);
         });
     }, singleTestTimeoutMs);
 

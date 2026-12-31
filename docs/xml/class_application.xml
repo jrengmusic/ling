@@ -573,8 +573,8 @@
         <inbodydescription>
         </inbodydescription>
         <location file="Main.cpp" line="420" column="10" bodyfile="Main.cpp" bodystart="420" bodyend="433"/>
-        <references refid="class_l_i_n_g_model_1a34bae73d28d3750d923f907361a3dd42" compoundref="_l_i_n_g_model_8cpp" startline="114" endline="119">LINGModel::getBuildHash</references>
-        <references refid="class_l_i_n_g_model_1a300a621867731cd7fbcd5290f71ac063" compoundref="_l_i_n_g_model_8cpp" startline="129" endline="135">LINGModel::getDaemonName</references>
+        <references refid="class_l_i_n_g_model_1a34bae73d28d3750d923f907361a3dd42" compoundref="_l_i_n_g_model_8cpp" startline="116" endline="121">LINGModel::getBuildHash</references>
+        <references refid="class_l_i_n_g_model_1a300a621867731cd7fbcd5290f71ac063" compoundref="_l_i_n_g_model_8cpp" startline="131" endline="137">LINGModel::getDaemonName</references>
         <references refid="class_application_1a2596790a2b2b0724563591e6bc7fe442" compoundref="_main_8cpp" startline="513" endline="513">lock</references>
         <references refid="classjam_1_1ApplicationBase_1ab5159fb9a9266b49a81140feb4f21678">jam::ApplicationBase::quit</references>
         <references refid="class_application_1acee3b5cdccea2ee2de33484acff4d33a" compoundref="_main_8cpp" startline="515" endline="515">server</references>
@@ -827,7 +827,7 @@
         <link refid="class_operation"/>
         <childnode refid="117" relation="public-inheritance">
         </childnode>
-        <childnode refid="122" relation="usage">
+        <childnode refid="124" relation="usage">
           <edgelabel>request</edgelabel>
         </childnode>
       </node>
@@ -1179,7 +1179,7 @@
         <childnode refid="161" relation="usage">
           <edgelabel>arena</edgelabel>
         </childnode>
-        <childnode refid="124" relation="usage">
+        <childnode refid="122" relation="usage">
           <edgelabel>source</edgelabel>
         </childnode>
         <childnode refid="162" relation="usage">
@@ -1231,6 +1231,9 @@
       <node id="121">
         <label>jam::File</label>
         <link refid="structjam_1_1File" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="122" relation="usage">
+          <edgelabel>separatorString</edgelabel>
+        </childnode>
         <childnode refid="26" relation="usage">
           <edgelabel>fullPath</edgelabel>
         </childnode>
@@ -1649,7 +1652,7 @@
           <edgelabel>unevaluatedEvaluation</edgelabel>
           <edgelabel>validationEvaluation</edgelabel>
         </childnode>
-        <childnode refid="124" relation="usage">
+        <childnode refid="122" relation="usage">
           <edgelabel>failureSeparator</edgelabel>
         </childnode>
       </node>
@@ -1687,13 +1690,13 @@
           <edgelabel>next</edgelabel>
         </childnode>
       </node>
-      <node id="122">
+      <node id="124">
         <label>jam::MemoryBlock</label>
         <link refid="classjam_1_1MemoryBlock" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="123" relation="usage">
+        <childnode refid="125" relation="usage">
           <edgelabel>buffer</edgelabel>
         </childnode>
-        <childnode refid="124" relation="usage">
+        <childnode refid="122" relation="usage">
           <edgelabel>base64Characters</edgelabel>
         </childnode>
       </node>
@@ -2085,7 +2088,7 @@
       <node id="28">
         <label>std::basic_string&lt; Char &gt;</label>
       </node>
-      <node id="125">
+      <node id="123">
         <label>std::basic_string_view&lt; Char &gt;</label>
       </node>
       <node id="93">
@@ -2111,9 +2114,9 @@
         <childnode refid="28" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="124">
+      <node id="122">
         <label>std::string_view</label>
-        <childnode refid="125" relation="public-inheritance">
+        <childnode refid="123" relation="public-inheritance">
         </childnode>
       </node>
       <node id="112">
@@ -2245,7 +2248,7 @@
           <edgelabel>ptr</edgelabel>
         </childnode>
       </node>
-      <node id="123">
+      <node id="125">
         <label>std::unique_ptr&lt; std::byte[]&gt;</label>
       </node>
     </collaborationgraph>

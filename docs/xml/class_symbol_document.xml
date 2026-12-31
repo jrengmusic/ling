@@ -8,6 +8,7 @@
     <innerclass refid="struct_symbol_document_1_1_symbol_record" prot="public">SymbolDocument::SymbolRecord</innerclass>
     <innerclass refid="struct_symbol_document_1_1_completion_record" prot="public">SymbolDocument::CompletionRecord</innerclass>
     <innerclass refid="struct_symbol_document_1_1_hover_entry" prot="public">SymbolDocument::HoverEntry</innerclass>
+    <innerclass refid="struct_symbol_document_1_1_hover_block_entry" prot="public">SymbolDocument::HoverBlockEntry</innerclass>
     <innerclass refid="struct_symbol_document_1_1_inlay_hint_entry" prot="public">SymbolDocument::InlayHintEntry</innerclass>
     <innerclass refid="struct_symbol_document_1_1_diagnostic_entry" prot="public">SymbolDocument::DiagnosticEntry</innerclass>
     <innerclass refid="struct_symbol_document_1_1_outline_entry" prot="public">SymbolDocument::OutlineEntry</innerclass>
@@ -55,7 +56,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="49" column="5" bodyfile="SymbolDocument.h" bodystart="50" bodyend="57"/>
+        <location file="SymbolDocument.h" line="52" column="5" bodyfile="SymbolDocument.h" bodystart="53" bodyend="60"/>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-static-attrib">
@@ -73,9 +74,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="38" column="30" bodyfile="SymbolDocument.h" bodystart="38" bodyend="38"/>
+        <location file="SymbolDocument.h" line="41" column="30" bodyfile="SymbolDocument.h" bodystart="41" bodyend="41"/>
         <referencedby refid="class_query_1aeee6ea867ed4a19086496c2a0fa48b62" compoundref="_query_8h" startline="554" endline="590">Query::applyToScopeSymbols</referencedby>
-        <referencedby refid="class_query_1a79dcc0e21862abb52bd9006204538bdb" compoundref="_query_8cpp" startline="516" endline="564">Query::rename</referencedby>
+        <referencedby refid="class_query_1a79dcc0e21862abb52bd9006204538bdb" compoundref="_query_8cpp" startline="518" endline="566">Query::rename</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_symbol_document_1a07429fecfabe254bc5e70271b580bc10" prot="public" static="yes" constexpr="yes" mutable="no">
         <type>int</type>
@@ -91,12 +92,12 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="41" column="26" bodyfile="SymbolDocument.h" bodystart="41" bodyend="41"/>
-        <referencedby refid="class_query_1a6da95f51bc17c473954b157fc3fea0de" compoundref="_query_8cpp" startline="995" endline="1006">Query::documentSymbol</referencedby>
+        <location file="SymbolDocument.h" line="44" column="26" bodyfile="SymbolDocument.h" bodystart="44" bodyend="44"/>
+        <referencedby refid="class_query_1a6da95f51bc17c473954b157fc3fea0de" compoundref="_query_8cpp" startline="997" endline="1008">Query::documentSymbol</referencedby>
         <referencedby refid="struct_processor_1_1_index_job_1a6bd61c6eae95b51c30924ca8a9fa27a3" compoundref="_processor_8cpp" startline="1428" endline="1439">Processor::IndexJob::getOutlineParent</referencedby>
         <referencedby refid="class_language_1abcf47dfa9f2b9509c17ce22a71876179" compoundref="_language_8cpp" startline="321" endline="327">Language::getParentIndex</referencedby>
-        <referencedby refid="class_symbol_document_1a2cf7b9d06e4bc6e7177fc116c68fe406" compoundref="_symbol_document_8cpp" startline="778" endline="899">isValidBuffer</referencedby>
-        <referencedby refid="_symbol_document_8cpp_1a77f9c45bdb580c50346bd15659ccec6c" compoundref="_symbol_document_8cpp" startline="116" endline="148">sortOutlineEntries</referencedby>
+        <referencedby refid="class_symbol_document_1a2cf7b9d06e4bc6e7177fc116c68fe406" compoundref="_symbol_document_8cpp" startline="863" endline="1020">isValidBuffer</referencedby>
+        <referencedby refid="_symbol_document_8cpp_1a77f9c45bdb580c50346bd15659ccec6c" compoundref="_symbol_document_8cpp" startline="118" endline="150">sortOutlineEntries</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_symbol_document_1a38f1218c26d80b32c72594ae4fdeed46" prot="public" static="yes" constexpr="yes" mutable="no">
         <type>int</type>
@@ -112,13 +113,13 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="43" column="26" bodyfile="SymbolDocument.h" bodystart="43" bodyend="43"/>
+        <location file="SymbolDocument.h" line="46" column="26" bodyfile="SymbolDocument.h" bodystart="46" bodyend="46"/>
         <referencedby refid="class_language_1a1788c093c1bda8931470a23182adeec1" compoundref="_language_8cpp" startline="165" endline="213">Language::addLinkedSymbols</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a305ed799c52b5998c412788539ac9d76" compoundref="_processor_8cpp" startline="1363" endline="1372">Processor::IndexJob::addSymbol</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1acca111c8ea1a4efbffd08532729b53e7" compoundref="_symbol_document_8cpp" startline="509" endline="538">SymbolDocument::Builder::addUses</referencedby>
-        <referencedby refid="class_index_1a254e5f7af770469314d112a53c8b670c" compoundref="_index_8cpp" startline="729" endline="741">Index::getDeclaration</referencedby>
+        <referencedby refid="struct_processor_1_1_index_job_1a305ed799c52b5998c412788539ac9d76" compoundref="_processor_8cpp" startline="1364" endline="1373">Processor::IndexJob::addSymbol</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1acca111c8ea1a4efbffd08532729b53e7" compoundref="_symbol_document_8cpp" startline="511" endline="540">SymbolDocument::Builder::addUses</referencedby>
+        <referencedby refid="class_index_1a254e5f7af770469314d112a53c8b670c" compoundref="_index_8cpp" startline="730" endline="742">Index::getDeclaration</referencedby>
         <referencedby refid="class_language_1aafa7b951b5ce181c66c35d4eb3b45a12" compoundref="_language_8cpp" startline="329" endline="341">Language::getDeclarationIndex</referencedby>
-        <referencedby refid="class_symbol_document_1a2cf7b9d06e4bc6e7177fc116c68fe406" compoundref="_symbol_document_8cpp" startline="778" endline="899">isValidBuffer</referencedby>
+        <referencedby refid="class_symbol_document_1a2cf7b9d06e4bc6e7177fc116c68fe406" compoundref="_symbol_document_8cpp" startline="863" endline="1020">isValidBuffer</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-static-attrib">
@@ -136,9 +137,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="830" column="31" bodyfile="SymbolDocument.h" bodystart="830" bodyend="830"/>
-        <referencedby refid="class_symbol_document_1a2cf7b9d06e4bc6e7177fc116c68fe406" compoundref="_symbol_document_8cpp" startline="778" endline="899">isValidBuffer</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1aff38fe5b00bf36bc375a692710a8e62e" compoundref="_symbol_document_8cpp" startline="612" endline="742">SymbolDocument::Builder::serialize</referencedby>
+        <location file="SymbolDocument.h" line="963" column="31" bodyfile="SymbolDocument.h" bodystart="963" bodyend="963"/>
+        <referencedby refid="class_symbol_document_1a2cf7b9d06e4bc6e7177fc116c68fe406" compoundref="_symbol_document_8cpp" startline="863" endline="1020">isValidBuffer</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1aff38fe5b00bf36bc375a692710a8e62e" compoundref="_symbol_document_8cpp" startline="669" endline="827">SymbolDocument::Builder::serialize</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_symbol_document_1a4027a43a655f9c384ff54664be601c90" prot="private" static="yes" constexpr="yes" mutable="no">
         <type>uint32_t</type>
@@ -146,7 +147,7 @@
         <argsstring></argsstring>
         <name>currentFormatVersion</name>
         <qualifiedname>SymbolDocument::currentFormatVersion</qualifiedname>
-        <initializer>{ 5 }</initializer>
+        <initializer>{ 6 }</initializer>
         <briefdescription>
 <para>Version of the layout. </para>
         </briefdescription>
@@ -155,9 +156,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="832" column="31" bodyfile="SymbolDocument.h" bodystart="832" bodyend="832"/>
-        <referencedby refid="class_symbol_document_1a2cf7b9d06e4bc6e7177fc116c68fe406" compoundref="_symbol_document_8cpp" startline="778" endline="899">isValidBuffer</referencedby>
-        <referencedby refid="class_symbol_document_1_1_builder_1aff38fe5b00bf36bc375a692710a8e62e" compoundref="_symbol_document_8cpp" startline="612" endline="742">SymbolDocument::Builder::serialize</referencedby>
+        <location file="SymbolDocument.h" line="965" column="31" bodyfile="SymbolDocument.h" bodystart="965" bodyend="965"/>
+        <referencedby refid="class_symbol_document_1a2cf7b9d06e4bc6e7177fc116c68fe406" compoundref="_symbol_document_8cpp" startline="863" endline="1020">isValidBuffer</referencedby>
+        <referencedby refid="class_symbol_document_1_1_builder_1aff38fe5b00bf36bc375a692710a8e62e" compoundref="_symbol_document_8cpp" startline="669" endline="827">SymbolDocument::Builder::serialize</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_symbol_document_1afddb85fdae16b6bbbc35c85f12b1a803" prot="private" static="yes" constexpr="yes" mutable="no">
         <type>uint64_t</type>
@@ -174,8 +175,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="834" column="31" bodyfile="SymbolDocument.h" bodystart="834" bodyend="834"/>
-        <referencedby refid="class_symbol_document_1_1_builder_1aff38fe5b00bf36bc375a692710a8e62e" compoundref="_symbol_document_8cpp" startline="612" endline="742">SymbolDocument::Builder::serialize</referencedby>
+        <location file="SymbolDocument.h" line="967" column="31" bodyfile="SymbolDocument.h" bodystart="967" bodyend="967"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1aff38fe5b00bf36bc375a692710a8e62e" compoundref="_symbol_document_8cpp" startline="669" endline="827">SymbolDocument::Builder::serialize</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-attrib">
@@ -192,9 +193,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="892" column="21" bodyfile="SymbolDocument.h" bodystart="892" bodyend="-1"/>
-        <referencedby refid="class_symbol_document_1af2d5bcab3cf5391cc9dca5317f2e50dc" compoundref="_symbol_document_8cpp" startline="901" endline="916">open</referencedby>
-        <referencedby refid="class_symbol_document_1ae085fa9a51a25af4cad85b62f9c0d0a2" compoundref="_symbol_document_8cpp" startline="766" endline="770">SymbolDocument</referencedby>
+        <location file="SymbolDocument.h" line="1025" column="21" bodyfile="SymbolDocument.h" bodystart="1025" bodyend="-1"/>
+        <referencedby refid="class_symbol_document_1af2d5bcab3cf5391cc9dca5317f2e50dc" compoundref="_symbol_document_8cpp" startline="1022" endline="1031">open</referencedby>
+        <referencedby refid="class_symbol_document_1ae085fa9a51a25af4cad85b62f9c0d0a2" compoundref="_symbol_document_8cpp" startline="851" endline="855">SymbolDocument</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_symbol_document_1a7b68643bf6742b5468b047c8d3ac8135" prot="private" static="no" mutable="no">
         <type><ref refid="classjam_1_1MemoryBlock" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::MemoryBlock</ref></type>
@@ -209,9 +210,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="894" column="22" bodyfile="SymbolDocument.h" bodystart="894" bodyend="-1"/>
-        <referencedby refid="class_symbol_document_1af2d5bcab3cf5391cc9dca5317f2e50dc" compoundref="_symbol_document_8cpp" startline="901" endline="916">open</referencedby>
-        <referencedby refid="class_symbol_document_1a3205692c6c2c77cc463eb6034eac1e7f" compoundref="_symbol_document_8cpp" startline="772" endline="776">SymbolDocument</referencedby>
+        <location file="SymbolDocument.h" line="1027" column="22" bodyfile="SymbolDocument.h" bodystart="1027" bodyend="-1"/>
+        <referencedby refid="class_symbol_document_1a3205692c6c2c77cc463eb6034eac1e7f" compoundref="_symbol_document_8cpp" startline="857" endline="861">SymbolDocument</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_symbol_document_1ae4ce1aa68fa40432d8e24a4e006540cc" prot="private" static="no" mutable="no">
         <type>const uint8_t *</type>
@@ -227,12 +227,13 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="896" column="19" bodyfile="SymbolDocument.h" bodystart="896" bodyend="896"/>
-        <referencedby refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="918" endline="921">getHeader</referencedby>
-        <referencedby refid="class_symbol_document_1a709803faed5ba02f84e8c1cad1a4606a" compoundref="_symbol_document_8cpp" startline="1010" endline="1015">getString</referencedby>
-        <referencedby refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="884" endline="889">getTable</referencedby>
-        <referencedby refid="class_symbol_document_1a3205692c6c2c77cc463eb6034eac1e7f" compoundref="_symbol_document_8cpp" startline="772" endline="776">SymbolDocument</referencedby>
-        <referencedby refid="class_symbol_document_1ae085fa9a51a25af4cad85b62f9c0d0a2" compoundref="_symbol_document_8cpp" startline="766" endline="770">SymbolDocument</referencedby>
+        <location file="SymbolDocument.h" line="1029" column="19" bodyfile="SymbolDocument.h" bodystart="1029" bodyend="1029"/>
+        <referencedby refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="1033" endline="1036">getHeader</referencedby>
+        <referencedby refid="class_symbol_document_1a089bcc474d382ada1b15b1a179f0510c" compoundref="_symbol_document_8cpp" startline="1132" endline="1151">getHoverText</referencedby>
+        <referencedby refid="class_symbol_document_1a709803faed5ba02f84e8c1cad1a4606a" compoundref="_symbol_document_8cpp" startline="1125" endline="1130">getString</referencedby>
+        <referencedby refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="1017" endline="1022">getTable</referencedby>
+        <referencedby refid="class_symbol_document_1a3205692c6c2c77cc463eb6034eac1e7f" compoundref="_symbol_document_8cpp" startline="857" endline="861">SymbolDocument</referencedby>
+        <referencedby refid="class_symbol_document_1ae085fa9a51a25af4cad85b62f9c0d0a2" compoundref="_symbol_document_8cpp" startline="851" endline="855">SymbolDocument</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-static-func">
@@ -259,15 +260,16 @@
           <declname>family</declname>
         </param>
         <briefdescription>
-<para>Loads a symbol file (memory-mapped on non-Windows, owned <ref refid="classjam_1_1MemoryBlock" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::MemoryBlock</ref> on Windows), and checks that it is complete, correct and current. </para>
+<para>Maps a <computeroutput>.symbols</computeroutput> file read-only and validates its stamps, section alignments, and index bounds. </para>
         </briefdescription>
         <detaileddescription>
+<para>Uses <computeroutput><ref refid="classjam_1_1MemoryMappedFile" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::MemoryMappedFile</ref></computeroutput> on every platform over immutable content-addressed <computeroutput>&lt;stem&gt;.&lt;hash&gt;.symbols</computeroutput> files. It allocates no private heap copy. The OS page cache shares and evicts pages on demand.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>swapFile</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>File to map. It can be absent. </para>
+<para>Content-addressed <computeroutput>.symbols</computeroutput> file to map. May be absent on disk. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -275,7 +277,7 @@
 <parametername>hash</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Hash of the inputs of the unit. </para>
+<para>Expected content stamp of the translation unit. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -283,7 +285,7 @@
 <parametername>languageHash</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Hash of the language library. </para>
+<para>Expected hash of the language library. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -291,23 +293,24 @@
 <parametername>family</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Family number of the language. </para>
+<para>Expected language family number. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>The document, or <computeroutput>nullptr</computeroutput> when the unit must be indexed again. </para>
+<simplesect kind="return"><para>Validated memory-mapped document, or <computeroutput>nullptr</computeroutput> when missing, stale, or damaged. </para>
+</simplesect>
+<simplesect kind="see"><para><ref refid="class_symbol_document_1_1_builder_1a1b79243c6ccae9cd242902fc77e85f37" kindref="member">Builder::writeSwapFile</ref>, <ref refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" kindref="member">LINGModel::getSwapFile</ref> </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="708" column="28" bodyfile="SymbolDocument.cpp" bodystart="901" bodyend="916"/>
-        <references refid="classjam_1_1MemoryBlock_1a43187f225bbed1b0ee9577bf1cc7409e">jam::MemoryBlock::getData</references>
-        <references refid="classjam_1_1MemoryBlock_1a233c48bacfa78d3faf8c221ec7d0c828">jam::MemoryBlock::getSize</references>
-        <references refid="class_symbol_document_1a2cf7b9d06e4bc6e7177fc116c68fe406" compoundref="_symbol_document_8cpp" startline="778" endline="899">isValidBuffer</references>
-        <references refid="structjam_1_1File_1ae2731e32af2caf1f2e710af334e4cb2f">jam::File::loadFileAsData</references>
-        <references refid="class_symbol_document_1af42593f7967e1418e13b9651a84ac912" compoundref="_symbol_document_8h" startline="892">mapped</references>
-        <references refid="class_symbol_document_1a7b68643bf6742b5468b047c8d3ac8135" compoundref="_symbol_document_8h" startline="894">owned</references>
+        <location file="SymbolDocument.h" line="792" column="28" bodyfile="SymbolDocument.cpp" bodystart="1022" bodyend="1031"/>
+        <references refid="classjam_1_1MemoryMappedFile_1a4a1657cd1d0738d2e82293bffe668b6a">jam::MemoryMappedFile::getData</references>
+        <references refid="classjam_1_1MemoryMappedFile_1aba756474516135e70070ca11f3a35e9c">jam::MemoryMappedFile::getSize</references>
+        <references refid="classjam_1_1MemoryMappedFile_1abf0c915cc37dbb4103bf4a861a2ac1e4">jam::MemoryMappedFile::isValid</references>
+        <references refid="class_symbol_document_1a2cf7b9d06e4bc6e7177fc116c68fe406" compoundref="_symbol_document_8cpp" startline="863" endline="1020">isValidBuffer</references>
+        <references refid="class_symbol_document_1af42593f7967e1418e13b9651a84ac912" compoundref="_symbol_document_8h" startline="1025">mapped</references>
         <referencedby refid="class_index_1a8d3f424cdec90ddb5b258f430be389a2" compoundref="_index_8cpp" startline="106" endline="109">Index::readSwapFile</referencedby>
       </memberdef>
     </sectiondef>
@@ -322,16 +325,16 @@
 <para>Returns an entry for each file with records. </para>
         </briefdescription>
         <detaileddescription>
-<para>Start here, and pass an entry to the other functions.</para>
-<para><simplesect kind="return"><para>Entries, in the order of the builder. They stay valid as long as the document. </para>
+<para>Start here, and pass an entry to the file-scoped readers.</para>
+<para><simplesect kind="return"><para>Zero-copy span of file entries in <computeroutput><ref refid="class_symbol_document_1_1_builder" kindref="compound">Builder</ref></computeroutput> registration order, valid for the lifetime of this document. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="715" column="15" bodyfile="SymbolDocument.cpp" bodystart="933" bodyend="938"/>
-        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="918" endline="921">getHeader</references>
-        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="884" endline="889">getTable</references>
+        <location file="SymbolDocument.h" line="799" column="15" bodyfile="SymbolDocument.cpp" bodystart="1048" bodyend="1053"/>
+        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="1033" endline="1036">getHeader</references>
+        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="1017" endline="1022">getTable</references>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1a64606f2ab907a8c4f2d06e894ebda27b" prot="public" static="no" const="yes" explicit="no" inline="no" noexcept="yes" virt="non-virtual">
         <type><ref refid="classjam_1_1Span" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Span</ref>&lt; const <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolRecord</ref> &gt;</type>
@@ -344,28 +347,29 @@
           <declname>file</declname>
         </param>
         <briefdescription>
-<para>Returns the <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolRecord</ref> slice belonging to <computeroutput>file</computeroutput>. </para>
+<para>Returns the position-sorted symbol occurrences in <computeroutput>file</computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
+<para><computeroutput><ref refid="class_symbol_document_1_1_builder_1a582e6a33c6d08b73b75081d73d877577" kindref="member">Builder::sortAndDeduplicate()</ref></computeroutput> orders these records by <computeroutput>(line, column)</computeroutput> so <computeroutput><ref refid="class_index_1a436400c0b64bf0fe98e38ab7b1aae249" kindref="member">Index::getRecords()</ref></computeroutput> locates any line range with two binary searches and zero copies.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>file</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>File entry within this document. </para>
+<para>Entry from <computeroutput><ref refid="class_symbol_document_1aff25b3f82baf904da4d759fca583fb47" kindref="member">getFiles()</ref></computeroutput> of this document. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Span of symbol records for <computeroutput>file</computeroutput>. </para>
+<simplesect kind="return"><para>Zero-copy span of symbol records, valid for the lifetime of this document. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="723" column="15" bodyfile="SymbolDocument.cpp" bodystart="940" bodyend="945"/>
-        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="918" endline="921">getHeader</references>
-        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="884" endline="889">getTable</references>
-        <referencedby refid="class_index_1ac19cde19cea8e9b6df9881fd05ab9bfc" compoundref="_index_8cpp" startline="1021" endline="1040">Index::addSymbols</referencedby>
+        <location file="SymbolDocument.h" line="810" column="15" bodyfile="SymbolDocument.cpp" bodystart="1055" bodyend="1060"/>
+        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="1033" endline="1036">getHeader</references>
+        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="1017" endline="1022">getTable</references>
+        <referencedby refid="class_index_1ac19cde19cea8e9b6df9881fd05ab9bfc" compoundref="_index_8cpp" startline="1022" endline="1041">Index::addSymbols</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1a26c2432a03e5e66ea0ca7f5e60f9ed71" prot="public" static="no" const="yes" explicit="no" inline="no" noexcept="yes" virt="non-virtual">
         <type><ref refid="classjam_1_1Span" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Span</ref>&lt; const int64_t &gt;</type>
@@ -378,7 +382,7 @@
           <declname>record</declname>
         </param>
         <briefdescription>
-<para>Returns the types of a name, such as the class of a variable. </para>
+<para>Returns the type symbol identifiers of <computeroutput>record</computeroutput> for <computeroutput>typeDefinition</computeroutput> and member completion. </para>
         </briefdescription>
         <detaileddescription>
 <para><parameterlist kind="param"><parameteritem>
@@ -386,20 +390,20 @@
 <parametername>record</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Record of this document. </para>
+<para>Record from <computeroutput><ref refid="class_symbol_document_1a64606f2ab907a8c4f2d06e894ebda27b" kindref="member">getSymbols()</ref></computeroutput> of this document. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Symbol numbers. </para>
+<simplesect kind="return"><para>Zero-copy span of 64-bit type symbol numbers, valid for the lifetime of this document. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="731" column="15" bodyfile="SymbolDocument.cpp" bodystart="947" bodyend="952"/>
-        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="918" endline="921">getHeader</references>
-        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="884" endline="889">getTable</references>
-        <referencedby refid="class_query_1acd6773413cdde23ae30f9e3363a3b998" compoundref="_query_8cpp" startline="940" endline="970">Query::typeDefinition</referencedby>
+        <location file="SymbolDocument.h" line="818" column="15" bodyfile="SymbolDocument.cpp" bodystart="1062" bodyend="1067"/>
+        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="1033" endline="1036">getHeader</references>
+        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="1017" endline="1022">getTable</references>
+        <referencedby refid="class_query_1acd6773413cdde23ae30f9e3363a3b998" compoundref="_query_8cpp" startline="942" endline="972">Query::typeDefinition</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1a8f2d4a3c91457944448599f7b9a2077c" prot="public" static="no" const="yes" explicit="no" inline="no" noexcept="yes" virt="non-virtual">
         <type><ref refid="classjam_1_1Span" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Span</ref>&lt; const <ref refid="struct_symbol_document_1_1_completion_record" kindref="compound">CompletionRecord</ref> &gt;</type>
@@ -412,63 +416,53 @@
           <declname>file</declname>
         </param>
         <briefdescription>
-<para>Returns the <ref refid="struct_symbol_document_1_1_completion_record" kindref="compound">CompletionRecord</ref> slice belonging to <computeroutput>file</computeroutput>. </para>
+<para>Returns the scope-completion candidates declared in <computeroutput>file</computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
+<para><computeroutput><ref refid="class_index" kindref="compound">Index</ref></computeroutput> groups these records by <computeroutput><ref refid="struct_symbol_document_1_1_completion_record_1a3441bf5c3fa4376a1fbdfe4338cc5769" kindref="member">CompletionRecord::scope</ref></computeroutput>. Pass <computeroutput>labelOffset</computeroutput> and <computeroutput>snippetOffset</computeroutput> to <computeroutput><ref refid="class_symbol_document_1a709803faed5ba02f84e8c1cad1a4606a" kindref="member">getString()</ref></computeroutput>.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>file</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>File entry within this document. </para>
+<para>Entry from <computeroutput><ref refid="class_symbol_document_1aff25b3f82baf904da4d759fca583fb47" kindref="member">getFiles()</ref></computeroutput> of this document. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Span of completion records for <computeroutput>file</computeroutput>. </para>
+<simplesect kind="return"><para>Zero-copy span of completion records, valid for the lifetime of this document. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="739" column="15" bodyfile="SymbolDocument.cpp" bodystart="954" bodyend="959"/>
-        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="918" endline="921">getHeader</references>
-        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="884" endline="889">getTable</references>
-        <referencedby refid="class_index_1a1b235a0fbfaf240cc47a498d597eb62b" compoundref="_index_8cpp" startline="955" endline="974">Index::addCompletions</referencedby>
-        <referencedby refid="class_index_1aa47fa08dfa76c8e7a09023e474bf8863" compoundref="_index_8cpp" startline="931" endline="953">Index::removeCompletions</referencedby>
+        <location file="SymbolDocument.h" line="829" column="15" bodyfile="SymbolDocument.cpp" bodystart="1069" bodyend="1074"/>
+        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="1033" endline="1036">getHeader</references>
+        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="1017" endline="1022">getTable</references>
+        <referencedby refid="class_index_1a1b235a0fbfaf240cc47a498d597eb62b" compoundref="_index_8cpp" startline="956" endline="975">Index::addCompletions</referencedby>
+        <referencedby refid="class_index_1aa47fa08dfa76c8e7a09023e474bf8863" compoundref="_index_8cpp" startline="932" endline="954">Index::removeCompletions</referencedby>
       </memberdef>
-      <memberdef kind="function" id="class_symbol_document_1a53fa9791c204aba41da4a4414cd53034" prot="public" static="no" const="yes" explicit="no" inline="no" noexcept="yes" virt="non-virtual">
+      <memberdef kind="function" id="class_symbol_document_1ac87d5a0323b1bd57e6411f4ab9fac40d" prot="public" static="no" const="yes" explicit="no" inline="no" noexcept="yes" virt="non-virtual">
         <type><ref refid="classjam_1_1Span" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Span</ref>&lt; const <ref refid="struct_symbol_document_1_1_hover_entry" kindref="compound">HoverEntry</ref> &gt;</type>
         <definition>jam::Span&lt; const SymbolDocument::HoverEntry &gt; SymbolDocument::getHovers</definition>
-        <argsstring>(const FileEntry &amp;file) const noexcept</argsstring>
+        <argsstring>() const noexcept</argsstring>
         <name>getHovers</name>
         <qualifiedname>SymbolDocument::getHovers</qualifiedname>
-        <param>
-          <type>const <ref refid="struct_symbol_document_1_1_file_entry" kindref="compound">FileEntry</ref> &amp;</type>
-          <declname>file</declname>
-        </param>
         <briefdescription>
-<para>Returns the hover texts of a file. </para>
+<para>Returns the document-wide deduplicated hover table indexed by <computeroutput><ref refid="struct_symbol_document_1_1_symbol_record_1a0c3ef9cfb17bf2ee6e8dadd17a475143" kindref="member">SymbolRecord::hover</ref></computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
-<para><computeroutput><ref refid="struct_symbol_document_1_1_symbol_record_1a0c3ef9cfb17bf2ee6e8dadd17a475143" kindref="member">SymbolRecord::hover</ref></computeroutput> is an index in this span.</para>
-<para><parameterlist kind="param"><parameteritem>
-<parameternamelist>
-<parametername>file</parametername>
-</parameternamelist>
-<parameterdescription>
-<para>Entry of this document. </para>
-</parameterdescription>
-</parameteritem>
-</parameterlist>
-<simplesect kind="return"><para>Hover entries. </para>
+<para>Shared header declarations and repeated uses across files in one unit point into this single table rather than repeating per-file copies. Read signature text with <computeroutput><ref refid="class_symbol_document_1a089bcc474d382ada1b15b1a179f0510c" kindref="member">getHoverText()</ref></computeroutput> and definition paths with <computeroutput><ref refid="class_symbol_document_1a709803faed5ba02f84e8c1cad1a4606a" kindref="member">getString()</ref></computeroutput>.</para>
+<para><simplesect kind="return"><para>Zero-copy span of hover entries, valid for the lifetime of this document. </para>
+</simplesect>
+<simplesect kind="see"><para><ref refid="class_symbol_document_1a089bcc474d382ada1b15b1a179f0510c" kindref="member">getHoverText</ref>, <ref refid="struct_symbol_document_1_1_hover_entry" kindref="compound">HoverEntry</ref> </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="747" column="15" bodyfile="SymbolDocument.cpp" bodystart="961" bodyend="966"/>
-        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="918" endline="921">getHeader</references>
-        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="884" endline="889">getTable</references>
+        <location file="SymbolDocument.h" line="840" column="15" bodyfile="SymbolDocument.cpp" bodystart="1076" bodyend="1081"/>
+        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="1033" endline="1036">getHeader</references>
+        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="1017" endline="1022">getTable</references>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1a7d429700d0da3ff5bb16ceabb2d4c283" prot="public" static="no" const="yes" explicit="no" inline="no" noexcept="yes" virt="non-virtual">
         <type><ref refid="classjam_1_1Span" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Span</ref>&lt; const <ref refid="struct_symbol_document_1_1_inlay_hint_entry" kindref="compound">InlayHintEntry</ref> &gt;</type>
@@ -481,28 +475,29 @@
           <declname>file</declname>
         </param>
         <briefdescription>
-<para>Returns the <ref refid="struct_symbol_document_1_1_inlay_hint_entry" kindref="compound">InlayHintEntry</ref> slice belonging to <computeroutput>file</computeroutput>. </para>
+<para>Returns the deduplicated inlay hints in <computeroutput>file</computeroutput>, sorted by position. </para>
         </briefdescription>
         <detaileddescription>
+<para>Pass <computeroutput>labelOffset</computeroutput> and <computeroutput>labelLength</computeroutput> to <computeroutput><ref refid="class_symbol_document_1a709803faed5ba02f84e8c1cad1a4606a" kindref="member">getString()</ref></computeroutput> to read each hint&apos;s display text.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>file</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>File entry within this document. </para>
+<para>Entry from <computeroutput><ref refid="class_symbol_document_1aff25b3f82baf904da4d759fca583fb47" kindref="member">getFiles()</ref></computeroutput> of this document. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Span of inlay hint entries for <computeroutput>file</computeroutput>. </para>
+<simplesect kind="return"><para>Zero-copy span of inlay hint entries, valid for the lifetime of this document. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="755" column="15" bodyfile="SymbolDocument.cpp" bodystart="968" bodyend="973"/>
-        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="918" endline="921">getHeader</references>
-        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="884" endline="889">getTable</references>
-        <referencedby refid="class_query_1a45f434616d6500835a4909868baab900" compoundref="_query_8cpp" startline="701" endline="734">Query::inlayHint</referencedby>
+        <location file="SymbolDocument.h" line="850" column="15" bodyfile="SymbolDocument.cpp" bodystart="1083" bodyend="1088"/>
+        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="1033" endline="1036">getHeader</references>
+        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="1017" endline="1022">getTable</references>
+        <referencedby refid="class_query_1a45f434616d6500835a4909868baab900" compoundref="_query_8cpp" startline="703" endline="736">Query::inlayHint</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1aff3f74b0a4ea5ae2583189bada4a0c75" prot="public" static="no" const="yes" explicit="no" inline="no" noexcept="yes" virt="non-virtual">
         <type><ref refid="classjam_1_1Span" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Span</ref>&lt; const <ref refid="struct_symbol_document_1_1_diagnostic_entry" kindref="compound">DiagnosticEntry</ref> &gt;</type>
@@ -515,28 +510,29 @@
           <declname>file</declname>
         </param>
         <briefdescription>
-<para>Returns the <ref refid="struct_symbol_document_1_1_diagnostic_entry" kindref="compound">DiagnosticEntry</ref> slice belonging to <computeroutput>file</computeroutput>. </para>
+<para>Returns the compiler diagnostics in <computeroutput>file</computeroutput> in compiler emission order. </para>
         </briefdescription>
         <detaileddescription>
+<para>Pass <computeroutput>messageOffset</computeroutput> and <computeroutput>messageLength</computeroutput> to <computeroutput><ref refid="class_symbol_document_1a709803faed5ba02f84e8c1cad1a4606a" kindref="member">getString()</ref></computeroutput> to read each diagnostic message.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>file</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>File entry within this document. </para>
+<para>Entry from <computeroutput><ref refid="class_symbol_document_1aff25b3f82baf904da4d759fca583fb47" kindref="member">getFiles()</ref></computeroutput> of this document. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Span of diagnostic entries for <computeroutput>file</computeroutput>. </para>
+<simplesect kind="return"><para>Zero-copy span of diagnostic entries, valid for the lifetime of this document. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="763" column="15" bodyfile="SymbolDocument.cpp" bodystart="975" bodyend="980"/>
-        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="918" endline="921">getHeader</references>
-        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="884" endline="889">getTable</references>
-        <referencedby refid="class_query_1aa9cfaf92dafcc6b78f8b5491e57568bb" compoundref="_query_8cpp" startline="770" endline="792">Query::appendDiagnostics</referencedby>
+        <location file="SymbolDocument.h" line="860" column="15" bodyfile="SymbolDocument.cpp" bodystart="1090" bodyend="1095"/>
+        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="1033" endline="1036">getHeader</references>
+        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="1017" endline="1022">getTable</references>
+        <referencedby refid="class_query_1aa9cfaf92dafcc6b78f8b5491e57568bb" compoundref="_query_8cpp" startline="772" endline="794">Query::appendDiagnostics</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1a3f196b165605066d41f820c80a2279df" prot="public" static="no" const="yes" explicit="no" inline="no" noexcept="yes" virt="non-virtual">
         <type><ref refid="classjam_1_1Span" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Span</ref>&lt; const <ref refid="struct_symbol_document_1_1_outline_entry" kindref="compound">OutlineEntry</ref> &gt;</type>
@@ -549,29 +545,29 @@
           <declname>file</declname>
         </param>
         <briefdescription>
-<para>Returns the outline of a file. </para>
+<para>Returns the hierarchical outline declarations of <computeroutput>file</computeroutput>, with every parent preceding its children. </para>
         </briefdescription>
         <detaileddescription>
-<para><computeroutput><ref refid="struct_symbol_document_1_1_outline_entry_1aabbea78d18ad3381e7faa7e587875817" kindref="member">OutlineEntry::parent</ref></computeroutput> is an index in this span.</para>
+<para><computeroutput><ref refid="struct_symbol_document_1_1_outline_entry_1aabbea78d18ad3381e7faa7e587875817" kindref="member">OutlineEntry::parent</ref></computeroutput> indexes directly into this span (or equals <computeroutput><ref refid="class_symbol_document_1a07429fecfabe254bc5e70271b580bc10" kindref="member">noParent</ref></computeroutput> at the top level), so <computeroutput><ref refid="class_query" kindref="compound">Query</ref></computeroutput> emits nested <computeroutput>DocumentSymbol</computeroutput> trees in one forward pass.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>file</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Entry of this document. </para>
+<para>Entry from <computeroutput><ref refid="class_symbol_document_1aff25b3f82baf904da4d759fca583fb47" kindref="member">getFiles()</ref></computeroutput> of this document. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Outline entries, each parent before its children. </para>
+<simplesect kind="return"><para>Zero-copy span of outline entries, valid for the lifetime of this document. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="771" column="15" bodyfile="SymbolDocument.cpp" bodystart="982" bodyend="987"/>
-        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="918" endline="921">getHeader</references>
-        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="884" endline="889">getTable</references>
-        <referencedby refid="class_query_1a6da95f51bc17c473954b157fc3fea0de" compoundref="_query_8cpp" startline="995" endline="1006">Query::documentSymbol</referencedby>
+        <location file="SymbolDocument.h" line="871" column="15" bodyfile="SymbolDocument.cpp" bodystart="1097" bodyend="1102"/>
+        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="1033" endline="1036">getHeader</references>
+        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="1017" endline="1022">getTable</references>
+        <referencedby refid="class_query_1a6da95f51bc17c473954b157fc3fea0de" compoundref="_query_8cpp" startline="997" endline="1008">Query::documentSymbol</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1a4338e46e933bb3ae242c7c0744e625ee" prot="public" static="no" const="yes" explicit="no" inline="no" noexcept="yes" virt="non-virtual">
         <type><ref refid="classjam_1_1Span" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Span</ref>&lt; const <ref refid="struct_symbol_document_1_1_fix_it_entry" kindref="compound">FixItEntry</ref> &gt;</type>
@@ -584,28 +580,29 @@
           <declname>file</declname>
         </param>
         <briefdescription>
-<para>Returns the <ref refid="struct_symbol_document_1_1_fix_it_entry" kindref="compound">FixItEntry</ref> slice belonging to <computeroutput>file</computeroutput>. </para>
+<para>Returns the deduplicated compiler fix-it edits for diagnostics in <computeroutput>file</computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
+<para>Pass <computeroutput>textOffset</computeroutput> and <computeroutput>textLength</computeroutput> to <computeroutput><ref refid="class_symbol_document_1a709803faed5ba02f84e8c1cad1a4606a" kindref="member">getString()</ref></computeroutput> to read each replacement string.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>file</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>File entry within this document. </para>
+<para>Entry from <computeroutput><ref refid="class_symbol_document_1aff25b3f82baf904da4d759fca583fb47" kindref="member">getFiles()</ref></computeroutput> of this document. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Span of fix-it entries for <computeroutput>file</computeroutput>. </para>
+<simplesect kind="return"><para>Zero-copy span of fix-it entries, valid for the lifetime of this document. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="779" column="15" bodyfile="SymbolDocument.cpp" bodystart="989" bodyend="994"/>
-        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="918" endline="921">getHeader</references>
-        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="884" endline="889">getTable</references>
-        <referencedby refid="class_query_1a3dfd6773c5f65996d2084e1f93a5302e" compoundref="_query_8cpp" startline="893" endline="908">Query::appendFixItActions</referencedby>
+        <location file="SymbolDocument.h" line="881" column="15" bodyfile="SymbolDocument.cpp" bodystart="1104" bodyend="1109"/>
+        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="1033" endline="1036">getHeader</references>
+        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="1017" endline="1022">getTable</references>
+        <referencedby refid="class_query_1a3dfd6773c5f65996d2084e1f93a5302e" compoundref="_query_8cpp" startline="895" endline="910">Query::appendFixItActions</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1a4c7873c5cd4e914daf6c319ee56ec0fd" prot="public" static="no" const="yes" explicit="no" inline="no" noexcept="yes" virt="non-virtual">
         <type><ref refid="classjam_1_1Span" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Span</ref>&lt; const <ref refid="struct_symbol_document_1_1_declaration_entry" kindref="compound">DeclarationEntry</ref> &gt;</type>
@@ -618,28 +615,28 @@
           <declname>file</declname>
         </param>
         <briefdescription>
-<para>Returns the declarations of a file. </para>
+<para>Returns the declarations of <computeroutput>file</computeroutput> whose outgoing symbol uses power <computeroutput><ref refid="class_query_1a043ba52f01a7a551c696c4daf07072fb" kindref="member">Query::impact()</ref></computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
-<para><computeroutput><ref refid="struct_symbol_document_1_1_symbol_record_1a806fc0506e437fbee8c0ef0778045bae" kindref="member">SymbolRecord::declaration</ref></computeroutput> is an index in this span.</para>
+<para><computeroutput><ref refid="struct_symbol_document_1_1_symbol_record_1a806fc0506e437fbee8c0ef0778045bae" kindref="member">SymbolRecord::declaration</ref></computeroutput> indexes into this span (or equals <computeroutput><ref refid="class_symbol_document_1a38f1218c26d80b32c72594ae4fdeed46" kindref="member">noDeclaration</ref></computeroutput>). Pass an entry to <computeroutput><ref refid="class_symbol_document_1a4fb88ac70e025ba39f0a41417110030c" kindref="member">getUses()</ref></computeroutput> to inspect the symbols that the declaration references.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>file</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Entry of this document. </para>
+<para>Entry from <computeroutput><ref refid="class_symbol_document_1aff25b3f82baf904da4d759fca583fb47" kindref="member">getFiles()</ref></computeroutput> of this document. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Declaration entries. </para>
+<simplesect kind="return"><para>Zero-copy span of declaration entries, valid for the lifetime of this document. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="787" column="15" bodyfile="SymbolDocument.cpp" bodystart="996" bodyend="1001"/>
-        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="918" endline="921">getHeader</references>
-        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="884" endline="889">getTable</references>
+        <location file="SymbolDocument.h" line="892" column="15" bodyfile="SymbolDocument.cpp" bodystart="1111" bodyend="1116"/>
+        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="1033" endline="1036">getHeader</references>
+        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="1017" endline="1022">getTable</references>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1a4fb88ac70e025ba39f0a41417110030c" prot="public" static="no" const="yes" explicit="no" inline="no" noexcept="yes" virt="non-virtual">
         <type><ref refid="classjam_1_1Span" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Span</ref>&lt; const int64_t &gt;</type>
@@ -652,29 +649,30 @@
           <declname>declaration</declname>
         </param>
         <briefdescription>
-<para>Returns the symbols that a declaration uses. </para>
+<para>Returns the sorted, unique symbol identifiers referenced inside <computeroutput>declaration</computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
+<para>Sorted ascending without duplicates so <computeroutput><ref refid="class_query_1a043ba52f01a7a551c696c4daf07072fb" kindref="member">Query::impact()</ref></computeroutput> tests membership via binary search without loading syntax trees.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>declaration</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Entry of this document. </para>
+<para>Entry from <computeroutput><ref refid="class_symbol_document_1a4c7873c5cd4e914daf6c319ee56ec0fd" kindref="member">getDeclarations()</ref></computeroutput> of this document. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>Symbol numbers, sorted and with no duplicate, for a binary search. </para>
+<simplesect kind="return"><para>Zero-copy span of 64-bit symbol numbers, valid for the lifetime of this document. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="795" column="15" bodyfile="SymbolDocument.cpp" bodystart="1003" bodyend="1008"/>
-        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="918" endline="921">getHeader</references>
-        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="884" endline="889">getTable</references>
+        <location file="SymbolDocument.h" line="903" column="15" bodyfile="SymbolDocument.cpp" bodystart="1118" bodyend="1123"/>
+        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="1033" endline="1036">getHeader</references>
+        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="1017" endline="1022">getTable</references>
         <referencedby refid="class_query_1a4e2c451d6d3325dab844198f8f8fe016" compoundref="_query_8h" startline="976" endline="989">Query::applyToNextUsers</referencedby>
-        <referencedby refid="class_index_1a7111350bd2b4282b1f25d93d27ad5b60" compoundref="_index_8cpp" startline="743" endline="753">Index::getUses</referencedby>
+        <referencedby refid="class_index_1a7111350bd2b4282b1f25d93d27ad5b60" compoundref="_index_8cpp" startline="744" endline="754">Index::getUses</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1a709803faed5ba02f84e8c1cad1a4606a" prot="public" static="no" const="yes" explicit="no" inline="no" noexcept="yes" virt="non-virtual">
         <type>std::string_view</type>
@@ -691,15 +689,16 @@
           <declname>length</declname>
         </param>
         <briefdescription>
-<para>Returns a text that a record refers to. </para>
+<para>Returns a zero-copy UTF-8 view into the uncompressed <computeroutput>stringPool</computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
+<para>Use this function for file paths, completion labels and snippets, inlay labels, diagnostic messages, fix-its, and <computeroutput><ref refid="struct_symbol_document_1_1_hover_entry_1abc3fe30cd9ac8346549bb6309704f96f" kindref="member">HoverEntry::pathOffset</ref></computeroutput>. Do not pass <computeroutput><ref refid="struct_symbol_document_1_1_hover_entry_1a5825c0ae8e3ec88e94d58922d6aa745f" kindref="member">HoverEntry::hoverOffset</ref></computeroutput> here; call <computeroutput><ref refid="class_symbol_document_1a089bcc474d382ada1b15b1a179f0510c" kindref="member">getHoverText()</ref></computeroutput> instead.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>offset</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Offset from the record. </para>
+<para>Byte offset in <computeroutput>stringPool</computeroutput> from a record. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -707,23 +706,70 @@
 <parametername>length</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Length from the record. </para>
+<para>Byte length in <computeroutput>stringPool</computeroutput> from a record. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para>View of the text. It stays valid as long as the document. </para>
+<simplesect kind="return"><para>Zero-copy UTF-8 view, valid for the lifetime of this document. </para>
+</simplesect>
+<simplesect kind="see"><para><ref refid="class_symbol_document_1a089bcc474d382ada1b15b1a179f0510c" kindref="member">getHoverText</ref> </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="804" column="22" bodyfile="SymbolDocument.cpp" bodystart="1010" bodyend="1015"/>
-        <references refid="class_symbol_document_1ae4ce1aa68fa40432d8e24a4e006540cc" compoundref="_symbol_document_8h" startline="896" endline="896">base</references>
-        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="918" endline="921">getHeader</references>
-        <referencedby refid="class_query_1a14c04e511455e3dbec42a061545fb4d9" compoundref="_query_8cpp" startline="873" endline="891">Query::appendCompletionItem</referencedby>
-        <referencedby refid="class_query_1aa9cfaf92dafcc6b78f8b5491e57568bb" compoundref="_query_8cpp" startline="770" endline="792">Query::appendDiagnostics</referencedby>
-        <referencedby refid="class_query_1a3dfd6773c5f65996d2084e1f93a5302e" compoundref="_query_8cpp" startline="893" endline="908">Query::appendFixItActions</referencedby>
-        <referencedby refid="class_query_1a45f434616d6500835a4909868baab900" compoundref="_query_8cpp" startline="701" endline="734">Query::inlayHint</referencedby>
+        <location file="SymbolDocument.h" line="916" column="22" bodyfile="SymbolDocument.cpp" bodystart="1125" bodyend="1130"/>
+        <references refid="class_symbol_document_1ae4ce1aa68fa40432d8e24a4e006540cc" compoundref="_symbol_document_8h" startline="1029" endline="1029">base</references>
+        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="1033" endline="1036">getHeader</references>
+        <referencedby refid="class_query_1a14c04e511455e3dbec42a061545fb4d9" compoundref="_query_8cpp" startline="875" endline="893">Query::appendCompletionItem</referencedby>
+        <referencedby refid="class_query_1aa9cfaf92dafcc6b78f8b5491e57568bb" compoundref="_query_8cpp" startline="772" endline="794">Query::appendDiagnostics</referencedby>
+        <referencedby refid="class_query_1a3dfd6773c5f65996d2084e1f93a5302e" compoundref="_query_8cpp" startline="895" endline="910">Query::appendFixItActions</referencedby>
+        <referencedby refid="class_query_1a45f434616d6500835a4909868baab900" compoundref="_query_8cpp" startline="703" endline="736">Query::inlayHint</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_symbol_document_1a089bcc474d382ada1b15b1a179f0510c" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="classjam_1_1String" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
+        <definition>jam::String SymbolDocument::getHoverText</definition>
+        <argsstring>(const HoverEntry &amp;hover) const</argsstring>
+        <name>getHoverText</name>
+        <qualifiedname>SymbolDocument::getHoverText</qualifiedname>
+        <param>
+          <type>const <ref refid="struct_symbol_document_1_1_hover_entry" kindref="compound">HoverEntry</ref> &amp;</type>
+          <declname>hover</declname>
+        </param>
+        <briefdescription>
+<para>Inflates the single compressed hover block covering <computeroutput>hover</computeroutput> and returns its UTF-8 signature text. </para>
+        </briefdescription>
+        <detaileddescription>
+<para>Binary-searches <computeroutput><ref refid="struct_symbol_document_1_1_hover_block_entry_1a538b6b1944ad8fc819cd9ec8041ffd93" kindref="member">HoverBlockEntry::uncompressedOffset</ref></computeroutput> to locate the ~32 KiB block containing <computeroutput>hover.hoverOffset</computeroutput>, decompresses only that block with <computeroutput><ref refid="structjam_1_1Codec_1_1Deflate" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Codec::Deflate</ref></computeroutput>, and copies out the requested slice. Returns an empty <computeroutput><ref refid="classjam_1_1String" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></computeroutput> without decompression when <computeroutput>hover.hoverLength</computeroutput> is zero.</para>
+<para><programlisting filename=".cpp"><codeline><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(record.hover<sp/>!=<sp/><ref refid="structjam_1_1LanguageCallbacks_1a41f0bf20e8cafe5a5f3e02c8be9355b4" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks::noHover</ref>)</highlight></codeline>
+<codeline><highlight class="normal">{</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal">&amp;<sp/>hoverEntry<sp/>{<sp/>symbols.getHovers().at<sp/>(</highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="normal">uint32_t</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal"><sp/>(record.hover))<sp/>};</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>signature<sp/>{<sp/>symbols.getHoverText<sp/>(hoverEntry)<sp/>};</highlight></codeline>
+<codeline><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>definitionPath<sp/>{<sp/>symbols.getString<sp/>(hoverEntry.pathOffset,<sp/>hoverEntry.pathLength)<sp/>};</highlight></codeline>
+<codeline><highlight class="normal">}</highlight></codeline>
+</programlisting></para>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>hover</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Entry from <computeroutput><ref refid="class_symbol_document_1ac87d5a0323b1bd57e6411f4ab9fac40d" kindref="member">getHovers()</ref></computeroutput> of this document. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>Owned UTF-8 hover signature text, or an empty string when <computeroutput>hover.hoverLength == 0</computeroutput>. </para>
+</simplesect>
+<simplesect kind="see"><para><ref refid="class_symbol_document_1ac87d5a0323b1bd57e6411f4ab9fac40d" kindref="member">getHovers</ref>, <ref refid="class_symbol_document_1a709803faed5ba02f84e8c1cad1a4606a" kindref="member">getString</ref> </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="SymbolDocument.h" line="938" column="17" bodyfile="SymbolDocument.cpp" bodystart="1132" bodyend="1151"/>
+        <references refid="class_symbol_document_1ae4ce1aa68fa40432d8e24a4e006540cc" compoundref="_symbol_document_8h" startline="1029" endline="1029">base</references>
+        <references refid="structjam_1_1Codec_1_1Deflate_1a4db89f67cc8b5b2384319b4841419871">jam::Codec::Deflate::decompress</references>
+        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="1033" endline="1036">getHeader</references>
+        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="1017" endline="1022">getTable</references>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1a49fad457dd7a6cf5aa5013a70ea2cf4f" prot="public" static="no" const="yes" explicit="no" inline="no" noexcept="yes" virt="non-virtual">
         <type>int64_t</type>
@@ -741,9 +787,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="811" column="13" bodyfile="SymbolDocument.cpp" bodystart="923" bodyend="926"/>
-        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="918" endline="921">getHeader</references>
-        <references refid="struct_symbol_document_1_1_header_1a74171f58ee377b01e6aa4907d6729925" compoundref="_symbol_document_8h" startline="72" endline="72">SymbolDocument::Header::hash</references>
+        <location file="SymbolDocument.h" line="944" column="13" bodyfile="SymbolDocument.cpp" bodystart="1038" bodyend="1041"/>
+        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="1033" endline="1036">getHeader</references>
+        <references refid="struct_symbol_document_1_1_header_1a74171f58ee377b01e6aa4907d6729925" compoundref="_symbol_document_8h" startline="75" endline="75">SymbolDocument::Header::hash</references>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1a6ca90806cd440d5bc7747e1eeab5bde4" prot="public" static="no" const="yes" explicit="no" inline="no" noexcept="yes" virt="non-virtual">
         <type><ref refid="class_symbol_document_1a8bb2261f0ec460b0a73bdd8a4e83c7e1" kindref="member">Tier</ref></type>
@@ -761,9 +807,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="818" column="10" bodyfile="SymbolDocument.cpp" bodystart="928" bodyend="931"/>
-        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="918" endline="921">getHeader</references>
-        <references refid="struct_symbol_document_1_1_header_1a916906f2da8b90024d2c045160886773" compoundref="_symbol_document_8h" startline="77" endline="77">SymbolDocument::Header::tier</references>
+        <location file="SymbolDocument.h" line="951" column="10" bodyfile="SymbolDocument.cpp" bodystart="1043" bodyend="1046"/>
+        <references refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" compoundref="_symbol_document_8cpp" startline="1033" endline="1036">getHeader</references>
+        <references refid="struct_symbol_document_1_1_header_1a916906f2da8b90024d2c045160886773" compoundref="_symbol_document_8h" startline="80" endline="80">SymbolDocument::Header::tier</references>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1ae085fa9a51a25af4cad85b62f9c0d0a2" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type></type>
@@ -796,9 +842,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="842" column="5" bodyfile="SymbolDocument.cpp" bodystart="766" bodyend="770"/>
-        <references refid="class_symbol_document_1ae4ce1aa68fa40432d8e24a4e006540cc" compoundref="_symbol_document_8h" startline="896" endline="896">base</references>
-        <references refid="class_symbol_document_1af42593f7967e1418e13b9651a84ac912" compoundref="_symbol_document_8h" startline="892">mapped</references>
+        <location file="SymbolDocument.h" line="975" column="5" bodyfile="SymbolDocument.cpp" bodystart="851" bodyend="855"/>
+        <references refid="class_symbol_document_1ae4ce1aa68fa40432d8e24a4e006540cc" compoundref="_symbol_document_8h" startline="1029" endline="1029">base</references>
+        <references refid="class_symbol_document_1af42593f7967e1418e13b9651a84ac912" compoundref="_symbol_document_8h" startline="1025">mapped</references>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1a3205692c6c2c77cc463eb6034eac1e7f" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type></type>
@@ -831,9 +877,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="849" column="5" bodyfile="SymbolDocument.cpp" bodystart="772" bodyend="776"/>
-        <references refid="class_symbol_document_1ae4ce1aa68fa40432d8e24a4e006540cc" compoundref="_symbol_document_8h" startline="896" endline="896">base</references>
-        <references refid="class_symbol_document_1a7b68643bf6742b5468b047c8d3ac8135" compoundref="_symbol_document_8h" startline="894">owned</references>
+        <location file="SymbolDocument.h" line="982" column="5" bodyfile="SymbolDocument.cpp" bodystart="857" bodyend="861"/>
+        <references refid="class_symbol_document_1ae4ce1aa68fa40432d8e24a4e006540cc" compoundref="_symbol_document_8h" startline="1029" endline="1029">base</references>
+        <references refid="class_symbol_document_1a7b68643bf6742b5468b047c8d3ac8135" compoundref="_symbol_document_8h" startline="1027">owned</references>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-static-func">
@@ -915,51 +961,58 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="865" column="17" bodyfile="SymbolDocument.cpp" bodystart="778" bodyend="899"/>
+        <location file="SymbolDocument.h" line="998" column="17" bodyfile="SymbolDocument.cpp" bodystart="863" bodyend="1020"/>
         <references refid="classjam_1_1Span_1af5bdf352a084b689334fe03cea762858">jam::Span&lt; typename ElementType &gt;::at</references>
-        <references refid="struct_symbol_document_1_1_header_1aae55975acc9abdd3ac03fbe3d88e6df6" compoundref="_symbol_document_8h" startline="88" endline="88">SymbolDocument::Header::completionsCount</references>
-        <references refid="struct_symbol_document_1_1_header_1afc0b58a0c92bdfc508d3e9a9a956b542" compoundref="_symbol_document_8h" startline="87" endline="87">SymbolDocument::Header::completionsOffset</references>
-        <references refid="class_symbol_document_1a4027a43a655f9c384ff54664be601c90" compoundref="_symbol_document_8h" startline="832" endline="832">currentFormatVersion</references>
-        <references refid="struct_symbol_document_1_1_header_1a722166a7e15bf0bcde302558d97d7111" compoundref="_symbol_document_8h" startline="106" endline="106">SymbolDocument::Header::declarationsCount</references>
-        <references refid="struct_symbol_document_1_1_header_1a43818a3c601703a4d0a74a258fe8cab1" compoundref="_symbol_document_8h" startline="105" endline="105">SymbolDocument::Header::declarationsOffset</references>
-        <references refid="struct_symbol_document_1_1_header_1a93752206d24854e624812cc0cd4c72e8" compoundref="_symbol_document_8h" startline="97" endline="97">SymbolDocument::Header::diagnosticsCount</references>
-        <references refid="struct_symbol_document_1_1_header_1a68ff9705644648e6546adb39dbbfa485" compoundref="_symbol_document_8h" startline="96" endline="96">SymbolDocument::Header::diagnosticsOffset</references>
-        <references refid="struct_symbol_document_1_1_header_1a2ab981ac775c36b4f647af045b66af95" compoundref="_symbol_document_8h" startline="74" endline="74">SymbolDocument::Header::family</references>
-        <references refid="class_symbol_document_1a4d8dde7166bb4455b5365dff1f75e7f9" compoundref="_symbol_document_8h" startline="830" endline="830">fileMagic</references>
-        <references refid="struct_symbol_document_1_1_header_1a1b9da1c83b4a22431aacc7f4ae982a7f" compoundref="_symbol_document_8h" startline="79" endline="79">SymbolDocument::Header::filesCount</references>
-        <references refid="struct_symbol_document_1_1_header_1ab98427eb4a31f31da6f81bf830144f26" compoundref="_symbol_document_8h" startline="78" endline="78">SymbolDocument::Header::filesOffset</references>
-        <references refid="struct_symbol_document_1_1_header_1a426a96bdb62918d8a37d95d0ac358b56" compoundref="_symbol_document_8h" startline="103" endline="103">SymbolDocument::Header::fixItsCount</references>
-        <references refid="struct_symbol_document_1_1_header_1a22ee2494ba9cd5fb024961cea8d35280" compoundref="_symbol_document_8h" startline="102" endline="102">SymbolDocument::Header::fixItsOffset</references>
-        <references refid="struct_symbol_document_1_1_header_1a803160efc8c008cfda3f675902dc4353" compoundref="_symbol_document_8h" startline="70" endline="70">SymbolDocument::Header::formatVersion</references>
-        <references refid="struct_symbol_document_1_1_header_1a74171f58ee377b01e6aa4907d6729925" compoundref="_symbol_document_8h" startline="72" endline="72">SymbolDocument::Header::hash</references>
-        <references refid="struct_symbol_document_1_1_header_1aac68817966f9cb91035780be84660fc4" compoundref="_symbol_document_8h" startline="91" endline="91">SymbolDocument::Header::hoversCount</references>
-        <references refid="struct_symbol_document_1_1_header_1ae803b3385714aa4013598b49517ee186" compoundref="_symbol_document_8h" startline="90" endline="90">SymbolDocument::Header::hoversOffset</references>
-        <references refid="struct_symbol_document_1_1_header_1a4bb4b761189816f002d21d13ad7ef1fe" compoundref="_symbol_document_8h" startline="94" endline="94">SymbolDocument::Header::inlayHintsCount</references>
-        <references refid="struct_symbol_document_1_1_header_1ae943029c765a873dc04118bbe26b619a" compoundref="_symbol_document_8h" startline="93" endline="93">SymbolDocument::Header::inlayHintsOffset</references>
-        <references refid="_symbol_document_8cpp_1addf11e56a9535aa146aa59b651138642" compoundref="_symbol_document_8cpp" startline="33" endline="36">isPositionValid</references>
-        <references refid="_symbol_document_8cpp_1a83ccdec92c56fc172a301a3eda8a107d" compoundref="_symbol_document_8cpp" startline="28" endline="31">isRangeValid</references>
-        <references refid="_symbol_document_8cpp_1a013d8d5969b9c01be147fc151ba3698d" compoundref="_symbol_document_8cpp" startline="21" endline="26">isSectionValid</references>
-        <references refid="struct_symbol_document_1_1_header_1a87befc1e799a803d8ed74a0e9ec6c222" compoundref="_symbol_document_8h" startline="73" endline="73">SymbolDocument::Header::languageHash</references>
-        <references refid="struct_symbol_document_1_1_header_1a79e7de9c5029339a2e987e67cbe3e531" compoundref="_symbol_document_8h" startline="69" endline="69">SymbolDocument::Header::magic</references>
-        <references refid="class_symbol_document_1a38f1218c26d80b32c72594ae4fdeed46" compoundref="_symbol_document_8h" startline="43" endline="43">noDeclaration</references>
+        <references refid="classjam_1_1Span_1a40104ef5e16c75123de38f2e2d5d0f51">jam::Span&lt; typename ElementType &gt;::begin</references>
+        <references refid="struct_symbol_document_1_1_header_1aae55975acc9abdd3ac03fbe3d88e6df6" compoundref="_symbol_document_8h" startline="91" endline="91">SymbolDocument::Header::completionsCount</references>
+        <references refid="struct_symbol_document_1_1_header_1afc0b58a0c92bdfc508d3e9a9a956b542" compoundref="_symbol_document_8h" startline="90" endline="90">SymbolDocument::Header::completionsOffset</references>
+        <references refid="class_symbol_document_1a4027a43a655f9c384ff54664be601c90" compoundref="_symbol_document_8h" startline="965" endline="965">currentFormatVersion</references>
+        <references refid="struct_symbol_document_1_1_header_1a722166a7e15bf0bcde302558d97d7111" compoundref="_symbol_document_8h" startline="109" endline="109">SymbolDocument::Header::declarationsCount</references>
+        <references refid="struct_symbol_document_1_1_header_1a43818a3c601703a4d0a74a258fe8cab1" compoundref="_symbol_document_8h" startline="108" endline="108">SymbolDocument::Header::declarationsOffset</references>
+        <references refid="struct_symbol_document_1_1_header_1a93752206d24854e624812cc0cd4c72e8" compoundref="_symbol_document_8h" startline="100" endline="100">SymbolDocument::Header::diagnosticsCount</references>
+        <references refid="struct_symbol_document_1_1_header_1a68ff9705644648e6546adb39dbbfa485" compoundref="_symbol_document_8h" startline="99" endline="99">SymbolDocument::Header::diagnosticsOffset</references>
+        <references refid="classjam_1_1Span_1a6dcba58c310e1fbef1c2fbb77078532d">jam::Span&lt; typename ElementType &gt;::empty</references>
+        <references refid="classjam_1_1Span_1a7bf80b13aa523c8170f7f0d14a94e635">jam::Span&lt; typename ElementType &gt;::end</references>
+        <references refid="struct_symbol_document_1_1_header_1a2ab981ac775c36b4f647af045b66af95" compoundref="_symbol_document_8h" startline="77" endline="77">SymbolDocument::Header::family</references>
+        <references refid="class_symbol_document_1a4d8dde7166bb4455b5365dff1f75e7f9" compoundref="_symbol_document_8h" startline="963" endline="963">fileMagic</references>
+        <references refid="struct_symbol_document_1_1_header_1a1b9da1c83b4a22431aacc7f4ae982a7f" compoundref="_symbol_document_8h" startline="82" endline="82">SymbolDocument::Header::filesCount</references>
+        <references refid="struct_symbol_document_1_1_header_1ab98427eb4a31f31da6f81bf830144f26" compoundref="_symbol_document_8h" startline="81" endline="81">SymbolDocument::Header::filesOffset</references>
+        <references refid="struct_symbol_document_1_1_header_1a426a96bdb62918d8a37d95d0ac358b56" compoundref="_symbol_document_8h" startline="106" endline="106">SymbolDocument::Header::fixItsCount</references>
+        <references refid="struct_symbol_document_1_1_header_1a22ee2494ba9cd5fb024961cea8d35280" compoundref="_symbol_document_8h" startline="105" endline="105">SymbolDocument::Header::fixItsOffset</references>
+        <references refid="struct_symbol_document_1_1_header_1a803160efc8c008cfda3f675902dc4353" compoundref="_symbol_document_8h" startline="73" endline="73">SymbolDocument::Header::formatVersion</references>
+        <references refid="struct_symbol_document_1_1_header_1a74171f58ee377b01e6aa4907d6729925" compoundref="_symbol_document_8h" startline="75" endline="75">SymbolDocument::Header::hash</references>
+        <references refid="struct_symbol_document_1_1_header_1ac6b7c2355bdc726038262bc0e4a1278c" compoundref="_symbol_document_8h" startline="117" endline="117">SymbolDocument::Header::hoverBlocksCount</references>
+        <references refid="struct_symbol_document_1_1_header_1a5a384f467b2e385cfb123651cc7aa778" compoundref="_symbol_document_8h" startline="116" endline="116">SymbolDocument::Header::hoverBlocksOffset</references>
+        <references refid="struct_symbol_document_1_1_header_1ae9a5b2632b1942308ca7c3c2c3a3f253" compoundref="_symbol_document_8h" startline="119" endline="119">SymbolDocument::Header::hoverDataOffset</references>
+        <references refid="struct_symbol_document_1_1_header_1a5e756769ba125e050bfaa25b37f5ad77" compoundref="_symbol_document_8h" startline="120" endline="120">SymbolDocument::Header::hoverDataSize</references>
+        <references refid="struct_symbol_document_1_1_header_1aac68817966f9cb91035780be84660fc4" compoundref="_symbol_document_8h" startline="94" endline="94">SymbolDocument::Header::hoversCount</references>
+        <references refid="struct_symbol_document_1_1_header_1ae803b3385714aa4013598b49517ee186" compoundref="_symbol_document_8h" startline="93" endline="93">SymbolDocument::Header::hoversOffset</references>
+        <references refid="struct_symbol_document_1_1_header_1a4bb4b761189816f002d21d13ad7ef1fe" compoundref="_symbol_document_8h" startline="97" endline="97">SymbolDocument::Header::inlayHintsCount</references>
+        <references refid="struct_symbol_document_1_1_header_1ae943029c765a873dc04118bbe26b619a" compoundref="_symbol_document_8h" startline="96" endline="96">SymbolDocument::Header::inlayHintsOffset</references>
+        <references refid="_symbol_document_8cpp_1addf11e56a9535aa146aa59b651138642" compoundref="_symbol_document_8cpp" startline="35" endline="38">isPositionValid</references>
+        <references refid="_symbol_document_8cpp_1a83ccdec92c56fc172a301a3eda8a107d" compoundref="_symbol_document_8cpp" startline="30" endline="33">isRangeValid</references>
+        <references refid="_symbol_document_8cpp_1a013d8d5969b9c01be147fc151ba3698d" compoundref="_symbol_document_8cpp" startline="23" endline="28">isSectionValid</references>
+        <references refid="struct_symbol_document_1_1_header_1a87befc1e799a803d8ed74a0e9ec6c222" compoundref="_symbol_document_8h" startline="76" endline="76">SymbolDocument::Header::languageHash</references>
+        <references refid="struct_symbol_document_1_1_header_1a79e7de9c5029339a2e987e67cbe3e531" compoundref="_symbol_document_8h" startline="72" endline="72">SymbolDocument::Header::magic</references>
+        <references refid="class_symbol_document_1a38f1218c26d80b32c72594ae4fdeed46" compoundref="_symbol_document_8h" startline="46" endline="46">noDeclaration</references>
         <references refid="structjam_1_1LanguageCallbacks_1a41f0bf20e8cafe5a5f3e02c8be9355b4">jam::LanguageCallbacks::noHover</references>
-        <references refid="class_symbol_document_1a07429fecfabe254bc5e70271b580bc10" compoundref="_symbol_document_8h" startline="41" endline="41">noParent</references>
-        <references refid="struct_symbol_document_1_1_header_1a8c8ec8932a0dfd6669fa144769a1d734" compoundref="_symbol_document_8h" startline="100" endline="100">SymbolDocument::Header::outlinesCount</references>
-        <references refid="struct_symbol_document_1_1_header_1a26e44f3893a27ee4ab2f5ead29818099" compoundref="_symbol_document_8h" startline="99" endline="99">SymbolDocument::Header::outlinesOffset</references>
-        <references refid="class_symbol_document_1a8bb2261f0ec460b0a73bdd8a4e83c7e1af58be26fe4fada09b9c13d8bbd453c25" compoundref="_symbol_document_8h" startline="56">semantic</references>
-        <references refid="struct_symbol_document_1_1_header_1a974dfb5fdc383b2830126737aaeb5732" compoundref="_symbol_document_8h" startline="111" endline="111">SymbolDocument::Header::stringPoolOffset</references>
-        <references refid="struct_symbol_document_1_1_header_1ac402805028b01a8044f50b352c92a5c6" compoundref="_symbol_document_8h" startline="112" endline="112">SymbolDocument::Header::stringPoolSize</references>
-        <references refid="struct_symbol_document_1_1_header_1a26742490efac3d3593a14a47cce607d9" compoundref="_symbol_document_8h" startline="82" endline="82">SymbolDocument::Header::symbolsCount</references>
-        <references refid="struct_symbol_document_1_1_header_1aaaeecd4bd412b187794c8c99175f51e4" compoundref="_symbol_document_8h" startline="81" endline="81">SymbolDocument::Header::symbolsOffset</references>
-        <references refid="struct_symbol_document_1_1_header_1a916906f2da8b90024d2c045160886773" compoundref="_symbol_document_8h" startline="77" endline="77">SymbolDocument::Header::tier</references>
-        <references refid="struct_symbol_document_1_1_header_1a83155997b974c207a5ad4de0b5b1999b" compoundref="_symbol_document_8h" startline="71" endline="71">SymbolDocument::Header::totalBytes</references>
-        <references refid="struct_symbol_document_1_1_header_1aae9b9d7fd796110efd5ff86695bb3728" compoundref="_symbol_document_8h" startline="85" endline="85">SymbolDocument::Header::typeSymbolsCount</references>
-        <references refid="struct_symbol_document_1_1_header_1abb8ef33ce7eb4e97df2b08348cc5cd2e" compoundref="_symbol_document_8h" startline="84" endline="84">SymbolDocument::Header::typeSymbolsOffset</references>
-        <references refid="struct_symbol_document_1_1_header_1afda46716041eeb54ea29968b59c39c07" compoundref="_symbol_document_8h" startline="109" endline="109">SymbolDocument::Header::usesCount</references>
-        <references refid="struct_symbol_document_1_1_header_1acc476140c040a20beffbdb33cea7933d" compoundref="_symbol_document_8h" startline="108" endline="108">SymbolDocument::Header::usesOffset</references>
-        <references refid="struct_symbol_document_1_1_header_1ad99253407776e9525da095b228120767" compoundref="_symbol_document_8h" startline="76" endline="76">SymbolDocument::Header::versionLength</references>
-        <references refid="struct_symbol_document_1_1_header_1a80765baaf2f0e4ff1220a6a03a0be8da" compoundref="_symbol_document_8h" startline="75" endline="75">SymbolDocument::Header::versionOffset</references>
-        <referencedby refid="class_symbol_document_1af2d5bcab3cf5391cc9dca5317f2e50dc" compoundref="_symbol_document_8cpp" startline="901" endline="916">open</referencedby>
+        <references refid="class_symbol_document_1a07429fecfabe254bc5e70271b580bc10" compoundref="_symbol_document_8h" startline="44" endline="44">noParent</references>
+        <references refid="struct_symbol_document_1_1_header_1a8c8ec8932a0dfd6669fa144769a1d734" compoundref="_symbol_document_8h" startline="103" endline="103">SymbolDocument::Header::outlinesCount</references>
+        <references refid="struct_symbol_document_1_1_header_1a26e44f3893a27ee4ab2f5ead29818099" compoundref="_symbol_document_8h" startline="102" endline="102">SymbolDocument::Header::outlinesOffset</references>
+        <references refid="class_symbol_document_1a8bb2261f0ec460b0a73bdd8a4e83c7e1af58be26fe4fada09b9c13d8bbd453c25" compoundref="_symbol_document_8h" startline="59">semantic</references>
+        <references refid="struct_symbol_document_1_1_header_1a974dfb5fdc383b2830126737aaeb5732" compoundref="_symbol_document_8h" startline="114" endline="114">SymbolDocument::Header::stringPoolOffset</references>
+        <references refid="struct_symbol_document_1_1_header_1ac402805028b01a8044f50b352c92a5c6" compoundref="_symbol_document_8h" startline="115" endline="115">SymbolDocument::Header::stringPoolSize</references>
+        <references refid="struct_symbol_document_1_1_header_1a26742490efac3d3593a14a47cce607d9" compoundref="_symbol_document_8h" startline="85" endline="85">SymbolDocument::Header::symbolsCount</references>
+        <references refid="struct_symbol_document_1_1_header_1aaaeecd4bd412b187794c8c99175f51e4" compoundref="_symbol_document_8h" startline="84" endline="84">SymbolDocument::Header::symbolsOffset</references>
+        <references refid="struct_symbol_document_1_1_header_1a916906f2da8b90024d2c045160886773" compoundref="_symbol_document_8h" startline="80" endline="80">SymbolDocument::Header::tier</references>
+        <references refid="struct_symbol_document_1_1_header_1a83155997b974c207a5ad4de0b5b1999b" compoundref="_symbol_document_8h" startline="74" endline="74">SymbolDocument::Header::totalBytes</references>
+        <references refid="struct_symbol_document_1_1_header_1aae9b9d7fd796110efd5ff86695bb3728" compoundref="_symbol_document_8h" startline="88" endline="88">SymbolDocument::Header::typeSymbolsCount</references>
+        <references refid="struct_symbol_document_1_1_header_1abb8ef33ce7eb4e97df2b08348cc5cd2e" compoundref="_symbol_document_8h" startline="87" endline="87">SymbolDocument::Header::typeSymbolsOffset</references>
+        <references refid="struct_symbol_document_1_1_header_1afda46716041eeb54ea29968b59c39c07" compoundref="_symbol_document_8h" startline="112" endline="112">SymbolDocument::Header::usesCount</references>
+        <references refid="struct_symbol_document_1_1_header_1acc476140c040a20beffbdb33cea7933d" compoundref="_symbol_document_8h" startline="111" endline="111">SymbolDocument::Header::usesOffset</references>
+        <references refid="struct_symbol_document_1_1_header_1ad99253407776e9525da095b228120767" compoundref="_symbol_document_8h" startline="79" endline="79">SymbolDocument::Header::versionLength</references>
+        <references refid="struct_symbol_document_1_1_header_1a80765baaf2f0e4ff1220a6a03a0be8da" compoundref="_symbol_document_8h" startline="78" endline="78">SymbolDocument::Header::versionOffset</references>
+        <referencedby refid="class_symbol_document_1af2d5bcab3cf5391cc9dca5317f2e50dc" compoundref="_symbol_document_8cpp" startline="1022" endline="1031">open</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-func">
@@ -979,22 +1032,23 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="872" column="18" bodyfile="SymbolDocument.cpp" bodystart="918" bodyend="921"/>
-        <references refid="class_symbol_document_1ae4ce1aa68fa40432d8e24a4e006540cc" compoundref="_symbol_document_8h" startline="896" endline="896">base</references>
-        <referencedby refid="class_symbol_document_1a8f2d4a3c91457944448599f7b9a2077c" compoundref="_symbol_document_8cpp" startline="954" endline="959">getCompletions</referencedby>
-        <referencedby refid="class_symbol_document_1a4c7873c5cd4e914daf6c319ee56ec0fd" compoundref="_symbol_document_8cpp" startline="996" endline="1001">getDeclarations</referencedby>
-        <referencedby refid="class_symbol_document_1aff3f74b0a4ea5ae2583189bada4a0c75" compoundref="_symbol_document_8cpp" startline="975" endline="980">getDiagnostics</referencedby>
-        <referencedby refid="class_symbol_document_1aff25b3f82baf904da4d759fca583fb47" compoundref="_symbol_document_8cpp" startline="933" endline="938">getFiles</referencedby>
-        <referencedby refid="class_symbol_document_1a4338e46e933bb3ae242c7c0744e625ee" compoundref="_symbol_document_8cpp" startline="989" endline="994">getFixIts</referencedby>
-        <referencedby refid="class_symbol_document_1a49fad457dd7a6cf5aa5013a70ea2cf4f" compoundref="_symbol_document_8cpp" startline="923" endline="926">getHash</referencedby>
-        <referencedby refid="class_symbol_document_1a53fa9791c204aba41da4a4414cd53034" compoundref="_symbol_document_8cpp" startline="961" endline="966">getHovers</referencedby>
-        <referencedby refid="class_symbol_document_1a7d429700d0da3ff5bb16ceabb2d4c283" compoundref="_symbol_document_8cpp" startline="968" endline="973">getInlayHints</referencedby>
-        <referencedby refid="class_symbol_document_1a3f196b165605066d41f820c80a2279df" compoundref="_symbol_document_8cpp" startline="982" endline="987">getOutlines</referencedby>
-        <referencedby refid="class_symbol_document_1a709803faed5ba02f84e8c1cad1a4606a" compoundref="_symbol_document_8cpp" startline="1010" endline="1015">getString</referencedby>
-        <referencedby refid="class_symbol_document_1a64606f2ab907a8c4f2d06e894ebda27b" compoundref="_symbol_document_8cpp" startline="940" endline="945">getSymbols</referencedby>
-        <referencedby refid="class_symbol_document_1a6ca90806cd440d5bc7747e1eeab5bde4" compoundref="_symbol_document_8cpp" startline="928" endline="931">getTier</referencedby>
-        <referencedby refid="class_symbol_document_1a26c2432a03e5e66ea0ca7f5e60f9ed71" compoundref="_symbol_document_8cpp" startline="947" endline="952">getTypeSymbols</referencedby>
-        <referencedby refid="class_symbol_document_1a4fb88ac70e025ba39f0a41417110030c" compoundref="_symbol_document_8cpp" startline="1003" endline="1008">getUses</referencedby>
+        <location file="SymbolDocument.h" line="1005" column="18" bodyfile="SymbolDocument.cpp" bodystart="1033" bodyend="1036"/>
+        <references refid="class_symbol_document_1ae4ce1aa68fa40432d8e24a4e006540cc" compoundref="_symbol_document_8h" startline="1029" endline="1029">base</references>
+        <referencedby refid="class_symbol_document_1a8f2d4a3c91457944448599f7b9a2077c" compoundref="_symbol_document_8cpp" startline="1069" endline="1074">getCompletions</referencedby>
+        <referencedby refid="class_symbol_document_1a4c7873c5cd4e914daf6c319ee56ec0fd" compoundref="_symbol_document_8cpp" startline="1111" endline="1116">getDeclarations</referencedby>
+        <referencedby refid="class_symbol_document_1aff3f74b0a4ea5ae2583189bada4a0c75" compoundref="_symbol_document_8cpp" startline="1090" endline="1095">getDiagnostics</referencedby>
+        <referencedby refid="class_symbol_document_1aff25b3f82baf904da4d759fca583fb47" compoundref="_symbol_document_8cpp" startline="1048" endline="1053">getFiles</referencedby>
+        <referencedby refid="class_symbol_document_1a4338e46e933bb3ae242c7c0744e625ee" compoundref="_symbol_document_8cpp" startline="1104" endline="1109">getFixIts</referencedby>
+        <referencedby refid="class_symbol_document_1a49fad457dd7a6cf5aa5013a70ea2cf4f" compoundref="_symbol_document_8cpp" startline="1038" endline="1041">getHash</referencedby>
+        <referencedby refid="class_symbol_document_1ac87d5a0323b1bd57e6411f4ab9fac40d" compoundref="_symbol_document_8cpp" startline="1076" endline="1081">getHovers</referencedby>
+        <referencedby refid="class_symbol_document_1a089bcc474d382ada1b15b1a179f0510c" compoundref="_symbol_document_8cpp" startline="1132" endline="1151">getHoverText</referencedby>
+        <referencedby refid="class_symbol_document_1a7d429700d0da3ff5bb16ceabb2d4c283" compoundref="_symbol_document_8cpp" startline="1083" endline="1088">getInlayHints</referencedby>
+        <referencedby refid="class_symbol_document_1a3f196b165605066d41f820c80a2279df" compoundref="_symbol_document_8cpp" startline="1097" endline="1102">getOutlines</referencedby>
+        <referencedby refid="class_symbol_document_1a709803faed5ba02f84e8c1cad1a4606a" compoundref="_symbol_document_8cpp" startline="1125" endline="1130">getString</referencedby>
+        <referencedby refid="class_symbol_document_1a64606f2ab907a8c4f2d06e894ebda27b" compoundref="_symbol_document_8cpp" startline="1055" endline="1060">getSymbols</referencedby>
+        <referencedby refid="class_symbol_document_1a6ca90806cd440d5bc7747e1eeab5bde4" compoundref="_symbol_document_8cpp" startline="1043" endline="1046">getTier</referencedby>
+        <referencedby refid="class_symbol_document_1a26c2432a03e5e66ea0ca7f5e60f9ed71" compoundref="_symbol_document_8cpp" startline="1062" endline="1067">getTypeSymbols</referencedby>
+        <referencedby refid="class_symbol_document_1a4fb88ac70e025ba39f0a41417110030c" compoundref="_symbol_document_8cpp" startline="1118" endline="1123">getUses</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" prot="private" static="no" const="yes" explicit="no" inline="yes" noexcept="yes" virt="non-virtual">
         <templateparamlist>
@@ -1063,37 +1117,41 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="884" column="15" bodyfile="SymbolDocument.h" bodystart="884" bodyend="889"/>
-        <references refid="class_symbol_document_1ae4ce1aa68fa40432d8e24a4e006540cc" compoundref="_symbol_document_8h" startline="896" endline="896">base</references>
-        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="884" endline="889">getTable</references>
-        <referencedby refid="class_symbol_document_1a8f2d4a3c91457944448599f7b9a2077c" compoundref="_symbol_document_8cpp" startline="954" endline="959">getCompletions</referencedby>
-        <referencedby refid="class_symbol_document_1a4c7873c5cd4e914daf6c319ee56ec0fd" compoundref="_symbol_document_8cpp" startline="996" endline="1001">getDeclarations</referencedby>
-        <referencedby refid="class_symbol_document_1aff3f74b0a4ea5ae2583189bada4a0c75" compoundref="_symbol_document_8cpp" startline="975" endline="980">getDiagnostics</referencedby>
-        <referencedby refid="class_symbol_document_1aff25b3f82baf904da4d759fca583fb47" compoundref="_symbol_document_8cpp" startline="933" endline="938">getFiles</referencedby>
-        <referencedby refid="class_symbol_document_1a4338e46e933bb3ae242c7c0744e625ee" compoundref="_symbol_document_8cpp" startline="989" endline="994">getFixIts</referencedby>
-        <referencedby refid="class_symbol_document_1a53fa9791c204aba41da4a4414cd53034" compoundref="_symbol_document_8cpp" startline="961" endline="966">getHovers</referencedby>
-        <referencedby refid="class_symbol_document_1a7d429700d0da3ff5bb16ceabb2d4c283" compoundref="_symbol_document_8cpp" startline="968" endline="973">getInlayHints</referencedby>
-        <referencedby refid="class_symbol_document_1a3f196b165605066d41f820c80a2279df" compoundref="_symbol_document_8cpp" startline="982" endline="987">getOutlines</referencedby>
-        <referencedby refid="class_symbol_document_1a64606f2ab907a8c4f2d06e894ebda27b" compoundref="_symbol_document_8cpp" startline="940" endline="945">getSymbols</referencedby>
-        <referencedby refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="884" endline="889">getTable</referencedby>
-        <referencedby refid="class_symbol_document_1a26c2432a03e5e66ea0ca7f5e60f9ed71" compoundref="_symbol_document_8cpp" startline="947" endline="952">getTypeSymbols</referencedby>
-        <referencedby refid="class_symbol_document_1a4fb88ac70e025ba39f0a41417110030c" compoundref="_symbol_document_8cpp" startline="1003" endline="1008">getUses</referencedby>
+        <location file="SymbolDocument.h" line="1017" column="15" bodyfile="SymbolDocument.h" bodystart="1017" bodyend="1022"/>
+        <references refid="class_symbol_document_1ae4ce1aa68fa40432d8e24a4e006540cc" compoundref="_symbol_document_8h" startline="1029" endline="1029">base</references>
+        <references refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="1017" endline="1022">getTable</references>
+        <referencedby refid="class_symbol_document_1a8f2d4a3c91457944448599f7b9a2077c" compoundref="_symbol_document_8cpp" startline="1069" endline="1074">getCompletions</referencedby>
+        <referencedby refid="class_symbol_document_1a4c7873c5cd4e914daf6c319ee56ec0fd" compoundref="_symbol_document_8cpp" startline="1111" endline="1116">getDeclarations</referencedby>
+        <referencedby refid="class_symbol_document_1aff3f74b0a4ea5ae2583189bada4a0c75" compoundref="_symbol_document_8cpp" startline="1090" endline="1095">getDiagnostics</referencedby>
+        <referencedby refid="class_symbol_document_1aff25b3f82baf904da4d759fca583fb47" compoundref="_symbol_document_8cpp" startline="1048" endline="1053">getFiles</referencedby>
+        <referencedby refid="class_symbol_document_1a4338e46e933bb3ae242c7c0744e625ee" compoundref="_symbol_document_8cpp" startline="1104" endline="1109">getFixIts</referencedby>
+        <referencedby refid="class_symbol_document_1ac87d5a0323b1bd57e6411f4ab9fac40d" compoundref="_symbol_document_8cpp" startline="1076" endline="1081">getHovers</referencedby>
+        <referencedby refid="class_symbol_document_1a089bcc474d382ada1b15b1a179f0510c" compoundref="_symbol_document_8cpp" startline="1132" endline="1151">getHoverText</referencedby>
+        <referencedby refid="class_symbol_document_1a7d429700d0da3ff5bb16ceabb2d4c283" compoundref="_symbol_document_8cpp" startline="1083" endline="1088">getInlayHints</referencedby>
+        <referencedby refid="class_symbol_document_1a3f196b165605066d41f820c80a2279df" compoundref="_symbol_document_8cpp" startline="1097" endline="1102">getOutlines</referencedby>
+        <referencedby refid="class_symbol_document_1a64606f2ab907a8c4f2d06e894ebda27b" compoundref="_symbol_document_8cpp" startline="1055" endline="1060">getSymbols</referencedby>
+        <referencedby refid="class_symbol_document_1a975f0a109e82bb22ada9ec79ec422aa7" compoundref="_symbol_document_8h" startline="1017" endline="1022">getTable</referencedby>
+        <referencedby refid="class_symbol_document_1a26c2432a03e5e66ea0ca7f5e60f9ed71" compoundref="_symbol_document_8cpp" startline="1062" endline="1067">getTypeSymbols</referencedby>
+        <referencedby refid="class_symbol_document_1a4fb88ac70e025ba39f0a41417110030c" compoundref="_symbol_document_8cpp" startline="1118" endline="1123">getUses</referencedby>
       </memberdef>
     </sectiondef>
     <briefdescription>
-<para>Gives the symbols of a unit at the speed of a memory map. </para>
+<para>Gives the symbols of one translation unit at the speed of a read-only memory map. </para>
     </briefdescription>
     <detaileddescription>
-<para>The daemon of a large project holds millions of records, and it must be ready soon after a start. The file on the disk therefore has the same layout as the memory. To open it is to map it: no record is copied, and the system reads only the pages that a query touches.</para>
-<para>The buffer holds a <computeroutput><ref refid="struct_symbol_document_1_1_header" kindref="compound">Header</ref></computeroutput>, one table for each record type, and a pool with all text. Each file of the unit has a <computeroutput><ref refid="struct_symbol_document_1_1_file_entry" kindref="compound">FileEntry</ref></computeroutput> with its part of each table. A record refers to a text with an offset and a length, because a pointer would have no meaning in another process.</para>
-<para><computeroutput><ref refid="class_symbol_document_1af2d5bcab3cf5391cc9dca5317f2e50dc" kindref="member">open()</ref></computeroutput> checks the complete buffer one time. After that, each function trusts the offsets and tests nothing.</para>
-<para>A document is complete and never changes. Use <computeroutput><ref refid="class_symbol_document_1_1_builder" kindref="compound">Builder</ref></computeroutput> to make one.</para>
+<para>The daemon of a large project holds millions of records and must answer soon after startup. The <computeroutput>.symbols</computeroutput> file on disk therefore uses the exact in-memory table layout. <computeroutput><ref refid="class_symbol_document_1af2d5bcab3cf5391cc9dca5317f2e50dc" kindref="member">open()</ref></computeroutput> maps the file read-only on every platform, copies no records, and lets the OS page in only the blocks that a query touches.</para>
+<para>The buffer starts with <computeroutput><ref refid="struct_symbol_document_1_1_header" kindref="compound">Header</ref></computeroutput>, followed by aligned flat tables, a deduplicated UTF-8 <computeroutput>stringPool</computeroutput>, and zlib-compressed hover blocks (<computeroutput><ref refid="struct_symbol_document_1_1_hover_block_entry" kindref="compound">HoverBlockEntry</ref></computeroutput> + <computeroutput>hoverData</computeroutput>):<itemizedlist>
+<listitem><para>Per-file tables (<computeroutput><ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolRecord</ref></computeroutput>, <computeroutput><ref refid="struct_symbol_document_1_1_completion_record" kindref="compound">CompletionRecord</ref></computeroutput>, <computeroutput><ref refid="struct_symbol_document_1_1_inlay_hint_entry" kindref="compound">InlayHintEntry</ref></computeroutput>, <computeroutput><ref refid="struct_symbol_document_1_1_diagnostic_entry" kindref="compound">DiagnosticEntry</ref></computeroutput>, <computeroutput><ref refid="struct_symbol_document_1_1_outline_entry" kindref="compound">OutlineEntry</ref></computeroutput>, <computeroutput><ref refid="struct_symbol_document_1_1_fix_it_entry" kindref="compound">FixItEntry</ref></computeroutput>, <computeroutput><ref refid="struct_symbol_document_1_1_declaration_entry" kindref="compound">DeclarationEntry</ref></computeroutput>) group each file&apos;s records contiguously through <computeroutput><ref refid="struct_symbol_document_1_1_file_entry" kindref="compound">FileEntry</ref></computeroutput>.</para>
+</listitem><listitem><para>Document-wide tables (<computeroutput>typeSymbols</computeroutput>, <computeroutput>uses</computeroutput>, <computeroutput>hovers</computeroutput>, <computeroutput>hoverBlocks</computeroutput>) deduplicate shared data across all files in the unit. <computeroutput><ref refid="class_symbol_document_1a709803faed5ba02f84e8c1cad1a4606a" kindref="member">getString()</ref></computeroutput> returns zero-copy views into <computeroutput>stringPool</computeroutput>, while <computeroutput><ref refid="class_symbol_document_1a089bcc474d382ada1b15b1a179f0510c" kindref="member">getHoverText()</ref></computeroutput> inflates one 32 KiB hover block on demand.</para>
+</listitem></itemizedlist>
+</para>
+<para><computeroutput><ref refid="class_symbol_document_1af2d5bcab3cf5391cc9dca5317f2e50dc" kindref="member">open()</ref></computeroutput> validates the complete buffer once with <computeroutput><ref refid="class_symbol_document_1a2cf7b9d06e4bc6e7177fc116c68fe406" kindref="member">isValidBuffer()</ref></computeroutput>. Every reader afterward trusts the validated offsets without bounds branches. A <computeroutput><ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref></computeroutput> never changes after creation. Build one with <computeroutput><ref refid="class_symbol_document_1_1_builder" kindref="compound">Builder</ref></computeroutput>.</para>
 <para><programlisting filename=".cpp"><codeline><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>symbols<sp/>{<sp/><ref refid="class_symbol_document_1af2d5bcab3cf5391cc9dca5317f2e50dc" kindref="member">SymbolDocument::open</ref><sp/>(swapFile,<sp/>hash,<sp/>languageHash,<sp/>family)<sp/>};<sp/>symbols<sp/>!=<sp/></highlight><highlight class="keyword">nullptr</highlight><highlight class="normal">)</highlight></codeline>
 <codeline><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal">&amp;<sp/>file<sp/>:<sp/>symbols-&gt;getFiles())</highlight></codeline>
 <codeline><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">for</highlight><highlight class="normal"><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal">&amp;<sp/>record<sp/>:<sp/>symbols-&gt;getSymbols<sp/>(file))</highlight></codeline>
 <codeline><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>printRecord<sp/>(symbols-&gt;getString<sp/>(file.pathOffset,<sp/>file.pathLength),<sp/>record.line,<sp/>record.column);</highlight></codeline>
 </programlisting></para>
-<para><simplesect kind="see"><para><ref refid="class_index" kindref="compound">Index</ref> </para>
+<para><simplesect kind="see"><para><ref refid="class_index" kindref="compound">Index</ref>, <ref refid="class_symbol_document_1_1_builder" kindref="compound">Builder</ref> </para>
 </simplesect>
 </para>
     </detaileddescription>
@@ -1153,7 +1211,7 @@
         <label>std::unique_ptr&lt; std::byte[]&gt;</label>
       </node>
     </collaborationgraph>
-    <location file="SymbolDocument.h" line="34" column="1" bodyfile="SymbolDocument.h" bodystart="35" bodyend="899"/>
+    <location file="SymbolDocument.h" line="37" column="1" bodyfile="SymbolDocument.h" bodystart="38" bodyend="1032"/>
     <listofallmembers>
       <member refid="class_symbol_document_1ae4ce1aa68fa40432d8e24a4e006540cc" prot="private" virt="non-virtual"><scope>SymbolDocument</scope><name>base</name></member>
       <member refid="class_symbol_document_1a4027a43a655f9c384ff54664be601c90" prot="private" virt="non-virtual"><scope>SymbolDocument</scope><name>currentFormatVersion</name></member>
@@ -1165,7 +1223,8 @@
       <member refid="class_symbol_document_1a4338e46e933bb3ae242c7c0744e625ee" prot="public" virt="non-virtual"><scope>SymbolDocument</scope><name>getFixIts</name></member>
       <member refid="class_symbol_document_1a49fad457dd7a6cf5aa5013a70ea2cf4f" prot="public" virt="non-virtual"><scope>SymbolDocument</scope><name>getHash</name></member>
       <member refid="class_symbol_document_1abb40792937d3010800e84a5f20a45d1c" prot="private" virt="non-virtual"><scope>SymbolDocument</scope><name>getHeader</name></member>
-      <member refid="class_symbol_document_1a53fa9791c204aba41da4a4414cd53034" prot="public" virt="non-virtual"><scope>SymbolDocument</scope><name>getHovers</name></member>
+      <member refid="class_symbol_document_1ac87d5a0323b1bd57e6411f4ab9fac40d" prot="public" virt="non-virtual"><scope>SymbolDocument</scope><name>getHovers</name></member>
+      <member refid="class_symbol_document_1a089bcc474d382ada1b15b1a179f0510c" prot="public" virt="non-virtual"><scope>SymbolDocument</scope><name>getHoverText</name></member>
       <member refid="class_symbol_document_1a7d429700d0da3ff5bb16ceabb2d4c283" prot="public" virt="non-virtual"><scope>SymbolDocument</scope><name>getInlayHints</name></member>
       <member refid="class_symbol_document_1a3f196b165605066d41f820c80a2279df" prot="public" virt="non-virtual"><scope>SymbolDocument</scope><name>getOutlines</name></member>
       <member refid="class_symbol_document_1a709803faed5ba02f84e8c1cad1a4606a" prot="public" virt="non-virtual"><scope>SymbolDocument</scope><name>getString</name></member>

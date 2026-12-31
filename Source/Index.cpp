@@ -91,7 +91,7 @@ std::unique_ptr<jam::Document> Index::readSwapFile (const jam::File& swapFile, s
     const jam::MemoryMappedFile mapped { swapFile, jam::MemoryMappedFile::AccessMode::readOnly };
     std::unique_ptr<jam::Document> document;
 
-    if (mapped.getData() != nullptr)
+    if (mapped.isValid())
     {
         if (auto read { language->read (sourceText, std::string_view { static_cast<const char*> (mapped.getData()), mapped.getSize() }) }; read != nullptr)
         {
@@ -518,18 +518,19 @@ void Index::addSemanticBindings (int rowIndex, int unitPathIndex, std::unique_pt
 jam::Result Index::addBindings (int rowIndex, const jam::TemporaryFile& temporary, int64_t hash, int64_t languageHash, int family)
 {
     const auto row { model.getTree (Id::files).getChild (rowIndex) };
-    const auto unitPathIndex { getOrCreatePathIndex (jam::PropertyConvert::toString (row.getProperty (Id::path))) };
+    const auto unitPath { jam::PropertyConvert::toString (row.getProperty (Id::path)) };
+    const auto unitPathIndex { getOrCreatePathIndex (unitPath) };
 
     removeBindings (unitPathIndex);
     symbolDocuments.erase (unitPathIndex);
 
-    if (temporary.overwriteTargetFileWithTemporary())
+    jam::Utilities::ignoreUnused (temporary.overwriteTargetFileWithTemporary());
+
+    if (auto symbolDocument { readSwapFile (temporary.getTargetFile(), hash, languageHash, family) }; symbolDocument != nullptr)
     {
-        if (auto symbolDocument { readSwapFile (temporary.getTargetFile(), hash, languageHash, family) }; symbolDocument != nullptr)
-        {
-            addBindings (rowIndex, std::move (symbolDocument));
-            return jam::Result::ok();
-        }
+        addBindings (rowIndex, std::move (symbolDocument));
+        LINGModel::pruneStaleSwapFiles (model.getSwapFile (jam::File { unitPath }, files::lingSymbols), temporary.getTargetFile());
+        return jam::Result::ok();
     }
 
     return jam::Result::fail (jam::String { text::Diagnostics::failSwapWrite } + Id::diagnosticSeparator + temporary.getTargetFile().getFullPathName());

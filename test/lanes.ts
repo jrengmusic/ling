@@ -42,6 +42,13 @@ const homeEnvName = "HOME";
 const localAppDataEnvName = "LOCALAPPDATA";
 const cfFixedUserHomeEnvName = "CFFIXED_USER_HOME";
 const psArguments = ["ps", "-axwwE", "-o", "pid=,command="];
+const netstatArguments = ["netstat", "-ano", "-p", "tcp"];
+const netstatMinColumns = 5;
+const netstatLocalAddressColumn = 1;
+const netstatForeignAddressColumn = 2;
+const netstatPidColumn = 4;
+const netstatAnyIpv4Address = "0.0.0.0:0";
+const netstatAnyIpv6Address = "[::]:0";
 const processLinePattern = /^\s*(\d+)\s+(.*)$/;
 const compileDatabaseFolder = join("Builds", "Release");
 const compileDatabaseName = "compile_commands.json";
@@ -451,7 +458,8 @@ export async function createIsolatedEnv(prefix: string, startsDaemon = true, bin
         getPeakMemoryBytes: () => {
             const usage = daemon?.resourceUsage();
             if (usage === undefined) throw new Error("daemon has no resource usage before its exit");
-            return usage.maxRSS;
+            const bytesPerKib = 1024;
+            return process.platform === "darwin" ? usage.maxRSS : usage.maxRSS * bytesPerKib;
         },
         cleanup: dispose,
         [Symbol.asyncDispose]: dispose,
@@ -488,7 +496,7 @@ export async function listDaemonPids(homeDir: string, binary = lingBinary): Prom
         );
         if (ports.size === 0) return [];
 
-        const listing = Bun.spawn(["netstat", "-ano", "-p", "tcp"], { stdout: "pipe", stderr: "pipe" });
+        const listing = Bun.spawn(netstatArguments, { stdout: "pipe", stderr: "pipe" });
         const [listingText, errorText, exitCode] = await Promise.all([
             new Response(listing.stdout).text(),
             new Response(listing.stderr).text(),
@@ -500,12 +508,12 @@ export async function listDaemonPids(homeDir: string, binary = lingBinary): Prom
         const pids = new Set<number>();
         for (const line of listingText.split(/\r?\n/)) {
             const parts = line.trim().split(/\s+/);
-            if (parts.length >= 5 && (parts[2] === "0.0.0.0:0" || parts[2] === "[::]:0")) {
-                const localAddress = parts[1]!;
+            if (parts.length >= netstatMinColumns && (parts[netstatForeignAddressColumn] === netstatAnyIpv4Address || parts[netstatForeignAddressColumn] === netstatAnyIpv6Address)) {
+                const localAddress = parts[netstatLocalAddressColumn]!;
                 const colonIndex = localAddress.lastIndexOf(":");
                 const port = colonIndex >= 0 ? localAddress.slice(colonIndex + 1) : "";
                 if (ports.has(port)) {
-                    const pid = Number(parts[4]);
+                    const pid = Number(parts[netstatPidColumn]);
                     if (Number.isInteger(pid) && pid > 0) pids.add(pid);
                 }
             }

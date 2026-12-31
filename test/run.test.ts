@@ -1055,7 +1055,7 @@ describe("Manifest root lane", () => {
         expect(result.stderr).toContain("file outside the project");
         const answer = JSON.parse(result.stdout.trim()) as { jsonrpc: string; id: null; error: { code: number; message: string } };
         expect(answer.error.code).toBe(-32803);
-        expect(answer.error.message).toBe(`${frameworkHeaderPath}: file outside the project`);
+        expect(answer.error.message).toBe(`${frameworkHeaderPath.replaceAll("\\", "/")}: file outside the project`);
         expectAnswer("roots-zero-root-documentSymbol", answer, workspaceDir.path);
     }, singleTestTimeoutMs);
 });

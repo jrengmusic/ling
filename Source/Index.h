@@ -285,17 +285,23 @@ public:
     void addBindings (int rowIndex, std::unique_ptr<SymbolDocument> symbolDocument);
 
     /**
-     * @brief Moves a new symbol file to its place and adds its symbols to the tables.
+     * @brief Installs a content-addressed `.symbols` file, maps it read-only, and prunes superseded siblings.
      *
-     * A worker writes the file under a temporary name. The move is one step, so another process never reads a file that is
-     * not complete. The old symbols are removed first, because Windows does not replace a file that is mapped.
+     * Unmaps and removes the unit's previous `SymbolDocument` first so the process holds at most one mapped snapshot
+     * per unit. Moves `temporary` onto its `<stem>.<hash>.symbols` target path, maps the target file through
+     * `readSwapFile()`, binds its symbols, and calls `LINGModel::pruneStaleSwapFiles()`.
+     *
+     * Ignores a rename failure before `readSwapFile()` deliberately. Because the target file name encodes `hash`, a
+     * rename that fails on Windows when another process already wrote and mapped that exact file leaves identical
+     * bytes on disk. `readSwapFile()` validates those bytes in full.
      *
      * @param rowIndex      Row of the unit in the `files` tree.
-     * @param temporary     File that the worker wrote.
-     * @param hash          Hash of the inputs of the unit.
-     * @param languageHash  Hash of the language library.
-     * @param family        Family number of the language.
-     * @return Success, or a failure with the path when the move or the read fails.
+     * @param temporary     Completed temporary file targeting `LINGModel::getSwapFile (baseSwapFile, hash)`.
+     * @param hash          Expected 64-bit stamp of the unit inputs and build output.
+     * @param languageHash  Expected hash of the language library.
+     * @param family        Language family number of the unit.
+     * @return `jam::Result::ok()` when the target `.symbols` file maps and validates, or a failure naming the target path.
+     * @see LINGModel::getSwapFile, LINGModel::pruneStaleSwapFiles
      */
     jam::Result addBindings (int rowIndex, const jam::TemporaryFile& temporary, int64_t hash, int64_t languageHash, int family);
 
@@ -789,8 +795,10 @@ public:
         /**
          * @brief Reads the tree, or parses the source file when its swap file is not usable.
          *
-         * A second call has no effect, so the caller can run a job that the pool did not start. There is no tree when the
-         * text on the disk does not have the hash `hash`, because the stored positions belong to another text.
+         * A second call has no effect, so the caller can run a job that the pool did not start. Produces no tree when
+         * the text on disk no longer matches `hash`, because stored positions belong to another text.
+         *
+         * @return `JobStatus::jobHasFinished`.
          */
         JobStatus runJob() override;
 
@@ -867,16 +875,38 @@ private:
      */
     bool isUnitRetained (int unitPathIndex, const jam::Properties& files) const;
 
-    /** @brief Adds the symbols of a parse. It has no effect when the compiler gave the symbols of the file, because they know more. */
+    /**
+     * @brief Installs parse-tier symbols when neither the unit nor the file already holds semantic symbols.
+     *
+     * Prevents an asynchronous `ParseJob` finish from downgrading compiler symbols that arrived earlier.
+     *
+     * @param unitPathIndex   Path index of the parsed file in `paths`.
+     * @param symbolDocument  Syntactic symbol document that `symbolDocuments` adopts when accepted.
+     */
     void addSyntacticBindings (int unitPathIndex, std::unique_ptr<SymbolDocument> symbolDocument);
 
-    /** @brief Adds the symbols of the compiler for each file that the unit owns, and removes the syntactic documents that they replace. */
+    /**
+     * @brief Installs compiler-tier symbols for every file that `rowIndex` owns and drops replaced syntactic documents.
+     *
+     * @param rowIndex        Row of the translation unit in the `files` tree.
+     * @param unitPathIndex   Path index of the translation unit in `paths`.
+     * @param symbolDocument  Semantic symbol document that `symbolDocuments` adopts.
+     */
     void addSemanticBindings (int rowIndex, int unitPathIndex, std::unique_ptr<SymbolDocument> symbolDocument);
 
-    /** @brief Removes each pointer into the symbols of a unit. Call it before the symbol document goes away. */
+    /**
+     * @brief Unbinds every record pointer into a unit's `SymbolDocument` before unmapping or replacing it.
+     *
+     * @param unitPathIndex  Path index of the unit in `paths`.
+     */
     void removeBindings (int unitPathIndex);
 
-    /** @brief Removes the entries of one file from `completions`, `declarations` and `references`. `symbolFiles` must contain the file. */
+    /**
+     * @brief Removes one file's entries from `completions`, `declarations`, and `references`.
+     *
+     * @pre `symbolFiles` contains `pathIndex`.
+     * @param pathIndex  Path index of the file in `paths`.
+     */
     void removeSymbols (int pathIndex);
     /**
      * @brief Removes the symbols of a file when its text changed.
@@ -889,25 +919,58 @@ private:
      */
     void removeSymbolFile (int pathIndex, int64_t sourceHash);
 
-    /** @brief Removes the places of one symbol in one file from `declarations` or `references`, and the symbol after its last place. */
+    /**
+     * @brief Erases one file's contiguous occurrence slice for `symbol` and drops empty map keys.
+     *
+     * @param symbols    `declarations` or `references` table to update.
+     * @param symbol     64-bit symbol identifier.
+     * @param pathIndex  Path index of the file in `paths`.
+     */
     void removeOccurrences (jam::HashMap<int64_t, Occurrences>& symbols,
                             int64_t symbol,
                             int pathIndex);
 
-    /** @brief Removes the completions that one file gave. It is the reverse of `addCompletions()`. */
+    /**
+     * @brief Erases one file's completion slices across every scope that `file` touches.
+     *
+     * @param pathIndex       Path index of the file in `paths`.
+     * @param symbolDocument  Document owning `file`.
+     * @param file            File entry that gave the completions.
+     */
     void removeCompletions (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file);
 
-    /** @brief Adds the completions of one file. It inserts one block for each scope, so a scope with many files is searched one time. */
+    /**
+     * @brief Batches one file's completion records by scope and inserts each block in path-sorted order.
+     *
+     * Grouping per scope first searches each scope's occurrence list once instead of once per member.
+     *
+     * @param pathIndex       Path index of the file in `paths`.
+     * @param symbolDocument  Document owning `file`.
+     * @param file            File entry that supplies the completions.
+     */
     void addCompletions (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file);
 
-    /** @brief Adds all records of one file to the three tables. Call `removeSymbols()` first when the file has symbols. */
+    /**
+     * @brief Inserts one file's completions, declarations, and references into the index tables.
+     *
+     * Call `removeSymbols()` first when `symbolFiles` already binds `pathIndex`.
+     *
+     * @param pathIndex       Path index of the file in `paths`.
+     * @param symbolDocument  Document owning `file`.
+     * @param file            File entry that supplies the records.
+     */
     void addSymbols (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file);
 
-    /** @brief Inserts the places of one file, one block for each symbol, so that each list stays sorted by path. */
+    /**
+     * @brief Inserts pre-grouped per-symbol occurrence blocks at `pathIndex`'s sorted position.
+     *
+     * @param symbols    `declarations` or `references` table receiving the blocks.
+     * @param pathIndex  Path index of the file in `paths`.
+     * @param blocks     Per-symbol occurrence slices from one file.
+     */
     void addOccurrences (jam::HashMap<int64_t, Occurrences>& symbols,
                          int pathIndex,
                          const jam::HashMap<int64_t, Occurrences>& blocks);
-
     /**
      * @brief Returns the index of a path, and gives the path an index when it is new.
      *
@@ -938,7 +1001,12 @@ private:
      * @param job  Finished job. The function takes its tree.
      */
     void addCachedDocument (DocumentJob& job) const;
-    /** @brief Keeps a tree that the disk also has, and marks it as used now. */
+    /**
+     * @brief Stores a disk-backed syntax tree in `documents` and stamps `cachedDocuments` with a fresh LRU tick.
+     *
+     * @param pathIndex  Path index of the file in `paths`.
+     * @param document   Non-null syntax tree to retain under `maxCachedDocuments` eviction.
+     */
     void addCachedDocument (int pathIndex, std::unique_ptr<jam::Document> document) const;
     /**
      * @brief Removes the trees over `maxCachedDocuments`, the one with the oldest use first.

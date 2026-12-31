@@ -17,8 +17,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="648" column="22" bodyfile="SymbolDocument.h" bodystart="648" bodyend="648"/>
-        <referencedby refid="class_symbol_document_1_1_builder_1a69dbcd989fa1c2b7d521101c268ed9cb" compoundref="_symbol_document_8cpp" startline="159" endline="178">SymbolDocument::Builder::getOrCreateFile</referencedby>
+        <location file="SymbolDocument.h" line="682" column="22" bodyfile="SymbolDocument.h" bodystart="682" bodyend="682"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1a69dbcd989fa1c2b7d521101c268ed9cb" compoundref="_symbol_document_8cpp" startline="161" endline="180">SymbolDocument::Builder::getOrCreateFile</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_builder_1_1_file_builder_1ab3cb5cc3b369e169bf8b8c4e74659db5" prot="public" static="no" mutable="no">
         <type>uint32_t</type>
@@ -34,8 +34,8 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="649" column="22" bodyfile="SymbolDocument.h" bodystart="649" bodyend="649"/>
-        <referencedby refid="class_symbol_document_1_1_builder_1a69dbcd989fa1c2b7d521101c268ed9cb" compoundref="_symbol_document_8cpp" startline="159" endline="178">SymbolDocument::Builder::getOrCreateFile</referencedby>
+        <location file="SymbolDocument.h" line="683" column="22" bodyfile="SymbolDocument.h" bodystart="683" bodyend="683"/>
+        <referencedby refid="class_symbol_document_1_1_builder_1a69dbcd989fa1c2b7d521101c268ed9cb" compoundref="_symbol_document_8cpp" startline="161" endline="180">SymbolDocument::Builder::getOrCreateFile</referencedby>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_builder_1_1_file_builder_1a99370764b808eeef8c5f9f5e5e9dfe67" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolRecord</ref> &gt;</type>
@@ -44,13 +44,13 @@
         <name>symbols</name>
         <qualifiedname>SymbolDocument::Builder::FileBuilder::symbols</qualifiedname>
         <briefdescription>
-<para>Symbol occurrences collected for this file prior to offset sorting in <computeroutput>build()</computeroutput>. </para>
+<para>Symbol occurrences for this file before <computeroutput><ref refid="class_symbol_document_1_1_builder_1a582e6a33c6d08b73b75081d73d877577" kindref="member">sortAndDeduplicate()</ref></computeroutput> orders them. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="650" column="24" bodyfile="SymbolDocument.h" bodystart="650" bodyend="-1"/>
+        <location file="SymbolDocument.h" line="684" column="24" bodyfile="SymbolDocument.h" bodystart="684" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_builder_1_1_file_builder_1a1df2f640bcfd9cb128d04b3c2d27dbfe" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="struct_symbol_document_1_1_completion_record" kindref="compound">CompletionRecord</ref> &gt;</type>
@@ -65,22 +65,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="651" column="24" bodyfile="SymbolDocument.h" bodystart="651" bodyend="-1"/>
-      </memberdef>
-      <memberdef kind="variable" id="struct_symbol_document_1_1_builder_1_1_file_builder_1a16c89312213a95855d34d066c015cb69" prot="public" static="no" mutable="no">
-        <type><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="struct_symbol_document_1_1_hover_entry" kindref="compound">HoverEntry</ref> &gt;</type>
-        <definition>jam::Array&lt;HoverEntry&gt; SymbolDocument::Builder::FileBuilder::hovers</definition>
-        <argsstring></argsstring>
-        <name>hovers</name>
-        <qualifiedname>SymbolDocument::Builder::FileBuilder::hovers</qualifiedname>
-        <briefdescription>
-<para>Hover signature, documentation, and definition-span entries indexed by <computeroutput><ref refid="struct_symbol_document_1_1_symbol_record_1a0c3ef9cfb17bf2ee6e8dadd17a475143" kindref="member">SymbolRecord::hover</ref></computeroutput>. </para>
-        </briefdescription>
-        <detaileddescription>
-        </detaileddescription>
-        <inbodydescription>
-        </inbodydescription>
-        <location file="SymbolDocument.h" line="652" column="24" bodyfile="SymbolDocument.h" bodystart="652" bodyend="-1"/>
+        <location file="SymbolDocument.h" line="685" column="24" bodyfile="SymbolDocument.h" bodystart="685" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_builder_1_1_file_builder_1a309c1f8247e8f239de3c86439320a104" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="struct_symbol_document_1_1_inlay_hint_entry" kindref="compound">InlayHintEntry</ref> &gt;</type>
@@ -95,7 +80,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="653" column="24" bodyfile="SymbolDocument.h" bodystart="653" bodyend="-1"/>
+        <location file="SymbolDocument.h" line="686" column="24" bodyfile="SymbolDocument.h" bodystart="686" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_builder_1_1_file_builder_1a4c968a160fa917365bcd6237e862caf3" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="struct_symbol_document_1_1_diagnostic_entry" kindref="compound">DiagnosticEntry</ref> &gt;</type>
@@ -110,7 +95,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="654" column="24" bodyfile="SymbolDocument.h" bodystart="654" bodyend="-1"/>
+        <location file="SymbolDocument.h" line="687" column="24" bodyfile="SymbolDocument.h" bodystart="687" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_builder_1_1_file_builder_1a30275e47041cf67ed7501c0f6782625e" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="struct_symbol_document_1_1_outline_entry" kindref="compound">OutlineEntry</ref> &gt;</type>
@@ -125,7 +110,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="655" column="24" bodyfile="SymbolDocument.h" bodystart="655" bodyend="-1"/>
+        <location file="SymbolDocument.h" line="688" column="24" bodyfile="SymbolDocument.h" bodystart="688" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_builder_1_1_file_builder_1a06350309c0a98a8d27cef057976aa594" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="struct_symbol_document_1_1_fix_it_entry" kindref="compound">FixItEntry</ref> &gt;</type>
@@ -140,7 +125,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="656" column="24" bodyfile="SymbolDocument.h" bodystart="656" bodyend="-1"/>
+        <location file="SymbolDocument.h" line="689" column="24" bodyfile="SymbolDocument.h" bodystart="689" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_builder_1_1_file_builder_1aa7b822390e0e3899604f7aa6db04ef84" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="struct_symbol_document_1_1_declaration_entry" kindref="compound">DeclarationEntry</ref> &gt;</type>
@@ -155,7 +140,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="657" column="24" bodyfile="SymbolDocument.h" bodystart="657" bodyend="-1"/>
+        <location file="SymbolDocument.h" line="690" column="24" bodyfile="SymbolDocument.h" bodystart="690" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_builder_1_1_file_builder_1a9762aa5c2bbc6a72b2209f7e94c22d8d" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolRecord</ref> &gt;</type>
@@ -170,7 +155,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="658" column="24" bodyfile="SymbolDocument.h" bodystart="658" bodyend="-1"/>
+        <location file="SymbolDocument.h" line="691" column="24" bodyfile="SymbolDocument.h" bodystart="691" bodyend="-1"/>
       </memberdef>
       <memberdef kind="variable" id="struct_symbol_document_1_1_builder_1_1_file_builder_1a1796f3199f03cf5291b57fe1d818ab99" prot="public" static="no" mutable="no">
         <type><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolRecord</ref> &gt;</type>
@@ -185,7 +170,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="SymbolDocument.h" line="659" column="24" bodyfile="SymbolDocument.h" bodystart="659" bodyend="-1"/>
+        <location file="SymbolDocument.h" line="692" column="24" bodyfile="SymbolDocument.h" bodystart="692" bodyend="-1"/>
       </memberdef>
     </sectiondef>
     <briefdescription>
@@ -207,21 +192,18 @@
           <edgelabel>completions</edgelabel>
         </childnode>
         <childnode refid="5" relation="usage">
-          <edgelabel>hovers</edgelabel>
-        </childnode>
-        <childnode refid="6" relation="usage">
           <edgelabel>inlayHints</edgelabel>
         </childnode>
-        <childnode refid="7" relation="usage">
+        <childnode refid="6" relation="usage">
           <edgelabel>diagnostics</edgelabel>
         </childnode>
-        <childnode refid="8" relation="usage">
+        <childnode refid="7" relation="usage">
           <edgelabel>outlines</edgelabel>
         </childnode>
-        <childnode refid="9" relation="usage">
+        <childnode refid="8" relation="usage">
           <edgelabel>fixIts</edgelabel>
         </childnode>
-        <childnode refid="10" relation="usage">
+        <childnode refid="9" relation="usage">
           <edgelabel>declarations</edgelabel>
         </childnode>
       </node>
@@ -231,37 +213,31 @@
         <childnode refid="3" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="10">
+      <node id="9">
         <label>jam::Array&lt; SymbolDocument::DeclarationEntry &gt;</label>
         <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="3" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="7">
+      <node id="6">
         <label>jam::Array&lt; SymbolDocument::DiagnosticEntry &gt;</label>
         <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="3" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="9">
+      <node id="8">
         <label>jam::Array&lt; SymbolDocument::FixItEntry &gt;</label>
         <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="3" relation="public-inheritance">
         </childnode>
       </node>
       <node id="5">
-        <label>jam::Array&lt; SymbolDocument::HoverEntry &gt;</label>
-        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
-        <childnode refid="3" relation="public-inheritance">
-        </childnode>
-      </node>
-      <node id="6">
         <label>jam::Array&lt; SymbolDocument::InlayHintEntry &gt;</label>
         <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="3" relation="public-inheritance">
         </childnode>
       </node>
-      <node id="8">
+      <node id="7">
         <label>jam::Array&lt; SymbolDocument::OutlineEntry &gt;</label>
         <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
         <childnode refid="3" relation="public-inheritance">
@@ -278,13 +254,12 @@
         <link refid="classjam_1_1DummyCriticalSection" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
       </node>
     </collaborationgraph>
-    <location file="SymbolDocument.h" line="646" column="9" bodyfile="SymbolDocument.h" bodystart="647" bodyend="660"/>
+    <location file="SymbolDocument.h" line="680" column="9" bodyfile="SymbolDocument.h" bodystart="681" bodyend="693"/>
     <listofallmembers>
       <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1a1df2f640bcfd9cb128d04b3c2d27dbfe" prot="public" virt="non-virtual"><scope>SymbolDocument::Builder::FileBuilder</scope><name>completions</name></member>
       <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1aa7b822390e0e3899604f7aa6db04ef84" prot="public" virt="non-virtual"><scope>SymbolDocument::Builder::FileBuilder</scope><name>declarations</name></member>
       <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1a4c968a160fa917365bcd6237e862caf3" prot="public" virt="non-virtual"><scope>SymbolDocument::Builder::FileBuilder</scope><name>diagnostics</name></member>
       <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1a06350309c0a98a8d27cef057976aa594" prot="public" virt="non-virtual"><scope>SymbolDocument::Builder::FileBuilder</scope><name>fixIts</name></member>
-      <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1a16c89312213a95855d34d066c015cb69" prot="public" virt="non-virtual"><scope>SymbolDocument::Builder::FileBuilder</scope><name>hovers</name></member>
       <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1a309c1f8247e8f239de3c86439320a104" prot="public" virt="non-virtual"><scope>SymbolDocument::Builder::FileBuilder</scope><name>inlayHints</name></member>
       <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1a1796f3199f03cf5291b57fe1d818ab99" prot="public" virt="non-virtual"><scope>SymbolDocument::Builder::FileBuilder</scope><name>namedSymbols</name></member>
       <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1a9762aa5c2bbc6a72b2209f7e94c22d8d" prot="public" virt="non-virtual"><scope>SymbolDocument::Builder::FileBuilder</scope><name>namedUses</name></member>

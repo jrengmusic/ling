@@ -8,19 +8,22 @@
 
 /**
  * @class SymbolDocument
- * @brief Gives the symbols of a unit at the speed of a memory map.
+ * @brief Gives the symbols of one translation unit at the speed of a read-only memory map.
  *
- * The daemon of a large project holds millions of records, and it must be ready soon after a start. The file on the disk
- * therefore has the same layout as the memory. To open it is to map it: no record is copied, and the system reads only
- * the pages that a query touches.
+ * The daemon of a large project holds millions of records and must answer soon after startup. The `.symbols` file on
+ * disk therefore uses the exact in-memory table layout. `open()` maps the file read-only on every platform, copies no
+ * records, and lets the OS page in only the blocks that a query touches.
  *
- * The buffer holds a `Header`, one table for each record type, and a pool with all text. Each file of the unit has a
- * `FileEntry` with its part of each table. A record refers to a text with an offset and a length, because a pointer would
- * have no meaning in another process.
+ * The buffer starts with `Header`, followed by aligned flat tables, a deduplicated UTF-8 `stringPool`, and
+ * zlib-compressed hover blocks (`HoverBlockEntry` + `hoverData`):
+ * - Per-file tables (`SymbolRecord`, `CompletionRecord`, `InlayHintEntry`, `DiagnosticEntry`, `OutlineEntry`,
+ *   `FixItEntry`, `DeclarationEntry`) group each file's records contiguously through `FileEntry`.
+ * - Document-wide tables (`typeSymbols`, `uses`, `hovers`, `hoverBlocks`) deduplicate shared data across all files in
+ *   the unit. `getString()` returns zero-copy views into `stringPool`, while `getHoverText()` inflates one 32 KiB
+ *   hover block on demand.
  *
- * `open()` checks the complete buffer one time. After that, each function trusts the offsets and tests nothing.
- *
- * A document is complete and never changes. Use `Builder` to make one.
+ * `open()` validates the complete buffer once with `isValidBuffer()`. Every reader afterward trusts the validated
+ * offsets without bounds branches. A `SymbolDocument` never changes after creation. Build one with `Builder`.
  *
  * @code{.cpp}
  * if (const auto symbols { SymbolDocument::open (swapFile, hash, languageHash, family) }; symbols != nullptr)
@@ -29,7 +32,7 @@
  *             printRecord (symbols->getString (file.pathOffset, file.pathLength), record.line, record.column);
  * @endcode
  *
- * @see Index
+ * @see Index, Builder
  */
 class SymbolDocument
 {
@@ -87,8 +90,8 @@ public:
         uint64_t completionsOffset { 0 };///< Byte offset of the CompletionRecord table.
         uint32_t completionsCount { 0 };///< Total number of CompletionRecord entries.
         uint32_t completionsPadding { 0 };///< Alignment padding for completionsCount.
-        uint64_t hoversOffset { 0 };///< Byte offset of the HoverEntry table.
-        uint32_t hoversCount { 0 };///< Total number of HoverEntry records.
+        uint64_t hoversOffset { 0 };///< Byte offset of the document-wide deduplicated HoverEntry table.
+        uint32_t hoversCount { 0 };///< Total number of deduplicated HoverEntry records in the unit.
         uint32_t hoversPadding { 0 };///< Alignment padding for hoversCount.
         uint64_t inlayHintsOffset { 0 };///< Byte offset of the InlayHintEntry table.
         uint32_t inlayHintsCount { 0 };///< Total number of InlayHintEntry records.
@@ -108,8 +111,13 @@ public:
         uint64_t usesOffset { 0 };///< Byte offset of the table with the symbols that the declarations use.
         uint32_t usesCount { 0 };///< Total number of entries in the uses table.
         uint32_t usesPadding { 0 };///< Alignment padding for usesCount.
-        uint64_t stringPoolOffset { 0 };///< Byte offset of the UTF-8 string pool.
-        uint64_t stringPoolSize { 0 };///< Total byte size of the string pool.
+        uint64_t stringPoolOffset { 0 };///< Byte offset of the deduplicated UTF-8 string pool.
+        uint64_t stringPoolSize { 0 };///< Total byte size of the string pool, including the producer version suffix.
+        uint64_t hoverBlocksOffset { 0 };///< Byte offset of the HoverBlockEntry directory table.
+        uint32_t hoverBlocksCount { 0 };///< Number of independently compressed blocks in hoverData.
+        uint32_t hoverBlocksPadding { 0 };///< Alignment padding for hoverBlocksCount.
+        uint64_t hoverDataOffset { 0 };///< Byte offset of the concatenated zlib-compressed hover blocks.
+        uint64_t hoverDataSize { 0 };///< Total byte size of the compressed hover data section.
     };
 
     /**
@@ -126,8 +134,6 @@ public:
         uint32_t symbolsCount { 0 };///< Number of SymbolRecord entries for this file.
         uint32_t completionsStart { 0 };///< Start index in the CompletionRecord table.
         uint32_t completionsCount { 0 };///< Number of CompletionRecord entries for this file.
-        uint32_t hoversStart { 0 };///< Start index in the HoverEntry table.
-        uint32_t hoversCount { 0 };///< Number of HoverEntry records for this file.
         uint32_t inlayHintsStart { 0 };///< Start index in the InlayHintEntry table.
         uint32_t inlayHintsCount { 0 };///< Number of InlayHintEntry records for this file.
         uint32_t diagnosticsStart { 0 };///< Start index in the DiagnosticEntry table.
@@ -159,7 +165,7 @@ public:
         int32_t nameLength { 0 };///< Byte length of the symbol name at this location.
         int32_t role { 0 };///< Bitmask of jam::LanguageRole flags for this occurrence.
         int32_t type { 0 };///< Type the language reports: the library token type, or the packed symbol type of a built-in grammar.
-        int32_t hover { 0 };///< Index into the file's HoverEntry slice, or jam::LanguageCallbacks::noHover.
+        int32_t hover { 0 };///< Index into the document-wide HoverEntry table (getHovers()), or jam::LanguageCallbacks::noHover.
         uint32_t typeSymbolsStart { 0 };///< Start index in the type-symbols table.
         uint32_t typeSymbolsCount { 0 };///< Number of associated type symbol identifiers.
         int32_t declaration { noDeclaration };///< Index into the file's DeclarationEntry slice: the entry of a declaration itself, or the entry around a use. Can be noDeclaration.
@@ -184,20 +190,43 @@ public:
 
     /**
      * @struct HoverEntry
-     * @brief The text for a symbol under the cursor, and the range of its definition.
+     * @brief Signature text and definition span for a symbol, deduplicated across the entire unit.
      *
-     * Many records of a file share one entry.
+     * Included headers and repeated references across files share one `HoverEntry` in `getHovers()`. Pass the entry to
+     * `getHoverText()` to inflate its signature from the compressed hover stream. Pass `pathOffset` and `pathLength`
+     * to `getString()` to read the definition path without decompression.
+     *
+     * @see getHovers, getHoverText, HoverBlockEntry
      */
     struct HoverEntry
     {
-        uint32_t hoverOffset { 0 };///< Byte offset of the hover text in the string pool.
-        uint32_t hoverLength { 0 };///< Byte length of the hover text.
-        uint32_t pathOffset { 0 };///< Byte offset of the definition path in the string pool.
-        uint32_t pathLength { 0 };///< Byte length of the definition path.
-        int32_t line { 0 };///< 1-based start line of the hovered or defined range.
-        int32_t column { 0 };///< 1-based start column of the hovered or defined range.
-        int32_t endLine { 0 };///< 1-based end line of the range.
-        int32_t endColumn { 0 };///< 1-based end column of the range.
+        uint32_t hoverOffset { 0 };///< Byte offset of the hover signature in the uncompressed hover stream (read via getHoverText()).
+        uint32_t hoverLength { 0 };///< Byte length of the hover signature in the uncompressed hover stream.
+        uint32_t pathOffset { 0 };///< Byte offset of the canonical definition path in stringPool (read via getString()).
+        uint32_t pathLength { 0 };///< Byte length of the canonical definition path in stringPool.
+        int32_t line { 0 };///< 1-based start line of the definition range.
+        int32_t column { 0 };///< 1-based start byte column of the definition range.
+        int32_t endLine { 0 };///< 1-based end line of the definition range.
+        int32_t endColumn { 0 };///< 1-based end byte column of the definition range.
+    };
+
+    /**
+     * @struct HoverBlockEntry
+     * @brief Maps one uncompressed slice of the hover text stream to its zlib-compressed bytes in `hoverData`.
+     *
+     * Hover signatures dominate `.symbols` size on header-heavy translation units, yet an editor hover query reads
+     * only one signature at a time. `Builder` partitions deduplicated hover text into contiguous ~32 KiB chunks and
+     * compresses each chunk independently. `getHoverText()` binary-searches `uncompressedOffset` and inflates only
+     * the matching block.
+     *
+     * @see HoverEntry, getHoverText
+     */
+    struct HoverBlockEntry
+    {
+        uint32_t uncompressedOffset { 0 };///< Start byte offset of this block in the logical uncompressed hover stream.
+        uint32_t uncompressedLength { 0 };///< Uncompressed byte length of this block (nonzero, contiguous across blocks).
+        uint32_t compressedOffset { 0 };///< Start byte offset of the zlib stream inside the hoverData section.
+        uint32_t compressedLength { 0 };///< Byte length of the zlib stream inside the hoverData section.
     };
 
     /**
@@ -286,8 +315,9 @@ public:
      * @class Builder
      * @brief Collects the records of a unit in any order, and writes them as one document.
      *
-     * A compiler front end reports records as it finds them, and it jumps between files. The builder keeps one set of
-     * tables for each file until the unit is complete. It belongs to one worker thread and needs no lock.
+     * A compiler front end reports records as it finds them, and it jumps between files. The builder keeps file-scoped
+     * tables separate per file while deduplicating strings and `HoverEntry` records across the unit. It belongs to one
+     * worker thread and needs no lock.
      *
      * Use it in this order:
      * 1. `getOrCreateFile()`, then the `add` functions.
@@ -334,7 +364,7 @@ public:
          * @param nameLength      Length of the name in bytes.
          * @param role            Bits from `jam::LanguageRole`.
          * @param type            Token type that the language reports.
-         * @param hover           Index from `addHover()` for the same file, or `jam::LanguageCallbacks::noHover`.
+         * @param hover           Document-wide index from `addHover()`, or `jam::LanguageCallbacks::noHover`.
          * @param newTypeSymbols  Symbols of the types of this name, for "go to type definition". Can be `nullptr` when `typeCount` is 0.
          * @param typeCount       Number of entries in `newTypeSymbols`.
          * @param declaration     Index from `addDeclaration()` for the same file, or `noDeclaration` when `setDeclaration()` gives it later.
@@ -342,18 +372,22 @@ public:
         void addSymbol (int fileIndex, int64_t symbol, int32_t line, int32_t column, int32_t nameLength, int32_t role, int32_t type, int32_t hover, const unsigned long long* newTypeSymbols, int typeCount, int32_t declaration);
 
         /**
-         * @brief Adds one hover text. Add it before the records that refer to it.
+         * @brief Interns a hover signature and definition location into the document-wide `HoverEntry` table.
          *
-         * @param fileIndex       File from `getOrCreateFile()`.
-         * @param text            Text for the editor.
-         * @param definitionPath  File that holds the definition. Empty when it has none.
-         * @param line            First line of the definition, from 1.
-         * @param column          First column, from 1.
-         * @param endLine         Last line, from 1.
-         * @param endColumn       Last column, from 1.
-         * @return Index for the `hover` argument of `addSymbol()`.
+         * Deduplicates both the signature text (in the compressed hover stream) and the resulting `HoverEntry` across
+         * all files in the unit, so repeated header declarations share one index. Call this function before passing
+         * the returned index to `addSymbol()`.
+         *
+         * @param text            Hover signature text for the editor.
+         * @param definitionPath  File that holds the definition, or empty text when none exists.
+         * @param line            1-based start line of the definition when `definitionPath` is non-empty.
+         * @param column          1-based start byte column of the definition when `definitionPath` is non-empty.
+         * @param endLine         1-based end line of the definition when `definitionPath` is non-empty.
+         * @param endColumn       1-based end byte column of the definition when `definitionPath` is non-empty.
+         * @return Document-wide `HoverEntry` index for the `hover` parameter of `addSymbol()`.
+         * @see addSymbol, SymbolDocument::getHovers, SymbolDocument::getHoverText
          */
-        int addHover (int fileIndex, std::string_view text, std::string_view definitionPath, int32_t line, int32_t column, int32_t endLine, int32_t endColumn);
+        int addHover (std::string_view text, std::string_view definitionPath, int32_t line, int32_t column, int32_t endLine, int32_t endColumn);
 
         /**
          * @brief Adds a label that the editor shows in the text.
@@ -647,9 +681,8 @@ public:
         {
             uint32_t pathOffset { 0 };///< Byte offset of this file's canonical UTF-8 path in `Builder::stringPool`.
             uint32_t pathLength { 0 };///< Byte length of this file's canonical UTF-8 path in `Builder::stringPool`.
-            jam::Array<SymbolRecord> symbols;///< Symbol occurrences collected for this file prior to offset sorting in `build()`.
+            jam::Array<SymbolRecord> symbols;///< Symbol occurrences for this file before `sortAndDeduplicate()` orders them.
             jam::Array<CompletionRecord> completions;///< Scope completion candidates collected for declarations in this file.
-            jam::Array<HoverEntry> hovers;///< Hover signature, documentation, and definition-span entries indexed by `SymbolRecord::hover`.
             jam::Array<InlayHintEntry> inlayHints;///< Parameter and deduced-type inlay hints collected for this file.
             jam::Array<DiagnosticEntry> diagnostics;///< Compiler diagnostics collected in emission order for this file.
             jam::Array<OutlineEntry> outlines;///< Hierarchical document-outline entries collected for this file.
@@ -659,7 +692,12 @@ public:
             jam::Array<SymbolRecord> namedSymbols;///< Records from `addNamedSymbols()`. They wait here, because `names` holds indices of `symbols`.
         };
 
-        /** @brief Returns the key of a name in `names` and `innerNames`. A number needs no copy of the text. */
+        /**
+         * @brief Hashes an unqualified identifier so `names` and `innerNames` store 64-bit keys without copying text.
+         *
+         * @param name  Unqualified symbol name.
+         * @return 64-bit Wyhash digest of `name`.
+         */
         static int64_t getNameHash (std::string_view name) noexcept;
         /**
          * @brief Returns the declarations at file scope with one name.
@@ -680,129 +718,224 @@ public:
          */
         void addNamedSymbols (int fileIndex);
 
-        /** @brief Copies a text into the pool, because a record can hold only an offset. Returns the offset and the length. */
+        /**
+         * @brief Interns `text` into `stringPool` once and returns its byte offset and length.
+         *
+         * Deduplicates identical strings through `stringIndices` so repeated paths, labels, and snippets occupy one
+         * slice. Empty text returns `{ 0, 0 }` without growing `stringPool`.
+         *
+         * @param text  UTF-8 text to store in the uncompressed string pool.
+         * @return Pair of `(byteOffset, byteLength)` in `stringPool`.
+         */
         std::pair<uint32_t, uint32_t> addString (std::string_view text);
-        /** @brief Returns a text of the pool. The next `addString()` makes the view invalid. */
+        /**
+         * @brief Interns `text` into `hoverPool` once and assigns new text to ~32 KiB compression blocks.
+         *
+         * Hover signatures stay out of `stringPool` so `serialize()` can compress them into `HoverBlockEntry` chunks
+         * while keeping paths and completion labels zero-copy. Identical signatures share one slice via
+         * `hoverStringIndices`. Empty text returns `{ 0, 0 }`.
+         *
+         * @param text  UTF-8 hover signature text.
+         * @return Pair of `(uncompressedOffset, uncompressedLength)` in `hoverPool`.
+         */
+        std::pair<uint32_t, uint32_t> addHoverString (std::string_view text);
+        /**
+         * @brief Returns a temporary view over a slice of `stringPool` during build phases.
+         *
+         * @param offset  Byte offset in `stringPool` from `addString()`.
+         * @param length  Byte length in `stringPool` from `addString()`.
+         * @return Borrowed UTF-8 view. The next `addString()` call invalidates it.
+         */
         std::string_view getString (uint32_t offset, uint32_t length) const noexcept;
-        /** @brief Returns the bytes of the document. The file and the memory have one layout, so both ways to finish use it. */
+        /**
+         * @brief Packs all tables, `stringPool`, and zlib-compressed hover blocks into one aligned binary buffer.
+         *
+         * Both `writeSwapFile()` and `buildInMemory()` call this function so disk and in-memory documents share one
+         * binary layout.
+         *
+         * @param hash          Content stamp of the translation unit inputs.
+         * @param languageHash  Content hash of the language library.
+         * @param family        Language family identifier.
+         * @param tier          Provenance tier of the records.
+         * @return Contiguous buffer beginning with a populated `Header`.
+         */
         jam::MemoryBlock serialize (int64_t hash, int64_t languageHash, int family, Tier tier) const;
 
-        jam::Array<FileBuilder> files;///< Files in the order of their first record.
-        jam::Array<int64_t> typeSymbols;///< Type symbols of all records. A record holds its range.
-        jam::Array<int64_t> uses;///< Used symbols of all declarations. A declaration holds its range.
-        jam::String stringPool;///< Text of all records, one after the other.
-        jam::HashMap<jam::String, int> pathIndices;///< File index for each path that the front end gave.
-        jam::Array<std::tuple<int64_t, int, int>> names;///< Declarations at file scope: hash of the name, file, and index in its records.
-        jam::HashSet<int64_t> innerNames;///< Hash of each name that has a declaration outside the file scope.
+        jam::Array<FileBuilder> files;///< Per-file record builders in the order of their first `getOrCreateFile()` call.
+        jam::Array<int64_t> typeSymbols;///< Flat array of associated type symbol IDs sliced by `SymbolRecord`.
+        jam::Array<int64_t> uses;///< Flat array of deduplicated outgoing symbol IDs sliced by `DeclarationEntry`.
+        jam::String stringPool;///< Deduplicated uncompressed UTF-8 pool for paths, labels, hints, diagnostics, and fix-its.
+        jam::Array<HoverEntry> hovers;///< Document-wide deduplicated `HoverEntry` table indexed by `SymbolRecord::hover`.
+        jam::HashMap<uint64_t, int> hoverIndices;///< Maps the 64-bit Wyhash of a `HoverEntry` to its index in `hovers`.
+        jam::HashMap<jam::String, std::pair<uint32_t, uint32_t>> stringIndices;///< Maps interned text to its `(offset, length)` slice in `stringPool`.
+        jam::String hoverPool;///< Uncompressed UTF-8 hover stream that `serialize()` compresses by `hoverRanges`.
+        jam::HashMap<jam::String, std::pair<uint32_t, uint32_t>> hoverStringIndices;///< Maps interned hover text to its `(offset, length)` slice in `hoverPool`.
+        jam::Array<std::pair<uint32_t, uint32_t>> hoverRanges;///< Contiguous `(offset, length)` chunks of `hoverPool` for `HoverBlockEntry` rows.
+        jam::HashMap<jam::String, int> pathIndices;///< Maps each registered file path to its index in `files`.
+        jam::Array<std::tuple<int64_t, int, int>> names;///< File-scope declarations as `(nameHash, fileIndex, symbolIndex)`.
+        jam::HashSet<int64_t> innerNames;///< Name hashes declared inside an inner scope, excluded from `addNamedSymbols()`.
     };
 
     /**
-     * @brief Loads a symbol file (memory-mapped on non-Windows, owned jam::MemoryBlock on Windows), and checks that it is complete, correct and current.
+     * @brief Maps a `.symbols` file read-only and validates its stamps, section alignments, and index bounds.
      *
-     * @param swapFile      File to map. It can be absent.
-     * @param hash          Hash of the inputs of the unit.
-     * @param languageHash  Hash of the language library.
-     * @param family        Family number of the language.
-     * @return The document, or `nullptr` when the unit must be indexed again.
+     * Uses `jam::MemoryMappedFile` on every platform over immutable content-addressed `<stem>.<hash>.symbols` files.
+     * It allocates no private heap copy. The OS page cache shares and evicts pages on demand.
+     *
+     * @param swapFile      Content-addressed `.symbols` file to map. May be absent on disk.
+     * @param hash          Expected content stamp of the translation unit.
+     * @param languageHash  Expected hash of the language library.
+     * @param family        Expected language family number.
+     * @return Validated memory-mapped document, or `nullptr` when missing, stale, or damaged.
+     * @see Builder::writeSwapFile, LINGModel::getSwapFile
      */
     static std::unique_ptr<SymbolDocument> open (const jam::File& swapFile, int64_t hash, int64_t languageHash, int family);
 
     /**
-     * @brief Returns an entry for each file with records. Start here, and pass an entry to the other functions.
+     * @brief Returns an entry for each file with records. Start here, and pass an entry to the file-scoped readers.
      *
-     * @return Entries, in the order of the builder. They stay valid as long as the document.
+     * @return Zero-copy span of file entries in `Builder` registration order, valid for the lifetime of this document.
      */
     jam::Span<const FileEntry> getFiles() const noexcept;
 
     /**
-     * @brief Returns the SymbolRecord slice belonging to @p file.
+     * @brief Returns the position-sorted symbol occurrences in `file`.
      *
-     * @param file  File entry within this document.
-     * @return Span of symbol records for @p file.
+     * `Builder::sortAndDeduplicate()` orders these records by `(line, column)` so `Index::getRecords()` locates any
+     * line range with two binary searches and zero copies.
+     *
+     * @param file  Entry from `getFiles()` of this document.
+     * @return Zero-copy span of symbol records, valid for the lifetime of this document.
      */
     jam::Span<const SymbolRecord> getSymbols (const FileEntry& file) const noexcept;
 
     /**
-     * @brief Returns the types of a name, such as the class of a variable.
+     * @brief Returns the type symbol identifiers of `record` for `typeDefinition` and member completion.
      *
-     * @param record  Record of this document.
-     * @return Symbol numbers.
+     * @param record  Record from `getSymbols()` of this document.
+     * @return Zero-copy span of 64-bit type symbol numbers, valid for the lifetime of this document.
      */
     jam::Span<const int64_t> getTypeSymbols (const SymbolRecord& record) const noexcept;
 
     /**
-     * @brief Returns the CompletionRecord slice belonging to @p file.
+     * @brief Returns the scope-completion candidates declared in `file`.
      *
-     * @param file  File entry within this document.
-     * @return Span of completion records for @p file.
+     * `Index` groups these records by `CompletionRecord::scope`. Pass `labelOffset` and `snippetOffset` to
+     * `getString()`.
+     *
+     * @param file  Entry from `getFiles()` of this document.
+     * @return Zero-copy span of completion records, valid for the lifetime of this document.
      */
     jam::Span<const CompletionRecord> getCompletions (const FileEntry& file) const noexcept;
 
     /**
-     * @brief Returns the hover texts of a file. `SymbolRecord::hover` is an index in this span.
+     * @brief Returns the document-wide deduplicated hover table indexed by `SymbolRecord::hover`.
      *
-     * @param file  Entry of this document.
-     * @return Hover entries.
+     * Shared header declarations and repeated uses across files in one unit point into this single table rather than
+     * repeating per-file copies. Read signature text with `getHoverText()` and definition paths with `getString()`.
+     *
+     * @return Zero-copy span of hover entries, valid for the lifetime of this document.
+     * @see getHoverText, HoverEntry
      */
-    jam::Span<const HoverEntry> getHovers (const FileEntry& file) const noexcept;
+    jam::Span<const HoverEntry> getHovers() const noexcept;
 
     /**
-     * @brief Returns the InlayHintEntry slice belonging to @p file.
+     * @brief Returns the deduplicated inlay hints in `file`, sorted by position.
      *
-     * @param file  File entry within this document.
-     * @return Span of inlay hint entries for @p file.
+     * Pass `labelOffset` and `labelLength` to `getString()` to read each hint's display text.
+     *
+     * @param file  Entry from `getFiles()` of this document.
+     * @return Zero-copy span of inlay hint entries, valid for the lifetime of this document.
      */
     jam::Span<const InlayHintEntry> getInlayHints (const FileEntry& file) const noexcept;
 
     /**
-     * @brief Returns the DiagnosticEntry slice belonging to @p file.
+     * @brief Returns the compiler diagnostics in `file` in compiler emission order.
      *
-     * @param file  File entry within this document.
-     * @return Span of diagnostic entries for @p file.
+     * Pass `messageOffset` and `messageLength` to `getString()` to read each diagnostic message.
+     *
+     * @param file  Entry from `getFiles()` of this document.
+     * @return Zero-copy span of diagnostic entries, valid for the lifetime of this document.
      */
     jam::Span<const DiagnosticEntry> getDiagnostics (const FileEntry& file) const noexcept;
 
     /**
-     * @brief Returns the outline of a file. `OutlineEntry::parent` is an index in this span.
+     * @brief Returns the hierarchical outline declarations of `file`, with every parent preceding its children.
      *
-     * @param file  Entry of this document.
-     * @return Outline entries, each parent before its children.
+     * `OutlineEntry::parent` indexes directly into this span (or equals `noParent` at the top level), so `Query`
+     * emits nested `DocumentSymbol` trees in one forward pass.
+     *
+     * @param file  Entry from `getFiles()` of this document.
+     * @return Zero-copy span of outline entries, valid for the lifetime of this document.
      */
     jam::Span<const OutlineEntry> getOutlines (const FileEntry& file) const noexcept;
 
     /**
-     * @brief Returns the FixItEntry slice belonging to @p file.
+     * @brief Returns the deduplicated compiler fix-it edits for diagnostics in `file`.
      *
-     * @param file  File entry within this document.
-     * @return Span of fix-it entries for @p file.
+     * Pass `textOffset` and `textLength` to `getString()` to read each replacement string.
+     *
+     * @param file  Entry from `getFiles()` of this document.
+     * @return Zero-copy span of fix-it entries, valid for the lifetime of this document.
      */
     jam::Span<const FixItEntry> getFixIts (const FileEntry& file) const noexcept;
 
     /**
-     * @brief Returns the declarations of a file. `SymbolRecord::declaration` is an index in this span.
+     * @brief Returns the declarations of `file` whose outgoing symbol uses power `Query::impact()`.
      *
-     * @param file  Entry of this document.
-     * @return Declaration entries.
+     * `SymbolRecord::declaration` indexes into this span (or equals `noDeclaration`). Pass an entry to `getUses()`
+     * to inspect the symbols that the declaration references.
+     *
+     * @param file  Entry from `getFiles()` of this document.
+     * @return Zero-copy span of declaration entries, valid for the lifetime of this document.
      */
     jam::Span<const DeclarationEntry> getDeclarations (const FileEntry& file) const noexcept;
 
     /**
-     * @brief Returns the symbols that a declaration uses.
+     * @brief Returns the sorted, unique symbol identifiers referenced inside `declaration`.
      *
-     * @param declaration  Entry of this document.
-     * @return Symbol numbers, sorted and with no duplicate, for a binary search.
+     * Sorted ascending without duplicates so `Query::impact()` tests membership via binary search without loading
+     * syntax trees.
+     *
+     * @param declaration  Entry from `getDeclarations()` of this document.
+     * @return Zero-copy span of 64-bit symbol numbers, valid for the lifetime of this document.
      */
     jam::Span<const int64_t> getUses (const DeclarationEntry& declaration) const noexcept;
 
     /**
-     * @brief Returns a text that a record refers to.
+     * @brief Returns a zero-copy UTF-8 view into the uncompressed `stringPool`.
      *
-     * @param offset  Offset from the record.
-     * @param length  Length from the record.
-     * @return View of the text. It stays valid as long as the document.
+     * Use this function for file paths, completion labels and snippets, inlay labels, diagnostic messages, fix-its,
+     * and `HoverEntry::pathOffset`. Do not pass `HoverEntry::hoverOffset` here; call `getHoverText()` instead.
+     *
+     * @param offset  Byte offset in `stringPool` from a record.
+     * @param length  Byte length in `stringPool` from a record.
+     * @return Zero-copy UTF-8 view, valid for the lifetime of this document.
+     * @see getHoverText
      */
     std::string_view getString (uint32_t offset, uint32_t length) const noexcept;
 
+    /**
+     * @brief Inflates the single compressed hover block covering `hover` and returns its UTF-8 signature text.
+     *
+     * Binary-searches `HoverBlockEntry::uncompressedOffset` to locate the ~32 KiB block containing
+     * `hover.hoverOffset`, decompresses only that block with `jam::Codec::Deflate`, and copies out the requested
+     * slice. Returns an empty `jam::String` without decompression when `hover.hoverLength` is zero.
+     *
+     * @code{.cpp}
+     * if (record.hover != jam::LanguageCallbacks::noHover)
+     * {
+     *     const auto& hoverEntry { symbols.getHovers().at (static_cast<uint32_t> (record.hover)) };
+     *     const auto signature { symbols.getHoverText (hoverEntry) };
+     *     const auto definitionPath { symbols.getString (hoverEntry.pathOffset, hoverEntry.pathLength) };
+     * }
+     * @endcode
+     *
+     * @param hover  Entry from `getHovers()` of this document.
+     * @return Owned UTF-8 hover signature text, or an empty string when `hover.hoverLength == 0`.
+     * @see getHovers, getString
+     */
+    jam::String getHoverText (const HoverEntry& hover) const;
     /**
      * @brief Returns the hash of the inputs, to find out whether a unit is old.
      *
@@ -829,7 +962,7 @@ private:
     /** @brief First bytes of each symbol file: `LING` in ASCII. */
     static constexpr uint32_t fileMagic { 0x4c494e47 };
     /** @brief Version of the layout. Increase it with each change of a record, so that older files are not read. */
-    static constexpr uint32_t currentFormatVersion { 5 };
+    static constexpr uint32_t currentFormatVersion { 6 };
     /** @brief Alignment of each table, the largest alignment of a record. The reader can then use the records in place. */
     static constexpr uint64_t sectionAlignment { 8 };
 

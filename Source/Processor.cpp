@@ -1247,8 +1247,9 @@ jam::ThreadPoolJob::JobStatus Processor::IndexJob::runJob()
     try
     {
         hash = getUnitStamp (unitHash, output);
+        const auto hashedSwapFile { LINGModel::getSwapFile (symbolSwapFile, hash) };
 
-        symbols = Index::readSwapFile (symbolSwapFile, hash, languageHash, family);
+        symbols = Index::readSwapFile (hashedSwapFile, hash, languageHash, family);
 
         if (symbols == nullptr)
             addSymbols();
@@ -1297,7 +1298,7 @@ void Processor::IndexJob::addSymbols()
 
         if (addDeclarations())
         {
-            temporary = std::make_unique<jam::TemporaryFile> (symbolSwapFile);
+            temporary = std::make_unique<jam::TemporaryFile> (LINGModel::getSwapFile (symbolSwapFile, hash));
             result = builder.writeSwapFile (temporary->getFile(), hash, languageHash, family);
         }
         else
@@ -1377,9 +1378,8 @@ int Processor::IndexJob::addHover (void* context, const char* recordPath, const 
 
     EXPECT (definitionPath == nullptr or (line > 0 and column > 0 and endLine > 0 and endColumn > 0));
 
-    const auto fileIndex { job.builder.getOrCreateFile (std::string_view { recordPath }) };
-
-    return job.builder.addHover (fileIndex, std::string_view { text }, definitionPath != nullptr ? std::string_view { definitionPath } : std::string_view {}, line, column, endLine, endColumn);
+    jam::Utilities::ignoreUnused (recordPath);
+    return job.builder.addHover (std::string_view { text }, definitionPath != nullptr ? std::string_view { definitionPath } : std::string_view {}, line, column, endLine, endColumn);
 }
 
 void Processor::IndexJob::addInlayHint (void* context, const char* recordPath, int line, int column, const char* label, int type, int paddingLeft, int paddingRight)
@@ -1600,8 +1600,16 @@ void Processor::addIndexJobs()
 
     rows.sort (isBefore);
 
-    for (const auto rowIndex : rows)
+    static constexpr int minimumIndexJobs { 1 };
+    static constexpr int maximumIndexJobs { 6 };
+    static constexpr int reservedParseThreads { 2 };
+    const int concurrencyLimit { jam::Utilities::clip (pool.get().getNumThreads() - reservedParseThreads, minimumIndexJobs, maximumIndexJobs) };
+    const int availableSlots { jam::Utilities::findMaximum (0, concurrencyLimit - static_cast<int> (indexJobs.size())) };
+    const int dispatchCount { jam::Utilities::findMinimum (availableSlots, rows.size()) };
+
+    for (int position { 0 }; position < dispatchCount; ++position)
     {
+        const auto rowIndex { rows.at (position) };
         const auto nextEntry { nextIndexJobs.find (rowIndex) };
         auto& [nextRowIndex, nextJob] { *nextEntry };
         auto job { std::move (nextJob) };
@@ -1612,7 +1620,7 @@ void Processor::addIndexJobs()
         pool.get().addJob (rawJob, false);
     }
 
-    if (not rows.isEmpty())
+    if (dispatchCount > 0)
     {
         jam::Array<int> startedRows {};
 

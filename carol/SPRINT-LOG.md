@@ -114,6 +114,50 @@
 <!-- The entry format is in /log (commands/log.md). It is the only source. -->
 <!-- Sprint entries go here, written by PRIMARY agents -->
 
+## Sprint 32: Reduce ling daemon memory footprint and symbol cache size ✅
+
+**Date:** 2027-01-01
+**Duration:** not measured
+
+### Agents Participated
+- Primary: CONDUCTOR (agy) — authored and executed `PLAN-daemon-memory-footprint.md` Steps 1–8, verified all edits against CONTRACT, validated adversary findings `F1`–`F20` (17 resolved, 3 rejected), ran builds and conformance tests, and logged the sprint.
+- Adversary: ORACLE (telecaster, Gemini Web) — independent 3-slice code audit (`F1`–`F20`) and comprehensive 21-item post-audit Doxygen pass (`cast cast/spell.md --doxygen` clean).
+- Subagents: `@Librarian` (verified `libclang` `CIndexer` layout and `getClangResourcesPath` race), pre-plan `@Auditor` (Goldfish review of `PLAN-daemon-memory-footprint.md`), `@Engineer` (implementation Steps 1–8, 17 audit fixes, binary `.symbols` profiling, and Bun conformance test runs), Housekeeper (`caroline --mcp` UMI discovery and read-only git evidence), Instrumentalist (`caroline --mcp` `cast` Release builds).
+
+### Files Modified (17 source/test/doc files + regenerated `docs/`)
+- `Source/LINGModel.h:67-75,264,300`, `Source/LINGModel.cpp:30,95-102,264-295,355,426-469` — clamped `getDefaultThreads()` to `2..8`, added content-addressed `getSwapFile (swapFile, hash)`, shared `isLowerHex` via `jam::Codec::Hex::getNibble`, `pruneStaleSwapFiles()`, and named `failCacheLock` constant.
+- `Source/SymbolDocument.h:17-850`, `Source/SymbolDocument.cpp:13-1151` — removed `#if JAM_WINDOWS` private-heap fallback in `open()` to unify `jam::MemoryMappedFile` cross-platform; bumped `currentFormatVersion` to `6`; deduplicated `stringPool` and document-wide `HoverEntry`; block-compressed hover text via `jam::Codec::Deflate` (`Format::zlib`, `hoverBlockSize { 32768u }`, `hoverCompressionLevel { 1 }`) with on-demand `getHoverText()`.
+- `Source/Query.cpp:16-22,144,411-421,595-619` — updated `getHoverDefinition()` to `getHovers()`, updated `hover()` to `getHoverText()`, cleaned hover bindings and `jam::Utilities::ignoreUnused`.
+- `Source/Index.h:287-300`, `Source/Index.cpp:94,518-537` — switched `readSwapFile()` to `mapped.isValid()`, unmapped existing unit document before installing immutable `<stem>.<hash>.symbols`, and pruned stale siblings via `LINGModel::pruneStaleSwapFiles()`.
+- `Source/Processor.h:461,631-639`, `Source/Processor.cpp:1249-1301,1381-1382,1604-1622` — wired content-addressed `.symbols` paths in `IndexJob`, dropped unused `fileIndex` in `addHover`, and capped concurrent semantic `IndexJob` dispatch to `clip(poolThreads - 2, 1, 6)` using `indexJobs.size()`.
+- `Source/Client.h:55-141`, `Source/Client.cpp:20-81,120-124` — deferred `FileWatcher` folder creation and listener setup into `startWatching()` only when `connectToDaemon()` fails.
+- `Source/HELP.md:88` — updated `.symbols` cache path documentation to `<relative path>.<hash>.symbols`.
+- `language/cLang/cast/language.cast:4705-4736`, `language/cLang/Source/language.cpp` — bounded `getOrCreatePrecompiledHeader()` with `maxCachedHeaders { 8 }` LRU eviction via `std::rotate`.
+- `test/lanes.ts:45-51,454-455,499-520` — converted Windows/Linux `maxRSS` from KiB to bytes and extracted named `netstat*` constants.
+- `test/lifecycle.test.ts:68,1488-1571`, `test/manifest.test.ts:148-173`, `test/run.test.ts:1058` — updated content-addressed `.symbols` assertions, added live-edit hash-pruning test, isolated `V-10`/`V-11` first daemon pass for Windows `MemoryMappedFile`, and normalized Windows path separator assertion.
+- `docs/tagfile.xml`, `docs/xml/*` — regenerated Doxygen XML and tagfile across all 5 updated headers (`0` errors, `0` warnings).
+
+### Alignment Check
+- [x] BLESSED principles followed
+- [x] NAMES.md adhered
+- [x] MANIFESTO.md principles applied
+
+### Problems Solved
+- **Windows daemon RAM footprint and cross-platform mapping:** Removed `#if JAM_WINDOWS` private-heap `.symbols` loading (`Source/SymbolDocument.cpp:1011-1020`) in favor of content-addressed `<stem>.<hash>.symbols` mapped via `jam::MemoryMappedFile` on all platforms, clamped default worker threads to `2..8` (`Source/LINGModel.cpp:95-102`), capped semantic `IndexJob` concurrency to `clip(poolThreads - 2, 1, 6)` (`Source/Processor.cpp:1604-1607`), and bounded `cLang` PCH cache to `maxCachedHeaders { 8 }` (`language/cLang/cast/language.cast:4705-4736`). Peak `P-01` daemon RSS dropped from `448,266,240 B` (`427.5 MiB`) to `317,599,744–321,093,632 B` (`~303–306 MiB`, `-29%`).
+- **On-disk `.symbols` size reduction:** Deduplicated `stringPool` and document-wide `HoverEntry` and block-compressed hover text with `jam::Codec::Deflate` in format version `6` (`Source/SymbolDocument.cpp:205-239,601-761,1121-1140`). Synthetic A/B `.symbols` total size dropped `-38.5%` (`35,590 B -> 21,881 B`) and text payload dropped `-85.3%` (`15,374 B -> 2,255 B`) with zero idle heap decompression cost.
+- **Warm CLI overhead and Windows test defects:** Deferred `Client::watcher` setup to `Client::startWatching()` (`Source/Client.cpp:37-81`), fixed KiB-to-byte `maxRSS` scaling (`test/lanes.ts:454-455`), isolated `V-10`/`V-11` daemon passes (`test/manifest.test.ts:148-173`), and normalized forward slashes (`test/run.test.ts:1058`).
+- **Adversary audit (`F1`–`F20`):** Resolved 17 findings (`F1`–`F12`, `F14`–`F16`, `F19`, `F20`) and rejected 3 with code citations (`F13`: `jam_Model.h:231-269` async `storeValue()` vs synchronous `setValue()` before `quit()`; `F17`: `Processor.h:287-291` `clearUnusedRequests()` invariant; `F18`: `AGENTS.md` out of scope and cross-platform).
+- **Verification:** `cast cast/spell.md --no-sign` (`jobId: 5528355840027152647`, `0` errors, `0` warnings); `cast cast/spell.md --doxygen` (`0` errors, `0` warnings); `bun test test/carried.test.ts test/manifest.test.ts test/run.test.ts test/lifecycle.test.ts` passed `109/109` (`1,845` assertions); `P-01` cold index `2,785 ms` (`< 3,000 ms`) and peak memory `321,093,632 B` (`< 600 MB`), with `impact` `755 ms` bounded by the Windows `CreateProcess` floor (`475–623 ms` for 20x `--version`).
+
+### State for Continuation
+- None — sprint fully closed, nothing open.
+
+### Debts Paid
+- None
+
+### Debts Deferred
+- None
+
 ## Sprint 31: Move cLang framework rules from compiled C++ to manifest configuration tables ✅
 
 **Date:** 2026-12-28
@@ -336,51 +380,3 @@
 ### Debts Deferred
 - None
 
-## Sprint 27: JUCE-free cutover of ling, declared MCP guidance, and a faster index than the JUCE build ✅
-
-**Date:** 2026-12-22
-**Duration:** not measured (2026-12-21 to 2026-12-22, several sessions)
-
-### Agents Participated
-- Primary: CONDUCTOR (agy, Claude Code) — executed `PLAN-ling-juce-free.md` Parts A to F, validated each step, resolved both adversary audits, wrote the doxygen text by hand on ARCHITECT's direction, and ran the conformance test.
-- Adversary: ORACLE — two independent code audits: `F1` to `F122` and `F1` to `F120`.
-- Subagents: `@Engineer` (implementation and audit fixes), `@Auditor` (the slices of the closure audit), Housekeeper (git evidence), Instrumentalist (builds, `scout`, `whatdbg`).
-
-### Files Modified (249 in `ling`)
-- `Source/*.{h,cpp}`, `Source/languages/*`, `help/HelpFrames.cpp` — moved from JUCE to JAM. `Source/Language.cpp` is new.
-- `Source/Processor.cpp:1264-1349` — new index order: shared precompiled headers first, then parse jobs, then the other units.
-- `Source/Index.cpp:69-663`, `Source/Index.h` — workers load the symbol documents of a warm start. A stored hash guards each swap file.
-- `Source/Relay.cpp:81-351`, `Source/Client.cpp`, `Source/Server.cpp` — each request gets an answer, also when the daemon stops or the project has no units. Each error text appears one time.
-- `language/cLang/cast/language.cast:3101-6224` — keeps the libclang file contents for one unit, and uses one index action for one pass.
-- `language/core/*` — `jam_core` only. `language/core/Source/JuceHeader.h` is deleted.
-- `Source/HELP.md`, `cast/tools.cast` (new), `Source/tools.json` — `HELP.md` is the one source of the MCP guidance.
-- `project-info.md`, `cast/*`, `CMakeLists.txt`, `Source/generated/*` — zero JUCE build tables, the `## root` table, `@module-path`, and a `doxygen` lane.
-- `docs/xml/*` — regenerated with zero warnings.
-- `test/`, `benchmark/` (gitignored) — the Bun TypeScript suite replaces the Lua scripts. `scout` manifests compare `ling` with the JUCE build.
-- `jam`: `jam_Thread.*`, `jam_ThreadPool.*`, `jam_CodecDeflate.*`, `cast/jam.cast`, `modules.md` — native thread stack size, a faster inflate and CRC-32, and shared `doxygen` and `bundle` blocks. `jam` commit `0e07d4861` holds them.
-- `caroline`, `cast`, `saw`, `tit`, `whatdbg`, `scout`, `end`, `ggwp`, `stamp`: `project-info.md` and `cast/cmake.cast` — `CAST_MODULE_PATH` and the `## root` table.
-
-### Alignment Check
-- [x] BLESSED principles followed
-- [x] NAMES.md adhered
-- [x] MANIFESTO.md principles applied
-
-### Problems Solved
-- **The first JUCE-free build was slower than the JUCE build.** libclang read the same system headers again for each lookup, the warm start loaded the documents one after the other, inflate was slow, and the index order starved the parse jobs. All four are corrected. `scout` medians against the JUCE build: `jam` cold 17.42 s against 23.28 s, `jam` warm 0.97 s against 1.47 s, `cast` cold 10.58 s against 11.10 s, `cast` warm 0.50 s against 0.58 s.
-- **The index depended on the thread schedule.** One libclang index action lived across units. Each pass now has its own action.
-- **Requests without an answer.** A lost daemon, a project with no units and a full input buffer now give an error.
-- **Adversary audits.** All 120 findings of the closure audit are resolved.
-- **Verification.** `--no-sign`, `--debug`, `--profile`, `--schema` and `--doxygen` build with no error and no warning. The suite gives 44 pass, 0 fail on Release and on Debug. Parity with the JUCE build passes on `jam` and `cast`.
-
-### State for Continuation
-- All gates of `PLAN-ling-juce-free.md` are done on macOS. ARCHITECT installed the signed Release `ling 0.0.1 (74fd354)`. The suite gives 44 pass, 0 fail on the installed binary. The `caroline` daemon and older sessions use the old `ling` until they restart.
-- No Windows build ran.
-- The Stage 6 update of `jam/TODO-jam-clean-room-juce.md` is not committed, because the `jam` tree holds live edits of the `eve` session. The next commit of that session takes it.
-- The candidate `.symbols` files of `user_modules` are 2 % smaller than those of the JUCE build. The cause is not proved. ARCHITECT stopped work on that index.
-- Next: MACHINIST shortens `LING_SEARCH_GATE` and `LING_READ_GATE` in `~/.carol/claude/hooks/saw-gate.mjs` (PLAN Step 36.2).
-
-### Debts Paid
-- None
-
-### Debts Deferred
-- None

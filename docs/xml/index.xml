@@ -37,12 +37,18 @@
     <member refid="class_symbol_document_1_1_builder_1ab1dbf03d3458ea42dd02aa6c4d80dcbe" kind="variable"><name>typeSymbols</name></member>
     <member refid="class_symbol_document_1_1_builder_1a65f1e2154b00ddd08640ee70f5b6d61d" kind="variable"><name>uses</name></member>
     <member refid="class_symbol_document_1_1_builder_1ae731d5660b1846d9d9fbb79e61e0acfb" kind="variable"><name>stringPool</name></member>
+    <member refid="class_symbol_document_1_1_builder_1a7c1150671df09dcd0874bc1bdf155240" kind="variable"><name>hovers</name></member>
+    <member refid="class_symbol_document_1_1_builder_1a159036aa05d7c954d30855ba84c592f4" kind="variable"><name>hoverIndices</name></member>
+    <member refid="class_symbol_document_1_1_builder_1a98f9bc0477f0e339153ea3e4589c9de6" kind="variable"><name>stringIndices</name></member>
+    <member refid="class_symbol_document_1_1_builder_1afb93b2a02bb37897c8cc710bfae1239c" kind="variable"><name>hoverPool</name></member>
+    <member refid="class_symbol_document_1_1_builder_1a45eba4528092a3974041a0e126c94d24" kind="variable"><name>hoverStringIndices</name></member>
+    <member refid="class_symbol_document_1_1_builder_1af5019922258b8ec104f250f41d4f9e40" kind="variable"><name>hoverRanges</name></member>
     <member refid="class_symbol_document_1_1_builder_1a155bf590b7665d152b78fe12515093ff" kind="variable"><name>pathIndices</name></member>
     <member refid="class_symbol_document_1_1_builder_1a39391a87e3120ea320499dba1ecad2f2" kind="variable"><name>names</name></member>
     <member refid="class_symbol_document_1_1_builder_1ac8f8f976b54d4ca0f384bbc3bcf2b87e" kind="variable"><name>innerNames</name></member>
     <member refid="class_symbol_document_1_1_builder_1a69dbcd989fa1c2b7d521101c268ed9cb" kind="function"><name>getOrCreateFile</name></member>
     <member refid="class_symbol_document_1_1_builder_1a47e363168577c8fde56a9a4d7ed4dc21" kind="function"><name>addSymbol</name></member>
-    <member refid="class_symbol_document_1_1_builder_1a65b60de78ff24eee90d0ced66ed7b1c5" kind="function"><name>addHover</name></member>
+    <member refid="class_symbol_document_1_1_builder_1ac0f9e1596641a51232c8ee0d89364662" kind="function"><name>addHover</name></member>
     <member refid="class_symbol_document_1_1_builder_1a93dac92124208831677f31423d5bee28" kind="function"><name>addInlayHint</name></member>
     <member refid="class_symbol_document_1_1_builder_1ac1f0a023178ab39f2d967f19364ae10d" kind="function"><name>addDiagnostic</name></member>
     <member refid="class_symbol_document_1_1_builder_1a480e5fb8d4dad25e3617ae5fc627e01c" kind="function"><name>addOutline</name></member>
@@ -70,6 +76,7 @@
     <member refid="class_symbol_document_1_1_builder_1a61d359028e123eb73f61b8a25537c906" kind="function"><name>getNames</name></member>
     <member refid="class_symbol_document_1_1_builder_1a2a3f89da004a533bf2354a5ff3a0de71" kind="function"><name>addNamedSymbols</name></member>
     <member refid="class_symbol_document_1_1_builder_1a5713595af80e4af9d39434cabe39b629" kind="function"><name>addString</name></member>
+    <member refid="class_symbol_document_1_1_builder_1a95b5a43984ea4fabd8a4d669c2f7a1ab" kind="function"><name>addHoverString</name></member>
     <member refid="class_symbol_document_1_1_builder_1a3964cd694db39abc49d9f6174ea98ca6" kind="function"><name>getString</name></member>
     <member refid="class_symbol_document_1_1_builder_1aff38fe5b00bf36bc375a692710a8e62e" kind="function"><name>serialize</name></member>
   </compound>
@@ -111,6 +118,7 @@
     <member refid="class_client_1a742373e08a80d993d2651b6fff76f5b9" kind="function"><name>start</name></member>
     <member refid="class_client_1a9f0a68d169e5e4468239385caf2bb0cb" kind="function"><name>getMessageData</name></member>
     <member refid="class_client_1a03fbf335433a66624210457ba50f83fb" kind="function"><name>connectToDaemon</name></member>
+    <member refid="class_client_1a269b800125824b5f60b109a15ba0ed9d" kind="function"><name>startWatching</name></member>
     <member refid="class_client_1a2e5400c22bd73e25d832e8342e34d9f0" kind="function"><name>fileChanged</name></member>
     <member refid="class_client_1a3e23ed064a2cc4c535520dcf4897d298" kind="function"><name>childAdded</name></member>
     <member refid="class_client_1af9ec2edf06d69e92a25c53ce4260fa27" kind="function"><name>connectionLost</name></member>
@@ -291,7 +299,6 @@
     <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1ab3cb5cc3b369e169bf8b8c4e74659db5" kind="variable"><name>pathLength</name></member>
     <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1a99370764b808eeef8c5f9f5e5e9dfe67" kind="variable"><name>symbols</name></member>
     <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1a1df2f640bcfd9cb128d04b3c2d27dbfe" kind="variable"><name>completions</name></member>
-    <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1a16c89312213a95855d34d066c015cb69" kind="variable"><name>hovers</name></member>
     <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1a309c1f8247e8f239de3c86439320a104" kind="variable"><name>inlayHints</name></member>
     <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1a4c968a160fa917365bcd6237e862caf3" kind="variable"><name>diagnostics</name></member>
     <member refid="struct_symbol_document_1_1_builder_1_1_file_builder_1a30275e47041cf67ed7501c0f6782625e" kind="variable"><name>outlines</name></member>
@@ -307,8 +314,6 @@
     <member refid="struct_symbol_document_1_1_file_entry_1a69d16f0f25985af461425b2034820c3a" kind="variable"><name>symbolsCount</name></member>
     <member refid="struct_symbol_document_1_1_file_entry_1a62606fa7a48c47200e927ef4932147b5" kind="variable"><name>completionsStart</name></member>
     <member refid="struct_symbol_document_1_1_file_entry_1a4c665e5a4e415c240f1565991ce6693a" kind="variable"><name>completionsCount</name></member>
-    <member refid="struct_symbol_document_1_1_file_entry_1a0fb77dcac4d00b9cc3b1e856f4e8f708" kind="variable"><name>hoversStart</name></member>
-    <member refid="struct_symbol_document_1_1_file_entry_1a755c9788f282cb96cce2d66bb01f6ecf" kind="variable"><name>hoversCount</name></member>
     <member refid="struct_symbol_document_1_1_file_entry_1a90b4b61b8bd46161f3c2d9432207b9dc" kind="variable"><name>inlayHintsStart</name></member>
     <member refid="struct_symbol_document_1_1_file_entry_1a5a5850b443a99e4f88a5301f0f91ad5b" kind="variable"><name>inlayHintsCount</name></member>
     <member refid="struct_symbol_document_1_1_file_entry_1afea098873a9bf4ab23eb27700a30bfd2" kind="variable"><name>diagnosticsStart</name></member>
@@ -393,6 +398,17 @@
     <member refid="struct_symbol_document_1_1_header_1a383f840b0bd8975d47caccd1d093d82b" kind="variable"><name>usesPadding</name></member>
     <member refid="struct_symbol_document_1_1_header_1a974dfb5fdc383b2830126737aaeb5732" kind="variable"><name>stringPoolOffset</name></member>
     <member refid="struct_symbol_document_1_1_header_1ac402805028b01a8044f50b352c92a5c6" kind="variable"><name>stringPoolSize</name></member>
+    <member refid="struct_symbol_document_1_1_header_1a5a384f467b2e385cfb123651cc7aa778" kind="variable"><name>hoverBlocksOffset</name></member>
+    <member refid="struct_symbol_document_1_1_header_1ac6b7c2355bdc726038262bc0e4a1278c" kind="variable"><name>hoverBlocksCount</name></member>
+    <member refid="struct_symbol_document_1_1_header_1ac70433b66ae62636a41415499b49e593" kind="variable"><name>hoverBlocksPadding</name></member>
+    <member refid="struct_symbol_document_1_1_header_1ae9a5b2632b1942308ca7c3c2c3a3f253" kind="variable"><name>hoverDataOffset</name></member>
+    <member refid="struct_symbol_document_1_1_header_1a5e756769ba125e050bfaa25b37f5ad77" kind="variable"><name>hoverDataSize</name></member>
+  </compound>
+  <compound refid="struct_symbol_document_1_1_hover_block_entry" kind="struct"><name>SymbolDocument::HoverBlockEntry</name>
+    <member refid="struct_symbol_document_1_1_hover_block_entry_1a538b6b1944ad8fc819cd9ec8041ffd93" kind="variable"><name>uncompressedOffset</name></member>
+    <member refid="struct_symbol_document_1_1_hover_block_entry_1a39075c66d6dec59ec962fce7188bdf24" kind="variable"><name>uncompressedLength</name></member>
+    <member refid="struct_symbol_document_1_1_hover_block_entry_1aee9b801f22f0a3fc2210d304fff2f741" kind="variable"><name>compressedOffset</name></member>
+    <member refid="struct_symbol_document_1_1_hover_block_entry_1a394b576ea6cf07e50bb643a41dc8f8ca" kind="variable"><name>compressedLength</name></member>
   </compound>
   <compound refid="struct_symbol_document_1_1_hover_entry" kind="struct"><name>SymbolDocument::HoverEntry</name>
     <member refid="struct_symbol_document_1_1_hover_entry_1a5825c0ae8e3ec88e94d58922d6aa745f" kind="variable"><name>hoverOffset</name></member>
@@ -664,6 +680,8 @@
     <member refid="class_l_i_n_g_model_1a8350b9ca49e20832694688d9ca1b822e" kind="function"><name>getCacheDirectory</name></member>
     <member refid="class_l_i_n_g_model_1a17b9cb0005f4c3bbdafe4f898c13fc13" kind="function"><name>getProjectDirectory</name></member>
     <member refid="class_l_i_n_g_model_1a018cb145de467065df8179f1f6af1bbc" kind="function"><name>getManifestFile</name></member>
+    <member refid="class_l_i_n_g_model_1a57716fd02d6a65771ce000da0bf77e8c" kind="function"><name>getSwapFile</name></member>
+    <member refid="class_l_i_n_g_model_1a2d92678e0e504ccd55d629b29ff6f927" kind="function"><name>pruneStaleSwapFiles</name></member>
     <member refid="class_l_i_n_g_model_1a04bfe6d89c8f7552485fc3bec8b01403" kind="function"><name>isWithinRoots</name></member>
     <member refid="class_l_i_n_g_model_1a79282b48fb912957cd70c2ad32eb3640" kind="function"><name>fileChanged</name></member>
     <member refid="class_l_i_n_g_model_1aca126b4a1c31e8cb474ca830d7f77d94" kind="function"><name>applyToProjectCaches</name></member>
@@ -1245,7 +1263,7 @@
     <member refid="class_symbol_document_1a64606f2ab907a8c4f2d06e894ebda27b" kind="function"><name>getSymbols</name></member>
     <member refid="class_symbol_document_1a26c2432a03e5e66ea0ca7f5e60f9ed71" kind="function"><name>getTypeSymbols</name></member>
     <member refid="class_symbol_document_1a8f2d4a3c91457944448599f7b9a2077c" kind="function"><name>getCompletions</name></member>
-    <member refid="class_symbol_document_1a53fa9791c204aba41da4a4414cd53034" kind="function"><name>getHovers</name></member>
+    <member refid="class_symbol_document_1ac87d5a0323b1bd57e6411f4ab9fac40d" kind="function"><name>getHovers</name></member>
     <member refid="class_symbol_document_1a7d429700d0da3ff5bb16ceabb2d4c283" kind="function"><name>getInlayHints</name></member>
     <member refid="class_symbol_document_1aff3f74b0a4ea5ae2583189bada4a0c75" kind="function"><name>getDiagnostics</name></member>
     <member refid="class_symbol_document_1a3f196b165605066d41f820c80a2279df" kind="function"><name>getOutlines</name></member>
@@ -1253,6 +1271,7 @@
     <member refid="class_symbol_document_1a4c7873c5cd4e914daf6c319ee56ec0fd" kind="function"><name>getDeclarations</name></member>
     <member refid="class_symbol_document_1a4fb88ac70e025ba39f0a41417110030c" kind="function"><name>getUses</name></member>
     <member refid="class_symbol_document_1a709803faed5ba02f84e8c1cad1a4606a" kind="function"><name>getString</name></member>
+    <member refid="class_symbol_document_1a089bcc474d382ada1b15b1a179f0510c" kind="function"><name>getHoverText</name></member>
     <member refid="class_symbol_document_1a49fad457dd7a6cf5aa5013a70ea2cf4f" kind="function"><name>getHash</name></member>
     <member refid="class_symbol_document_1a6ca90806cd440d5bc7747e1eeab5bde4" kind="function"><name>getTier</name></member>
     <member refid="class_symbol_document_1ae085fa9a51a25af4cad85b62f9c0d0a2" kind="function"><name>SymbolDocument</name></member>
@@ -1648,8 +1667,10 @@
     <member refid="_l_i_n_g_model_8cpp_1ae05bfe232c6c662df7be288746b7e358" kind="variable"><name>minProjectHashLength</name></member>
     <member refid="_l_i_n_g_model_8cpp_1a2a9d06b45232a6157bbadcfd11a7174f" kind="variable"><name>maxProjectHashLength</name></member>
     <member refid="_l_i_n_g_model_8cpp_1a9ab7fbbaf89dda69c43f45b76ffc41bf" kind="variable"><name>cacheLockPrefix</name></member>
+    <member refid="_l_i_n_g_model_8cpp_1a9fcd2bf86759369eccec8baffcf0e3f0" kind="variable"><name>failCacheLock</name></member>
     <member refid="_l_i_n_g_model_8cpp_1a2a90258b3c940994d152bf86d5fb1808" kind="variable"><name>cacheLockTimeoutMs</name></member>
     <member refid="_l_i_n_g_model_8cpp_1aab2cdacc749c48949605e73f2df24819" kind="function"><name>addWatchedFolder</name></member>
+    <member refid="_l_i_n_g_model_8cpp_1a084d3a45137d3a4a447a4fd412332eed" kind="function"><name>isLowerHex</name></member>
     <member refid="_l_i_n_g_model_8cpp_1a210e87491c57d9b6602edeacb681ffb4" kind="function"><name>isProjectHashName</name></member>
     <member refid="_l_i_n_g_model_8cpp_1ad2bd0668b67bb88b0a484d1e97f575c7" kind="function"><name>writeOwnerMarker</name></member>
     <member refid="_l_i_n_g_model_8cpp_1a6838199a8a7e37334eb96a7b3ed07eca" kind="function"><name>pruneStaleProjectCaches</name></member>

@@ -23,13 +23,6 @@ Client::Client (LINGModel& newModel, const jam::File& newManifestFile, std::stri
     , model { newModel }
     , toolchainArgument { newToolchainArgument }
 {
-    const auto portDirectory { LINGModel::getCacheDirectory() };
-
-    [[maybe_unused]] const auto isCreated { portDirectory.createDirectory() };
-    EXPECT (isCreated.wasOk());
-    watcher.addFolder (portDirectory);
-    watcher.coalesceEvents (LINGModel::coalesceMs);
-    watcher.addListener (this);
     state.addListener (this);
     model.getTree (Id::connections).appendChild (state);
 }
@@ -45,15 +38,20 @@ void Client::start()
 {
     if (not connectToDaemon())
     {
-        const jam::String executablePath { jam::File::getSpecialLocation (jam::File::SpecialLocationType::currentExecutableFile).getFullPathName() };
-        const jam::String daemonArgument { Id::daemon.toString() };
-        const jam::Strings daemonArguments { executablePath, daemonArgument };
+        startWatching();
 
-        if (not jam::ChildProcess::startDetached (daemonArguments))
+        if (not connectToDaemon())
         {
-            setMessage (text::Diagnostics::failDaemonStart);
-            jam::ApplicationBase::getInstance()->setApplicationReturnValue (EXIT_FAILURE);
-            jam::ApplicationBase::quit();
+            const jam::String executablePath { jam::File::getSpecialLocation (jam::File::SpecialLocationType::currentExecutableFile).getFullPathName() };
+            const jam::String daemonArgument { Id::daemon.toString() };
+            const jam::Strings daemonArguments { executablePath, daemonArgument };
+
+            if (not jam::ChildProcess::startDetached (daemonArguments))
+            {
+                setMessage (text::Diagnostics::failDaemonStart);
+                jam::ApplicationBase::getInstance()->setApplicationReturnValue (EXIT_FAILURE);
+                jam::ApplicationBase::quit();
+            }
         }
     }
 }
@@ -69,6 +67,17 @@ bool Client::connectToDaemon()
         watcher.removeListener (this);
 
     return isConnected;
+}
+
+void Client::startWatching()
+{
+    const auto portDirectory { LINGModel::getCacheDirectory() };
+
+    [[maybe_unused]] const auto isCreated { portDirectory.createDirectory() };
+    EXPECT (isCreated.wasOk());
+    watcher.addFolder (portDirectory);
+    watcher.coalesceEvents (LINGModel::coalesceMs);
+    watcher.addListener (this);
 }
 
 void Client::fileChanged (const jam::File& file, jam::FileWatcher::Event)
@@ -110,7 +119,6 @@ void Client::connectionLost()
 
 void Client::reconnect()
 {
-    watcher.addListener (this);
     start();
 }
 
