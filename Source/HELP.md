@@ -48,9 +48,9 @@ text `<path>: file outside the project`. An editor gets an empty answer, and one
 `ling --mcp` sends each request that names a file to the workspace of the manifest above that file.
 That manifest has the file name of the command line manifest. When no folder above the file holds
 it, the request goes to the command line manifest. `workspaceSymbol` goes to the command line
-manifest. The daemon holds one workspace for each manifest and word. `ling --mcp` opens the
-workspace of the command line manifest when it starts. The first request for another manifest opens
-its workspace.
+manifest. The daemon holds one workspace for each manifest and word. `ling --mcp` does not spawn a
+daemon or open a workspace at startup; it connects lazily on the first tool call. The first request
+for another manifest opens its workspace.
 
 The daemon reads the manifest. It parses each file of each unit and keeps the index.
 
@@ -65,8 +65,9 @@ word that needs every file, for as long as one unit fails. The words `switchSour
 
 When a request arrives, the daemon compares the time of each file in its scope with the time of the
 text in the index. It parses each changed file again before it answers, so the answer comes from the
-present text on the disk. A new unit list comes from the build files. The daemon reads them again
-when the file watcher reports a change. See daemon.
+present text on the disk. When build files reported by a language change on disk, the daemon checks
+their modification times on the next request and reads the unit list again. No watch runs on build
+folders.
 
 A request that needs the syntax tree of a file gets error `-32801` when the file changes after the
 request arrives and the daemon does not hold the tree in memory. The error message is
@@ -85,14 +86,15 @@ The project name is a hash of the manifest path and the word. The daemon name is
 build.
 
 The swap file of a syntax tree is `<root>/.cache/ling/<relative path>.swap`. The symbols of a unit
-are in `<root>/.cache/ling/<project name>/<relative path>.<hash>.symbols`. A file outside all roots
-has its swap file in `<cache>/<project name>/`.
+are in `<root>/.cache/ling/<relative path>.<hash>.symbols`. A file outside all roots has its swap
+file in `<cache>/<project name>/`.
 
 Each daemon name runs one daemon. A second `ling daemon` with the same name exits at once.
 
-A workspace closes when no client connects to it for its `timeout`. The daemon ends when its last
-workspace closes and no client is connected, when no client opens a workspace for 60000 ms, or when
-the ling executable changes. Then it deletes its port file.
+A workspace closes when no client connects to it for its `timeout` (default `0` ms, immediate exit).
+The daemon ends when its last workspace closes and no client is connected, when no client opens a
+workspace for 5000 ms after startup, when `ling --stop` runs, or when the ling executable changes.
+Then it deletes its port file.
 
 A `ling <manifest>` or `ling --mcp` that runs when the executable changes starts the daemon of the
 new executable and connects to it.
@@ -104,48 +106,46 @@ it gets error `-32600`. A request with an unknown method always gets error `-326
 
 ## Command Line
 
-| Command                                              | Result                                                                                                                                 | Exit                                                  |
-| :--------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------- |
-| `ling`                                               | Prints this guide.                                                                                                                     | 0                                                     |
-| `ling --help`                                        | Prints this guide.                                                                                                                     | 0                                                     |
-| `ling --version`                                     | Prints `ling <version> (<commit>)`.                                                                                                    | 0                                                     |
-| `ling --build <folder>`                              | Builds the language library of the folder. See Build.                                                                                  | The exit code of `cast`                               |
-| `ling --mcp <manifest> [--<word>]`                   | Serves the operations of the daemon as Model Context Protocol tools over stdio (revision 2026-07-28). Ends when stdin closes.          | 0 when stdin closes (reconnects on daemon disconnect) |
-| `ling <manifest> [--<word>]`                         | Starts the server on stdio. See Server.                                                                                                | 0 after `shutdown` and `exit`, otherwise 1            |
-| `ling <manifest>` with no folder that holds it       | Starts the server on stdio for the working folder. See Server.                                                                         | 0 after `shutdown` and `exit`, otherwise 1            |
-| `ling daemon`                                        | Starts the shared daemon. Exits at once when a daemon with the same build hash runs.                                                   | 0                                                     |
-| `ling <operation> <manifest> [--<word>] <arguments>` | Sends one request to the daemon, and starts the daemon when none answers. Prints the JSON-RPC response on stdout. See Operation Words. | 0, or 1 when the response holds an error              |
-| `ling <path>/<missing>`                              | Prints `ling: <path>/<missing>: not found` on stderr.                                                                                  | 1                                                     |
-| `ling <manifest> <other>`                            | Prints `ling: <other>: unknown flag` on stderr.                                                                                        | 1                                                     |
+| Command                                              | Result                                                                                                                                                         | Exit                                                  |
+| :--------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------- |
+| `ling`                                               | Prints this guide.                                                                                                                                             | 0                                                     |
+| `ling --help`                                        | Prints this guide.                                                                                                                                             | 0                                                     |
+| `ling --version`                                     | Prints `ling <version> (<commit>)`.                                                                                                                            | 0                                                     |
+| `ling --build <folder>`                              | Builds the language library of the folder. See Build.                                                                                                          | The exit code of `cast`                               |
+| `ling --mcp <manifest> [--<word>]`                   | Serves the operations of the daemon as Model Context Protocol tools over stdio (revision 2026-07-28). Connects on the first tool call. Ends when stdin closes. | 0 when stdin closes (does not respawn on daemon kill) |
+| `ling --stop`                                        | Sends a stop request to the running daemon and waits for exit, or deletes a stale port file.                                                                   | 0                                                     |
+| `ling <manifest> [--<word>]`                         | Starts the server on stdio. See Server.                                                                                                                        | 0 after `shutdown` and `exit`, otherwise 1            |
+| `ling <manifest>` with no folder that holds it       | Starts the server on stdio for the working folder. See Server.                                                                                                 | 0 after `shutdown` and `exit`, otherwise 1            |
+| `ling daemon`                                        | Starts the shared daemon. Exits at once when a daemon with the same build hash runs.                                                                           | 0                                                     |
+| `ling <operation> <manifest> [--<word>] <arguments>` | Sends one request to the daemon, and starts the daemon when none answers. Prints the JSON-RPC response on stdout. See Operation Words.                         | 0, or 1 when the response holds an error              |
+| `ling <path>/<missing>`                              | Prints `ling: <path>/<missing>: not found` on stderr.                                                                                                          | 1                                                     |
+| `ling <manifest> <other>`                            | Prints `ling: <other>: unknown flag` on stderr.                                                                                                                | 1                                                     |
 
 On a terminal, `ling` clears the screen first.
 
 A wrong argument prints `ling: <that argument>: <message>` on stderr. Each other failure prints
 `ling: <first argument>: <message>` on stderr.
 
-| Message                                                    | Cause                                                                                                                                                                                                       |
-| :--------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `daemon did not start`                                     | The server or the operation cannot start the daemon.                                                                                                                                                        |
-| `daemon connection lost`                                   | The connection to the daemon ends before the answer.                                                                                                                                                        |
-| `<word>: toolchain argument not declared`                  | No row of the `## toolchain` table holds the word in its `argument` column.                                                                                                                                 |
-| `language library did not load`                            | A language library does not open, or has no entry.                                                                                                                                                          |
-| `file did not parse`                                       | The language does not parse the file.                                                                                                                                                                       |
-| `unit index failed: <cause>`                               | The index pass of a unit returns a nonzero value. The language sends the cause, for example "libclang did not load".                                                                                        |
-| `swap file not written: <path>`                            | ling does not write a swap file, or the swap file does not replace its target. The cause can follow the path.                                                                                               |
-| `no build found - build the project so ling can index it`  | The selected lane has no `compile_commands.json` or no `.ninja_deps`.                                                                                                                                       |
-| `compile_commands.json is not valid - rebuild the project` | The `compile_commands.json` of the selected lane is not valid JSON.                                                                                                                                         |
-| `toolchain column not declared`                            | A `## toolchain` table lacks the `command` or the `flag` column.                                                                                                                                            |
-| `toolchain build directory flag missing`                   | A `ninja` row has no `-C` folder.                                                                                                                                                                           |
-| `pattern column not declared`                              | A `## root`, `## source glob`, `## layout glob`, `## binary`, `## module declarations`, `## module paths`, `## platform macros`, `## ignored macros`, or `## ignored units` table lacks a necessary column. |
-| `pattern value is empty`                                   | A row of one of these tables has an empty necessary cell.                                                                                                                                                   |
-| `unknown index alias: <alias>`                             | The `## index` table does not hold the alias of a cell.                                                                                                                                                     |
-| `unknown platform: <value>`                                | A `platform macros` table row names a platform other than `mac`, `windows`, or `linux`.                                                                                                                     |
-| `daemon timeout must be a positive integer`                | The `timeout` value is not a positive integer.                                                                                                                                                              |
-| `daemon coalesce must be a positive integer`               | The `coalesce` value is not a positive integer.                                                                                                                                                             |
-| `<path>: no extensions table in the construction file`     | The `construction.md` of a language folder has no `## extensions` table, or the table is empty.                                                                                                             |
-| `no daemon for manifest: <manifest>`                       | The workspace of the manifest has zero units.                                                                                                                                                               |
-| `no current syntax tree - the file changed`                | The text of the file changed, and the daemon does not hold the syntax tree of that text in memory.                                                                                                          |
-| `<path>: file outside the project`                         | The file is not a unit, and no unit depends on it. An editor gets an empty answer and this text one time.                                                                                                   |
+| Message                                                | Cause                                                                                                                                                                                                       |
+| :----------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `daemon did not start`                                 | The server or the operation cannot start the daemon.                                                                                                                                                        |
+| `daemon connection lost`                               | The connection to the daemon ends before the answer.                                                                                                                                                        |
+| `<word>: toolchain argument not declared`              | No row of the `## toolchain` table holds the word in its `argument` column.                                                                                                                                 |
+| `language library did not load`                        | A language library does not open, or has no entry.                                                                                                                                                          |
+| `file did not parse`                                   | The language does not parse the file.                                                                                                                                                                       |
+| `unit index failed: <cause>`                           | The index pass of a unit returns a nonzero value. The language sends the cause, for example "libclang did not load".                                                                                        |
+| `swap file not written: <path>`                        | ling does not write a swap file, or the swap file does not replace its target. The cause can follow the path.                                                                                               |
+| `toolchain column not declared`                        | A `## toolchain` table lacks the `command` or the `flag` column.                                                                                                                                            |
+| `pattern column not declared`                          | A `## root`, `## source glob`, `## layout glob`, `## binary`, `## module declarations`, `## module paths`, `## platform macros`, `## ignored macros`, or `## ignored units` table lacks a necessary column. |
+| `pattern value is empty`                               | A row of one of these tables has an empty necessary cell.                                                                                                                                                   |
+| `unknown index alias: <alias>`                         | The `## index` table does not hold the alias of a cell.                                                                                                                                                     |
+| `unknown platform: <value>`                            | A `platform macros` table row names a platform other than `mac`, `windows`, or `linux`.                                                                                                                     |
+| `daemon timeout must be a non-negative integer`        | The `timeout` value is not a non-negative integer.                                                                                                                                                          |
+| `daemon coalesce must be a positive integer`           | The `coalesce` value is not a positive integer.                                                                                                                                                             |
+| `<path>: no extensions table in the construction file` | The `construction.md` of a language folder has no `## extensions` table, or the table is empty.                                                                                                             |
+| `no daemon for manifest: <manifest>`                   | The workspace of the manifest has zero units.                                                                                                                                                               |
+| `no current syntax tree - the file changed`            | The text of the file changed, and the daemon does not hold the syntax tree of that text in memory.                                                                                                          |
+| `<path>: file outside the project`                     | The file is not a unit, and no unit depends on it. An editor gets an empty answer and this text one time.                                                                                                   |
 
 ## Methods
 
@@ -266,8 +266,8 @@ compiler unit in its scope is indexed. After that, it also waits for the index.
 
 - `goToDefinition`, `typeDefinition`, `prepareCallHierarchy`, `outgoingCalls`, `findReferences`,
   `goToImplementation`, `impact`, `incomingCalls`, `rename`, and `workspaceSymbol` need every file.
-- `completion` needs the file, the unit that indexes it, and the units that index the files that
-  this unit includes.
+- `completion`, `semanticTokens`, and `semanticTokensRange` need the file, the unit that indexes it,
+  and the units that index the files that this unit includes.
 - Each other operation needs the file and the unit that indexes it.
 - A file outside the project needs no other file. See Server.
 
@@ -279,9 +279,9 @@ them together with the symbols of the compiler.
 
 ## Manifest
 
-ling reads these tables of the manifest. In the `value` column of `root`, `layout glob`, and
-`binary`, and in the `path` column of `source glob`, a cell that starts with `@` names a row of the
-`## index` table. The text `${CMAKE_CURRENT_SOURCE_DIR}` stands for the folder of the manifest.
+ling reads these tables of the manifest. Across all manifest tables, a cell that starts with `@`
+resolves against the `## index` table, and any leading `${...}` prefix expands to the folder of the
+manifest.
 
 ### index
 
@@ -295,30 +295,22 @@ dependencies below the project folder. The units that the languages list are alw
 
 ### toolchain
 
-The `## toolchain` table has the columns `argument`, `command`, and `flag`. The manifest fails
-validation when the table lacks the `command` or the `flag` column, or when a `ninja` row has no
-`-C` folder.
+The `## toolchain` table has the columns `argument`, `command`, and `flag`. Core validation fails
+only when the table lacks the `command` or the `flag` column.
 
-A row with an empty `argument` belongs to the default flow. `--<word>` selects the rows whose
-`argument` is `<word>`. When no word is given, ling selects the lane whose build folder holds
-`compile_commands.json` and the newest `.ninja_log`; when no lane has a build, ling selects `debug`
-if declared, otherwise the default flow.
-
-ling passes the `command` and `flag` of each row to each language. Each language reads the rows that
-it handles.
-
-The `-B` folder of each selected `cmake` row must hold a valid `compile_commands.json`. The `-C`
-folder of each selected `ninja` row must hold `.ninja_deps`. Otherwise, ling passes no toolchain row
-and reports the message. The glob rows still apply.
+A row with an empty `argument` belongs to the default flow. `--<word>` passes `<word>` to each
+language plugin. Core passes every row as `[argument, command, ...flags]` to each language plugin;
+each plugin owns lane selection, toolchain-specific flag validation, and build-artifact validation.
 
 ### daemon
 
-The `## daemon` table holds the rows `timeout` and `coalesce` in its `value` column. Each value is a
-positive integer. The first `## daemon` table that holds the row sets the value.
+The `## daemon` table holds the rows `timeout` and `coalesce` in its `value` column. `timeout` is a
+non-negative integer (`0` exits immediately when zero clients remain). `coalesce` is a positive
+integer. The first `## daemon` table that holds the row sets the value.
 
 | Row        | Meaning                                                                             | Default |
 | :--------- | :---------------------------------------------------------------------------------- | :------ |
-| `timeout`  | The time in milliseconds that a workspace waits for a client before it closes.      | 60000   |
+| `timeout`  | The time in milliseconds that a workspace waits for a client before it closes.      | 0       |
 | `coalesce` | The time in milliseconds that the file watcher merges repeated changes to one file. | 1000    |
 
 The parse and index threads run at normal priority.
@@ -362,18 +354,18 @@ A language folder holds the files of one language. ling finds each folder in
 `~/.config/ling/language/` that holds `construction.md`. The example language folder of this project
 is `language/cLang/cast/`.
 
-| File                      | Role                                                                   |
-| :------------------------ | :--------------------------------------------------------------------- |
-| `construction.md`         | The construction tables of the language. Required.                     |
-| `spell.md`                | The cast spell that builds the language library.                       |
-| `language.cast`           | The source that the spell reads.                                       |
-| `build/liblanguage.dylib` | The language library on macOS. On Windows, it is `build/language.dll`. |
+| File                      | Role                                                                                               |
+| :------------------------ | :------------------------------------------------------------------------------------------------- |
+| `construction.md`         | The construction tables of the language. Required.                                                 |
+| `spell.md`                | The cast spell that builds the language library.                                                   |
+| `language.cast`           | The source that the spell reads.                                                                   |
+| `build/liblanguage.dylib` | The language library on macOS. On Linux, `build/liblanguage.so`. On Windows, `build/language.dll`. |
 
 When no built language library exists for `cLang`, ling loads the carried language library and reads
-the embedded `construction.md`. ling also reads `~/.config/ling/cLang.md` when present, each root
-folder's `modules.md` when present (unvalidated, composing default declaration markers from
-`macroPrefix` and optional `region` row), and the same five optional config tables from the project
-manifest:
+the embedded `construction.md`. The `cLang` plugin reads `~/.config/ling/cLang.md` when present,
+each root folder's `modules.md` when present (unvalidated, composing default declaration markers
+from `macroPrefix` and optional `region` row), and the same five optional config tables from the
+project manifest:
 
 | Table                 | Columns                               | Purpose                                                                    |
 | :-------------------- | :------------------------------------ | :------------------------------------------------------------------------- |
@@ -448,21 +440,24 @@ the build entry fill the element tree. The callbacks of the other entries report
 | `addInlayHint`     | index           | Adds one inlay hint: the position, the label, the type, and the padding.                                                                                    |
 | `addDiagnostic`    | index           | Adds one diagnostic: the range, the severity, and the message.                                                                                              |
 | `addOutline`       | index           | Adds one outline entry. Returns its index. A parent that the callback returned earlier gives the nesting. A negative parent gives no parent.                |
-| `addCompletion`    | index           | Adds one completion item to a scope symbol: the label, the insert text, and the token type.                                                                 |
+| `addCompletion`    | index           | Adds one completion item to a scope symbol: the label, the insert text, the token type, and completion flags.                                               |
 | `addFixIt`         | index           | Adds one replacement text for a range.                                                                                                                      |
 | `shouldExit`       | index           | Returns a nonzero value to stop the index pass.                                                                                                             |
 | `addUnit`          | addUnits        | Adds one unit: the path, the directory, the output, the arguments, the dependencies, and the prerequisites.                                                 |
 | `addBuildFile`     | addUnits        | Adds a build file. A change of that file runs the manifest again.                                                                                           |
 | `addMessage`       | index, addUnits | Sets a failure text for the unit, or for the unit list.                                                                                                     |
-| `addHover`         | index           | Adds one hover text of a file, with the line and column span of its definition in the source. Returns its index in the file.                                |
+| `addHover`         | index           | Adds one hover text of a unit, with the line and column span of its definition in the source. Returns a unit-wide hover index.                              |
 | `isForeign`        | index           | Returns a nonzero value when the path is owned by another translation unit.                                                                                 |
+| `addBase`          | index           | Adds one direct inheritance edge between a derived symbol and a base symbol for the given file path.                                                        |
+| `addConfigRow`     | addUnits        | Appends one normalized language configuration row discovered during unit discovery.                                                                         |
 
 ## Carried Libraries
 
 The release carries the language libraries as archives. The release also carries the page library
-(`page`: `libpage.dylib` or `page.dll`, with theme style sheets) and the token library (`tokens`:
-`libtokens.dylib` or `tokens.dll`). The daemon unpacks the archives once into
-`<cache>/language/<hash>`. The cache is `~/.cache/ling` (on Windows, `%LOCALAPPDATA%\ling`).
+(`page`: `libpage.dylib`, `libpage.so`, or `page.dll`, with theme style sheets) and the token
+library (`tokens`: `libtokens.dylib`, `libtokens.so`, or `tokens.dll`). The daemon unpacks the
+archives once into `<cache>/language/<hash>`. The cache is `~/.cache/ling`
+(`<userHomeDirectory>/.cache/ling` on all platforms).
 
 A language folder that holds a library in `build/` overrides the carried language library of that
 name. The page library and the token library have no override.
@@ -492,9 +487,9 @@ needed.
 +------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | text                                                                                                                                                                                                             |
 +==================================================================================================================================================================================================================+
-| ling answers questions about C++ source from the compiler AST: definitions, references, implementations, call paths and blast radius.                                                                            |
+| ling answers questions about source code from the compiler AST: definitions, references, implementations, call paths and blast radius.                                                                           |
 +------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| Use ling for a name. A text search on C++ source does not prove absence and does not give the blast radius.                                                                                                      |
+| Use ling for a name. A text search on source code does not prove absence and does not give the blast radius.                                                                                                     |
 +------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | Start with workspaceSymbol: it gives the position of a name. All other tools take a position (file, line and column, each from 1) or a file.                                                                     |
 +------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
@@ -536,7 +531,7 @@ needed.
 +----------------------+------------------------+----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | documentSymbol       | Document symbol        | file     | Use to list every symbol and line range in one file before reading specific lines. Symbols of the file as a tree: {tier, result: [{name, kind, range, selectionRange, children}], total}. total counts the symbols at each depth, children included. |
 +----------------------+------------------------+----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
-| switchSourceHeader   | Switch source header   | file     | Use to jump between a C++ header and its counterpart source file. The counterpart header or source file: a uri, or null.                                                                                                                             |
+| switchSourceHeader   | Switch source header   | file     | Use to jump between a header and its counterpart source file. The counterpart header or source file: a uri, or null.                                                                                                                                 |
 +----------------------+------------------------+----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 | inlayHint            | Inlay hint             | file     | Use to inspect inferred argument parameter names across a file. Parameter-name hints of the file: {tier, result: [{position, label, kind, paddingLeft, paddingRight}], total}.                                                                       |
 +----------------------+------------------------+----------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+

@@ -540,4 +540,86 @@ void File::replaceWithText (std::string_view text) const
     [[maybe_unused]] const auto result { implementation->file.replaceWithText (text) };
     EXPECT (result.wasOk());
 }
+bool JsonDocument::isValidArray (std::string_view text)
+{
+    const auto document { jam::JsonDocument::read (text) };
+    return document != nullptr and document->getValue().type == ::map::JsonTokenType::array;
+}
+
+struct MarkdownDocument::Implementation
+{
+    std::unique_ptr<jam::MarkdownDocument> document;
+    jam::Array<const jam::Document::Element*> tables;
+};
+
+MarkdownDocument::MarkdownDocument()
+    : implementation { std::make_unique<Implementation>() }
+{
+}
+
+MarkdownDocument::MarkdownDocument (MarkdownDocument&& other) noexcept = default;
+MarkdownDocument& MarkdownDocument::operator= (MarkdownDocument&& other) noexcept = default;
+MarkdownDocument::~MarkdownDocument() = default;
+
+MarkdownDocument MarkdownDocument::parse (std::string_view text, std::string_view path)
+{
+    MarkdownDocument result;
+    result.implementation->document = jam::MarkdownDocument::parse (text, jam::String { path });
+
+    if (result.implementation->document != nullptr)
+        result.implementation->tables = result.implementation->document->getTables();
+
+    return result;
+}
+
+bool MarkdownDocument::isValid() const noexcept
+{
+    return implementation->document != nullptr;
+}
+
+int MarkdownDocument::getNumTables() const
+{
+    return implementation->tables.size();
+}
+
+std::string MarkdownDocument::getTableId (int tableIndex) const
+{
+    return std::string { implementation->tables.at (tableIndex)->id.toString().view() };
+}
+
+std::string MarkdownDocument::getHeaderLocation (int tableIndex) const
+{
+    const auto* table { implementation->tables.at (tableIndex) };
+    return std::string { jam::MarkdownValidator::getLocation (*table, *table, std::string_view {}).view() };
+}
+
+int MarkdownDocument::getNumHeaders (int tableIndex) const
+{
+    return implementation->document->getTableHeaders (*implementation->tables.at (tableIndex)).size();
+}
+
+std::string MarkdownDocument::getHeader (int tableIndex, int columnIndex) const
+{
+    const auto headers { implementation->document->getTableHeaders (*implementation->tables.at (tableIndex)) };
+    return std::string { headers.at (columnIndex).toString().view() };
+}
+
+int MarkdownDocument::getNumRows (int tableIndex) const
+{
+    return implementation->document->getTableRows (*implementation->tables.at (tableIndex)).size();
+}
+
+std::string MarkdownDocument::getCellValue (int tableIndex, int rowIndex, std::string_view column) const
+{
+    const auto* table { implementation->tables.at (tableIndex) };
+    const auto rows { implementation->document->getTableRows (*table) };
+    return std::string { implementation->document->getTableValue (*rows.at (rowIndex), jam::Identifier { column }).view() };
+}
+
+std::string MarkdownDocument::getCellLocation (int tableIndex, int rowIndex, std::string_view column) const
+{
+    const auto* table { implementation->tables.at (tableIndex) };
+    const auto rows { implementation->document->getTableRows (*table) };
+    return std::string { jam::MarkdownValidator::getLocation (*table, *rows.at (rowIndex), column).view() };
+}
 }

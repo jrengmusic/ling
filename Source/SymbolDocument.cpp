@@ -12,6 +12,10 @@ static_assert (std::is_trivially_copyable_v<SymbolDocument::FixItEntry>);
 static_assert (std::is_trivially_copyable_v<SymbolDocument::DeclarationEntry>);
 static_assert (std::is_trivially_copyable_v<SymbolDocument::HoverBlockEntry>);
 static_assert (sizeof (SymbolDocument::HoverEntry) == sizeof (uint32_t) * 4u + sizeof (int32_t) * 4u);
+static_assert (std::is_trivially_copyable_v<SymbolDocument::BaseEdge>);
+static_assert (sizeof (SymbolDocument::BaseEdge) == sizeof (int64_t) * 2u);
+static_assert (alignof (SymbolDocument::BaseEdge) == 8u);
+static_assert (sizeof (SymbolDocument::CompletionRecord) == 40u);
 
 template <typename Entry>
 static constexpr uint64_t alignOffset (uint64_t offset, uint32_t count, uint64_t alignment) noexcept
@@ -288,7 +292,7 @@ int SymbolDocument::Builder::addOutline (int fileIndex, int32_t line, int32_t co
     return outlineIndex;
 }
 
-void SymbolDocument::Builder::addCompletion (int fileIndex, int64_t scopeSymbol, int64_t symbol, std::string_view label, std::string_view snippet, int32_t type)
+void SymbolDocument::Builder::addCompletion (int fileIndex, int64_t scopeSymbol, int64_t symbol, std::string_view label, std::string_view snippet, int32_t type, uint32_t flags)
 {
     const auto [labelOffset, labelLength] { addString (label) };
     const auto [snippetOffset, snippetLength] { addString (snippet) };
@@ -301,8 +305,19 @@ void SymbolDocument::Builder::addCompletion (int fileIndex, int64_t scopeSymbol,
     record.snippetOffset = snippetOffset;
     record.snippetLength = snippetLength;
     record.type = type;
+    record.flags = flags;
 
     files.at (fileIndex).completions.add (record);
+}
+
+void SymbolDocument::Builder::addBase (int fileIndex, int64_t derivedSymbol, int64_t baseSymbol)
+{
+    BaseEdge edge {};
+
+    edge.derivedSymbol = derivedSymbol;
+    edge.baseSymbol = baseSymbol;
+
+    files.at (fileIndex).bases.add (edge);
 }
 
 void SymbolDocument::Builder::addFixIt (int fileIndex, int32_t line, int32_t column, int32_t endLine, int32_t endColumn, std::string_view text)
@@ -594,6 +609,11 @@ void SymbolDocument::Builder::sortAndDeduplicate (int fileIndex)
     {
         return std::make_tuple (entry.line, entry.column, entry.endLine, entry.endColumn, getString (entry.textOffset, entry.textLength));
     });
+
+    removeDuplicateEntries (file.bases, [] (const BaseEdge& entry)
+    {
+        return std::make_tuple (entry.derivedSymbol, entry.baseSymbol);
+    });
 }
 
 std::pair<uint32_t, uint32_t> SymbolDocument::Builder::addString (std::string_view text)
@@ -705,6 +725,7 @@ jam::MemoryBlock SymbolDocument::Builder::serialize (int64_t hash, int64_t langu
     {
         header.symbolsCount += static_cast<uint32_t> (file.symbols.size());
         header.completionsCount += static_cast<uint32_t> (file.completions.size());
+        header.basesCount += static_cast<uint32_t> (file.bases.size());
         header.inlayHintsCount += static_cast<uint32_t> (file.inlayHints.size());
         header.diagnosticsCount += static_cast<uint32_t> (file.diagnostics.size());
         header.outlinesCount += static_cast<uint32_t> (file.outlines.size());
@@ -725,6 +746,9 @@ jam::MemoryBlock SymbolDocument::Builder::serialize (int64_t hash, int64_t langu
 
     header.completionsOffset = cursor;
     cursor = alignOffset<CompletionRecord> (cursor, header.completionsCount, sectionAlignment);
+
+    header.basesOffset = cursor;
+    cursor = alignOffset<BaseEdge> (cursor, header.basesCount, sectionAlignment);
 
     header.hoversOffset = cursor;
     cursor = alignOffset<HoverEntry> (cursor, header.hoversCount, sectionAlignment);
@@ -769,6 +793,7 @@ jam::MemoryBlock SymbolDocument::Builder::serialize (int64_t hash, int64_t langu
 
     uint32_t symbolsCursor { 0 };
     uint32_t completionsCursor { 0 };
+    uint32_t basesCursor { 0 };
     uint32_t inlayHintsCursor { 0 };
     uint32_t diagnosticsCursor { 0 };
     uint32_t outlinesCursor { 0 };
@@ -785,6 +810,8 @@ jam::MemoryBlock SymbolDocument::Builder::serialize (int64_t hash, int64_t langu
         entry.symbolsCount = static_cast<uint32_t> (file.symbols.size());
         entry.completionsStart = completionsCursor;
         entry.completionsCount = static_cast<uint32_t> (file.completions.size());
+        entry.basesStart = basesCursor;
+        entry.basesCount = static_cast<uint32_t> (file.bases.size());
         entry.inlayHintsStart = inlayHintsCursor;
         entry.inlayHintsCount = static_cast<uint32_t> (file.inlayHints.size());
         entry.diagnosticsStart = diagnosticsCursor;
@@ -801,6 +828,7 @@ jam::MemoryBlock SymbolDocument::Builder::serialize (int64_t hash, int64_t langu
 
         symbolsCursor += copyArray (destination, header.symbolsOffset, symbolsCursor, file.symbols);
         completionsCursor += copyArray (destination, header.completionsOffset, completionsCursor, file.completions);
+        basesCursor += copyArray (destination, header.basesOffset, basesCursor, file.bases);
         inlayHintsCursor += copyArray (destination, header.inlayHintsOffset, inlayHintsCursor, file.inlayHints);
         diagnosticsCursor += copyArray (destination, header.diagnosticsOffset, diagnosticsCursor, file.diagnostics);
         outlinesCursor += copyArray (destination, header.outlinesOffset, outlinesCursor, file.outlines);
@@ -860,6 +888,12 @@ SymbolDocument::SymbolDocument (Access, jam::MemoryBlock ownedBlock)
 {
 }
 
+SymbolDocument::SymbolDocument (Access, std::shared_ptr<const jam::MemoryBlock> ownedBlock)
+    : sharedBytes { std::move (ownedBlock) },
+      base { static_cast<const uint8_t*> (sharedBytes->getData()) }
+{
+}
+
 bool SymbolDocument::isValidBuffer (const uint8_t* data, size_t size, int64_t hash, int64_t languageHash, int family) noexcept
 {
     if (data == nullptr or size < sizeof (Header))
@@ -879,10 +913,24 @@ bool SymbolDocument::isValidBuffer (const uint8_t* data, size_t size, int64_t ha
 
     const auto totalBytes { header.totalBytes };
 
-    if (not isSectionValid<FileEntry> (header.filesOffset, header.filesCount, totalBytes)
+    if (header.filesPadding != 0
+        or header.symbolsPadding != 0
+        or header.typeSymbolsPadding != 0
+        or header.completionsPadding != 0
+        or header.basesPadding != 0
+        or header.hoversPadding != 0
+        or header.inlayHintsPadding != 0
+        or header.diagnosticsPadding != 0
+        or header.outlinesPadding != 0
+        or header.fixItsPadding != 0
+        or header.declarationsPadding != 0
+        or header.usesPadding != 0
+        or header.hoverBlocksPadding != 0
+        or not isSectionValid<FileEntry> (header.filesOffset, header.filesCount, totalBytes)
         or not isSectionValid<SymbolRecord> (header.symbolsOffset, header.symbolsCount, totalBytes)
         or not isSectionValid<int64_t> (header.typeSymbolsOffset, header.typeSymbolsCount, totalBytes)
         or not isSectionValid<CompletionRecord> (header.completionsOffset, header.completionsCount, totalBytes)
+        or not isSectionValid<BaseEdge> (header.basesOffset, header.basesCount, totalBytes)
         or not isSectionValid<HoverEntry> (header.hoversOffset, header.hoversCount, totalBytes)
         or not isSectionValid<InlayHintEntry> (header.inlayHintsOffset, header.inlayHintsCount, totalBytes)
         or not isSectionValid<DiagnosticEntry> (header.diagnosticsOffset, header.diagnosticsCount, totalBytes)
@@ -923,6 +971,7 @@ bool SymbolDocument::isValidBuffer (const uint8_t* data, size_t size, int64_t ha
         if (not isRangeValid (file.pathOffset, file.pathLength, header.stringPoolSize)
             or not isRangeValid (file.symbolsStart, file.symbolsCount, header.symbolsCount)
             or not isRangeValid (file.completionsStart, file.completionsCount, header.completionsCount)
+            or not isRangeValid (file.basesStart, file.basesCount, header.basesCount)
             or not isRangeValid (file.inlayHintsStart, file.inlayHintsCount, header.inlayHintsCount)
             or not isRangeValid (file.diagnosticsStart, file.diagnosticsCount, header.diagnosticsCount)
             or not isRangeValid (file.outlinesStart, file.outlinesCount, header.outlinesCount)
@@ -1030,6 +1079,29 @@ std::unique_ptr<SymbolDocument> SymbolDocument::open (const jam::File& swapFile,
     return nullptr;
 }
 
+std::unique_ptr<SymbolDocument> SymbolDocument::read (std::shared_ptr<const jam::MemoryBlock> ownedBlock, int64_t hash, int64_t languageHash, int family)
+{
+    if (ownedBlock != nullptr and isValidBuffer (static_cast<const uint8_t*> (ownedBlock->getData()), ownedBlock->getSize(), hash, languageHash, family))
+        return std::make_unique<SymbolDocument> (Access {}, std::move (ownedBlock));
+
+    return nullptr;
+}
+
+bool SymbolDocument::isCurrentFormatVersion (const jam::File& swapFile) noexcept
+{
+    jam::FileInputStream stream { swapFile };
+
+    if (stream.openedOk())
+    {
+        Header header {};
+
+        if (stream.read (&header, static_cast<int> (sizeof (Header))) == static_cast<int> (sizeof (Header)))
+            return header.magic == fileMagic and header.formatVersion == currentFormatVersion;
+    }
+
+    return false;
+}
+
 const SymbolDocument::Header& SymbolDocument::getHeader() const noexcept
 {
     return *reinterpret_cast<const Header*> (base);
@@ -1071,6 +1143,13 @@ jam::Span<const SymbolDocument::CompletionRecord> SymbolDocument::getCompletions
     const auto& header { getHeader() };
 
     return getTable<CompletionRecord> (header.completionsOffset, file.completionsStart, file.completionsCount);
+}
+
+jam::Span<const SymbolDocument::BaseEdge> SymbolDocument::getBases (const FileEntry& file) const noexcept
+{
+    const auto& header { getHeader() };
+
+    return getTable<BaseEdge> (header.basesOffset, file.basesStart, file.basesCount);
 }
 
 jam::Span<const SymbolDocument::HoverEntry> SymbolDocument::getHovers() const noexcept

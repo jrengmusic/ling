@@ -55,11 +55,22 @@ private:
      * @param reply  JSON-RPC message of the daemon.
      */
     void messageReceived (const jam::MemoryBlock& reply) override;
+    /**
+     * @brief Forwards a parsed JSON-RPC `result` or `error` payload from the daemon to the owning MCP `server`.
+     *
+     * Removes the answered request identifier from `pendingRequests` and passes either the raw `result` JSON slice to
+     * `jam::ModelContextServer::sendResponse()` or the error text to `jam::ModelContextServer::sendToolError()`.
+     *
+     * @param document  Parsed JSON-RPC reply document.
+     * @param root      Root JSON object element of `document`.
+     */
+    void handleReply (const jam::JsonDocument& document, const jam::Document::Element& root);
 
     /**
-     * @brief Answers each open call with a tool error, then connects to a new daemon.
+     * @brief Answers every open call in `pendingRequests` with `failDaemonLost` without spawning a new daemon.
      *
-     * The MCP server stays open. The caller can repeat the call, which then waits for the new daemon.
+     * Leaving the socket closed when an idle workspace times out or `ling --stop` runs prevents empty MCP sessions
+     * from holding a background daemon alive. The next `addRequest()` call reconnects lazily on demand.
      */
     void connectionLost() override;
 

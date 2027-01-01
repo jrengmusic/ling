@@ -97,11 +97,11 @@ public:
          * A language library asks this for each file that it enters, so it does no work for a header that is not its own.
          * On Windows the function first makes the path canonical, because a compiler can write it in more than one form.
          *
-         * @param recordPath  Path of the file, as the compiler gives it.
-         * @param unitRow     Row of the unit that asks.
-         * @return `true` when another unit owns the file, or when no unit owns it and it is outside the roots.
+         * @param file     File to test, as the compiler reports it.
+         * @param unitRow  Row of the unit that asks.
+         * @return `true` when another unit owns `file`, or when no unit owns `file` and it lies outside `roots`.
          */
-        bool isForeign (const char* recordPath, int unitRow) const;
+        bool isForeign (const jam::File& file, int unitRow) const;
 
         /** @brief Maps the full path of a file to the row of its unit. */
         jam::HashMap<jam::String, int> rows;
@@ -433,7 +433,7 @@ public:
      */
     bool hasRole (const jam::Document& document, const jam::Document::Element& element, int role) const;
     /**
-     * @brief Tells whether a language has a compiler front end, so that its units need an `IndexJob`.
+     * @brief Tells whether a language runs background semantic indexing beyond `parse()`.
      *
      * A built-in language such as markdown gives all its symbols with the parse.
      *
@@ -706,6 +706,9 @@ public:
     /** @brief Members of each scope symbol. `SymbolDocument::noSymbol` is the global scope. */
     jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::CompletionRecord*>>> completions;
 
+    /** @brief Direct base-class edges of each derived class symbol, sorted by path index. Pointers address `symbolDocuments`. */
+    jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::BaseEdge*>>> bases;
+
     /** @brief Symbols of each unit, by the path index of the unit. */
     jam::HashMap<int, std::unique_ptr<SymbolDocument>> symbolDocuments;
 
@@ -902,7 +905,7 @@ private:
     void removeBindings (int unitPathIndex);
 
     /**
-     * @brief Removes one file's entries from `completions`, `declarations`, and `references`.
+     * @brief Removes one file's entries from `completions`, `bases`, `declarations`, and `references`.
      *
      * @pre `symbolFiles` contains `pathIndex`.
      * @param pathIndex  Path index of the file in `paths`.
@@ -951,8 +954,62 @@ private:
     void addCompletions (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file);
 
     /**
-     * @brief Inserts one file's completions, declarations, and references into the index tables.
+     * @brief Erases one file's base-class edges across every derived class symbol declared in `file`.
      *
+     * @param pathIndex       Path index of the file in `paths`.
+     * @param symbolDocument  Document owning `file`.
+     * @param file            File entry whose base edges are being removed.
+     */
+    void removeBases (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file);
+
+    /**
+     * @brief Groups one file's base-class edges by derived symbol and inserts each slice in path-sorted order.
+     *
+     * @param pathIndex       Path index of the file in `paths`.
+     * @param symbolDocument  Document owning `file`.
+     * @param file            File entry supplying the base edges.
+     */
+    void addBases (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file);
+
+    /**
+     * @brief Removes every `(pathIndex, Record*)` slice contributed by `records` from a keyed index map.
+     *
+     * Deduplicates keys extracted by `getKey` first so each affected bucket in `target` undergoes one binary-searched
+     * range erase, deleting empty buckets afterward.
+     *
+     * @tparam Record     Mapped record type (`CompletionRecord` or `BaseEdge`).
+     * @tparam GetKey     Callable extracting the `int64_t` map key from a `const Record&`.
+     * @param target      Index map (`completions` or `bases`) to prune.
+     * @param pathIndex   Path index of the file in `paths`.
+     * @param records     File-scoped record span from `SymbolDocument`.
+     * @param getKey      Key extractor for `Record`.
+     */
+    template <typename Record, typename GetKey>
+    void removeIndexedRecords (jam::HashMap<int64_t, jam::Array<std::pair<int, const Record*>>>& target,
+                               int pathIndex,
+                               jam::Span<const Record> records,
+                               const GetKey& getKey);
+
+    /**
+     * @brief Groups `records` by `getKey` and inserts each `(pathIndex, Record*)` block into `target` in path-sorted order.
+     *
+     * Batching per key locates each bucket's insertion point once via `getPathRange()` rather than once per record.
+     *
+     * @tparam Record     Mapped record type (`CompletionRecord` or `BaseEdge`).
+     * @tparam GetKey     Callable extracting the `int64_t` map key from a `const Record&`.
+     * @param target      Index map (`completions` or `bases`) receiving the pointers.
+     * @param pathIndex   Path index of the file in `paths`.
+     * @param records     File-scoped record span from `SymbolDocument`.
+     * @param getKey      Key extractor for `Record`.
+     */
+    template <typename Record, typename GetKey>
+    void addIndexedRecords (jam::HashMap<int64_t, jam::Array<std::pair<int, const Record*>>>& target,
+                            int pathIndex,
+                            jam::Span<const Record> records,
+                            const GetKey& getKey);
+
+    /**
+     * @brief Inserts one file's completions, bases, declarations, and references into the index tables.
      * Call `removeSymbols()` first when `symbolFiles` already binds `pathIndex`.
      *
      * @param pathIndex       Path index of the file in `paths`.

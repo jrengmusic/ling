@@ -76,7 +76,10 @@ public:
     }
 
     /**
-     * @brief Returns `false`, so that the processor starts no `IndexJob` for this language.
+     * @brief Signals that `parse()` produces complete records without background semantic indexing.
+     *
+     * `Processor` promotes `parse()` symbols directly to the semantic tier and skips `IndexCoordinator` worker dispatch
+     * for languages that return `false`.
      *
      * @return `false`.
      */
@@ -86,18 +89,19 @@ public:
     }
 
     /**
-     * @brief Reports each file of this extension that the glob rows of the manifest name.
+     * @brief Reports each file of this extension matched by manifest glob rows.
      *
-     * It ignores the compiler rows. Each file is a unit of its own, with no dependencies.
+     * Ignores compiler toolchain rows and custom configuration tables. Each matched file becomes a standalone unit with
+     * no dependencies.
      *
-     * @param arguments       Words of all rows. The second word of a glob row is the wildcard.
-     * @param argumentCounts  Number of words of each row.
-     * @param rowCount        Number of rows.
-     * @param directory       Folder of the project.
-     * @param callbacks       Receives each file as a unit.
+     * @param arguments       Flattened words of all toolchain rows (`[argument, command, wildcard]` per glob row).
+     * @param argumentCounts  Number of words in each toolchain row.
+     * @param rowCount        Number of toolchain rows in `argumentCounts`.
+     * @param directory       Project root directory.
+     * @param callbacks       Callback table that receives each matched file as a standalone unit.
      * @return Zero.
      */
-    int addUnits (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const char*, const char* const*, const int*, int, const jam::LanguageCallbacks& callbacks) const override
+    int addUnits (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const char*, const char*, const char*, const char* const*, int, const char* const*, const int*, int, const jam::LanguageCallbacks& callbacks) const override
     {
         const jam::Span<const int> counts { argumentCounts, static_cast<size_t> (rowCount) };
         size_t wordCount { 0 };
@@ -110,10 +114,13 @@ public:
 
         for (const auto count : counts)
         {
-            const jam::Identifier command { words.at (offset) };
+            if (count >= 3)
+            {
+                const jam::Identifier command { words.at (offset + 1) };
 
-            if (command == Id::sourceGlob or command == Id::layoutGlob or command == Id::binary)
-                addUnits (jam::File { std::string_view { words.at (offset + 1) } }, directory, callbacks);
+                if (command == Id::sourceGlob or command == Id::layoutGlob or command == Id::binary)
+                    addUnits (jam::File { std::string_view { words.at (offset + 2) } }, directory, callbacks);
+            }
 
             offset += static_cast<size_t> (count);
         }
@@ -289,7 +296,7 @@ private:
 
             paths.sort();
 
-            for (const auto path : paths)
+            for (const auto& path : paths)
                 callbacks.addUnit (callbacks.context, path.c_str(), directory, "", nullptr, 0, nullptr, 0, nullptr, 0);
         }
     }

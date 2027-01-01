@@ -185,14 +185,14 @@
 <codeline lineno="46"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref><sp/>cancel<sp/>{<sp/><ref refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Identifier::toType</ref><sp/>(<ref refid="namespace_id_1aa8445ab6817b84923cf596e146806f38" kindref="member">Id::cancel</ref>)<sp/>};</highlight></codeline>
 <codeline lineno="47"><highlight class="normal"></highlight></codeline>
 <codeline lineno="48"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>cancel.setProperty<sp/>(Id::id,<sp/>requestId);</highlight></codeline>
-<codeline lineno="49"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>client-&gt;addRequest<sp/>(cancel);</highlight></codeline>
-<codeline lineno="50"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>}</highlight></codeline>
-<codeline lineno="51"><highlight class="normal"><sp/><sp/><sp/><sp/>};</highlight></codeline>
-<codeline lineno="52"><highlight class="normal">}</highlight></codeline>
-<codeline lineno="53"><highlight class="normal"></highlight></codeline>
-<codeline lineno="54" refid="class_tool_relay_1a3cb108fe641f86e8bd045c52f5d93ac4" refkind="member"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_tool_relay_1a3cb108fe641f86e8bd045c52f5d93ac4" kindref="member">ToolRelay::start</ref>()</highlight></codeline>
-<codeline lineno="55"><highlight class="normal">{</highlight></codeline>
-<codeline lineno="56"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="class_tool_relay_1a904dcd93dcdae7578d8a8977946dfb56" kindref="member">getOrCreateClient</ref><sp/>(<ref refid="class_tool_relay_1a536c5dcc93df847b3556ede101c0e1fb" kindref="member">manifestFile</ref>);</highlight></codeline>
+<codeline lineno="49"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(client-&gt;isConnected())</highlight></codeline>
+<codeline lineno="50"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>client-&gt;addRequest<sp/>(cancel);</highlight></codeline>
+<codeline lineno="51"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="52"><highlight class="normal"><sp/><sp/><sp/><sp/>};</highlight></codeline>
+<codeline lineno="53"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="54"><highlight class="normal"></highlight></codeline>
+<codeline lineno="55" refid="class_tool_relay_1a3cb108fe641f86e8bd045c52f5d93ac4" refkind="member"><highlight class="normal"></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_tool_relay_1a3cb108fe641f86e8bd045c52f5d93ac4" kindref="member">ToolRelay::start</ref>()</highlight></codeline>
+<codeline lineno="56"><highlight class="normal">{</highlight></codeline>
 <codeline lineno="57"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="class_tool_relay_1a53b8a891ea4392aefbdb5c53f3540fb1" kindref="member">server</ref>.<ref refid="classjam_1_1ModelContextServer_1aa0eb82852771dedf50908123617f27e5" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">start</ref>();</highlight></codeline>
 <codeline lineno="58"><highlight class="normal">}</highlight></codeline>
 <codeline lineno="59"><highlight class="normal"></highlight></codeline>
@@ -228,13 +228,10 @@
 <codeline lineno="89"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal">&amp;<sp/>[path,<sp/>client]<sp/>{<sp/>*entry<sp/>};</highlight></codeline>
 <codeline lineno="90"><highlight class="normal"></highlight></codeline>
 <codeline lineno="91"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">if</highlight><highlight class="normal"><sp/>(isAdded)</highlight></codeline>
-<codeline lineno="92"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight></codeline>
-<codeline lineno="93"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>client<sp/>=<sp/>std::make_unique&lt;ToolClient&gt;<sp/>(<ref refid="class_tool_relay_1a09ddf610b7d4dfe7a4c57520a5795910" kindref="member">model</ref>,<sp/>requestManifest,<sp/><ref refid="class_tool_relay_1a3cc758a6ea4b3851eae035e76746ef76" kindref="member">toolchainArgument</ref>,<sp/><ref refid="class_tool_relay_1a53b8a891ea4392aefbdb5c53f3540fb1" kindref="member">server</ref>);</highlight></codeline>
-<codeline lineno="94"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>client-&gt;start();</highlight></codeline>
-<codeline lineno="95"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
-<codeline lineno="96"><highlight class="normal"></highlight></codeline>
-<codeline lineno="97"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>*client;</highlight></codeline>
-<codeline lineno="98"><highlight class="normal">}</highlight></codeline>
+<codeline lineno="92"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>client<sp/>=<sp/>std::make_unique&lt;ToolClient&gt;<sp/>(<ref refid="class_tool_relay_1a09ddf610b7d4dfe7a4c57520a5795910" kindref="member">model</ref>,<sp/>requestManifest,<sp/><ref refid="class_tool_relay_1a3cc758a6ea4b3851eae035e76746ef76" kindref="member">toolchainArgument</ref>,<sp/><ref refid="class_tool_relay_1a53b8a891ea4392aefbdb5c53f3540fb1" kindref="member">server</ref>);</highlight></codeline>
+<codeline lineno="93"><highlight class="normal"></highlight></codeline>
+<codeline lineno="94"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>*client;</highlight></codeline>
+<codeline lineno="95"><highlight class="normal">}</highlight></codeline>
     </programlisting>
     <location file="ToolRelay.cpp"/>
   </compounddef>

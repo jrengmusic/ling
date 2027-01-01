@@ -10,18 +10,19 @@
 
 /**
  * @class Manifest
- * @brief Turns the manifest of a project into the toolchain, the roots and the daemon settings of the model.
+ * @brief Turns the manifest of a project into the toolchain, the roots, and the daemon settings of the model.
  *
- * It has no public function except the constructor. Set `Id::manifest` on the model, and the reader answers with two
- * trees, `toolchain` and `roots`, and the properties `Id::timeout` and `Id::coalesce`. The model sends the same
- * property again when the manifest or a build file changes on the disk, so an edit has the effect of a restart.
+ * `Manifest` isolates disk reads, Markdown parsing, schema validation, and `@alias` expansion from `Processor` and the
+ * message thread. Set `Id::manifest` on `LINGModel`, and `Manifest` publishes two subtrees (`roots` and `toolchain`,
+ * including an `Id::config` child carrying custom plugin tables) plus `Id::timeout` and `Id::coalesce`. `LINGModel`
+ * re-emits `Id::manifest` whenever the manifest or a watched build file changes on disk, so edits reload cleanly.
  *
- * The read runs on a worker thread, because the check of a build parses its complete compiler database. The result
- * goes to the model on the message thread.
+ * File I/O and `Validator` checks execute on a dedicated single-thread worker pool (`numThreads == 1`). Completed
+ * results publish atomically on the message thread through `jam::AsyncUpdater`.
  *
- * A failure never leaves the project without an answer. An invalid manifest gives a `toolchain` tree with an
- * `Id::message`, which the user sees, and the project folder as the only root. A path to a folder gives a project
- * with no toolchain.
+ * Validation failures never leave the model uninitialized. An invalid manifest publishes a `toolchain` tree carrying
+ * `Id::message` for user diagnostics and sets the project directory as the fallback root. A directory path produces a
+ * root-only workspace with an empty `toolchain` tree.
  *
  * @code{.cpp}
  * LINGModel model;
@@ -30,7 +31,7 @@
  * model.getProperties().setProperty (Id::manifest, manifestFile.getFullPathName());
  * @endcode
  *
- * @see Validator, Processor
+ * @see Validator, Processor, LINGModel
  */
 class Manifest : private jam::Properties::Listener,
                  public jam::AsyncUpdater
@@ -60,21 +61,27 @@ private:
 
     /**
      * @struct ManifestJob
-     * @brief Pool job that parses and validates a manifest file (or directory) off the message thread.
+     * @brief Worker job that loads, parses, and validates a manifest path off the message thread.
+     *
+     * Holds the parsed `jam::MarkdownDocument`, `Validator` result, and resolved daemon timers until
+     * `handleAsyncUpdate()` harvests the finished slot on the message thread.
+     *
+     * @code{.cpp}
+     * manifestJobs.setJob (pool, manifestRow, std::make_unique<ManifestJob> (*this, manifestPath));
+     * @endcode
      */
     struct ManifestJob : public jam::ThreadPoolJob
     {
         /**
-         * @brief Captures the owning `Manifest`, manifest path, and requested toolchain argument.
+         * @brief Captures the owning `Manifest` and manifest path.
          *
-         * @param ownerToUse              Owning `Manifest` notified via `triggerAsyncUpdate()` upon completion.
-         * @param manifestPathToUse       Filesystem path to the manifest file or project directory.
-         * @param toolchainArgumentToUse  Requested toolchain argument, or empty for newest built lane / `debugLane` fallback.
+         * @param ownerToUse         Owning `Manifest` notified via `triggerAsyncUpdate()` upon completion.
+         * @param manifestPathToUse  Filesystem path to the manifest file or project directory.
          */
-        ManifestJob (Manifest& ownerToUse, std::string_view manifestPathToUse, std::string_view toolchainArgumentToUse);
+        ManifestJob (Manifest& ownerToUse, std::string_view manifestPathToUse);
 
         /**
-         * @brief Parses and validates the manifest, resolves daemon settings and toolchain build readiness, and triggers an async update.
+         * @brief Parses and validates the manifest, resolves daemon settings, and triggers an async update.
          *
          * @return `JobStatus::jobHasFinished` when processing completes.
          */
@@ -86,25 +93,11 @@ private:
         /** @brief Path to the manifest file or directory being loaded. */
         jam::String manifestPath;
 
-        /** @brief Requested toolchain argument before auto-selection fallback. */
-        jam::String toolchainArgument;
-
         /** @brief Parsed Markdown manifest document, or null for directory manifests / parse failures. */
         std::unique_ptr<jam::MarkdownDocument> manifest;
 
         /** @brief Outcome of `Validator` checks on the parsed manifest. */
         jam::Result validationResult { jam::Result::ok() };
-
-        /** @brief Outcome of `Validator::isValidBuild` on the selected toolchain lane. */
-        jam::Result buildResult { jam::Result::ok() };
-
-        /** @brief Resolved toolchain argument (explicit or auto-selected lane). */
-        jam::String selectedArgument;
-
-        /** @brief Build files of every `cmake` lane in the toolchain tables. */
-        jam::Strings buildFiles;
-        /** @brief Merged language configuration rows from user config, modules manifest, and project manifest. */
-        jam::Properties config { jam::Identifier::toType (Id::config) };
 
         /** @brief Resolved daemon idle shutdown timeout in milliseconds. */
         int timeout { LINGModel::defaultTimeoutMs };
@@ -125,15 +118,14 @@ private:
     void handleAsyncUpdate() override;
 
     /**
-     * @brief Writes the resolved roots tree, config tree, toolchain tree, and daemon timing parameters onto `model`.
+     * @brief Writes the resolved roots tree, toolchain tree, and daemon timing parameters onto `model`.
      *
      * @param toolchain  Resolved toolchain `jam::Properties` subtree.
      * @param roots      Resolved workspace roots `jam::Properties` subtree.
-     * @param config     Merged language configuration `jam::Properties` subtree.
      * @param timeout    Daemon timeout in milliseconds.
      * @param coalesce   File-watcher coalesce interval in milliseconds.
      */
-    void setToolchain (const jam::Properties& toolchain, const jam::Properties& roots, const jam::Properties& config, int timeout, int coalesce);
+    void setToolchain (const jam::Properties& toolchain, const jam::Properties& roots, int timeout, int coalesce);
 
     /**
      * @brief Reads a daemon configuration integer row from `manifest`, falling back to `defaultValue`.
@@ -155,16 +147,13 @@ private:
     static jam::Properties getRoots (const jam::MarkdownDocument& manifest, const jam::File& manifestFile);
 
     /**
-     * @brief Builds the `toolchain` properties subtree for `selectedArgument` from `manifest`.
+     * @brief Builds the `toolchain` properties subtree from `manifest`.
      *
-     * @param manifest          Parsed manifest document.
-     * @param selectedArgument  Resolved toolchain argument identifying the active lane.
-     * @param buildFiles        Build files of every `cmake` lane, stored as `Id::buildFiles`.
-     * @param buildResult       Outcome of `Validator::isValidBuild`.
-     * @param manifestFile      Manifest file used to resolve relative paths.
+     * @param manifest      Parsed manifest document.
+     * @param manifestFile  Manifest file used to resolve relative paths.
      * @return Populated toolchain `jam::Properties` tree.
      */
-    static jam::Properties getToolchain (const jam::MarkdownDocument& manifest, std::string_view selectedArgument, const jam::Strings& buildFiles, const jam::Result& buildResult, const jam::File& manifestFile);
+    static jam::Properties getToolchain (const jam::MarkdownDocument& manifest, const jam::File& manifestFile);
 
     /**
      * @brief Appends pattern rows from `manifest` into `toolchain`, resolving relative paths against `manifestFile`.
@@ -175,8 +164,27 @@ private:
      */
     static void addPatternRows (jam::Properties& toolchain, const jam::MarkdownDocument& manifest, const jam::File& manifestFile);
 
-    /** @brief Worker count for the dedicated manifest loader thread pool. */
-    static constexpr int threadCount { 1 };
+    /**
+     * @brief Appends non-core Markdown tables from `manifest` into an `Id::config` child on `toolchain`.
+     *
+     * Core manifest tables (`index`, `root`, `toolchain`, `daemon`, `sourceGlob`, `layoutGlob`, `binary`) belong to
+     * `ling`. Every other Markdown table belongs to a language plugin. This function serializes each custom table's
+     * header descriptor and alias-expanded cell triples (`columnId`, `location`, `expandedValue`) into `Id::row`
+     * children under `Id::config` so `Processor` can forward them to `Language::addUnits()` and `Language::index()`.
+     *
+     * @param toolchain     Target `toolchain` tree that receives the `Id::config` subtree.
+     * @param manifest      Validated manifest document.
+     * @param manifestFile  Manifest file used to resolve project-relative `${...}` expansions.
+     * @see addPatternRows, Language::addUnits, Language::index
+     */
+    static void addConfigRows (jam::Properties& toolchain, const jam::MarkdownDocument& manifest, const jam::File& manifestFile);
+
+    /**
+     * @brief Worker count for the dedicated manifest loader thread pool.
+     *
+     * A single worker serializes manifest reloads in FIFO order so rapid file saves never race during validation.
+     */
+    static constexpr int numThreads { 1 };
 
     /** @brief Model whose manifest path triggers reloads and receives resolved settings. */
     LINGModel& model;
@@ -188,7 +196,7 @@ private:
     jam::ThreadPoolJobs<ManifestJob> manifestJobs;
 
     /** @brief Single-threaded pool executing `ManifestJob` reads off the message thread. */
-    jam::ThreadPool pool { jam::ThreadPool::Options {}.withNumberOfThreads (threadCount) };
+    jam::ThreadPool pool { jam::ThreadPool::Options {}.withNumberOfThreads (numThreads) };
 
     JAM_DECLARE_NON_COPYABLE (Manifest)
 };

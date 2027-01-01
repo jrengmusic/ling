@@ -1,12 +1,13 @@
 #include "Connection.h"
 
-Connection::Connection (jam::Owner<Connection>& newConnections, Attach newOnAttach, Detach newOnDetach)
+Connection::Connection (jam::Owner<Connection>& newConnections, Attach newOnAttach, Detach newOnDetach, Stop newOnStop)
     : jam::InterprocessConnection {}
     , connections { newConnections }
     , onAttach { std::move (newOnAttach) }
     , onDetach { std::move (newOnDetach) }
+    , onStop { std::move (newOnStop) }
 {
-    EXPECT (static_cast<bool> (onAttach) and static_cast<bool> (onDetach));
+    EXPECT (static_cast<bool> (onAttach) and static_cast<bool> (onDetach) and static_cast<bool> (onStop));
 }
 
 Connection::~Connection()
@@ -35,24 +36,39 @@ void Connection::connectionLost()
 
 void Connection::messageReceived (const jam::MemoryBlock& message)
 {
+    static const auto handlers ([]
+    {
+        jam::Function::Map<jam::Identifier, jam::Function::pointerCapacity, void (Connection&, const jam::Properties&)> map;
+
+        map.add (jam::Identifier::toType (Id::connection), [] (const jam::Identifier&, Connection& connection, const jam::Properties& tree)
+        {
+            if (not connection.state.getParent().isValid() and tree.hasProperty (Id::manifest))
+                connection.onAttach (connection, connection.state, jam::File { jam::PropertyConvert::toString (tree.getProperty (Id::manifest)) }, jam::PropertyConvert::toString (tree.getProperty (Id::toolchainArgument)));
+
+            connection.state.copyPropertiesFrom (tree);
+        });
+
+        map.add (jam::Identifier::toType (Id::cancel), [] (const jam::Identifier&, Connection& connection, const jam::Properties& tree)
+        {
+            if (auto request { connection.state.getChildWithProperty (Id::id, tree.getProperty (Id::id)) }; request.isValid())
+                Query::setError (request, lsp::ErrorCodes::RequestCancelled);
+        });
+
+        map.add (jam::Identifier::toType (Id::stop), [] (const jam::Identifier&, Connection& connection, const jam::Properties&)
+        {
+            connection.onStop();
+        });
+
+        return map;
+    }());
+
     const auto tree { jam::Properties::readFromData (message.getData(), message.getSize()) };
+    const auto type { tree.getType() };
 
-    if (tree.hasType (jam::Identifier::toType (Id::connection)))
-    {
-        if (not state.getParent().isValid() and tree.hasProperty (Id::manifest))
-            onAttach (*this, state, jam::File { jam::PropertyConvert::toString (tree.getProperty (Id::manifest)) }, jam::PropertyConvert::toString (tree.getProperty (Id::toolchainArgument)));
-
-        state.copyPropertiesFrom (tree);
-    }
-    else if (tree.hasType (jam::Identifier::toType (Id::cancel)))
-    {
-        if (auto request { state.getChildWithProperty (Id::id, tree.getProperty (Id::id)) }; request.isValid())
-            Query::setError (request, lsp::ErrorCodes::RequestCancelled);
-    }
+    if (handlers.contains (type))
+        handlers.get (type, *this, tree);
     else
-    {
         state.appendChild (tree);
-    }
 }
 
 void Connection::propertyChanged (jam::Properties& tree, const jam::Identifier& property)

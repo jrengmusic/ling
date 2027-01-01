@@ -21,11 +21,15 @@
  * It is one process for each build of ling. The port file has the hash of the build in its name, so a client finds the
  * daemon of the installed build and never an old one. `Client` starts the daemon when it finds none.
  *
- * The daemon ends itself in two cases, so a user never has to stop it:
- * - No client is connected for the timeout. Each project has its own timer, and the last one ends the daemon.
- * - The executable changes on the disk. The old daemon stops, and the next client starts the new build.
+ * The daemon ends itself cleanly so a user never manages background processes by hand:
+ * - Idle drain: when every workspace times out and no socket remains open, `timerCallback()` unlinks the `.port` file
+ *   first, waits `drainTimeoutMs` (`50 ms`) for racing clients that already read the port, and either restores the
+ *   `.port` file if a client connected or closes the socket and quits.
+ * - Build upgrade or explicit stop: changing the executable on disk or sending an `Id::stop` message invokes
+ *   `stopAndQuit()` immediately.
  *
- * It listens only on the local address, because it gives the text of the source files to every client.
+ * Socket accepts arrive on the listener thread, queue into `pendingConnections` under `pendingLock`, and transfer to
+ * `connections` on the message thread via `jam::AsyncUpdater`. The server binds strictly to loopback (`127.0.0.1`).
  *
  * @code{.cpp}
  * lock = std::make_unique<jam::InterProcessLock> (LINGModel::getDaemonName (LINGModel::getBuildHash()));
@@ -41,6 +45,7 @@
  */
 class Server : public jam::InterprocessConnectionServer,
                private jam::Timer,
+               private jam::AsyncUpdater,
                private jam::FileWatcher::Listener
 {
 public:
@@ -125,20 +130,36 @@ private:
         void removeConnection (jam::Properties& connectionState);
 
     private:
-        /** @brief Tells the clients when a new `files` tree has no units, and starts the timer when no client is connected. */
+        /**
+         * @brief Broadcasts an LSP `window/showMessage` error notification when the workspace's `Id::message` changes.
+         *
+         * @param text  Updated `Id::message` parameter value from `model`.
+         */
+        void onMessageChanged (const jam::PropertyValue& text);
+        /**
+         * @brief Broadcasts an LSP `$/progress` notification (`begin`, `report`, or `end`) when `Id::numPendingJobs` changes.
+         *
+         * @param pendingValue  Updated `Id::numPendingJobs` parameter value from `model`.
+         */
+        void onProgressChanged (const jam::PropertyValue& pendingValue);
+        /**
+         * @brief Notifies clients when a new `files` tree contains zero units and starts the idle timer if disconnected.
+         *
+         * @param parentTree              Parent properties tree that received a child.
+         * @param childWhichHasBeenAdded  Newly appended child subtree.
+         */
         void childAdded (jam::Properties& parentTree, jam::Properties& childWhichHasBeenAdded) override;
-        /** @brief Removes this workspace from the server. This deletes the object. */
+        /** @brief Removes this workspace from `owner` once its idle timeout expires, destroying `this`. */
         void timerCallback() override;
 
-        Server& owner;
-        const jam::String key;
-        LINGModel model;
-        jam::Properties state { model.getProperties().getChildWithName (jam::Identifier::toType (Id::connections)) };
-        jam::Parameters::Attachment message;
-        jam::Parameters::Attachment progress;
-        Processor processor { model, owner.pool };
-        Manifest manifest { model };
-
+        Server& owner;///< Owning daemon server providing the shared worker pool and client broadcast list.
+        const jam::String key;///< Workspace key computed by `LINGModel::getProjectName()`.
+        LINGModel model;///< Project state and file-watcher model.
+        jam::Properties state { model.getProperties().getChildWithName (jam::Identifier::toType (Id::connections)) };///< Active client connection rows attached to this workspace.
+        jam::Parameters::Attachment message;///< Parameter attachment forwarding `Id::message` updates to `onMessageChanged()`.
+        jam::Parameters::Attachment progress;///< Parameter attachment forwarding `Id::numPendingJobs` updates to `onProgressChanged()`.
+        Processor processor { model, owner.pool };///< Syntactic and semantic indexing engine bound to `owner.pool`.
+        Manifest manifest { model };///< Asynchronous manifest loader bound to `model`.
         JAM_DECLARE_NON_COPYABLE (Workspace)
     };
 
@@ -151,31 +172,108 @@ private:
      * @return The connection, which the list owns.
      */
     jam::InterprocessConnection* createConnectionObject() override;
-    /** @brief Ends the daemon: closes the socket, deletes the port file, and quits. */
+    /**
+     * @brief Transfers accepted sockets from `pendingConnections` to `connections` on the message thread.
+     *
+     * Re-publishes the `.port` file if an earlier drain unlinked it and restarts `startupTimeoutMs` while `workspaces`
+     * remains empty.
+     */
+    void handleAsyncUpdate() override;
+    /**
+     * @brief Executes two-phase idle shutdown so clients racing with `.port` deletion never hit a closed port.
+     *
+     * On the first idle tick while the `.port` file exists, unlinks the `.port` file and arms `drainTimeoutMs`.
+     * On the second tick, closes the socket and quits if still idle, or re-opens and restores `.port` if a client
+     * arrived during the drain window.
+     */
     void timerCallback() override;
-    /** @brief Ends the daemon when its executable changes. The folder holds other programs, so the complete path must match. */
+    /**
+     * @brief Stops the daemon when its own executable file changes on disk.
+     *
+     * @param file   Modified file inside the executable's parent folder.
+     * @param event  Filesystem event kind.
+     */
     void fileChanged (const jam::File& file, jam::FileWatcher::Event event) override;
-    /** @brief Adds a client to its workspace, which the first client of a project creates. */
+    /**
+     * @brief Attaches a client connection to its matching workspace, creating the workspace on first demand.
+     *
+     * @param connection         Accepted client connection.
+     * @param connectionState    Client properties subtree transferred into the workspace.
+     * @param manifestFile       Resolved project manifest file or directory.
+     * @param toolchainArgument  Active `--toolchain` selector value, or empty string.
+     */
     void attachConnection (Connection& connection, jam::Properties& connectionState, const jam::File& manifestFile, std::string_view toolchainArgument);
-    /** @brief Removes a client from its workspace. A client that sent no manifest has none. */
+    /**
+     * @brief Detaches a closed client connection from its workspace and arms immediate shutdown when idle.
+     *
+     * @param connectionState  Client properties subtree being removed.
+     */
     void detachConnection (jam::Properties& connectionState);
-    /** @brief Deletes a workspace, and ends the daemon after the last one when no client is connected. */
+    /**
+     * @brief Destroys an expired workspace and schedules daemon shutdown when no clients remain.
+     *
+     * @param key  Workspace key from `LINGModel::getProjectName()`.
+     */
     void removeWorkspace (const jam::String& key);
-    /** @brief Sends a message to each client of one workspace. */
+    /**
+     * @brief Sends `message` to every live `Connection` currently attached to `workspaceConnections`.
+     *
+     * @param workspaceConnections  `Id::connections` subtree of the broadcasting workspace.
+     * @param message               Serialized JSON-RPC notification payload.
+     */
     void broadcast (const jam::Properties& workspaceConnections, const jam::MemoryBlock& message);
+    /**
+     * @brief Checks under `pendingLock` whether accepted sockets await transfer onto the message thread.
+     *
+     * @return `true` when `pendingConnections` is non-empty.
+     */
+    bool hasPendingConnections() const;
+    /** @brief Drains `pendingConnections` into `connections` on the message thread under `pendingLock`. */
+    void addPendingConnections();
+    /** @brief Writes `getBoundPort()` atomically into `getPortFile (LINGModel::getBuildHash())`. */
+    void writePortFile();
+    /** @brief Deletes `getPortFile (LINGModel::getBuildHash())` when present on disk. */
+    void deletePortFile();
+    /** @brief Unlinks the `.port` file, closes the listener socket, stops timers, and quits the daemon loop. */
+    void stopAndQuit();
 
-    /** @brief Returns the `$/progress` message for a phase and the number of open and all jobs. */
+    /** @brief Dispatch map formatting LSP `WorkDoneProgress` JSON fields (`begin`, `report`, `end`). */
+    using ProgressMap = jam::Function::Map<std::string_view, jam::Function::pointerCapacity, void (jam::MemoryBlock&, int, int)>;
+
+    /**
+     * @brief Returns the shared table of `$/progress` payload formatters keyed by `lsp::WorkDoneProgressKind`.
+     *
+     * @return Immutable dispatch table for `getProgress()`.
+     */
+    static const ProgressMap& getProgressValues();
+    /**
+     * @brief Serializes an LSP `$/progress` JSON-RPC notification for the given phase and job counters.
+     *
+     * @param progressType  Phase name from `lsp::WorkDoneProgressKind` (`begin`, `report`, or `end`).
+     * @param pendingJobs   Number of unfinished jobs remaining.
+     * @param totalJobs     Total jobs scheduled in the current batch.
+     * @return Serialized JSON-RPC notification bytes.
+     */
     static jam::MemoryBlock getProgress (std::string_view progressType, int pendingJobs, int totalJobs);
-    /** @brief Returns the message that a project has no source files. */
+    /**
+     * @brief Serializes the internal `lsp::Method::noPort` notification sent when a workspace discovers zero files.
+     *
+     * @return Serialized JSON-RPC notification bytes.
+     */
     static jam::MemoryBlock getNoPortNotification();
 
-    /** @brief Lets the system select a free port. */
+    /** @brief Ephemeral port selector (`0`) asking the OS to bind an available loopback TCP port. */
     static constexpr int anyPort { 0 };
+    /** @brief Grace period in milliseconds that a newly started or workspace-less daemon waits for a client handshake. */
+    static constexpr int startupTimeoutMs { 5000 };
+    /** @brief Drain window in milliseconds between unlinking `.port` and closing the listener socket on idle exit. */
+    static constexpr int drainTimeoutMs { 50 };
 
-    jam::ThreadPool pool { Processor::getPoolOptions (LINGModel::getDefaultThreads()) };
-    jam::HashMap<jam::String, std::unique_ptr<Workspace>> workspaces;
-    jam::Owner<Connection> connections;
-    jam::FileWatcher watcher;
-
+    jam::ThreadPool pool { Processor::getPoolOptions (LINGModel::getDefaultThreads()) };///< Shared worker pool serving parse and document jobs across all workspaces.
+    jam::HashMap<jam::String, std::unique_ptr<Workspace>> workspaces;///< Active project workspaces keyed by `LINGModel::getProjectName()`.
+    jam::Owner<Connection> connections;///< Message-thread-owned list of active client socket connections.
+    mutable jam::CriticalSection pendingLock;///< Synchronizes `pendingConnections` between the socket accept thread and message thread.
+    jam::Owner<Connection> pendingConnections;///< Newly accepted connections awaiting `addPendingConnections()` on the message thread.
+    jam::FileWatcher watcher;///< Watches the daemon executable's folder to trigger `stopAndQuit()` on upgrades.
     JAM_DECLARE_NON_COPYABLE (Server)
 };

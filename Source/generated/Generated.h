@@ -21,4 +21,4 @@
 #include "Text.h" ///< One string per failure.
 #include "Files.h" ///< File names ling reads.
 #include "Lsp.h" ///< LSP 3.17 values.
-#include "HashMaps.h" ///< Banner rows.
+#include "HashMaps.h" ///< Banner rows and indexing scope maps.

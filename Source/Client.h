@@ -94,6 +94,8 @@ public:
      * @return The bytes of the message.
      */
     static jam::MemoryBlock getMessageData (const jam::Properties& tree);
+    /** @brief Loopback TCP connect timeout in milliseconds used when probing a daemon `.port` file. */
+    static constexpr int connectTimeoutMs { 200 };
 
 private:
     /**

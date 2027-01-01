@@ -1,10 +1,5 @@
 #include "LINGModel.h"
-
-#if JAM_WINDOWS
-static const jam::Identifier& platformLanguageLibrary { files::languageLibraryWindows };
-#else
-static const jam::Identifier& platformLanguageLibrary { files::languageLibrary };
-#endif
+#include "SymbolDocument.h"
 
 LINGModel::PropertiesListener::PropertiesListener (LINGModel& ownerToUse)
     : owner { ownerToUse }
@@ -13,51 +8,67 @@ LINGModel::PropertiesListener::PropertiesListener (LINGModel& ownerToUse)
 
 void LINGModel::PropertiesListener::propertyChanged (jam::Properties& tree, const jam::Identifier& property)
 {
-    if (tree == owner.getProperties() and property == Id::manifest)
-        owner.watcher.addFolder (getProjectDirectory (jam::File { jam::PropertyConvert::toString (owner.getProperties().getProperty (Id::manifest)) }));
-    else if (tree == owner.getProperties() and property == Id::coalesce)
+    if (tree == owner.getProperties() and property == Id::coalesce)
         owner.watcher.coalesceEvents (jam::PropertyConvert::toInt (owner.getProperties().getProperty (Id::coalesce)));
 }
 
-static void addWatchedFolder (jam::FileWatcher& watcher, jam::File folder)
+static bool isSameOrChildOf (const jam::File& folder, const jam::File& candidate)
 {
-    while (not folder.isDirectory() and folder != folder.getParentDirectory())
-        folder = folder.getParentDirectory();
+    return candidate == folder or candidate.isAChildOf (folder);
+}
 
+static void addWatchedFolder (jam::FileWatcher& watcher, const jam::File& folder)
+{
     if (folder.isDirectory())
         watcher.addFolder (folder);
+}
+
+static void addWatchedFileFolders (jam::FileWatcher& watcher, const jam::Properties& roots, jam::HashMap<jam::String, int>& pathRows, const jam::Properties& files)
+{
+    pathRows.clear();
+
+    jam::Array<jam::File> rootFolders {};
+    jam::Array<jam::File> excludedFolders {};
+
+    for (const auto& root : roots)
+    {
+        const jam::File rootFolder { jam::PropertyConvert::toString (root.getProperty (Id::path)) };
+        rootFolders.add (rootFolder);
+        excludedFolders.add (rootFolder.getChildFile (files::lingCache));
+    }
+
+    const auto buildFilesValue { files.getProperty (Id::buildFiles) };
+
+    if (const auto* paths { std::get_if<jam::Strings> (&buildFilesValue) }; paths != nullptr)
+    {
+        for (const auto& path : *paths)
+            excludedFolders.add (jam::File { path }.getParentDirectory());
+    }
+
+    for (int rowIndex { 0 }; rowIndex < files.getNumChildren(); ++rowIndex)
+    {
+        const auto path { jam::PropertyConvert::toString (files.getChild (rowIndex).getProperty (Id::path)) };
+        const auto folder { jam::File { path }.getParentDirectory() };
+
+        pathRows.try_emplace (jam::String { path }, rowIndex);
+
+        const bool isInRoots { not rootFolders.isEmpty() and LINGModel::isWithinRoots (rootFolders, folder) };
+        const bool isExcluded { std::any_of (excludedFolders.begin(), excludedFolders.end(), [&folder] (const jam::File& excluded)
+        {
+            return isSameOrChildOf (excluded, folder);
+        }) };
+
+        if (isInRoots and not isExcluded)
+            addWatchedFolder (watcher, folder);
+    }
 }
 
 void LINGModel::PropertiesListener::childAdded (jam::Properties&, jam::Properties& childWhichHasBeenAdded)
 {
     if (childWhichHasBeenAdded.hasType (jam::Identifier::toType (Id::files)))
-    {
-        owner.pathRows.clear();
-
-        for (int rowIndex { 0 }; rowIndex < childWhichHasBeenAdded.getNumChildren(); ++rowIndex)
-        {
-            const auto path { jam::PropertyConvert::toString (childWhichHasBeenAdded.getChild (rowIndex).getProperty (Id::path)) };
-            const auto folder { jam::File { path }.getParentDirectory() };
-
-            owner.pathRows.try_emplace (jam::String { path }, rowIndex);
-
-            addWatchedFolder (owner.watcher, folder);
-        }
-
-        const auto buildFilesValue { childWhichHasBeenAdded.getProperty (Id::buildFiles) };
-
-        if (const auto* paths { std::get_if<jam::Strings> (&buildFilesValue) }; paths != nullptr)
-        {
-            for (const auto& path : *paths)
-            {
-                addWatchedFolder (owner.watcher, jam::File { path }.getParentDirectory());
-            }
-        }
-    }
+        addWatchedFileFolders (owner.watcher, owner.getTree (Id::roots), owner.pathRows, childWhichHasBeenAdded);
     else if (childWhichHasBeenAdded.hasType (jam::Identifier::toType (Id::language)) and childWhichHasBeenAdded.hasProperty (Id::path))
-    {
         addWatchedFolder (owner.watcher, jam::File { jam::PropertyConvert::toString (childWhichHasBeenAdded.getProperty (Id::path)) });
-    }
 }
 
 LINGModel::LINGModel()
@@ -71,8 +82,8 @@ LINGModel::LINGModel()
     getProperties().getOrCreateChildWithName (jam::Identifier::toType (Id::buffers));
     getProperties().getOrCreateChildWithName (jam::Identifier::toType (Id::config));
     addText (jam::Identifier::toType (Id::overlay), Id::message, {}, maximumMessageLength);
-    addInt (jam::Identifier::toType (Id::overlay), Id::jobCount, 0);
-    addInt (jam::Identifier::toType (Id::overlay), Id::pendingJobCount, 0);
+    addInt (jam::Identifier::toType (Id::overlay), Id::numJobs, 0);
+    addInt (jam::Identifier::toType (Id::overlay), Id::numPendingJobs, 0);
     getProperties().setProperty (Id::timeout, defaultTimeoutMs);
     getProperties().setProperty (Id::coalesce, defaultCoalesceMs);
     getProperties().addListener (&propertiesListener);
@@ -187,7 +198,7 @@ jam::Strings LINGModel::getLanguageExtensions (std::string_view text, std::strin
 
 jam::File LINGModel::getLanguageLibrary (const jam::File& languageFolder)
 {
-    return languageFolder.getChildFile (platformLanguageLibrary);
+    return languageFolder.getChildFile (files::languageBuild).getChildFile (jam::DynamicLibrary::getFileName (files::language));
 }
 
 jam::File LINGModel::getCacheDirectory (const jam::File& manifest, std::string_view toolchainArgument)
@@ -242,20 +253,16 @@ jam::File LINGModel::getSwapFile (const jam::File& file, std::string_view extens
         }
     }
 
-    const jam::String toolchainArgument { jam::PropertyConvert::toString (getProperties().getProperty (Id::toolchainArgument)) };
-    const jam::File manifest { jam::PropertyConvert::toString (getProperties().getProperty (Id::manifest)) };
-
     if (row.isValid())
     {
         const auto relativeName { jam::String::toFileName (file.getRelativePathFrom (jam::File { jam::PropertyConvert::toString (row.getProperty (Id::path)) }), extension) };
         const jam::File swapDirectory { jam::PropertyConvert::toString (row.getProperty (Id::swap)) };
 
-        if (extension.compare (files::lingSwap) == 0)
-            return swapDirectory.getChildFile (relativeName);
-
-        return swapDirectory.getChildFile (getProjectName (manifest, toolchainArgument)).getChildFile (relativeName);
+        return swapDirectory.getChildFile (relativeName);
     }
 
+    const jam::String toolchainArgument { jam::PropertyConvert::toString (getProperties().getProperty (Id::toolchainArgument)) };
+    const jam::File manifest { jam::PropertyConvert::toString (getProperties().getProperty (Id::manifest)) };
     const jam::String& bytes { file.getFullPathName() };
     jam::String name;
 
@@ -275,7 +282,6 @@ jam::File LINGModel::getSwapFile (const jam::File& swapFile, int64_t hash)
 }
 
 static constexpr std::string_view manifestOwnerFileName { ".manifest" };
-static constexpr size_t minProjectHashLength { 8 };
 static constexpr size_t maxProjectHashLength { sizeof (uint64_t) * 2 };
 
 static bool isLowerHex (std::string_view text, size_t minLength, size_t maxLength) noexcept
@@ -288,12 +294,25 @@ static bool isLowerHex (std::string_view text, size_t minLength, size_t maxLengt
 
 static bool isProjectHashName (std::string_view name) noexcept
 {
+    static constexpr size_t minProjectHashLength { 8 };
+
     return isLowerHex (name, minProjectHashLength, maxProjectHashLength);
 }
 
 static constexpr std::string_view cacheLockPrefix { "ling-cache-" };
 static constexpr std::string_view failCacheLock { "Failed to acquire cache lock: " };
 static constexpr int cacheLockTimeoutMs { 5000 };
+
+template <typename Action>
+static void applyWithCacheLock (const jam::File& directory, Action&& action)
+{
+    jam::InterProcessLock lock { jam::String { cacheLockPrefix } + directory.getFullPathName() };
+
+    if (lock.enter (cacheLockTimeoutMs))
+        std::forward<Action> (action)();
+    else
+        jam::Logger::write (jam::String { failCacheLock } + directory.getFullPathName());
+}
 
 static void writeOwnerMarker (const jam::File& directory, const jam::File& manifest)
 {
@@ -341,19 +360,11 @@ static void pruneStaleProjectCaches (const jam::File& parentDirectory, std::stri
 
 static void updateProjectCache (const jam::File& parentDirectory, const jam::File& projectDirectory, const jam::File& manifestFile, std::string_view projectName)
 {
-    jam::InterProcessLock lock { jam::String { cacheLockPrefix } + parentDirectory.getFullPathName() };
-    const bool isLocked { lock.enter (cacheLockTimeoutMs) };
-
-    if (isLocked)
+    applyWithCacheLock (parentDirectory, [&parentDirectory, &projectDirectory, &manifestFile, projectName]
     {
         writeOwnerMarker (projectDirectory, manifestFile);
         pruneStaleProjectCaches (parentDirectory, projectName);
-        lock.exit();
-    }
-    else
-    {
-        jam::Logger::write (jam::String { failCacheLock } + parentDirectory.getFullPathName());
-    }
+    });
 }
 
 jam::File LINGModel::getOrCreateSwapFile (const jam::File& file, std::string_view extension) const
@@ -383,12 +394,17 @@ void LINGModel::applyToProjectCaches (jam::FixedSizeFunction<jam::Function::poin
         const auto cacheRoot { getCacheDirectory() };
 
         operation (cacheRoot, cacheRoot.getChildFile (projectName), manifestFile, projectName.view());
+    }
+}
 
-        for (const auto& root : getTree (Id::roots))
+static void purgeOutdatedSymbolFiles (const jam::File& directory)
+{
+    if (directory.isDirectory())
+    {
+        for (const auto& symbolFile : directory.findChildFiles (jam::File::TypesOfFileToFind::findFiles, true))
         {
-            const jam::File swapDirectory { jam::PropertyConvert::toString (root.getProperty (Id::swap)) };
-
-            operation (swapDirectory, swapDirectory.getChildFile (projectName), manifestFile, projectName.view());
+            if (symbolFile.hasFileExtension (files::lingSymbols) and not SymbolDocument::isCurrentFormatVersion (symbolFile))
+                jam::Utilities::ignoreUnused (symbolFile.deleteFile());
         }
     }
 }
@@ -400,6 +416,33 @@ void LINGModel::prepareProjectCaches()
         if (manifestFile.exists())
             updateProjectCache (parentDirectory, projectDirectory, manifestFile, projectName);
     });
+
+    for (const auto& root : getTree (Id::roots))
+    {
+        const jam::File swapDirectory { jam::PropertyConvert::toString (root.getProperty (Id::swap)) };
+
+        if (swapDirectory.isDirectory())
+        {
+            applyWithCacheLock (swapDirectory, [&swapDirectory]
+            {
+                for (const auto& child : swapDirectory.findChildFiles (jam::File::TypesOfFileToFind::findDirectories, false))
+                {
+                    if (isLowerHex (child.getFileName().view(), maxProjectHashLength, maxProjectHashLength))
+                        jam::Utilities::ignoreUnused (child.deleteRecursively());
+                }
+
+                purgeOutdatedSymbolFiles (swapDirectory);
+            });
+        }
+    }
+
+    const auto manifest { jam::PropertyConvert::toString (getProperties().getProperty (Id::manifest)) };
+
+    if (manifest.isNotEmpty())
+    {
+        const auto toolchainArgument { jam::PropertyConvert::toString (getProperties().getProperty (Id::toolchainArgument)) };
+        purgeOutdatedSymbolFiles (getCacheDirectory (jam::File { manifest }, toolchainArgument));
+    }
 }
 
 void LINGModel::pruneOrphanedCache()
@@ -408,63 +451,52 @@ void LINGModel::pruneOrphanedCache()
     {
         if (not manifestFile.exists() and projectDirectory.exists())
         {
-            jam::InterProcessLock lock { jam::String { cacheLockPrefix } + parentDirectory.getFullPathName() };
-            const bool isLocked { lock.enter (cacheLockTimeoutMs) };
-
-            if (isLocked)
+            applyWithCacheLock (parentDirectory, [&projectDirectory]
             {
                 if (projectDirectory.exists())
                 {
                     const bool isDeleted { projectDirectory.deleteRecursively() };
                     EXPECT (isDeleted);
                 }
-
-                lock.exit();
-            }
-            else
-            {
-                jam::Logger::write (jam::String { failCacheLock } + parentDirectory.getFullPathName());
-            }
+            });
         }
     });
 }
 
-void LINGModel::pruneStaleSwapFiles (const jam::File& baseSwapFile, const jam::File& activeFile)
+static bool isStaleSwapSibling (const jam::File& child, const jam::String& prefix, const jam::String& extension, bool isSymbolFile)
 {
     static constexpr size_t minSwapHashLength { 1 };
+    const auto childName { child.getFileName() };
 
+    if (child.hasFileExtension (extension.view())
+        and childName.startsWith (prefix.view())
+        and childName.size() > prefix.size() + extension.size())
+    {
+        const auto middle { childName.view().substr (prefix.size(), childName.size() - prefix.size() - extension.size()) };
+
+        return isLowerHex (middle, minSwapHashLength, maxProjectHashLength)
+               and (not isSymbolFile or not SymbolDocument::isCurrentFormatVersion (child));
+    }
+
+    return false;
+}
+
+void LINGModel::pruneStaleSwapFiles (const jam::File& baseSwapFile, const jam::File& activeFile)
+{
     const auto parentDirectory { baseSwapFile.getParentDirectory() };
 
     if (parentDirectory.isDirectory())
     {
         auto prefix { baseSwapFile.getFileNameWithoutExtension() };
         const auto extension { baseSwapFile.getFileExtension() };
+        const bool isSymbolFile { baseSwapFile.hasFileExtension (files::lingSymbols) };
 
         prefix.pushBack (static_cast<char> (Chars::dot));
 
         for (const auto& child : parentDirectory.findChildFiles (jam::File::TypesOfFileToFind::findFiles, false))
         {
-            if (child != activeFile)
-            {
-                if (child == baseSwapFile)
-                {
-                    jam::Utilities::ignoreUnused (child.deleteFile());
-                }
-                else
-                {
-                    const auto childName { child.getFileName() };
-
-                    if (child.hasFileExtension (extension.view())
-                        and childName.startsWith (prefix.view())
-                        and childName.size() > prefix.size() + extension.size())
-                    {
-                        const auto middle { childName.view().substr (prefix.size(), childName.size() - prefix.size() - extension.size()) };
-
-                        if (isLowerHex (middle, minSwapHashLength, maxProjectHashLength))
-                            jam::Utilities::ignoreUnused (child.deleteFile());
-                    }
-                }
-            }
+            if (child != activeFile and (child == baseSwapFile or isStaleSwapSibling (child, prefix, extension, isSymbolFile)))
+                jam::Utilities::ignoreUnused (child.deleteFile());
         }
     }
 }
@@ -473,7 +505,7 @@ bool LINGModel::isWithinRoots (const jam::Array<jam::File>& roots, const jam::Fi
 {
     return roots.isEmpty() or std::any_of (roots.begin(), roots.end(), [&file] (const jam::File& root)
     {
-        return file == root or file.isAChildOf (root);
+        return isSameOrChildOf (root, file);
     });
 }
 

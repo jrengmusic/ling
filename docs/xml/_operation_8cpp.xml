@@ -3,7 +3,7 @@
   <compounddef id="_operation_8cpp" kind="file" language="C++">
     <compoundname>Operation.cpp</compoundname>
     <includes refid="_operation_8h" local="yes">Operation.h</includes>
-    <includes refid="_server_8h" local="yes">Server.h</includes>
+    <includes refid="_query_8h" local="yes">Query.h</includes>
     <incdepgraph>
       <node id="3">
         <label>Client.h</label>
@@ -16,16 +16,6 @@
         </childnode>
       </node>
       <node id="14">
-        <label>Connection.h</label>
-        <link refid="_connection_8h"/>
-        <childnode refid="4" relation="include">
-        </childnode>
-        <childnode refid="5" relation="include">
-        </childnode>
-        <childnode refid="15" relation="include">
-        </childnode>
-      </node>
-      <node id="16">
         <label>Index.h</label>
         <link refid="_index_8h"/>
         <childnode refid="4" relation="include">
@@ -34,11 +24,11 @@
         </childnode>
         <childnode refid="12" relation="include">
         </childnode>
+        <childnode refid="15" relation="include">
+        </childnode>
+        <childnode refid="16" relation="include">
+        </childnode>
         <childnode refid="17" relation="include">
-        </childnode>
-        <childnode refid="18" relation="include">
-        </childnode>
-        <childnode refid="19" relation="include">
         </childnode>
       </node>
       <node id="12">
@@ -49,22 +39,12 @@
         <childnode refid="5" relation="include">
         </childnode>
       </node>
-      <node id="18">
+      <node id="16">
         <label>Language.h</label>
         <link refid="_language_8h"/>
         <childnode refid="4" relation="include">
         </childnode>
-        <childnode refid="17" relation="include">
-        </childnode>
-      </node>
-      <node id="20">
-        <label>Manifest.h</label>
-        <link refid="_manifest_8h"/>
-        <childnode refid="4" relation="include">
-        </childnode>
-        <childnode refid="5" relation="include">
-        </childnode>
-        <childnode refid="12" relation="include">
+        <childnode refid="15" relation="include">
         </childnode>
       </node>
       <node id="1">
@@ -81,47 +61,13 @@
         <childnode refid="3" relation="include">
         </childnode>
       </node>
-      <node id="21">
-        <label>Processor.h</label>
-        <link refid="_processor_8h"/>
-        <childnode refid="4" relation="include">
-        </childnode>
-        <childnode refid="5" relation="include">
-        </childnode>
-        <childnode refid="12" relation="include">
-        </childnode>
-        <childnode refid="16" relation="include">
-        </childnode>
-        <childnode refid="15" relation="include">
-        </childnode>
-        <childnode refid="18" relation="include">
-        </childnode>
-      </node>
-      <node id="15">
+      <node id="13">
         <label>Query.h</label>
         <link refid="_query_8h"/>
-        <childnode refid="16" relation="include">
-        </childnode>
-      </node>
-      <node id="13">
-        <label>Server.h</label>
-        <link refid="_server_8h"/>
-        <childnode refid="4" relation="include">
-        </childnode>
-        <childnode refid="5" relation="include">
-        </childnode>
-        <childnode refid="12" relation="include">
-        </childnode>
         <childnode refid="14" relation="include">
         </childnode>
-        <childnode refid="20" relation="include">
-        </childnode>
-        <childnode refid="21" relation="include">
-        </childnode>
-        <childnode refid="15" relation="include">
-        </childnode>
       </node>
-      <node id="19">
+      <node id="17">
         <label>SwapValidator.h</label>
         <link refid="_swap_validator_8h"/>
         <childnode refid="4" relation="include">
@@ -129,7 +75,7 @@
         <childnode refid="5" relation="include">
         </childnode>
       </node>
-      <node id="17">
+      <node id="15">
         <label>SymbolDocument.h</label>
         <link refid="_symbol_document_8h"/>
         <childnode refid="4" relation="include">
@@ -187,7 +133,7 @@
     </detaileddescription>
     <programlisting>
 <codeline lineno="1"><highlight class="preprocessor">#include<sp/>&quot;<ref refid="_operation_8h" kindref="compound">Operation.h</ref>&quot;</highlight><highlight class="normal"></highlight></codeline>
-<codeline lineno="2"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;<ref refid="_server_8h" kindref="compound">Server.h</ref>&quot;</highlight><highlight class="normal"></highlight></codeline>
+<codeline lineno="2"><highlight class="normal"></highlight><highlight class="preprocessor">#include<sp/>&quot;<ref refid="_query_8h" kindref="compound">Query.h</ref>&quot;</highlight><highlight class="normal"></highlight></codeline>
 <codeline lineno="3"><highlight class="normal"></highlight></codeline>
 <codeline lineno="4" refid="class_operation_1a115f02e1c249e9a3c503b85220b75f4e" refkind="member"><highlight class="normal"><ref refid="class_operation_1a115f02e1c249e9a3c503b85220b75f4e" kindref="member">Operation::Operation</ref><sp/>(<ref refid="class_l_i_n_g_model" kindref="compound">LINGModel</ref>&amp;<sp/>newModel,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref>&amp;<sp/>newManifestFile,<sp/>std::string_view<sp/>newToolchainArgument,<sp/><ref refid="classjam_1_1MemoryBlock" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::MemoryBlock</ref>&amp;&amp;<sp/>newRequest)</highlight></codeline>
 <codeline lineno="5"><highlight class="normal"><sp/><sp/><sp/><sp/>:<sp/><ref refid="class_client_1a0278711a667a0a1e1f1aa3f043f3e052" kindref="member">Client</ref><sp/>{<sp/>newModel,<sp/>newManifestFile,<sp/>newToolchainArgument<sp/>}</highlight></codeline>

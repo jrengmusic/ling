@@ -1,0 +1,2525 @@
+<?xml version='1.0' encoding='UTF-8' standalone='no'?>
+<doxygen xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="compound.xsd" version="1.18.0" xml:lang="en-US">
+  <compounddef id="class_index_worker_1_1_worker_job" kind="class" language="C++" prot="private" final="yes">
+    <compoundname>IndexWorker::WorkerJob</compoundname>
+    <basecompoundref refid="classjam_1_1ThreadPoolJob" prot="public" virt="non-virtual">jam::ThreadPoolJob</basecompoundref>
+    <sectiondef kind="public-attrib">
+      <memberdef kind="variable" id="class_index_worker_1_1_worker_job_1a9e467585594487553734dcbf7af5ff27" prot="public" static="no" mutable="no">
+        <type><ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref></type>
+        <definition>jam::Properties IndexWorker::WorkerJob::reply</definition>
+        <argsstring></argsstring>
+        <name>reply</name>
+        <qualifiedname>IndexWorker::WorkerJob::reply</qualifiedname>
+        <briefdescription>
+<para>Outgoing <computeroutput><ref refid="namespace_id_1a857123a4ebc1323926e5881b03834837" kindref="member">Id::result</ref></computeroutput> <computeroutput><ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref></computeroutput> tree populated on <computeroutput><ref refid="class_index_worker_1ab920370d42cfeec0318867082caa1002" kindref="member">pool</ref></computeroutput> and read on the message thread after <computeroutput><ref refid="class_index_worker_1_1_worker_job_1abe60595256790f10d3947457ccf078f7" kindref="member">isFinished</ref></computeroutput>. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="95" column="25" bodyfile="IndexWorker.h" bodystart="95" bodyend="-1"/>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a5f105c5029bbb65397383a32f4abbdc7" compoundref="_index_worker_8cpp" startline="120" endline="160">finalizeResult</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1ad3e60c9695b81f2b405d7d756f282717" compoundref="_index_worker_8cpp" startline="37" endline="55">runJob</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a6ff0b3d0024633933df63b596e574e64" compoundref="_index_worker_8cpp" startline="57" endline="118">runLanguageIndex</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" compoundref="_index_worker_8cpp" startline="18" endline="35">WorkerJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="class_index_worker_1_1_worker_job_1abe60595256790f10d3947457ccf078f7" prot="public" static="no" mutable="no">
+        <type>std::atomic&lt; bool &gt;</type>
+        <definition>std::atomic&lt;bool&gt; IndexWorker::WorkerJob::isFinished</definition>
+        <argsstring></argsstring>
+        <name>isFinished</name>
+        <qualifiedname>IndexWorker::WorkerJob::isFinished</qualifiedname>
+        <initializer>{ false }</initializer>
+        <briefdescription>
+<para>Atomic completion latch required by <computeroutput><ref refid="classjam_1_1ThreadPoolJobs" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::ThreadPoolJobs</ref>&lt;<ref refid="class_index_worker_1_1_worker_job" kindref="compound">WorkerJob</ref>&gt;::setFinished()</computeroutput>. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="97" column="21" bodyfile="IndexWorker.h" bodystart="97" bodyend="97"/>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-attrib">
+      <memberdef kind="variable" id="class_index_worker_1_1_worker_job_1af41a649fc092e89b995b0fd8c0b2b940" prot="private" static="no" mutable="no">
+        <type><ref refid="class_index_worker" kindref="compound">IndexWorker</ref> &amp;</type>
+        <definition>IndexWorker&amp; IndexWorker::WorkerJob::owner</definition>
+        <argsstring></argsstring>
+        <name>owner</name>
+        <qualifiedname>IndexWorker::WorkerJob::owner</qualifiedname>
+        <briefdescription>
+<para>Owning <computeroutput><ref refid="class_index_worker" kindref="compound">IndexWorker</ref></computeroutput> woken via <computeroutput><ref refid="classjam_1_1AsyncUpdater_1aaf5cc5205d6d58ad83e81898156d5468" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">AsyncUpdater</ref></computeroutput> when <computeroutput><ref refid="class_index_worker_1_1_worker_job_1ad3e60c9695b81f2b405d7d756f282717" kindref="member">runJob()</ref></computeroutput> completes. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="268" column="21" bodyfile="IndexWorker.h" bodystart="268" bodyend="-1"/>
+        <referencedby refid="class_index_worker_1_1_worker_job_1ad3e60c9695b81f2b405d7d756f282717" compoundref="_index_worker_8cpp" startline="37" endline="55">runJob</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" compoundref="_index_worker_8cpp" startline="18" endline="35">WorkerJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="class_index_worker_1_1_worker_job_1ab4894270afc35b3a24541ef50422fa1f" prot="private" static="no" mutable="no">
+        <type><ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref></type>
+        <definition>jam::Properties IndexWorker::WorkerJob::request</definition>
+        <argsstring></argsstring>
+        <name>request</name>
+        <qualifiedname>IndexWorker::WorkerJob::request</qualifiedname>
+        <briefdescription>
+<para>Immutable <computeroutput><ref refid="namespace_id_1a073a8d017d6039f04ec4eb9fb639c1b1" kindref="member">Id::request</ref></computeroutput> <computeroutput><ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref></computeroutput> tree describing the compilation unit and workspace paths. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="270" column="25" bodyfile="IndexWorker.h" bodystart="270" bodyend="-1"/>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a5f105c5029bbb65397383a32f4abbdc7" compoundref="_index_worker_8cpp" startline="120" endline="160">finalizeResult</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1ad3e60c9695b81f2b405d7d756f282717" compoundref="_index_worker_8cpp" startline="37" endline="55">runJob</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a6ff0b3d0024633933df63b596e574e64" compoundref="_index_worker_8cpp" startline="57" endline="118">runLanguageIndex</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" compoundref="_index_worker_8cpp" startline="18" endline="35">WorkerJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="class_index_worker_1_1_worker_job_1a64c66d1d73510e6036993ab8be2d20d8" prot="private" static="no" mutable="no">
+        <type>std::shared_ptr&lt; const <ref refid="class_library_language" kindref="compound">LibraryLanguage</ref> &gt;</type>
+        <definition>std::shared_ptr&lt;const LibraryLanguage&gt; IndexWorker::WorkerJob::language</definition>
+        <argsstring></argsstring>
+        <name>language</name>
+        <qualifiedname>IndexWorker::WorkerJob::language</qualifiedname>
+        <briefdescription>
+<para>Loaded shared language plugin executing <computeroutput>index</computeroutput>, <computeroutput>parse</computeroutput>, and <computeroutput><ref refid="class_index_worker_1_1_worker_job_1a0881120ad0fd449769aa781b835df029" kindref="member">addDeclarations</ref></computeroutput>. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="272" column="25" bodyfile="IndexWorker.h" bodystart="272" bodyend="-1"/>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a0881120ad0fd449769aa781b835df029" compoundref="_index_worker_8cpp" startline="162" endline="191">addDeclarations</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a01561662156ad23ceae0fa097cba5846" compoundref="_index_worker_8cpp" startline="193" endline="234">loadDocument</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1ad3e60c9695b81f2b405d7d756f282717" compoundref="_index_worker_8cpp" startline="37" endline="55">runJob</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a6ff0b3d0024633933df63b596e574e64" compoundref="_index_worker_8cpp" startline="57" endline="118">runLanguageIndex</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" compoundref="_index_worker_8cpp" startline="18" endline="35">WorkerJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="class_index_worker_1_1_worker_job_1a4da9f8c5e888285d38690e45102e0526" prot="private" static="no" mutable="no">
+        <type><ref refid="classjam_1_1String" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
+        <definition>jam::String IndexWorker::WorkerJob::directory</definition>
+        <argsstring></argsstring>
+        <name>directory</name>
+        <qualifiedname>IndexWorker::WorkerJob::directory</qualifiedname>
+        <briefdescription>
+<para>Working directory of the compilation unit used to normalize relative file paths. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="274" column="21" bodyfile="IndexWorker.h" bodystart="274" bodyend="-1"/>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a0881120ad0fd449769aa781b835df029" compoundref="_index_worker_8cpp" startline="162" endline="191">addDeclarations</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a32511bcb0324be53661c579e34ec9d85" compoundref="_index_worker_8cpp" startline="236" endline="248">isForeign</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a6ff0b3d0024633933df63b596e574e64" compoundref="_index_worker_8cpp" startline="57" endline="118">runLanguageIndex</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" compoundref="_index_worker_8cpp" startline="18" endline="35">WorkerJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="class_index_worker_1_1_worker_job_1ad9b2630e789850786dcf409c935660f3" prot="private" static="no" mutable="no">
+        <type><ref refid="namespacejam_1ac668c8f0483f7d4878364902a4fc2c06" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashSet</ref>&lt; <ref refid="classjam_1_1String" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::String</ref> &gt;</type>
+        <definition>jam::HashSet&lt;jam::String&gt; IndexWorker::WorkerJob::ownedPaths</definition>
+        <argsstring></argsstring>
+        <name>ownedPaths</name>
+        <qualifiedname>IndexWorker::WorkerJob::ownedPaths</qualifiedname>
+        <briefdescription>
+<para>Canonical file paths owned by this compilation unit (<computeroutput><ref refid="namespace_id_1ab0aba70239e25b17fbea3522c95e2fc1" kindref="member">Id::dependencies</ref></computeroutput>). </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="276" column="22" bodyfile="IndexWorker.h" bodystart="276" bodyend="-1"/>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a32511bcb0324be53661c579e34ec9d85" compoundref="_index_worker_8cpp" startline="236" endline="248">isForeign</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" compoundref="_index_worker_8cpp" startline="18" endline="35">WorkerJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="class_index_worker_1_1_worker_job_1a6b22115d85e38e3ca3bf5ba20b71556e" prot="private" static="no" mutable="no">
+        <type><ref refid="namespacejam_1ac668c8f0483f7d4878364902a4fc2c06" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashSet</ref>&lt; <ref refid="classjam_1_1String" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::String</ref> &gt;</type>
+        <definition>jam::HashSet&lt;jam::String&gt; IndexWorker::WorkerJob::foreignPaths</definition>
+        <argsstring></argsstring>
+        <name>foreignPaths</name>
+        <qualifiedname>IndexWorker::WorkerJob::foreignPaths</qualifiedname>
+        <briefdescription>
+<para>Canonical file paths owned by prerequisite units (<computeroutput><ref refid="namespace_id_1a170b9a5f561546345e2a80658a629ab6" kindref="member">Id::prerequisites</ref></computeroutput>). </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="278" column="22" bodyfile="IndexWorker.h" bodystart="278" bodyend="-1"/>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a32511bcb0324be53661c579e34ec9d85" compoundref="_index_worker_8cpp" startline="236" endline="248">isForeign</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" compoundref="_index_worker_8cpp" startline="18" endline="35">WorkerJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="class_index_worker_1_1_worker_job_1a81449f84a8e5edcca5c08216614bbf1c" prot="private" static="no" mutable="no">
+        <type><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &gt;</type>
+        <definition>jam::Array&lt;jam::File&gt; IndexWorker::WorkerJob::roots</definition>
+        <argsstring></argsstring>
+        <name>roots</name>
+        <qualifiedname>IndexWorker::WorkerJob::roots</qualifiedname>
+        <briefdescription>
+<para>Declared workspace <computeroutput>## root</computeroutput> directories bounding project file ownership. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="280" column="20" bodyfile="IndexWorker.h" bodystart="280" bodyend="-1"/>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a32511bcb0324be53661c579e34ec9d85" compoundref="_index_worker_8cpp" startline="236" endline="248">isForeign</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" compoundref="_index_worker_8cpp" startline="18" endline="35">WorkerJob</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="class_index_worker_1_1_worker_job_1aec0a36c7beb9a8efcf94fcf3f6a45749" prot="private" static="no" mutable="no">
+        <type><ref refid="class_symbol_document_1_1_builder" kindref="compound">SymbolDocument::Builder</ref></type>
+        <definition>SymbolDocument::Builder IndexWorker::WorkerJob::builder</definition>
+        <argsstring></argsstring>
+        <name>builder</name>
+        <qualifiedname>IndexWorker::WorkerJob::builder</qualifiedname>
+        <briefdescription>
+<para>Accumulator serializing v7 <computeroutput><ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref></computeroutput> sections for this unit. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="282" column="33" bodyfile="IndexWorker.h" bodystart="282" bodyend="-1"/>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a0881120ad0fd449769aa781b835df029" compoundref="_index_worker_8cpp" startline="162" endline="191">addDeclarations</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a5f105c5029bbb65397383a32f4abbdc7" compoundref="_index_worker_8cpp" startline="120" endline="160">finalizeResult</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="class_index_worker_1_1_worker_job_1a8564e5a1fed3f4f11a51fd210b7a23c9" prot="private" static="no" mutable="no">
+        <type><ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt; int64_t, int &gt;</type>
+        <definition>jam::HashMap&lt;int64_t, int&gt; IndexWorker::WorkerJob::outlineKeys</definition>
+        <argsstring></argsstring>
+        <name>outlineKeys</name>
+        <qualifiedname>IndexWorker::WorkerJob::outlineKeys</qualifiedname>
+        <briefdescription>
+<para>Deduplication map from folded 8-field outline hashes to per-file outline indices. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="284" column="22" bodyfile="IndexWorker.h" bodystart="284" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="class_index_worker_1_1_worker_job_1ae6029ecb019b4e0a4a67d2943749c0cc" prot="private" static="no" mutable="no">
+        <type><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; std::pair&lt; int, int &gt; &gt;</type>
+        <definition>jam::Array&lt;std::pair&lt;int, int&gt; &gt; IndexWorker::WorkerJob::outlineSlots</definition>
+        <argsstring></argsstring>
+        <name>outlineSlots</name>
+        <qualifiedname>IndexWorker::WorkerJob::outlineSlots</qualifiedname>
+        <briefdescription>
+<para>Maps plugin-visible outline handles to <computeroutput>(fileIndex, outlineIndex)</computeroutput> pairs. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="286" column="20" bodyfile="IndexWorker.h" bodystart="286" bodyend="-1"/>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a894479441f225055c548861884325504" compoundref="_index_worker_8cpp" startline="250" endline="261">getOutlineParent</referencedby>
+      </memberdef>
+      <memberdef kind="variable" id="class_index_worker_1_1_worker_job_1a94287965755727e210ef92deb79945db" prot="private" static="no" mutable="no">
+        <type><ref refid="namespacejam_1ac668c8f0483f7d4878364902a4fc2c06" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashSet</ref>&lt; int64_t &gt;</type>
+        <definition>jam::HashSet&lt;int64_t&gt; IndexWorker::WorkerJob::completionKeys</definition>
+        <argsstring></argsstring>
+        <name>completionKeys</name>
+        <qualifiedname>IndexWorker::WorkerJob::completionKeys</qualifiedname>
+        <briefdescription>
+<para>Deduplication set of folded <computeroutput>(scopeSymbol, symbol)</computeroutput> keys within this unit pass. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="288" column="22" bodyfile="IndexWorker.h" bodystart="288" bodyend="-1"/>
+      </memberdef>
+      <memberdef kind="variable" id="class_index_worker_1_1_worker_job_1adc334d7c9234b1572a16ff656d59ccef" prot="private" static="no" mutable="no">
+        <type><ref refid="classjam_1_1Result" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref></type>
+        <definition>jam::Result IndexWorker::WorkerJob::result</definition>
+        <argsstring></argsstring>
+        <name>result</name>
+        <qualifiedname>IndexWorker::WorkerJob::result</qualifiedname>
+        <initializer>{ <ref refid="classjam_1_1Result_1ab24d9a3daa51c4f5e81edc6f3bd39f99" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Result::ok</ref>() }</initializer>
+        <briefdescription>
+<para>Latest failure diagnostic recorded by <computeroutput><ref refid="class_index_worker_1_1_worker_job_1a091ed598bb97a01d99d0e8bb460ce0f1" kindref="member">addMessage</ref></computeroutput> or <computeroutput>.symbols</computeroutput> swap write. </para>
+        </briefdescription>
+        <detaileddescription>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="290" column="21" bodyfile="IndexWorker.h" bodystart="290" bodyend="290"/>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a5f105c5029bbb65397383a32f4abbdc7" compoundref="_index_worker_8cpp" startline="120" endline="160">finalizeResult</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a6ff0b3d0024633933df63b596e574e64" compoundref="_index_worker_8cpp" startline="57" endline="118">runLanguageIndex</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" compoundref="_index_worker_8cpp" startline="18" endline="35">WorkerJob</referencedby>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="public-func">
+      <memberdef kind="function" id="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type></type>
+        <definition>IndexWorker::WorkerJob::WorkerJob</definition>
+        <argsstring>(IndexWorker &amp;ownerToUse, jam::Properties requestToUse, std::shared_ptr&lt; const LibraryLanguage &gt; languageToUse)</argsstring>
+        <name>WorkerJob</name>
+        <qualifiedname>IndexWorker::WorkerJob::WorkerJob</qualifiedname>
+        <param>
+          <type><ref refid="class_index_worker" kindref="compound">IndexWorker</ref> &amp;</type>
+          <declname>ownerToUse</declname>
+        </param>
+        <param>
+          <type><ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref></type>
+          <declname>requestToUse</declname>
+        </param>
+        <param>
+          <type>std::shared_ptr&lt; const <ref refid="class_library_language" kindref="compound">LibraryLanguage</ref> &gt;</type>
+          <declname>languageToUse</declname>
+        </param>
+        <briefdescription>
+<para>Captures the request tree, loaded language plugin, unit working directory, and ownership path sets. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>ownerToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Owning <computeroutput><ref refid="class_index_worker" kindref="compound">IndexWorker</ref></computeroutput> notified via <computeroutput><ref refid="classjam_1_1AsyncUpdater_1aaf5cc5205d6d58ad83e81898156d5468" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">AsyncUpdater</ref></computeroutput> on completion. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>requestToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Decoded <computeroutput><ref refid="namespace_id_1a073a8d017d6039f04ec4eb9fb639c1b1" kindref="member">Id::request</ref></computeroutput> <computeroutput><ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref></computeroutput> payload from <computeroutput><ref refid="class_index_coordinator" kindref="compound">IndexCoordinator</ref></computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>languageToUse</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Shared loaded language plugin, or <computeroutput>nullptr</computeroutput> if loading failed. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="84" column="9" bodyfile="IndexWorker.cpp" bodystart="18" bodyend="35"/>
+        <references refid="classjam_1_1Array_1a11f82d383b72419d9e9624cbe63f7767">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::add</references>
+        <references refid="_index_worker_8cpp_1a8051376e05481b334ae2ce9c37f6b451" compoundref="_index_worker_8cpp" startline="6" endline="10">appendPathsFrom</references>
+        <references refid="namespace_id_1ab0aba70239e25b17fbea3522c95e2fc1" compoundref="_generated_8cpp" startline="46" endline="46">Id::dependencies</references>
+        <references refid="class_index_worker_1_1_worker_job_1a4da9f8c5e888285d38690e45102e0526" compoundref="_index_worker_8h" startline="274">directory</references>
+        <references refid="class_index_worker_1_1_worker_job_1a6b22115d85e38e3ca3bf5ba20b71556e" compoundref="_index_worker_8h" startline="278">foreignPaths</references>
+        <references refid="classjam_1_1Properties_1adffb1d57a18fa2795bae002cb3a53aa1">jam::Properties::getChildWithName</references>
+        <references refid="class_index_worker_1a027d8cd8401345294510e6d1a988b363" compoundref="_index_worker_8cpp" startline="370" endline="373">IndexWorker::IndexWorker</references>
+        <references refid="class_index_worker_1_1_worker_job_1a64c66d1d73510e6036993ab8be2d20d8" compoundref="_index_worker_8h" startline="272">language</references>
+        <references refid="class_index_worker_1_1_worker_job_1ad9b2630e789850786dcf409c935660f3" compoundref="_index_worker_8h" startline="276">ownedPaths</references>
+        <references refid="class_index_worker_1_1_worker_job_1af41a649fc092e89b995b0fd8c0b2b940" compoundref="_index_worker_8h" startline="268">owner</references>
+        <references refid="namespace_id_1a170b9a5f561546345e2a80658a629ab6" compoundref="_generated_8cpp" startline="89" endline="89">Id::prerequisites</references>
+        <references refid="class_index_worker_1_1_worker_job_1a9e467585594487553734dcbf7af5ff27" compoundref="_index_worker_8h" startline="95">reply</references>
+        <references refid="class_index_worker_1_1_worker_job_1ab4894270afc35b3a24541ef50422fa1f" compoundref="_index_worker_8h" startline="270">request</references>
+        <references refid="class_index_worker_1_1_worker_job_1adc334d7c9234b1572a16ff656d59ccef" compoundref="_index_worker_8h" startline="290" endline="290">result</references>
+        <references refid="namespace_id_1a582770bcc6deb4efc16cde4047fd1615" compoundref="_generated_8cpp" startline="98" endline="98">Id::roots</references>
+        <references refid="class_index_worker_1_1_worker_job_1a81449f84a8e5edcca5c08216614bbf1c" compoundref="_index_worker_8h" startline="280">roots</references>
+        <references refid="classjam_1_1ThreadPoolJob_1ac50c3a9e3b65faaa925856f8cef7733c">jam::ThreadPoolJob::ThreadPoolJob</references>
+        <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a0e42c9954b3a07609823d202865298f6" compoundref="_index_worker_8cpp" startline="357" endline="362">addBase</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1ae6156114fd6382a3bcf3d4d7c7a3b0b7" compoundref="_index_worker_8cpp" startline="337" endline="348">addCompletion</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1aab777137e1e78fcde3cde0c241676a0e" compoundref="_index_worker_8cpp" startline="304" endline="309">addDiagnostic</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a26e6f483e022a680d200b7be836a86c2" compoundref="_index_worker_8cpp" startline="350" endline="355">addFixIt</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a8aabe690cab73ecc2757b9d15ab2cd5b" compoundref="_index_worker_8cpp" startline="289" endline="295">addHover</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a4e45f949ec0db7549700dd88f1cc3438" compoundref="_index_worker_8cpp" startline="297" endline="302">addInlayHint</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a091ed598bb97a01d99d0e8bb460ce0f1" compoundref="_index_worker_8cpp" startline="364" endline="368">addMessage</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1ab5cb19884d4db45df3f245cfb0a77912" compoundref="_index_worker_8cpp" startline="311" endline="335">addOutline</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1af51cb44448afd331efa1fb0ee8f7aff2" compoundref="_index_worker_8cpp" startline="281" endline="287">addSymbol</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1acb26e7b59ac726672c1def7d99a04585" compoundref="_index_worker_8cpp" startline="263" endline="279">makeCallbacks</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_index_worker_1_1_worker_job_1ad3e60c9695b81f2b405d7d756f282717" prot="public" static="no" const="no" explicit="no" inline="no" virt="virtual">
+        <type><ref refid="classjam_1_1ThreadPoolJob_1a40cb1126144dcdc4c73edc4cf0b7dc46" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::ThreadPoolJob::JobStatus</ref></type>
+        <definition>jam::ThreadPoolJob::JobStatus IndexWorker::WorkerJob::runJob</definition>
+        <argsstring>() override</argsstring>
+        <name>runJob</name>
+        <qualifiedname>IndexWorker::WorkerJob::runJob</qualifiedname>
+        <reimplements refid="classjam_1_1ThreadPoolJob_1ad560d7729a21da54f064927db92af93e">runJob</reimplements>
+        <briefdescription>
+<para>Executes <computeroutput><ref refid="class_index_worker_1_1_worker_job_1a6ff0b3d0024633933df63b596e574e64" kindref="member">runLanguageIndex()</ref></computeroutput> on <computeroutput><ref refid="class_index_worker_1ab920370d42cfeec0318867082caa1002" kindref="member">pool</ref></computeroutput> and marks this job finished on <computeroutput><ref refid="class_index_worker_1_1_worker_job_1af41a649fc092e89b995b0fd8c0b2b940" kindref="member">owner</ref></computeroutput>. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><simplesect kind="return"><para><computeroutput>jam::ThreadPoolJob::jobHasFinished</computeroutput>. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="92" column="39" bodyfile="IndexWorker.cpp" bodystart="37" bodyend="55"/>
+        <references refid="namespace_id_1a9f67826f7fd83106d986c416e6ff4466" compoundref="_generated_8cpp" startline="32" endline="32">Id::buffers</references>
+        <references refid="structtext_1_1_diagnostics_1a83d689bacb25dd23510f0a605cc89263" compoundref="_text_8h" startline="48" endline="48">text::Diagnostics::failUnitIndex</references>
+        <references refid="namespace_id_1aa54eee5f354ac1f26a7663f8855a42af" compoundref="_generated_8cpp" startline="74" endline="74">Id::language</references>
+        <references refid="class_index_worker_1_1_worker_job_1a64c66d1d73510e6036993ab8be2d20d8" compoundref="_index_worker_8h" startline="272">language</references>
+        <references refid="class_index_worker_1_1_worker_job_1af41a649fc092e89b995b0fd8c0b2b940" compoundref="_index_worker_8h" startline="268">owner</references>
+        <references refid="class_index_worker_1_1_worker_job_1a9e467585594487553734dcbf7af5ff27" compoundref="_index_worker_8h" startline="95">reply</references>
+        <references refid="class_index_worker_1_1_worker_job_1ab4894270afc35b3a24541ef50422fa1f" compoundref="_index_worker_8h" startline="270">request</references>
+        <references refid="class_index_worker_1_1_worker_job_1a6ff0b3d0024633933df63b596e574e64" compoundref="_index_worker_8cpp" startline="57" endline="118">runLanguageIndex</references>
+        <references refid="classjam_1_1ThreadPoolJobs_1a17e79a2e7689511383796a9ad41edac1">jam::ThreadPoolJobs&lt; typename JobType &gt;::setFinished</references>
+        <references refid="namespacejam_1_1PropertyConvert_1ac1effb6715a1a1b4aaa2929806a42933">jam::PropertyConvert::toInt</references>
+        <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-func">
+      <memberdef kind="function" id="class_index_worker_1_1_worker_job_1a6ff0b3d0024633933df63b596e574e64" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void IndexWorker::WorkerJob::runLanguageIndex</definition>
+        <argsstring>(const jam::Properties &amp;buffers, const jam::Properties &amp;languageInfo)</argsstring>
+        <name>runLanguageIndex</name>
+        <qualifiedname>IndexWorker::WorkerJob::runLanguageIndex</qualifiedname>
+        <param>
+          <type>const <ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;</type>
+          <declname>buffers</declname>
+        </param>
+        <param>
+          <type>const <ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;</type>
+          <declname>languageInfo</declname>
+        </param>
+        <briefdescription>
+<para>Packs null-terminated C argument, buffer, and config arrays, invokes <computeroutput>language-&gt;index</computeroutput>, and stamps <computeroutput>finalHash</computeroutput>. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>buffers</parametername>
+</parameternamelist>
+<parameterdescription>
+<para><computeroutput><ref refid="namespace_id_1a9f67826f7fd83106d986c416e6ff4466" kindref="member">Id::buffers</ref></computeroutput> child tree holding unsaved editor overlay texts. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>languageInfo</parametername>
+</parameternamelist>
+<parameterdescription>
+<para><computeroutput><ref refid="namespace_id_1aa54eee5f354ac1f26a7663f8855a42af" kindref="member">Id::language</ref></computeroutput> child tree carrying plugin binary path and <computeroutput>Id::hash</computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="105" column="14" bodyfile="IndexWorker.cpp" bodystart="57" bodyend="118"/>
+        <references refid="classjam_1_1Array_1a11f82d383b72419d9e9624cbe63f7767">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::add</references>
+        <references refid="class_processor_1ac06eb59d897bf5a7926f42e8769d9a81" compoundref="_processor_8cpp" startline="165" endline="169">Processor::addArgument</references>
+        <references refid="namespace_id_1a79c28cb5510f5c83ee6fef5c8e99e8be" compoundref="_generated_8cpp" startline="29" endline="29">Id::arguments</references>
+        <references refid="namespace_id_1aa8445ab6817b84923cf596e146806f38" compoundref="_generated_8cpp" startline="35" endline="35">Id::cancel</references>
+        <references refid="classjam_1_1Array_1a96fa6f0e5a1ecbb84176758bfb7b4117">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::data</references>
+        <references refid="class_index_worker_1_1_worker_job_1a4da9f8c5e888285d38690e45102e0526" compoundref="_index_worker_8h" startline="274">directory</references>
+        <references refid="classjam_1_1Result_1ae432358f84824201bdff78fc8b205590">jam::Result::fail</references>
+        <references refid="structtext_1_1_diagnostics_1a83d689bacb25dd23510f0a605cc89263" compoundref="_text_8h" startline="48" endline="48">text::Diagnostics::failUnitIndex</references>
+        <references refid="class_index_worker_1_1_worker_job_1a5f105c5029bbb65397383a32f4abbdc7" compoundref="_index_worker_8cpp" startline="120" endline="160">finalizeResult</references>
+        <references refid="namespacejam_1_1PropertyConvert_1a89729e6c206ae93e4429582fd9e913f3">jam::PropertyConvert::fromProperty</references>
+        <references refid="class_processor_1af5935deccba671a674298de8383c7b9c" compoundref="_processor_8cpp" startline="171" endline="180">Processor::getArgumentPointers</references>
+        <references refid="class_processor_1a9d07b2f719083e72392ce499ae0bc6eb" compoundref="_processor_8cpp" startline="140" endline="143">Processor::getUnitStamp</references>
+        <references refid="class_index_worker_1_1_worker_job_1a64c66d1d73510e6036993ab8be2d20d8" compoundref="_index_worker_8h" startline="272">language</references>
+        <references refid="class_index_worker_1_1_worker_job_1acb26e7b59ac726672c1def7d99a04585" compoundref="_index_worker_8cpp" startline="263" endline="279">makeCallbacks</references>
+        <references refid="namespace_id_1a5b287d40a6a804d4820bf11914ae771d" compoundref="_generated_8cpp" startline="84" endline="84">Id::output</references>
+        <references refid="_index_worker_8cpp_1a6aee2a4cbf1f19227bf3ae3f107b9eb5" compoundref="_index_worker_8cpp" startline="12" endline="16">packStrings</references>
+        <references refid="class_index_worker_1_1_worker_job_1a9e467585594487553734dcbf7af5ff27" compoundref="_index_worker_8h" startline="95">reply</references>
+        <references refid="class_index_worker_1_1_worker_job_1ab4894270afc35b3a24541ef50422fa1f" compoundref="_index_worker_8h" startline="270">request</references>
+        <references refid="class_index_worker_1_1_worker_job_1adc334d7c9234b1572a16ff656d59ccef" compoundref="_index_worker_8h" startline="290" endline="290">result</references>
+        <references refid="classjam_1_1ThreadPoolJob_1a594227a32bbb43a5c20200e1b9d1861c">jam::ThreadPoolJob::shouldExit</references>
+        <references refid="classjam_1_1Array_1a15af995542610b93595677080ed7672e">jam::Array&lt; typename ElementType, typename TypeOfCriticalSectionToUse &gt;::size</references>
+        <references refid="namespacejam_1_1PropertyConvert_1a50e32797d93c539a53268c7bb68d56a6">jam::PropertyConvert::toInt64</references>
+        <references refid="namespacejam_1_1PropertyConvert_1a12114cddf02ac961ec61511249b5b155">jam::PropertyConvert::toString</references>
+        <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
+        <referencedby refid="class_index_worker_1_1_worker_job_1ad3e60c9695b81f2b405d7d756f282717" compoundref="_index_worker_8cpp" startline="37" endline="55">runJob</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_index_worker_1_1_worker_job_1a5f105c5029bbb65397383a32f4abbdc7" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void IndexWorker::WorkerJob::finalizeResult</definition>
+        <argsstring>(const jam::Properties &amp;buffers, const jam::Properties &amp;languageInfo, int64_t finalHash)</argsstring>
+        <name>finalizeResult</name>
+        <qualifiedname>IndexWorker::WorkerJob::finalizeResult</qualifiedname>
+        <param>
+          <type>const <ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;</type>
+          <declname>buffers</declname>
+        </param>
+        <param>
+          <type>const <ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;</type>
+          <declname>languageInfo</declname>
+        </param>
+        <param>
+          <type>int64_t</type>
+          <declname>finalHash</declname>
+        </param>
+        <briefdescription>
+<para>Sorts emitted records, links syntax declarations, and writes <computeroutput>.symbols</computeroutput> to disk or <computeroutput><ref refid="class_index_worker_1_1_worker_job_1a9e467585594487553734dcbf7af5ff27" kindref="member">reply</ref></computeroutput> memory. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>buffers</parametername>
+</parameternamelist>
+<parameterdescription>
+<para><computeroutput><ref refid="namespace_id_1a9f67826f7fd83106d986c416e6ff4466" kindref="member">Id::buffers</ref></computeroutput> child tree (non-empty forces in-memory serialization without touching disk cache). </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>languageInfo</parametername>
+</parameternamelist>
+<parameterdescription>
+<para><computeroutput><ref refid="namespace_id_1aa54eee5f354ac1f26a7663f8855a42af" kindref="member">Id::language</ref></computeroutput> child tree carrying the plugin binary hash. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>finalHash</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Content and output-stamp hash identifying the resulting <computeroutput><ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref></computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="113" column="14" bodyfile="IndexWorker.cpp" bodystart="120" bodyend="160"/>
+        <references refid="class_index_worker_1_1_worker_job_1a0881120ad0fd449769aa781b835df029" compoundref="_index_worker_8cpp" startline="162" endline="191">addDeclarations</references>
+        <references refid="class_index_worker_1_1_worker_job_1aec0a36c7beb9a8efcf94fcf3f6a45749" compoundref="_index_worker_8h" startline="282">builder</references>
+        <references refid="namespace_id_1aa8445ab6817b84923cf596e146806f38" compoundref="_generated_8cpp" startline="35" endline="35">Id::cancel</references>
+        <references refid="namespace_id_1af0c594fe6f68eeb0a2a0ab68b041b66e" compoundref="_generated_8cpp" startline="50" endline="50">Id::documents</references>
+        <references refid="classjam_1_1Result_1ae432358f84824201bdff78fc8b205590">jam::Result::fail</references>
+        <references refid="structtext_1_1_diagnostics_1afd5ad4b495053becd9fcab65cdf80ec7" compoundref="_text_8h" startline="44" endline="44">text::Diagnostics::failSwapWrite</references>
+        <references refid="namespace_id_1afa4ee82fe737334ab9a7442aa5ad4b11" compoundref="_generated_8cpp" startline="53" endline="53">Id::family</references>
+        <references refid="classjam_1_1TemporaryFile_1a8219c2d5001505c742839fec651a7995">jam::TemporaryFile::getFile</references>
+        <references refid="classjam_1_1Properties_1ac64d3d821ee2f156309487b44e5020f7">jam::Properties::getProperty</references>
+        <references refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" compoundref="_l_i_n_g_model_8cpp" startline="240" endline="271">LINGModel::getSwapFile</references>
+        <references refid="class_symbol_document_1aa5f94ca2ba538ff6903edb5d9fb901a4" compoundref="_symbol_document_8cpp" startline="1090" endline="1103">SymbolDocument::isCurrentFormatVersion</references>
+        <references refid="classjam_1_1TemporaryFile_1a190a44e9781b0909baacc304b6b0f284">jam::TemporaryFile::overwriteTargetFileWithTemporary</references>
+        <references refid="class_index_worker_1_1_worker_job_1a9e467585594487553734dcbf7af5ff27" compoundref="_index_worker_8h" startline="95">reply</references>
+        <references refid="class_index_worker_1_1_worker_job_1ab4894270afc35b3a24541ef50422fa1f" compoundref="_index_worker_8h" startline="270">request</references>
+        <references refid="namespace_id_1a857123a4ebc1323926e5881b03834837" compoundref="_generated_8cpp" startline="97" endline="97">Id::result</references>
+        <references refid="class_index_worker_1_1_worker_job_1adc334d7c9234b1572a16ff656d59ccef" compoundref="_index_worker_8h" startline="290" endline="290">result</references>
+        <references refid="class_symbol_document_1a8bb2261f0ec460b0a73bdd8a4e83c7e1af58be26fe4fada09b9c13d8bbd453c25" compoundref="_symbol_document_8h" startline="61">SymbolDocument::semantic</references>
+        <references refid="classjam_1_1ThreadPoolJob_1a594227a32bbb43a5c20200e1b9d1861c">jam::ThreadPoolJob::shouldExit</references>
+        <references refid="namespace_id_1a9823f03b79941c695580347e6c46c480" compoundref="_generated_8cpp" startline="112" endline="112">Id::swap</references>
+        <references refid="namespacejam_1_1PropertyConvert_1ac1effb6715a1a1b4aaa2929806a42933">jam::PropertyConvert::toInt</references>
+        <references refid="namespacejam_1_1PropertyConvert_1a50e32797d93c539a53268c7bb68d56a6">jam::PropertyConvert::toInt64</references>
+        <references refid="namespacejam_1_1PropertyConvert_1a12114cddf02ac961ec61511249b5b155">jam::PropertyConvert::toString</references>
+        <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a6ff0b3d0024633933df63b596e574e64" compoundref="_index_worker_8cpp" startline="57" endline="118">runLanguageIndex</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_index_worker_1_1_worker_job_1a0881120ad0fd449769aa781b835df029" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool IndexWorker::WorkerJob::addDeclarations</definition>
+        <argsstring>(const jam::Properties &amp;buffers, const jam::Properties &amp;documents, int64_t languageHash, int family)</argsstring>
+        <name>addDeclarations</name>
+        <qualifiedname>IndexWorker::WorkerJob::addDeclarations</qualifiedname>
+        <param>
+          <type>const <ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;</type>
+          <declname>buffers</declname>
+        </param>
+        <param>
+          <type>const <ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;</type>
+          <declname>documents</declname>
+        </param>
+        <param>
+          <type>int64_t</type>
+          <declname>languageHash</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>family</declname>
+        </param>
+        <briefdescription>
+<para>Normalizes builder file paths and populates declaration and use indices from syntax <computeroutput><ref refid="structjam_1_1Document" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref></computeroutput> trees. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>buffers</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Unsaved editor overlay buffers overriding disk files. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>documents</parametername>
+</parameternamelist>
+<parameterdescription>
+<para><computeroutput><ref refid="namespace_id_1af0c594fe6f68eeb0a2a0ab68b041b66e" kindref="member">Id::documents</ref></computeroutput> child tree mapping file paths to source hashes and <computeroutput>.swap</computeroutput> paths. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>languageHash</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Hash of the loaded language plugin binary. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>family</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Zero-based language family identifier. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para><computeroutput>true</computeroutput> when every referenced <computeroutput>documentInfo</computeroutput> entry loaded a valid syntax <computeroutput><ref refid="structjam_1_1Document" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref></computeroutput>. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="123" column="14" bodyfile="IndexWorker.cpp" bodystart="162" bodyend="191"/>
+        <references refid="class_index_worker_1_1_worker_job_1aec0a36c7beb9a8efcf94fcf3f6a45749" compoundref="_index_worker_8h" startline="282">builder</references>
+        <references refid="class_index_worker_1_1_worker_job_1a4da9f8c5e888285d38690e45102e0526" compoundref="_index_worker_8h" startline="274">directory</references>
+        <references refid="structjam_1_1File_1abdc75fcdb97bbfff663ab2e7a4ad7461">jam::File::getChildFile</references>
+        <references refid="class_index_worker_1_1_worker_job_1a64c66d1d73510e6036993ab8be2d20d8" compoundref="_index_worker_8h" startline="272">language</references>
+        <references refid="class_index_worker_1_1_worker_job_1a01561662156ad23ceae0fa097cba5846" compoundref="_index_worker_8cpp" startline="193" endline="234">loadDocument</references>
+        <references refid="classjam_1_1ThreadPoolJob_1a594227a32bbb43a5c20200e1b9d1861c">jam::ThreadPoolJob::shouldExit</references>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a5f105c5029bbb65397383a32f4abbdc7" compoundref="_index_worker_8cpp" startline="120" endline="160">finalizeResult</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_index_worker_1_1_worker_job_1a01561662156ad23ceae0fa097cba5846" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>std::unique_ptr&lt; <ref refid="structjam_1_1Document" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref> &gt;</type>
+        <definition>std::unique_ptr&lt; jam::Document &gt; IndexWorker::WorkerJob::loadDocument</definition>
+        <argsstring>(const jam::Properties &amp;buffers, const jam::Properties &amp;documentInfo, int64_t languageHash, int family) const</argsstring>
+        <name>loadDocument</name>
+        <qualifiedname>IndexWorker::WorkerJob::loadDocument</qualifiedname>
+        <param>
+          <type>const <ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;</type>
+          <declname>buffers</declname>
+        </param>
+        <param>
+          <type>const <ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref> &amp;</type>
+          <declname>documentInfo</declname>
+        </param>
+        <param>
+          <type>int64_t</type>
+          <declname>languageHash</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>family</declname>
+        </param>
+        <briefdescription>
+<para>Loads or parses the syntax <computeroutput><ref refid="structjam_1_1Document" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref></computeroutput> for one file from overlay <computeroutput>buffers</computeroutput>, <computeroutput>.swap</computeroutput> cache, or disk. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>buffers</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Unsaved editor overlay buffers checked first. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>documentInfo</parametername>
+</parameternamelist>
+<parameterdescription>
+<para><computeroutput><ref refid="namespace_id_1af0c594fe6f68eeb0a2a0ab68b041b66e" kindref="member">Id::documents</ref></computeroutput> row holding <computeroutput>Id::path</computeroutput>, <computeroutput>Id::hash</computeroutput>, and <computeroutput><ref refid="namespace_id_1a9823f03b79941c695580347e6c46c480" kindref="member">Id::swap</ref></computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>languageHash</parametername>
+</parameternamelist>
+<parameterdescription>
+<para><ref refid="class_language" kindref="compound">Language</ref> binary hash validated against <computeroutput>.swap</computeroutput> headers. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>family</parametername>
+</parameternamelist>
+<parameterdescription>
+<para><ref refid="class_language" kindref="compound">Language</ref> family validated against <computeroutput>.swap</computeroutput> headers. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>Parsed syntax <computeroutput><ref refid="structjam_1_1Document" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref></computeroutput>, or <computeroutput>nullptr</computeroutput> if the disk file disappeared or changed mid-pass. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="133" column="25" bodyfile="IndexWorker.cpp" bodystart="193" bodyend="234"/>
+        <references refid="structjam_1_1File_1aa881460b8e4327deb3b5dc0621b7e799">jam::File::existsAsFile</references>
+        <references refid="class_index_1abb96a5182c28fb57ea8ac349e9ce973d" compoundref="_index_8cpp" startline="82" endline="87">Index::getDecodedText</references>
+        <references refid="classjam_1_1Properties_1ac64d3d821ee2f156309487b44e5020f7">jam::Properties::getProperty</references>
+        <references refid="structjam_1_1Wyhash_1ae23ca315970a1ebef7583535095582a4">jam::Wyhash::hashBytes</references>
+        <references refid="structjam_1_1Utilities_1a8336be5cf8ec01e5946c4f60860589d0">jam::Utilities::ignoreUnused</references>
+        <references refid="classjam_1_1Identifier_1a9760d54245a3e8e229853306b49f6f08">jam::Identifier::isValid</references>
+        <references refid="class_index_worker_1_1_worker_job_1a64c66d1d73510e6036993ab8be2d20d8" compoundref="_index_worker_8h" startline="272">language</references>
+        <references refid="structjam_1_1File_1a73119464171b20d6169a5f6ecc602169">jam::File::loadFileAsString</references>
+        <references refid="class_index_1a5f73ae84fc8272afc9cfde0b2f29e741" compoundref="_index_8cpp" startline="89" endline="104">Index::readSwapFile</references>
+        <references refid="namespace_id_1a9823f03b79941c695580347e6c46c480" compoundref="_generated_8cpp" startline="112" endline="112">Id::swap</references>
+        <references refid="namespacejam_1_1PropertyConvert_1a50e32797d93c539a53268c7bb68d56a6">jam::PropertyConvert::toInt64</references>
+        <references refid="namespacejam_1_1PropertyConvert_1a12114cddf02ac961ec61511249b5b155">jam::PropertyConvert::toString</references>
+        <references refid="class_index_1adbf094fe3ac9ffe9fadc42651cbb73ca" compoundref="_index_8cpp" startline="118" endline="128">Index::writeSwapFile</references>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a0881120ad0fd449769aa781b835df029" compoundref="_index_worker_8cpp" startline="162" endline="191">addDeclarations</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_index_worker_1_1_worker_job_1a32511bcb0324be53661c579e34ec9d85" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>bool</type>
+        <definition>bool IndexWorker::WorkerJob::isForeign</definition>
+        <argsstring>(const char *recordPath) const</argsstring>
+        <name>isForeign</name>
+        <qualifiedname>IndexWorker::WorkerJob::isForeign</qualifiedname>
+        <param>
+          <type>const char *</type>
+          <declname>recordPath</declname>
+        </param>
+        <briefdescription>
+<para>Determines whether another compilation unit or an external system directory owns <computeroutput>recordPath</computeroutput>. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>recordPath</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>File path reported by the language plugin (relative to <computeroutput><ref refid="class_index_worker_1_1_worker_job_1a4da9f8c5e888285d38690e45102e0526" kindref="member">directory</ref></computeroutput> or absolute). </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para><computeroutput>true</computeroutput> when <computeroutput>recordPath</computeroutput> is not in <computeroutput><ref refid="class_index_worker_1_1_worker_job_1ad9b2630e789850786dcf409c935660f3" kindref="member">ownedPaths</ref></computeroutput> and either belongs to <computeroutput><ref refid="class_index_worker_1_1_worker_job_1a6b22115d85e38e3ca3bf5ba20b71556e" kindref="member">foreignPaths</ref></computeroutput> or lies outside <computeroutput><ref refid="class_index_worker_1_1_worker_job_1a81449f84a8e5edcca5c08216614bbf1c" kindref="member">roots</ref></computeroutput>. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="140" column="14" bodyfile="IndexWorker.cpp" bodystart="236" bodyend="248"/>
+        <references refid="class_index_worker_1_1_worker_job_1a4da9f8c5e888285d38690e45102e0526" compoundref="_index_worker_8h" startline="274">directory</references>
+        <references refid="class_index_worker_1_1_worker_job_1a6b22115d85e38e3ca3bf5ba20b71556e" compoundref="_index_worker_8h" startline="278">foreignPaths</references>
+        <references refid="structjam_1_1File_1abdc75fcdb97bbfff663ab2e7a4ad7461">jam::File::getChildFile</references>
+        <references refid="structjam_1_1File_1ae8d0ce57d7bb5f4be282d72842b748ef">jam::File::getFullPathName</references>
+        <references refid="class_l_i_n_g_model_1a04bfe6d89c8f7552485fc3bec8b01403" compoundref="_l_i_n_g_model_8cpp" startline="504" endline="510">LINGModel::isWithinRoots</references>
+        <references refid="class_index_worker_1_1_worker_job_1ad9b2630e789850786dcf409c935660f3" compoundref="_index_worker_8h" startline="276">ownedPaths</references>
+        <references refid="class_index_worker_1_1_worker_job_1a81449f84a8e5edcca5c08216614bbf1c" compoundref="_index_worker_8h" startline="280">roots</references>
+        <referencedby refid="class_index_worker_1_1_worker_job_1acb26e7b59ac726672c1def7d99a04585" compoundref="_index_worker_8cpp" startline="263" endline="279">makeCallbacks</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_index_worker_1_1_worker_job_1a894479441f225055c548861884325504" prot="private" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int IndexWorker::WorkerJob::getOutlineParent</definition>
+        <argsstring>(int parent, int pathIndex) const</argsstring>
+        <name>getOutlineParent</name>
+        <qualifiedname>IndexWorker::WorkerJob::getOutlineParent</qualifiedname>
+        <param>
+          <type>int</type>
+          <declname>parent</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>pathIndex</declname>
+        </param>
+        <briefdescription>
+<para>Resolves a plugin outline slot index to its per-file <computeroutput><ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref></computeroutput> parent outline index. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>parent</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Slot index returned by an earlier <computeroutput><ref refid="class_index_worker_1_1_worker_job_1ab5cb19884d4db45df3f245cfb0a77912" kindref="member">addOutline</ref></computeroutput> call, or negative for top-level. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>pathIndex</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Builder file index of the child outline record. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>Per-file parent outline index, or <computeroutput><ref refid="class_symbol_document_1a07429fecfabe254bc5e70271b580bc10" kindref="member">SymbolDocument::noParent</ref></computeroutput> when top-level or cross-file. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="148" column="13" bodyfile="IndexWorker.cpp" bodystart="250" bodyend="261"/>
+        <references refid="class_symbol_document_1a07429fecfabe254bc5e70271b580bc10" compoundref="_symbol_document_8h" startline="44" endline="44">SymbolDocument::noParent</references>
+        <references refid="class_index_worker_1_1_worker_job_1ae6029ecb019b4e0a4a67d2943749c0cc" compoundref="_index_worker_8h" startline="286">outlineSlots</references>
+      </memberdef>
+      <memberdef kind="function" id="class_index_worker_1_1_worker_job_1acb26e7b59ac726672c1def7d99a04585" prot="private" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type><ref refid="structjam_1_1LanguageCallbacks" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks</ref></type>
+        <definition>jam::LanguageCallbacks IndexWorker::WorkerJob::makeCallbacks</definition>
+        <argsstring>()</argsstring>
+        <name>makeCallbacks</name>
+        <qualifiedname>IndexWorker::WorkerJob::makeCallbacks</qualifiedname>
+        <briefdescription>
+<para>Populates the <computeroutput><ref refid="structjam_1_1LanguageCallbacks" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::LanguageCallbacks</ref></computeroutput> C function table bound to <computeroutput>this</computeroutput> <computeroutput><ref refid="class_index_worker_1_1_worker_job" kindref="compound">WorkerJob</ref></computeroutput>. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><simplesect kind="return"><para>Callback table for <computeroutput>LanguageIndex</computeroutput>. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="151" column="32" bodyfile="IndexWorker.cpp" bodystart="263" bodyend="279"/>
+        <references refid="class_index_worker_1_1_worker_job_1a0e42c9954b3a07609823d202865298f6" compoundref="_index_worker_8cpp" startline="357" endline="362">addBase</references>
+        <references refid="structjam_1_1LanguageCallbacks_1a6d1683256153523f51717faa83922f22">jam::LanguageCallbacks::addBase</references>
+        <references refid="class_index_worker_1_1_worker_job_1ae6156114fd6382a3bcf3d4d7c7a3b0b7" compoundref="_index_worker_8cpp" startline="337" endline="348">addCompletion</references>
+        <references refid="structjam_1_1LanguageCallbacks_1ad0f259eea737842a53d494f5d1a2a217">jam::LanguageCallbacks::addCompletion</references>
+        <references refid="class_index_worker_1_1_worker_job_1aab777137e1e78fcde3cde0c241676a0e" compoundref="_index_worker_8cpp" startline="304" endline="309">addDiagnostic</references>
+        <references refid="structjam_1_1LanguageCallbacks_1a18714a5d492b9d81b4d932acd12ad66e">jam::LanguageCallbacks::addDiagnostic</references>
+        <references refid="class_index_worker_1_1_worker_job_1a26e6f483e022a680d200b7be836a86c2" compoundref="_index_worker_8cpp" startline="350" endline="355">addFixIt</references>
+        <references refid="structjam_1_1LanguageCallbacks_1ae884e0a659fe9de566b51b1bac5ce5cc">jam::LanguageCallbacks::addFixIt</references>
+        <references refid="class_index_worker_1_1_worker_job_1a8aabe690cab73ecc2757b9d15ab2cd5b" compoundref="_index_worker_8cpp" startline="289" endline="295">addHover</references>
+        <references refid="structjam_1_1LanguageCallbacks_1a71567e3271cc5fa367ffd75127a9f2ed">jam::LanguageCallbacks::addHover</references>
+        <references refid="class_index_worker_1_1_worker_job_1a4e45f949ec0db7549700dd88f1cc3438" compoundref="_index_worker_8cpp" startline="297" endline="302">addInlayHint</references>
+        <references refid="structjam_1_1LanguageCallbacks_1a6e3e230c4b5764b75759546255951795">jam::LanguageCallbacks::addInlayHint</references>
+        <references refid="class_index_worker_1_1_worker_job_1a091ed598bb97a01d99d0e8bb460ce0f1" compoundref="_index_worker_8cpp" startline="364" endline="368">addMessage</references>
+        <references refid="structjam_1_1LanguageCallbacks_1a9b788e98bfcaea49fb62ff40f093b715">jam::LanguageCallbacks::addMessage</references>
+        <references refid="class_index_worker_1_1_worker_job_1ab5cb19884d4db45df3f245cfb0a77912" compoundref="_index_worker_8cpp" startline="311" endline="335">addOutline</references>
+        <references refid="structjam_1_1LanguageCallbacks_1a65d4f9856d579c890e7f69a152501b2d">jam::LanguageCallbacks::addOutline</references>
+        <references refid="class_index_worker_1_1_worker_job_1af51cb44448afd331efa1fb0ee8f7aff2" compoundref="_index_worker_8cpp" startline="281" endline="287">addSymbol</references>
+        <references refid="structjam_1_1LanguageCallbacks_1ae1cafc98d1e1b92fa276d12030600ce7">jam::LanguageCallbacks::addSymbol</references>
+        <references refid="structjam_1_1LanguageCallbacks_1ac2ebcf8835a0e765986ca8672d8bec73">jam::LanguageCallbacks::context</references>
+        <references refid="class_index_worker_1_1_worker_job_1a32511bcb0324be53661c579e34ec9d85" compoundref="_index_worker_8cpp" startline="236" endline="248">isForeign</references>
+        <references refid="structjam_1_1LanguageCallbacks_1a1243f69865015130061f11dac79fa8a1">jam::LanguageCallbacks::isForeign</references>
+        <references refid="structjam_1_1LanguageCallbacks_1a8293fea4ab95238b1711d934be88f6aa">jam::LanguageCallbacks::shouldExit</references>
+        <references refid="classjam_1_1ThreadPoolJob_1a594227a32bbb43a5c20200e1b9d1861c">jam::ThreadPoolJob::shouldExit</references>
+        <references refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" compoundref="_index_worker_8cpp" startline="18" endline="35">WorkerJob</references>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a6ff0b3d0024633933df63b596e574e64" compoundref="_index_worker_8cpp" startline="57" endline="118">runLanguageIndex</referencedby>
+      </memberdef>
+    </sectiondef>
+    <sectiondef kind="private-static-func">
+      <memberdef kind="function" id="class_index_worker_1_1_worker_job_1af51cb44448afd331efa1fb0ee8f7aff2" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void IndexWorker::WorkerJob::addSymbol</definition>
+        <argsstring>(void *context, const char *recordPath, int line, int column, unsigned long long symbol, int nameLength, int role, int type, int hover, const unsigned long long *typeSymbols, int typeCount)</argsstring>
+        <name>addSymbol</name>
+        <qualifiedname>IndexWorker::WorkerJob::addSymbol</qualifiedname>
+        <param>
+          <type>void *</type>
+          <declname>context</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>recordPath</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>line</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>column</declname>
+        </param>
+        <param>
+          <type>unsigned long long</type>
+          <declname>symbol</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>nameLength</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>role</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>type</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>hover</declname>
+        </param>
+        <param>
+          <type>const unsigned long long *</type>
+          <declname>typeSymbols</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>typeCount</declname>
+        </param>
+        <briefdescription>
+<para>C callback forwarding one symbol occurrence into <computeroutput><ref refid="class_symbol_document_1_1_builder_1a47e363168577c8fde56a9a4d7ed4dc21" kindref="member">SymbolDocument::Builder::addSymbol</ref></computeroutput>. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>context</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Opaque pointer to the active <computeroutput><ref refid="class_index_worker_1_1_worker_job" kindref="compound">WorkerJob</ref></computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>recordPath</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Null-terminated source path owning the occurrence. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>line</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based source line. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>column</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based byte column. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>symbol</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>64-bit symbol identifier. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>nameLength</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Byte length of the symbol token. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>role</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Bitmask of <computeroutput><ref refid="structjam_1_1LanguageRole" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::LanguageRole</ref></computeroutput> flags. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>type</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Plugin token type identifier. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>hover</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Unit-wide hover index from <computeroutput><ref refid="class_index_worker_1_1_worker_job_1a8aabe690cab73ecc2757b9d15ab2cd5b" kindref="member">addHover()</ref></computeroutput>, or <computeroutput>noHover</computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>typeSymbols</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Optional array of associated type symbol identifiers. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>typeCount</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Number of entries in <computeroutput>typeSymbols</computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="168" column="21" bodyfile="IndexWorker.cpp" bodystart="281" bodyend="287"/>
+        <references refid="class_symbol_document_1a38f1218c26d80b32c72594ae4fdeed46" compoundref="_symbol_document_8h" startline="46" endline="46">SymbolDocument::noDeclaration</references>
+        <references refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" compoundref="_index_worker_8cpp" startline="18" endline="35">WorkerJob</references>
+        <referencedby refid="class_index_worker_1_1_worker_job_1acb26e7b59ac726672c1def7d99a04585" compoundref="_index_worker_8cpp" startline="263" endline="279">makeCallbacks</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_index_worker_1_1_worker_job_1a8aabe690cab73ecc2757b9d15ab2cd5b" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int IndexWorker::WorkerJob::addHover</definition>
+        <argsstring>(void *context, const char *recordPath, const char *text, const char *definitionPath, int line, int column, int endLine, int endColumn)</argsstring>
+        <name>addHover</name>
+        <qualifiedname>IndexWorker::WorkerJob::addHover</qualifiedname>
+        <param>
+          <type>void *</type>
+          <declname>context</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>recordPath</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>text</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>definitionPath</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>line</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>column</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>endLine</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>endColumn</declname>
+        </param>
+        <briefdescription>
+<para>C callback forwarding hover documentation into <computeroutput><ref refid="class_symbol_document_1_1_builder_1ac0f9e1596641a51232c8ee0d89364662" kindref="member">SymbolDocument::Builder::addHover</ref></computeroutput>. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>context</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Opaque pointer to the active <computeroutput><ref refid="class_index_worker_1_1_worker_job" kindref="compound">WorkerJob</ref></computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>recordPath</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Null-terminated source path requesting the hover entry (unused for unit-wide interning). </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>text</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Null-terminated UTF-8 hover signature text. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>definitionPath</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Null-terminated canonical definition file path, or empty string. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>line</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based definition start line. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>column</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based definition start byte column. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>endLine</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based definition end line. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>endColumn</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based definition end byte column. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>Unit-wide hover index, or <computeroutput>noHover</computeroutput> when cancelled. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="182" column="20" bodyfile="IndexWorker.cpp" bodystart="289" bodyend="295"/>
+        <references refid="structjam_1_1Utilities_1a8336be5cf8ec01e5946c4f60860589d0">jam::Utilities::ignoreUnused</references>
+        <references refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" compoundref="_index_worker_8cpp" startline="18" endline="35">WorkerJob</references>
+        <referencedby refid="class_index_worker_1_1_worker_job_1acb26e7b59ac726672c1def7d99a04585" compoundref="_index_worker_8cpp" startline="263" endline="279">makeCallbacks</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_index_worker_1_1_worker_job_1a4e45f949ec0db7549700dd88f1cc3438" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void IndexWorker::WorkerJob::addInlayHint</definition>
+        <argsstring>(void *context, const char *recordPath, int line, int column, const char *label, int type, int paddingLeft, int paddingRight)</argsstring>
+        <name>addInlayHint</name>
+        <qualifiedname>IndexWorker::WorkerJob::addInlayHint</qualifiedname>
+        <param>
+          <type>void *</type>
+          <declname>context</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>recordPath</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>line</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>column</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>label</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>type</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>paddingLeft</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>paddingRight</declname>
+        </param>
+        <briefdescription>
+<para>C callback forwarding one inlay hint into <computeroutput><ref refid="class_symbol_document_1_1_builder_1a93dac92124208831677f31423d5bee28" kindref="member">SymbolDocument::Builder::addInlayHint</ref></computeroutput>. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>context</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Opaque pointer to the active <computeroutput><ref refid="class_index_worker_1_1_worker_job" kindref="compound">WorkerJob</ref></computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>recordPath</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Null-terminated source path owning the hint. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>line</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based anchor line. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>column</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based anchor byte column. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>label</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Null-terminated hint display text. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>type</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>LSP inlay hint kind. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>paddingLeft</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Non-zero when leading space padding is requested. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>paddingRight</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Non-zero when trailing space padding is requested. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="195" column="21" bodyfile="IndexWorker.cpp" bodystart="297" bodyend="302"/>
+        <references refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" compoundref="_index_worker_8cpp" startline="18" endline="35">WorkerJob</references>
+        <referencedby refid="class_index_worker_1_1_worker_job_1acb26e7b59ac726672c1def7d99a04585" compoundref="_index_worker_8cpp" startline="263" endline="279">makeCallbacks</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_index_worker_1_1_worker_job_1aab777137e1e78fcde3cde0c241676a0e" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void IndexWorker::WorkerJob::addDiagnostic</definition>
+        <argsstring>(void *context, const char *recordPath, int line, int column, int endLine, int endColumn, int severity, const char *message)</argsstring>
+        <name>addDiagnostic</name>
+        <qualifiedname>IndexWorker::WorkerJob::addDiagnostic</qualifiedname>
+        <param>
+          <type>void *</type>
+          <declname>context</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>recordPath</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>line</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>column</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>endLine</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>endColumn</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>severity</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>message</declname>
+        </param>
+        <briefdescription>
+<para>C callback forwarding one compiler diagnostic into <computeroutput><ref refid="class_symbol_document_1_1_builder_1ac1f0a023178ab39f2d967f19364ae10d" kindref="member">SymbolDocument::Builder::addDiagnostic</ref></computeroutput>. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>context</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Opaque pointer to the active <computeroutput><ref refid="class_index_worker_1_1_worker_job" kindref="compound">WorkerJob</ref></computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>recordPath</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Null-terminated source path owning the diagnostic. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>line</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based start line. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>column</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based start byte column. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>endLine</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based end line. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>endColumn</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based end byte column. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>severity</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>LSP diagnostic severity level. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>message</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Null-terminated diagnostic message text. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="208" column="21" bodyfile="IndexWorker.cpp" bodystart="304" bodyend="309"/>
+        <references refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" compoundref="_index_worker_8cpp" startline="18" endline="35">WorkerJob</references>
+        <referencedby refid="class_index_worker_1_1_worker_job_1acb26e7b59ac726672c1def7d99a04585" compoundref="_index_worker_8cpp" startline="263" endline="279">makeCallbacks</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_index_worker_1_1_worker_job_1ab5cb19884d4db45df3f245cfb0a77912" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>int</type>
+        <definition>int IndexWorker::WorkerJob::addOutline</definition>
+        <argsstring>(void *context, const char *recordPath, int line, int column, int endLine, int endColumn, int nameLength, int qualifierLength, int type, int parent)</argsstring>
+        <name>addOutline</name>
+        <qualifiedname>IndexWorker::WorkerJob::addOutline</qualifiedname>
+        <param>
+          <type>void *</type>
+          <declname>context</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>recordPath</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>line</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>column</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>endLine</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>endColumn</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>nameLength</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>qualifierLength</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>type</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>parent</declname>
+        </param>
+        <briefdescription>
+<para>C callback deduplicating and recording an outline node in <computeroutput><ref refid="class_index_worker_1_1_worker_job_1aec0a36c7beb9a8efcf94fcf3f6a45749" kindref="member">builder</ref></computeroutput>. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>context</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Opaque pointer to the active <computeroutput><ref refid="class_index_worker_1_1_worker_job" kindref="compound">WorkerJob</ref></computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>recordPath</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Null-terminated source path owning the declaration. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>line</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based start line. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>column</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based start byte column. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>endLine</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based end line. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>endColumn</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based end byte column. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>nameLength</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Byte length of the unqualified declaration name. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>qualifierLength</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Byte length of any leading scope qualifier. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>type</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Plugin token type mapped to an LSP <computeroutput>SymbolKind</computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>parent</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Handle returned by an enclosing <computeroutput><ref refid="class_index_worker_1_1_worker_job_1ab5cb19884d4db45df3f245cfb0a77912" kindref="member">addOutline()</ref></computeroutput> call, or <computeroutput>noParent</computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+<simplesect kind="return"><para>Handle into <computeroutput><ref refid="class_index_worker_1_1_worker_job_1ae6029ecb019b4e0a4a67d2943749c0cc" kindref="member">outlineSlots</ref></computeroutput> for child <computeroutput>parent</computeroutput> references, or <computeroutput>noParent</computeroutput> when skipped. </para>
+</simplesect>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="224" column="20" bodyfile="IndexWorker.cpp" bodystart="311" bodyend="335"/>
+        <references refid="structjam_1_1Wyhash_1ab2a7f791d1f8170cc0696e870455bfc8">jam::Wyhash::fold</references>
+        <references refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" compoundref="_index_worker_8cpp" startline="18" endline="35">WorkerJob</references>
+        <referencedby refid="class_index_worker_1_1_worker_job_1acb26e7b59ac726672c1def7d99a04585" compoundref="_index_worker_8cpp" startline="263" endline="279">makeCallbacks</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_index_worker_1_1_worker_job_1ae6156114fd6382a3bcf3d4d7c7a3b0b7" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void IndexWorker::WorkerJob::addCompletion</definition>
+        <argsstring>(void *context, const char *recordPath, unsigned long long scopeSymbol, unsigned long long symbol, const char *label, const char *insertText, int type, int flags)</argsstring>
+        <name>addCompletion</name>
+        <qualifiedname>IndexWorker::WorkerJob::addCompletion</qualifiedname>
+        <param>
+          <type>void *</type>
+          <declname>context</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>recordPath</declname>
+        </param>
+        <param>
+          <type>unsigned long long</type>
+          <declname>scopeSymbol</declname>
+        </param>
+        <param>
+          <type>unsigned long long</type>
+          <declname>symbol</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>label</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>insertText</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>type</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>flags</declname>
+        </param>
+        <briefdescription>
+<para>C callback deduplicating <computeroutput>(scopeSymbol, symbol)</computeroutput> and forwarding one completion item. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>context</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Opaque pointer to the active <computeroutput><ref refid="class_index_worker_1_1_worker_job" kindref="compound">WorkerJob</ref></computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>recordPath</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Null-terminated source path owning the completion candidate. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>scopeSymbol</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Enclosing scope symbol identifier, or <computeroutput>0</computeroutput> for global scope. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>symbol</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Candidate member symbol identifier. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>label</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Null-terminated completion label. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>insertText</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Null-terminated insertion text or snippet. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>type</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Plugin token type mapped to an LSP <computeroutput>CompletionItemKind</computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>flags</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Visibility bitmask (<computeroutput><ref refid="class_symbol_document_1af47115404ad29fadb7a9f54fe40ddae2" kindref="member">SymbolDocument::privateCompletionFlag</ref></computeroutput>). </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="237" column="21" bodyfile="IndexWorker.cpp" bodystart="337" bodyend="348"/>
+        <references refid="structjam_1_1Wyhash_1ab2a7f791d1f8170cc0696e870455bfc8">jam::Wyhash::fold</references>
+        <references refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" compoundref="_index_worker_8cpp" startline="18" endline="35">WorkerJob</references>
+        <referencedby refid="class_index_worker_1_1_worker_job_1acb26e7b59ac726672c1def7d99a04585" compoundref="_index_worker_8cpp" startline="263" endline="279">makeCallbacks</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_index_worker_1_1_worker_job_1a26e6f483e022a680d200b7be836a86c2" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void IndexWorker::WorkerJob::addFixIt</definition>
+        <argsstring>(void *context, const char *recordPath, int line, int column, int endLine, int endColumn, const char *text)</argsstring>
+        <name>addFixIt</name>
+        <qualifiedname>IndexWorker::WorkerJob::addFixIt</qualifiedname>
+        <param>
+          <type>void *</type>
+          <declname>context</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>recordPath</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>line</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>column</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>endLine</declname>
+        </param>
+        <param>
+          <type>int</type>
+          <declname>endColumn</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>text</declname>
+        </param>
+        <briefdescription>
+<para>C callback forwarding one compiler fix-it replacement into <computeroutput><ref refid="class_symbol_document_1_1_builder_1a33262f598987946a90b60043c260751b" kindref="member">SymbolDocument::Builder::addFixIt</ref></computeroutput>. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>context</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Opaque pointer to the active <computeroutput><ref refid="class_index_worker_1_1_worker_job" kindref="compound">WorkerJob</ref></computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>recordPath</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Null-terminated source path owning the fix-it. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>line</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based start line. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>column</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based start byte column. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>endLine</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based end line. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>endColumn</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>1-based end byte column. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>text</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Null-terminated replacement text. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="249" column="21" bodyfile="IndexWorker.cpp" bodystart="350" bodyend="355"/>
+        <references refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" compoundref="_index_worker_8cpp" startline="18" endline="35">WorkerJob</references>
+        <referencedby refid="class_index_worker_1_1_worker_job_1acb26e7b59ac726672c1def7d99a04585" compoundref="_index_worker_8cpp" startline="263" endline="279">makeCallbacks</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_index_worker_1_1_worker_job_1a0e42c9954b3a07609823d202865298f6" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void IndexWorker::WorkerJob::addBase</definition>
+        <argsstring>(void *context, const char *recordPath, unsigned long long derivedSymbol, unsigned long long baseSymbol)</argsstring>
+        <name>addBase</name>
+        <qualifiedname>IndexWorker::WorkerJob::addBase</qualifiedname>
+        <param>
+          <type>void *</type>
+          <declname>context</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>recordPath</declname>
+        </param>
+        <param>
+          <type>unsigned long long</type>
+          <declname>derivedSymbol</declname>
+        </param>
+        <param>
+          <type>unsigned long long</type>
+          <declname>baseSymbol</declname>
+        </param>
+        <briefdescription>
+<para>C callback forwarding one direct <computeroutput>(derivedSymbol, baseSymbol)</computeroutput> inheritance edge into <computeroutput><ref refid="class_index_worker_1_1_worker_job_1aec0a36c7beb9a8efcf94fcf3f6a45749" kindref="member">builder</ref></computeroutput>. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>context</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Opaque pointer to the active <computeroutput><ref refid="class_index_worker_1_1_worker_job" kindref="compound">WorkerJob</ref></computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>recordPath</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Null-terminated source path declaring the derived class. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>derivedSymbol</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Symbol identifier of the derived class. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>baseSymbol</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Symbol identifier of the direct base class. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="258" column="21" bodyfile="IndexWorker.cpp" bodystart="357" bodyend="362"/>
+        <references refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" compoundref="_index_worker_8cpp" startline="18" endline="35">WorkerJob</references>
+        <referencedby refid="class_index_worker_1_1_worker_job_1acb26e7b59ac726672c1def7d99a04585" compoundref="_index_worker_8cpp" startline="263" endline="279">makeCallbacks</referencedby>
+      </memberdef>
+      <memberdef kind="function" id="class_index_worker_1_1_worker_job_1a091ed598bb97a01d99d0e8bb460ce0f1" prot="private" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
+        <type>void</type>
+        <definition>void IndexWorker::WorkerJob::addMessage</definition>
+        <argsstring>(void *context, const char *messageText)</argsstring>
+        <name>addMessage</name>
+        <qualifiedname>IndexWorker::WorkerJob::addMessage</qualifiedname>
+        <param>
+          <type>void *</type>
+          <declname>context</declname>
+        </param>
+        <param>
+          <type>const char *</type>
+          <declname>messageText</declname>
+        </param>
+        <briefdescription>
+<para>C callback capturing the plugin&apos;s failure diagnostic text into <computeroutput><ref refid="class_index_worker_1_1_worker_job_1adc334d7c9234b1572a16ff656d59ccef" kindref="member">result</ref></computeroutput>. </para>
+        </briefdescription>
+        <detaileddescription>
+<para><parameterlist kind="param"><parameteritem>
+<parameternamelist>
+<parametername>context</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Opaque pointer to the active <computeroutput><ref refid="class_index_worker_1_1_worker_job" kindref="compound">WorkerJob</ref></computeroutput>. </para>
+</parameterdescription>
+</parameteritem>
+<parameteritem>
+<parameternamelist>
+<parametername>messageText</parametername>
+</parameternamelist>
+<parameterdescription>
+<para>Null-terminated error message text. </para>
+</parameterdescription>
+</parameteritem>
+</parameterlist>
+</para>
+        </detaileddescription>
+        <inbodydescription>
+        </inbodydescription>
+        <location file="IndexWorker.h" line="265" column="21" bodyfile="IndexWorker.cpp" bodystart="364" bodyend="368"/>
+        <references refid="classjam_1_1Result_1ae432358f84824201bdff78fc8b205590">jam::Result::fail</references>
+        <references refid="structtext_1_1_diagnostics_1a83d689bacb25dd23510f0a605cc89263" compoundref="_text_8h" startline="48" endline="48">text::Diagnostics::failUnitIndex</references>
+        <references refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" compoundref="_index_worker_8cpp" startline="18" endline="35">WorkerJob</references>
+        <referencedby refid="class_index_worker_1_1_worker_job_1acb26e7b59ac726672c1def7d99a04585" compoundref="_index_worker_8cpp" startline="263" endline="279">makeCallbacks</referencedby>
+      </memberdef>
+    </sectiondef>
+    <briefdescription>
+<para>Background <computeroutput><ref refid="classjam_1_1ThreadPoolJob_1ac50c3a9e3b65faaa925856f8cef7733c" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">ThreadPoolJob</ref></computeroutput> running one <computeroutput><ref refid="class_library_language_1a6fd5fe3cd5abb919b3e4f9f10235887a" kindref="member">LibraryLanguage::index</ref></computeroutput> pass and serializing its <computeroutput><ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref></computeroutput>. </para>
+    </briefdescription>
+    <detaileddescription>
+<para>Streams C ABI callbacks from the loaded language plugin into <computeroutput><ref refid="class_symbol_document_1_1_builder" kindref="compound">SymbolDocument::Builder</ref></computeroutput>, links declaration indices from syntax <computeroutput><ref refid="structjam_1_1Document" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Document</ref></computeroutput> trees, and either writes a content-addressed <computeroutput>.symbols</computeroutput> file atomically (<computeroutput><ref refid="namespace_id_1a9823f03b79941c695580347e6c46c480" kindref="member">Id::swap</ref></computeroutput>) or attaches an in-memory <computeroutput><ref refid="classjam_1_1MemoryBlock" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::MemoryBlock</ref></computeroutput> (<computeroutput><ref refid="namespace_id_1a857123a4ebc1323926e5881b03834837" kindref="member">Id::result</ref></computeroutput>) when unsaved editor overlay buffers override disk files.</para>
+<para><programlisting filename=".cpp"><codeline><highlight class="normal"><ref refid="class_index_worker_1aa7cb0b8c2248030c08c30e3adfec8217" kindref="member">jobs</ref>.setJob<sp/>(<ref refid="class_index_worker_1ab920370d42cfeec0318867082caa1002" kindref="member">pool</ref>,<sp/><ref refid="class_index_worker_1a178f36a0c096a63360e6e29b53945bc6" kindref="member">workerJobRow</ref>,<sp/>std::make_unique&lt;WorkerJob&gt;<sp/>(*</highlight><highlight class="keyword">this</highlight><highlight class="normal">,<sp/>requestTree,<sp/>std::move<sp/>(<ref refid="class_index_worker_1_1_worker_job_1a64c66d1d73510e6036993ab8be2d20d8" kindref="member">language</ref>)));</highlight></codeline>
+</programlisting> </para>
+    </detaileddescription>
+    <inheritancegraph>
+      <node id="1">
+        <label>IndexWorker::WorkerJob</label>
+        <link refid="class_index_worker_1_1_worker_job"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="2">
+        <label>jam::ThreadPoolJob</label>
+        <link refid="classjam_1_1ThreadPoolJob" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+    </inheritancegraph>
+    <collaborationgraph>
+      <node id="12">
+        <label>Connection</label>
+        <link refid="class_connection"/>
+        <childnode refid="13" relation="public-inheritance">
+        </childnode>
+        <childnode refid="28" relation="private-inheritance">
+        </childnode>
+        <childnode refid="29" relation="usage">
+          <edgelabel>connections</edgelabel>
+        </childnode>
+        <childnode refid="31" relation="usage">
+          <edgelabel>onAttach</edgelabel>
+        </childnode>
+        <childnode refid="32" relation="usage">
+          <edgelabel>onDetach</edgelabel>
+        </childnode>
+        <childnode refid="33" relation="usage">
+          <edgelabel>onStop</edgelabel>
+        </childnode>
+        <childnode refid="7" relation="usage">
+          <edgelabel>state</edgelabel>
+        </childnode>
+      </node>
+      <node id="9">
+        <label>IndexWorker</label>
+        <link refid="class_index_worker"/>
+        <childnode refid="10" relation="public-inheritance">
+        </childnode>
+        <childnode refid="14" relation="public-inheritance">
+        </childnode>
+        <childnode refid="34" relation="usage">
+          <edgelabel>languages</edgelabel>
+        </childnode>
+        <childnode refid="36" relation="usage">
+          <edgelabel>pool</edgelabel>
+        </childnode>
+        <childnode refid="41" relation="usage">
+          <edgelabel>jobs</edgelabel>
+        </childnode>
+      </node>
+      <node id="1">
+        <label>IndexWorker::WorkerJob</label>
+        <link refid="class_index_worker_1_1_worker_job"/>
+        <childnode refid="2" relation="public-inheritance">
+        </childnode>
+        <childnode refid="7" relation="usage">
+          <edgelabel>reply</edgelabel>
+          <edgelabel>request</edgelabel>
+        </childnode>
+        <childnode refid="6" relation="usage">
+          <edgelabel>isFinished</edgelabel>
+        </childnode>
+        <childnode refid="9" relation="usage">
+          <edgelabel>owner</edgelabel>
+        </childnode>
+        <childnode refid="45" relation="usage">
+          <edgelabel>language</edgelabel>
+        </childnode>
+        <childnode refid="3" relation="usage">
+          <edgelabel>directory</edgelabel>
+        </childnode>
+        <childnode refid="69" relation="usage">
+          <edgelabel>foreignPaths</edgelabel>
+          <edgelabel>ownedPaths</edgelabel>
+        </childnode>
+        <childnode refid="70" relation="usage">
+          <edgelabel>roots</edgelabel>
+        </childnode>
+        <childnode refid="71" relation="usage">
+          <edgelabel>builder</edgelabel>
+        </childnode>
+        <childnode refid="81" relation="usage">
+          <edgelabel>outlineKeys</edgelabel>
+        </childnode>
+        <childnode refid="82" relation="usage">
+          <edgelabel>outlineSlots</edgelabel>
+        </childnode>
+        <childnode refid="80" relation="usage">
+          <edgelabel>completionKeys</edgelabel>
+        </childnode>
+        <childnode refid="83" relation="usage">
+          <edgelabel>result</edgelabel>
+        </childnode>
+      </node>
+      <node id="47">
+        <label>Language</label>
+        <link refid="class_language"/>
+      </node>
+      <node id="46">
+        <label>LibraryLanguage</label>
+        <link refid="class_library_language"/>
+        <childnode refid="47" relation="public-inheritance">
+        </childnode>
+        <childnode refid="48" relation="usage">
+          <edgelabel>library</edgelabel>
+        </childnode>
+      </node>
+      <node id="71">
+        <label>SymbolDocument::Builder</label>
+        <link refid="class_symbol_document_1_1_builder"/>
+        <childnode refid="72" relation="usage">
+          <edgelabel>files</edgelabel>
+        </childnode>
+        <childnode refid="73" relation="usage">
+          <edgelabel>typeSymbols</edgelabel>
+          <edgelabel>uses</edgelabel>
+        </childnode>
+        <childnode refid="3" relation="usage">
+          <edgelabel>hoverPool</edgelabel>
+          <edgelabel>stringPool</edgelabel>
+        </childnode>
+        <childnode refid="74" relation="usage">
+          <edgelabel>hovers</edgelabel>
+        </childnode>
+        <childnode refid="75" relation="usage">
+          <edgelabel>hoverIndices</edgelabel>
+        </childnode>
+        <childnode refid="76" relation="usage">
+          <edgelabel>hoverStringIndices</edgelabel>
+          <edgelabel>stringIndices</edgelabel>
+        </childnode>
+        <childnode refid="77" relation="usage">
+          <edgelabel>hoverRanges</edgelabel>
+        </childnode>
+        <childnode refid="78" relation="usage">
+          <edgelabel>pathIndices</edgelabel>
+        </childnode>
+        <childnode refid="79" relation="usage">
+          <edgelabel>names</edgelabel>
+        </childnode>
+        <childnode refid="80" relation="usage">
+          <edgelabel>innerNames</edgelabel>
+        </childnode>
+      </node>
+      <node id="35">
+        <label>jam::Array&lt; Bucket &gt;</label>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="27" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="72">
+        <label>jam::Array&lt; SymbolDocument::Builder::FileBuilder &gt;</label>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="27" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="74">
+        <label>jam::Array&lt; SymbolDocument::HoverEntry &gt;</label>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="27" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="64">
+        <label>jam::Array&lt; char &gt;</label>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="27" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="44">
+        <label>jam::Array&lt; int &gt;</label>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="27" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="73">
+        <label>jam::Array&lt; int64_t &gt;</label>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="27" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="70">
+        <label>jam::Array&lt; jam::File &gt;</label>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="27" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="26">
+        <label>jam::Array&lt; jam::InterprocessConnection::IncomingEvent &gt;</label>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="27" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="38">
+        <label>jam::Array&lt; jam::ThreadPool::QueuedJob &gt;</label>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="27" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="39">
+        <label>jam::Array&lt; jam::ThreadPoolJob * &gt;</label>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="27" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="65">
+        <label>jam::Array&lt; jam::Union&lt; int32_t, int32_t &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="27" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="82">
+        <label>jam::Array&lt; std::pair&lt; int, int &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="27" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="77">
+        <label>jam::Array&lt; std::pair&lt; uint32_t, uint32_t &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="27" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="79">
+        <label>jam::Array&lt; std::tuple&lt; int64_t, int, int &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="27" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="43">
+        <label>jam::Array&lt; std::unique_ptr&lt; JobType &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="27" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="30">
+        <label>jam::Array&lt; std::unique_ptr&lt; ObjectClass &gt; &gt;</label>
+        <link refid="classjam_1_1Array" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="27" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="14">
+        <label>jam::AsyncUpdater</label>
+        <link refid="classjam_1_1AsyncUpdater" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="6" relation="usage">
+          <edgelabel>pending</edgelabel>
+          <edgelabel>queued</edgelabel>
+        </childnode>
+        <childnode refid="14" relation="usage">
+          <edgelabel>firstQueuedUpdater</edgelabel>
+          <edgelabel>nextUpdater</edgelabel>
+        </childnode>
+        <childnode refid="15" relation="usage">
+          <edgelabel>lastTriggeredUpdater</edgelabel>
+        </childnode>
+      </node>
+      <node id="58">
+        <label>jam::Bimap&lt; int &gt;</label>
+        <link refid="classjam_1_1Bimap" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="59" relation="usage">
+          <edgelabel>map</edgelabel>
+        </childnode>
+        <childnode refid="60" relation="usage">
+          <edgelabel>inverse</edgelabel>
+        </childnode>
+      </node>
+      <node id="10">
+        <label>jam::ChildProcessWorker</label>
+        <link refid="classjam_1_1ChildProcessWorker" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="11" relation="usage">
+          <edgelabel>connection</edgelabel>
+        </childnode>
+      </node>
+      <node id="24">
+        <label>jam::CriticalSection</label>
+        <link refid="classjam_1_1CriticalSection" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="25" relation="usage">
+          <edgelabel>mutex</edgelabel>
+        </childnode>
+      </node>
+      <node id="52">
+        <label>jam::Document::Vocabulary</label>
+        <link refid="structjam_1_1Document_1_1Vocabulary" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="53" relation="usage">
+          <edgelabel>classes</edgelabel>
+        </childnode>
+        <childnode refid="56" relation="usage">
+          <edgelabel>commentClose</edgelabel>
+          <edgelabel>commentOpen</edgelabel>
+          <edgelabel>lineCommentOpen</edgelabel>
+          <edgelabel>rawStringOpen</edgelabel>
+        </childnode>
+      </node>
+      <node id="27">
+        <label>jam::DummyCriticalSection</label>
+        <link refid="classjam_1_1DummyCriticalSection" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="51">
+        <label>jam::DynamicLibrary</label>
+        <link refid="classjam_1_1DynamicLibrary" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="33">
+        <label>jam::FixedSizeFunction&lt; jam::Function::pointerCapacity *2, void()&gt;</label>
+        <link refid="classjam_1_1FixedSizeFunction" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="31">
+        <label>jam::FixedSizeFunction&lt; jam::Function::pointerCapacity *2, void(Connection &amp;, jam::Properties &amp;, const jam::File &amp;, std::string_view)&gt;</label>
+        <link refid="classjam_1_1FixedSizeFunction" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="32">
+        <label>jam::FixedSizeFunction&lt; jam::Function::pointerCapacity *2, void(jam::Properties &amp;)&gt;</label>
+        <link refid="classjam_1_1FixedSizeFunction" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="80">
+        <label>jam::HashMap&lt; Key, void, HashFn, KeyEqual, Bucket, false &gt;&lt; int64_t &gt;</label>
+        <link refid="classjam_1_1HashMap" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="69">
+        <label>jam::HashMap&lt; Key, void, HashFn, KeyEqual, Bucket, false &gt;&lt; jam::String &gt;</label>
+        <link refid="classjam_1_1HashMap" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="59">
+        <label>jam::HashMap&lt; KeyType, ValueType &gt;</label>
+        <link refid="classjam_1_1HashMap" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="35" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="60">
+        <label>jam::HashMap&lt; ValueType, KeyType &gt;</label>
+        <link refid="classjam_1_1HashMap" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="35" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="42">
+        <label>jam::HashMap&lt; int, std::unique_ptr&lt; JobType &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="35" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="81">
+        <label>jam::HashMap&lt; int64_t, int &gt;</label>
+        <link refid="classjam_1_1HashMap" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="35" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="78">
+        <label>jam::HashMap&lt; jam::String, int &gt;</label>
+        <link refid="classjam_1_1HashMap" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="35" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="68">
+        <label>jam::HashMap&lt; jam::String, jam::Strings &gt;</label>
+        <link refid="classjam_1_1HashMap" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="35" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="76">
+        <label>jam::HashMap&lt; jam::String, std::pair&lt; uint32_t, uint32_t &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="35" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="34">
+        <label>jam::HashMap&lt; jam::String, std::shared_ptr&lt; const LibraryLanguage &gt; &gt;</label>
+        <link refid="classjam_1_1HashMap" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="35" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="67">
+        <label>jam::HashMap&lt; jam::Union&lt; int32_t, int32_t &gt;, int, jam::Strings::CaseFoldHash, jam::Strings::CaseFoldEqual &gt;</label>
+        <link refid="classjam_1_1HashMap" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="35" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="66">
+        <label>jam::HashMap&lt; jam::Union&lt; int32_t, int32_t &gt;, int, jam::Strings::TransparentHash, jam::Strings::TransparentEqual &gt;</label>
+        <link refid="classjam_1_1HashMap" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="35" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="75">
+        <label>jam::HashMap&lt; uint64_t, int &gt;</label>
+        <link refid="classjam_1_1HashMap" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="35" relation="usage">
+          <edgelabel>buckets</edgelabel>
+        </childnode>
+      </node>
+      <node id="13">
+        <label>jam::InterprocessConnection</label>
+        <link refid="classjam_1_1InterprocessConnection" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="14" relation="private-inheritance">
+        </childnode>
+        <childnode refid="16" relation="usage">
+          <edgelabel>transport</edgelabel>
+        </childnode>
+        <childnode refid="23" relation="usage">
+          <edgelabel>reader</edgelabel>
+        </childnode>
+        <childnode refid="24" relation="usage">
+          <edgelabel>eventLock</edgelabel>
+          <edgelabel>writeLock</edgelabel>
+        </childnode>
+        <childnode refid="26" relation="usage">
+          <edgelabel>incomingEvents</edgelabel>
+        </childnode>
+      </node>
+      <node id="17">
+        <label>jam::InterprocessTransport</label>
+        <link refid="classjam_1_1InterprocessTransport" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="18" relation="usage">
+          <edgelabel>socket</edgelabel>
+        </childnode>
+        <childnode refid="21" relation="usage">
+          <edgelabel>pipe</edgelabel>
+        </childnode>
+        <childnode refid="3" relation="usage">
+          <edgelabel>connectedHostName</edgelabel>
+        </childnode>
+      </node>
+      <node id="49">
+        <label>jam::LanguageLibrary</label>
+        <link refid="structjam_1_1LanguageLibrary" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="50" relation="usage">
+          <edgelabel>library</edgelabel>
+        </childnode>
+        <childnode refid="52" relation="usage">
+          <edgelabel>vocabulary</edgelabel>
+        </childnode>
+        <childnode refid="58" relation="usage">
+          <edgelabel>keywords</edgelabel>
+        </childnode>
+        <childnode refid="61" relation="usage">
+          <edgelabel>completionTypes</edgelabel>
+          <edgelabel>roles</edgelabel>
+          <edgelabel>semanticModifiers</edgelabel>
+          <edgelabel>semanticTypes</edgelabel>
+          <edgelabel>symbolTypes</edgelabel>
+        </childnode>
+        <childnode refid="62" relation="usage">
+          <edgelabel>semanticTokenModifiers</edgelabel>
+          <edgelabel>semanticTokenTypes</edgelabel>
+        </childnode>
+        <childnode refid="68" relation="usage">
+          <edgelabel>counterparts</edgelabel>
+        </childnode>
+      </node>
+      <node id="53">
+        <label>jam::LookupTable&lt; int, int, 256 &gt;</label>
+        <link refid="structjam_1_1LookupTable" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="54" relation="usage">
+          <edgelabel>defaultValue</edgelabel>
+        </childnode>
+        <childnode refid="55" relation="usage">
+          <edgelabel>slots</edgelabel>
+        </childnode>
+      </node>
+      <node id="61">
+        <label>jam::LookupTable&lt; int, int, map::SyntaxTokenType::base+1 &gt;</label>
+        <link refid="structjam_1_1LookupTable" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="54" relation="usage">
+          <edgelabel>defaultValue</edgelabel>
+        </childnode>
+        <childnode refid="55" relation="usage">
+          <edgelabel>slots</edgelabel>
+        </childnode>
+      </node>
+      <node id="22">
+        <label>jam::NamedPipe</label>
+        <link refid="classjam_1_1NamedPipe" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="20" relation="usage">
+          <edgelabel>native</edgelabel>
+        </childnode>
+      </node>
+      <node id="29">
+        <label>jam::Owner&lt; Connection &gt;</label>
+        <link refid="classjam_1_1Owner" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="30" relation="usage">
+          <edgelabel>entries</edgelabel>
+        </childnode>
+      </node>
+      <node id="40">
+        <label>jam::Owner&lt; jam::ThreadPool::Worker &gt;</label>
+        <link refid="classjam_1_1Owner" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="30" relation="usage">
+          <edgelabel>entries</edgelabel>
+        </childnode>
+      </node>
+      <node id="7">
+        <label>jam::Properties</label>
+        <link refid="classjam_1_1Properties" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="8" relation="usage">
+          <edgelabel>object</edgelabel>
+        </childnode>
+      </node>
+      <node id="28">
+        <label>jam::Properties::Listener</label>
+        <link refid="classjam_1_1Properties_1_1Listener" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="83">
+        <label>jam::Result</label>
+        <link refid="classjam_1_1Result" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>errorMessage</edgelabel>
+        </childnode>
+      </node>
+      <node id="8">
+        <label>jam::SharedObject&lt; Data &gt;</label>
+        <link refid="classjam_1_1SharedObject" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+      </node>
+      <node id="19">
+        <label>jam::StreamingSocket</label>
+        <link refid="classjam_1_1StreamingSocket" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="20" relation="usage">
+          <edgelabel>native</edgelabel>
+        </childnode>
+      </node>
+      <node id="3">
+        <label>jam::String</label>
+        <link refid="classjam_1_1String" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="4" relation="usage">
+          <edgelabel>storage</edgelabel>
+        </childnode>
+      </node>
+      <node id="62">
+        <label>jam::Strings</label>
+        <link refid="classjam_1_1Strings" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="63" relation="usage">
+          <edgelabel>arena</edgelabel>
+        </childnode>
+        <childnode refid="65" relation="usage">
+          <edgelabel>spans</edgelabel>
+        </childnode>
+        <childnode refid="66" relation="usage">
+          <edgelabel>exactPositions</edgelabel>
+        </childnode>
+        <childnode refid="67" relation="usage">
+          <edgelabel>foldedPositions</edgelabel>
+        </childnode>
+      </node>
+      <node id="36">
+        <label>jam::ThreadPool</label>
+        <link refid="classjam_1_1ThreadPool" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="37" relation="usage">
+          <edgelabel>mutex</edgelabel>
+        </childnode>
+        <childnode refid="38" relation="usage">
+          <edgelabel>pendingJobs</edgelabel>
+        </childnode>
+        <childnode refid="39" relation="usage">
+          <edgelabel>activeJobs</edgelabel>
+        </childnode>
+        <childnode refid="40" relation="usage">
+          <edgelabel>workers</edgelabel>
+        </childnode>
+      </node>
+      <node id="2">
+        <label>jam::ThreadPoolJob</label>
+        <link refid="classjam_1_1ThreadPoolJob" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="3" relation="usage">
+          <edgelabel>name</edgelabel>
+        </childnode>
+        <childnode refid="6" relation="usage">
+          <edgelabel>exitRequested</edgelabel>
+          <edgelabel>running</edgelabel>
+        </childnode>
+      </node>
+      <node id="41">
+        <label>jam::ThreadPoolJobs&lt; IndexWorker::WorkerJob &gt;</label>
+        <link refid="classjam_1_1ThreadPoolJobs" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="42" relation="usage">
+          <edgelabel>jobs</edgelabel>
+          <edgelabel>nextJobs</edgelabel>
+          <edgelabel>pendingJobs</edgelabel>
+        </childnode>
+        <childnode refid="43" relation="usage">
+          <edgelabel>finishingJobs</edgelabel>
+        </childnode>
+        <childnode refid="44" relation="usage">
+          <edgelabel>pendingRows</edgelabel>
+          <edgelabel>unfinishedRows</edgelabel>
+        </childnode>
+      </node>
+      <node id="54">
+        <label>jam::Value</label>
+        <link refid="classjam_1_1Value" external="D:/Poems/dev/jam/docs/tagfile.xml"/>
+        <childnode refid="8" relation="usage">
+          <edgelabel>object</edgelabel>
+        </childnode>
+      </node>
+      <node id="55">
+        <label>std::array&lt; jam::Value, static_cast&lt; size_t &gt;(Capacity)&gt;</label>
+        <childnode refid="54" relation="usage">
+          <edgelabel>elements</edgelabel>
+        </childnode>
+      </node>
+      <node id="6">
+        <label>std::atomic&lt; bool &gt;</label>
+      </node>
+      <node id="15">
+        <label>std::atomic&lt; jam::AsyncUpdater * &gt;</label>
+        <childnode refid="14" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="5">
+        <label>std::basic_string&lt; Char &gt;</label>
+      </node>
+      <node id="57">
+        <label>std::basic_string_view&lt; Char &gt;</label>
+      </node>
+      <node id="37">
+        <label>std::mutex</label>
+      </node>
+      <node id="25">
+        <label>std::recursive_mutex</label>
+      </node>
+      <node id="45">
+        <label>std::shared_ptr&lt; const LibraryLanguage &gt;</label>
+        <childnode refid="46" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="48">
+        <label>std::shared_ptr&lt; const jam::LanguageLibrary &gt;</label>
+        <childnode refid="49" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="4">
+        <label>std::string</label>
+        <childnode refid="5" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="56">
+        <label>std::string_view</label>
+        <childnode refid="57" relation="public-inheritance">
+        </childnode>
+      </node>
+      <node id="11">
+        <label>std::unique_ptr&lt; Connection &gt;</label>
+        <childnode refid="12" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="20">
+        <label>std::unique_ptr&lt; Native &gt;</label>
+      </node>
+      <node id="23">
+        <label>std::unique_ptr&lt; ReaderThread &gt;</label>
+      </node>
+      <node id="63">
+        <label>std::unique_ptr&lt; jam::Array&lt; char &gt; &gt;</label>
+        <childnode refid="64" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="50">
+        <label>std::unique_ptr&lt; jam::DynamicLibrary &gt;</label>
+        <childnode refid="51" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="16">
+        <label>std::unique_ptr&lt; jam::InterprocessTransport &gt;</label>
+        <childnode refid="17" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="21">
+        <label>std::unique_ptr&lt; jam::NamedPipe &gt;</label>
+        <childnode refid="22" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+      <node id="18">
+        <label>std::unique_ptr&lt; jam::StreamingSocket &gt;</label>
+        <childnode refid="19" relation="usage">
+          <edgelabel>ptr</edgelabel>
+        </childnode>
+      </node>
+    </collaborationgraph>
+    <location file="IndexWorker.h" line="75" column="5" bodyfile="IndexWorker.h" bodystart="76" bodyend="291"/>
+    <listofallmembers>
+      <member refid="class_index_worker_1_1_worker_job_1a0e42c9954b3a07609823d202865298f6" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>addBase</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1ae6156114fd6382a3bcf3d4d7c7a3b0b7" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>addCompletion</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1a0881120ad0fd449769aa781b835df029" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>addDeclarations</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1aab777137e1e78fcde3cde0c241676a0e" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>addDiagnostic</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1a26e6f483e022a680d200b7be836a86c2" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>addFixIt</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1a8aabe690cab73ecc2757b9d15ab2cd5b" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>addHover</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1a4e45f949ec0db7549700dd88f1cc3438" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>addInlayHint</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1a091ed598bb97a01d99d0e8bb460ce0f1" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>addMessage</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1ab5cb19884d4db45df3f245cfb0a77912" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>addOutline</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1af51cb44448afd331efa1fb0ee8f7aff2" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>addSymbol</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1aec0a36c7beb9a8efcf94fcf3f6a45749" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>builder</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1a94287965755727e210ef92deb79945db" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>completionKeys</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1a4da9f8c5e888285d38690e45102e0526" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>directory</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a378bd03c344ad2ba405fddd456102449" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>exitRequested</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1a5f105c5029bbb65397383a32f4abbdc7" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>finalizeResult</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1a6b22115d85e38e3ca3bf5ba20b71556e" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>foreignPaths</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a531641b3473007e072937fb96883f919" prot="public" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>getCurrentThreadPoolJob</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a5ca0c7c590ddb8ee2848274b4176e0e9" prot="public" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>getJobName</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1a894479441f225055c548861884325504" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>getOutlineParent</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1abe60595256790f10d3947457ccf078f7" prot="public" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>isFinished</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1a32511bcb0324be53661c579e34ec9d85" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>isForeign</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1aabb4a4e88a5b4e46c7093ee6705d4bc5" prot="public" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>isRunning</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a40cb1126144dcdc4c73edc4cf0b7dc46" prot="public" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>JobStatus</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1a64c66d1d73510e6036993ab8be2d20d8" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>language</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1a01561662156ad23ceae0fa097cba5846" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>loadDocument</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1acb26e7b59ac726672c1def7d99a04585" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>makeCallbacks</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a9be7f200407a286c46d99e04e6222ba2" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>name</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a5211e77a00b66a2b8d03e53f7dc865ac" prot="public" virt="virtual"><scope>IndexWorker::WorkerJob</scope><name>onExitSignaled</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a05236912c3442e864236b77a6b21cfe2" prot="public" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>operator=</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ad978f905653af23ea4c9671ebac33008" prot="public" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>operator=</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1a8564e5a1fed3f4f11a51fd210b7a23c9" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>outlineKeys</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1ae6029ecb019b4e0a4a67d2943749c0cc" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>outlineSlots</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1ad9b2630e789850786dcf409c935660f3" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>ownedPaths</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1af41a649fc092e89b995b0fd8c0b2b940" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>owner</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1a9e467585594487553734dcbf7af5ff27" prot="public" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>reply</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1ab4894270afc35b3a24541ef50422fa1f" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>request</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a31a81ffc36973bf21f0978b11dc1add2" prot="public" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>resetJobShouldExit</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1adc334d7c9234b1572a16ff656d59ccef" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>result</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1a81449f84a8e5edcca5c08216614bbf1c" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>roots</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1ad3e60c9695b81f2b405d7d756f282717" prot="public" virt="virtual"><scope>IndexWorker::WorkerJob</scope><name>runJob</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1a6ff0b3d0024633933df63b596e574e64" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>runLanguageIndex</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a87669334bbf45ab3477823f1451e3568" prot="private" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>running</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a1ac7c18a13a4939aca469fa2789a354f" prot="public" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>setJobName</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ad718aa61133588e70d663a143c52916f" prot="public" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>setRunning</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a594227a32bbb43a5c20200e1b9d1861c" prot="public" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>shouldExit</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a7110a6bb21651982ddf32054d0c878c1" prot="public" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>signalJobShouldExit</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ac50c3a9e3b65faaa925856f8cef7733c" prot="public" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>ThreadPoolJob</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ad65336770eee2ac6a714fc704c0e27d5" prot="public" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>ThreadPoolJob</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1a1a10843e07795f187452b0c350613dcd" prot="public" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>ThreadPoolJob</name></member>
+      <member refid="class_index_worker_1_1_worker_job_1abe252f3aeb26d364780b0cb324b8be8e" prot="public" virt="non-virtual"><scope>IndexWorker::WorkerJob</scope><name>WorkerJob</name></member>
+      <member refid="classjam_1_1ThreadPoolJob_1ab67b34f923aadbbb2b72bd8141138206" prot="public" virt="virtual"><scope>IndexWorker::WorkerJob</scope><name>~ThreadPoolJob</name></member>
+    </listofallmembers>
+  </compounddef>
+</doxygen>

@@ -14,6 +14,10 @@
                          FOR YOUR EYES ONLY, DO NOT EDIT
 ********************************************************************************/
 
+/**
+ * @file ling_LanguageCore.h
+ * @brief ABI-stable C++ support facade shielding dynamically loaded language plugins from internal JAM headers.
+ */
 #pragma once
 
 #include <cstddef>
@@ -286,6 +290,161 @@ public:
 
 private:
     struct Implementation;
+    std::unique_ptr<Implementation> implementation;
+};
+
+/**
+ * @class JsonDocument
+ * @brief Validates JSON array payloads inside language plugins without exposing internal JAM headers.
+ *
+ * Language plugins inspect compilation databases such as `compile_commands.json` before invoking external build tools.
+ * This thin facade delegates to `jam::JsonDocument` behind the `languageCore` ABI boundary.
+ *
+ * @code{.cpp}
+ * if (ling::JsonDocument::isValidArray (databaseBytes))
+ *     loadCompilationDatabase (databasePath);
+ * @endcode
+ */
+class JsonDocument
+{
+public:
+    /**
+     * @brief Checks whether `text` parses as a valid top-level JSON array.
+     *
+     * @param text  UTF-8 JSON text to validate.
+     * @return `true` when `text` is syntactically valid JSON whose root value is an array.
+     */
+    static bool isValidArray (std::string_view text);
+};
+
+/**
+ * @class MarkdownDocument
+ * @brief Parses Markdown tables and formats cell diagnostics for language plugins behind an ABI-stable PIMPL facade.
+ *
+ * Language plugins validate and read custom manifest configuration tables or construction files without compiling
+ * against `jam::MarkdownDocument`. Cell locations match `jam::MarkdownValidator::getLocation()` so plugin errors carry
+ * identical `path:line:column` diagnostics.
+ *
+ * @code{.cpp}
+ * const auto document { ling::MarkdownDocument::parse (markdownText, manifestPath) };
+ *
+ * if (document.isValid())
+ *     for (int tableIndex { 0 }; tableIndex < document.getNumTables(); ++tableIndex)
+ *         inspectTable (document.getTableId (tableIndex));
+ * @endcode
+ */
+class MarkdownDocument
+{
+public:
+    /** @brief Constructs an empty, invalid document wrapper. */
+    MarkdownDocument();
+    /**
+     * @brief Moves ownership of the parsed Markdown AST from `other`.
+     *
+     * @param other  Source wrapper left empty after transfer.
+     */
+    MarkdownDocument (MarkdownDocument&& other) noexcept;
+    /**
+     * @brief Replaces this wrapper with the parsed Markdown AST from `other`.
+     *
+     * @param other  Source wrapper left empty after transfer.
+     * @return Reference to `*this`.
+     */
+    MarkdownDocument& operator= (MarkdownDocument&& other) noexcept;
+    /** @brief Non-copyable because the wrapper owns its `Implementation`. */
+    MarkdownDocument (const MarkdownDocument&) = delete;
+    /** @brief Non-copyable because the wrapper owns its `Implementation`. */
+    MarkdownDocument& operator= (const MarkdownDocument&) = delete;
+    /** @brief Releases the underlying `jam::MarkdownDocument` implementation. */
+    ~MarkdownDocument();
+
+    /**
+     * @brief Parses UTF-8 Markdown `text` into an indexed table facade.
+     *
+     * @param text  UTF-8 Markdown source text.
+     * @param path  Source file path embedded into cell location strings.
+     * @return Wrapper whose `isValid()` returns `true` when parsing succeeded.
+     */
+    static MarkdownDocument parse (std::string_view text, std::string_view path);
+
+    /**
+     * @brief Checks whether `parse()` produced a valid Markdown AST.
+     *
+     * @return `true` when a parsed document is held; `false` on default-constructed or failed parses.
+     */
+    bool isValid() const noexcept;
+    /**
+     * @brief Returns the number of Markdown tables discovered in the document.
+     *
+     * @pre `isValid()` is `true`.
+     * @return Count of tables in document order.
+     */
+    int getNumTables() const;
+    /**
+     * @brief Returns the section heading identifier owning table `tableIndex`.
+     *
+     * @pre `0 <= tableIndex and tableIndex < getNumTables()`.
+     * @param tableIndex  Zero-based table index.
+     * @return UTF-8 table identifier string.
+     */
+    std::string getTableId (int tableIndex) const;
+    /**
+     * @brief Formats the `path:line:column` diagnostic location of table `tableIndex`'s header.
+     *
+     * @pre `0 <= tableIndex and tableIndex < getNumTables()`.
+     * @param tableIndex  Zero-based table index.
+     * @return Formatted diagnostic location string.
+     */
+    std::string getHeaderLocation (int tableIndex) const;
+    /**
+     * @brief Returns the number of header columns in table `tableIndex`.
+     *
+     * @pre `0 <= tableIndex and tableIndex < getNumTables()`.
+     * @param tableIndex  Zero-based table index.
+     * @return Header column count.
+     */
+    int getNumHeaders (int tableIndex) const;
+    /**
+     * @brief Returns the normalized identifier of header column `columnIndex` in table `tableIndex`.
+     *
+     * @pre `0 <= tableIndex and tableIndex < getNumTables()` and `0 <= columnIndex and columnIndex < getNumHeaders (tableIndex)`.
+     * @param tableIndex   Zero-based table index.
+     * @param columnIndex  Zero-based column index.
+     * @return UTF-8 column header name.
+     */
+    std::string getHeader (int tableIndex, int columnIndex) const;
+    /**
+     * @brief Returns the number of data rows in table `tableIndex`.
+     *
+     * @pre `0 <= tableIndex and tableIndex < getNumTables()`.
+     * @param tableIndex  Zero-based table index.
+     * @return Data row count excluding the header row.
+     */
+    int getNumRows (int tableIndex) const;
+    /**
+     * @brief Reads the trimmed text value of cell `(rowIndex, column)` in table `tableIndex`.
+     *
+     * @pre `0 <= tableIndex and tableIndex < getNumTables()` and `0 <= rowIndex and rowIndex < getNumRows (tableIndex)`.
+     * @param tableIndex  Zero-based table index.
+     * @param rowIndex    Zero-based data row index.
+     * @param column      Column header identifier.
+     * @return UTF-8 cell value, or empty string when `column` is absent.
+     */
+    std::string getCellValue (int tableIndex, int rowIndex, std::string_view column) const;
+    /**
+     * @brief Formats the `path:line:column` diagnostic location of cell `(rowIndex, column)` in table `tableIndex`.
+     *
+     * @pre `0 <= tableIndex and tableIndex < getNumTables()` and `0 <= rowIndex and rowIndex < getNumRows (tableIndex)`.
+     * @param tableIndex  Zero-based table index.
+     * @param rowIndex    Zero-based data row index.
+     * @param column      Column header identifier.
+     * @return Formatted diagnostic location string.
+     */
+    std::string getCellLocation (int tableIndex, int rowIndex, std::string_view column) const;
+
+private:
+    struct Implementation;
+    /** @brief Opaque PIMPL storage owning the parsed `jam::MarkdownDocument` and table pointers. */
     std::unique_ptr<Implementation> implementation;
 };
 }

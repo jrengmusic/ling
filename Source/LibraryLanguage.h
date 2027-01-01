@@ -68,36 +68,40 @@ public:
      * @param bufferPaths    Paths of unsaved editor buffers overriding disk contents.
      * @param bufferTexts    UTF-8 texts aligned with `bufferPaths`.
      * @param bufferCount    Number of unsaved buffers in `bufferPaths` and `bufferTexts`.
-     * @param configArguments  Flattened language configuration arguments across all rows.
-     * @param configCounts     Argument count for each configuration row.
-     * @param configRowCount   Number of configuration rows in `configCounts`.
-     * @param callbacks      Callback table receiving symbol, outline, hover, hint, diagnostic, completion, and fix-it records.
+     * @param configArguments  Flattened words of all custom manifest table descriptors (`header` and `row` entries).
+     * @param configCounts     Argument count for each configuration descriptor.
+     * @param configRowCount   Number of configuration descriptors in `configCounts`.
+     * @param callbacks        Callback table receiving symbol, base-edge, outline, hover, hint, diagnostic, completion, and fix-it records.
      * @return Zero on success, or the library error code.
      */
     int index (const char* const* arguments, int argumentCount, const char* directory, const char* const* bufferPaths, const char* const* bufferTexts, int bufferCount, const char* const* configArguments, const int* configCounts, int configRowCount, const jam::LanguageCallbacks& callbacks) const override;
 
     /**
-     * @brief Returns `true`, because the records of the parse are only a start.
+     * @brief Returns `true`, because `parse()` emits syntactic symbols that `index()` refines semantically.
      *
      * @return `true`.
      */
     bool hasIndex() const override;
 
     /**
-     * @brief Forwards translation-unit discovery from toolchain rows to the library.
+     * @brief Forwards compilation-unit discovery from manifest toolchain and configuration rows to the library.
      *
-     * @param arguments       Flattened command argument strings across all toolchain rows.
-     * @param argumentCounts  Argument count for each toolchain row.
-     * @param rowCount        Number of rows in `argumentCounts`.
-     * @param directory       Project root directory.
-     * @param cacheDirectory  Project cache directory for build or compilation databases.
-     * @param configArguments  Flattened language configuration arguments across all rows.
-     * @param configCounts     Argument count for each configuration row.
-     * @param configRowCount   Number of configuration rows in `configCounts`.
-     * @param callbacks       Callbacks receiving discovered units, build files, and messages.
+     * @param arguments          Flattened command argument strings across all toolchain rows.
+     * @param argumentCounts     Argument count for each toolchain row.
+     * @param rowCount           Number of toolchain rows in `argumentCounts`.
+     * @param directory          Project root directory.
+     * @param cacheDirectory     Project cache directory for build or compilation databases.
+     * @param toolchainArgument  Active `--toolchain` selector value, or an empty string when no selector is active.
+     * @param configDirectory    User configuration directory holding language construction files.
+     * @param roots              Declared workspace root directory paths.
+     * @param numRoots           Number of entries in `roots`.
+     * @param configArguments    Flattened words of all custom manifest table descriptors (`header` and `row` entries).
+     * @param configCounts       Argument count for each configuration descriptor.
+     * @param configRowCount     Number of configuration descriptors in `configCounts`.
+     * @param callbacks          Callbacks receiving discovered units, tracked build files, configuration hashes, and messages.
      * @return Zero on success, or the library error code.
      */
-    int addUnits (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const char* cacheDirectory, const char* const* configArguments, const int* configCounts, int configRowCount, const jam::LanguageCallbacks& callbacks) const override;
+    int addUnits (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const char* cacheDirectory, const char* toolchainArgument, const char* configDirectory, const char* const* roots, int numRoots, const char* const* configArguments, const int* configCounts, int configRowCount, const jam::LanguageCallbacks& callbacks) const override;
 
     /**
      * @brief Queries the library's role flags for `element`'s token type.

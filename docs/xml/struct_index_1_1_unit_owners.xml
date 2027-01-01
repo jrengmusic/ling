@@ -19,20 +19,21 @@
         <inbodydescription>
         </inbodydescription>
         <location file="Index.h" line="77" column="30" bodyfile="Index.h" bodystart="77" bodyend="77"/>
-        <referencedby refid="class_processor_1a20cfa778e3c1df0713b19a09c9e5b06b" compoundref="_processor_8cpp" startline="1539" endline="1645">Processor::addIndexJobs</referencedby>
-        <referencedby refid="class_processor_1ac145bfde5130bf0764337d58b7d50265" compoundref="_processor_8cpp" startline="1711" endline="1727">Processor::addIndexJobs</referencedby>
-        <referencedby refid="class_processor_1af4ad9c4831adc660a610b6a223175a60" compoundref="_processor_8cpp" startline="1661" endline="1709">Processor::addParseJobs</referencedby>
+        <referencedby refid="class_processor_1a20cfa778e3c1df0713b19a09c9e5b06b" compoundref="_processor_8cpp" startline="1404" endline="1506">Processor::addIndexJobs</referencedby>
+        <referencedby refid="class_processor_1ac145bfde5130bf0764337d58b7d50265" compoundref="_processor_8cpp" startline="1588" endline="1609">Processor::addIndexJobs</referencedby>
+        <referencedby refid="class_processor_1ab7c59503dfd4f42e54776f17b365537b" compoundref="_processor_8cpp" startline="914" endline="957">Processor::addJobs</referencedby>
+        <referencedby refid="class_processor_1af4ad9c4831adc660a610b6a223175a60" compoundref="_processor_8cpp" startline="1534" endline="1586">Processor::addParseJobs</referencedby>
         <referencedby refid="class_index_1ac0ab304c427c4a8a6009cb9bcd21ba59" compoundref="_index_8cpp" startline="478" endline="516">Index::addSemanticBindings</referencedby>
         <referencedby refid="struct_index_1_1_unit_owners_1ad45be0b23ba27500260712fcae6292ec" compoundref="_index_8cpp" startline="658" endline="667">getRow</referencedby>
-        <referencedby refid="class_processor_1adc0f981aee8d22e57aa7967686ecba28" compoundref="_processor_8cpp" startline="149" endline="155">Processor::getUnit</referencedby>
-        <referencedby refid="class_processor_1a463af8e69bf9db6f174f9573fa58619e" compoundref="_processor_8cpp" startline="332" endline="361">Processor::getUnitRows</referencedby>
-        <referencedby refid="class_processor_1a6487194419302dd1602150479e2f0259" compoundref="_processor_8cpp" startline="1759" endline="1806">Processor::handleAsyncUpdate</referencedby>
-        <referencedby refid="struct_index_1_1_unit_owners_1a5d23fbca51f97dd6dc373dbe16d841f7" compoundref="_index_8cpp" startline="669" endline="678">isForeign</referencedby>
+        <referencedby refid="class_processor_1adc0f981aee8d22e57aa7967686ecba28" compoundref="_processor_8cpp" startline="145" endline="151">Processor::getUnit</referencedby>
+        <referencedby refid="class_processor_1a463af8e69bf9db6f174f9573fa58619e" compoundref="_processor_8cpp" startline="364" endline="393">Processor::getUnitRows</referencedby>
+        <referencedby refid="struct_index_1_1_unit_owners_1a3514ad30e3fa7706c168b53636a0838d" compoundref="_index_8cpp" startline="669" endline="674">isForeign</referencedby>
         <referencedby refid="class_index_1a0b3855ade4cc0b3e0b7891e838c468e1" compoundref="_index_8cpp" startline="8" endline="46">Index::isUnitRetained</referencedby>
-        <referencedby refid="class_processor_1a74a9f88a5c95e8af0a20c565166422e1" compoundref="_processor_8cpp" startline="506" endline="551">Processor::moveRequestJobsToFront</referencedby>
-        <referencedby refid="class_processor_1a7e37b2bb3701cabc65c491ad6aad1184" compoundref="_processor_8cpp" startline="1748" endline="1757">Processor::requestAllUnits</referencedby>
-        <referencedby refid="class_processor_1a5e43b7d54be9ef787556218304fcf682" compoundref="_processor_8cpp" startline="594" endline="613">Processor::setIndexed</referencedby>
-        <referencedby refid="class_processor_1a4000fb8cc986bb9a272808e21068750d" compoundref="_processor_8cpp" startline="615" endline="635">Processor::setUnitIndexed</referencedby>
+        <referencedby refid="class_processor_1a74a9f88a5c95e8af0a20c565166422e1" compoundref="_processor_8cpp" startline="545" endline="584">Processor::moveRequestJobsToFront</referencedby>
+        <referencedby refid="class_processor_1a06f7811971039fc47134fb175d705730" compoundref="_processor_8cpp" startline="1738" endline="1762">Processor::onIndexJobFinished</referencedby>
+        <referencedby refid="class_processor_1a7e37b2bb3701cabc65c491ad6aad1184" compoundref="_processor_8cpp" startline="1630" endline="1639">Processor::requestAllUnits</referencedby>
+        <referencedby refid="class_processor_1a5e43b7d54be9ef787556218304fcf682" compoundref="_processor_8cpp" startline="627" endline="646">Processor::setIndexed</referencedby>
+        <referencedby refid="class_processor_1a4000fb8cc986bb9a272808e21068750d" compoundref="_processor_8cpp" startline="648" endline="668">Processor::setUnitIndexed</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-attrib">
@@ -84,7 +85,7 @@
         <inbodydescription>
         </inbodydescription>
         <location file="Index.h" line="116" column="20" bodyfile="Index.h" bodystart="116" bodyend="-1"/>
-        <referencedby refid="struct_index_1_1_unit_owners_1a5d23fbca51f97dd6dc373dbe16d841f7" compoundref="_index_8cpp" startline="669" endline="678">isForeign</referencedby>
+        <referencedby refid="struct_index_1_1_unit_owners_1a3514ad30e3fa7706c168b53636a0838d" compoundref="_index_8cpp" startline="669" endline="674">isForeign</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
@@ -175,17 +176,17 @@
         <location file="Index.h" line="93" column="13" bodyfile="Index.cpp" bodystart="658" bodyend="667"/>
         <references refid="struct_index_1_1_unit_owners_1a4d97e88b2fe0dc72c9501810c805e2d0" compoundref="_index_8h" startline="77" endline="77">noRow</references>
         <references refid="struct_index_1_1_unit_owners_1ab0a2755672d0179f2edfccfa5d35c8b7" compoundref="_index_8h" startline="107">rows</references>
-        <referencedby refid="struct_index_1_1_unit_owners_1a5d23fbca51f97dd6dc373dbe16d841f7" compoundref="_index_8cpp" startline="669" endline="678">isForeign</referencedby>
+        <referencedby refid="struct_index_1_1_unit_owners_1a3514ad30e3fa7706c168b53636a0838d" compoundref="_index_8cpp" startline="669" endline="674">isForeign</referencedby>
       </memberdef>
-      <memberdef kind="function" id="struct_index_1_1_unit_owners_1a5d23fbca51f97dd6dc373dbe16d841f7" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
+      <memberdef kind="function" id="struct_index_1_1_unit_owners_1a3514ad30e3fa7706c168b53636a0838d" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type>bool</type>
         <definition>bool Index::UnitOwners::isForeign</definition>
-        <argsstring>(const char *recordPath, int unitRow) const</argsstring>
+        <argsstring>(const jam::File &amp;file, int unitRow) const</argsstring>
         <name>isForeign</name>
         <qualifiedname>Index::UnitOwners::isForeign</qualifiedname>
         <param>
-          <type>const char *</type>
-          <declname>recordPath</declname>
+          <type>const <ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &amp;</type>
+          <declname>file</declname>
         </param>
         <param>
           <type>int</type>
@@ -198,10 +199,10 @@
 <para>A language library asks this for each file that it enters, so it does no work for a header that is not its own. On Windows the function first makes the path canonical, because a compiler can write it in more than one form.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
-<parametername>recordPath</parametername>
+<parametername>file</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Path of the file, as the compiler gives it. </para>
+<para>File to test, as the compiler reports it. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -213,16 +214,16 @@
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="return"><para><computeroutput>true</computeroutput> when another unit owns the file, or when no unit owns it and it is outside the roots. </para>
+<simplesect kind="return"><para><computeroutput>true</computeroutput> when another unit owns <computeroutput>file</computeroutput>, or when no unit owns <computeroutput>file</computeroutput> and it lies outside <computeroutput><ref refid="struct_index_1_1_unit_owners_1a8421c85ab608410b783f69d96f5ae2ea" kindref="member">roots</ref></computeroutput>. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="Index.h" line="104" column="14" bodyfile="Index.cpp" bodystart="669" bodyend="678"/>
+        <location file="Index.h" line="104" column="14" bodyfile="Index.cpp" bodystart="669" bodyend="674"/>
         <references refid="structjam_1_1File_1ae8d0ce57d7bb5f4be282d72842b748ef">jam::File::getFullPathName</references>
         <references refid="struct_index_1_1_unit_owners_1ad45be0b23ba27500260712fcae6292ec" compoundref="_index_8cpp" startline="658" endline="667">getRow</references>
-        <references refid="class_l_i_n_g_model_1a04bfe6d89c8f7552485fc3bec8b01403" compoundref="_l_i_n_g_model_8cpp" startline="472" endline="478">LINGModel::isWithinRoots</references>
+        <references refid="class_l_i_n_g_model_1a04bfe6d89c8f7552485fc3bec8b01403" compoundref="_l_i_n_g_model_8cpp" startline="504" endline="510">LINGModel::isWithinRoots</references>
         <references refid="struct_index_1_1_unit_owners_1a4d97e88b2fe0dc72c9501810c805e2d0" compoundref="_index_8h" startline="77" endline="77">noRow</references>
         <references refid="struct_index_1_1_unit_owners_1a8421c85ab608410b783f69d96f5ae2ea" compoundref="_index_8h" startline="116">roots</references>
       </memberdef>
@@ -284,7 +285,7 @@
       <member refid="struct_index_1_1_unit_owners_1a89475a7d392c4dbe158225094eb4ebbe" prot="public" virt="non-virtual"><scope>Index::UnitOwners</scope><name>addIfAbsent</name></member>
       <member refid="struct_index_1_1_unit_owners_1a0e6a94c402414c0a81962a7f7816d1c2" prot="public" virt="non-virtual"><scope>Index::UnitOwners</scope><name>files</name></member>
       <member refid="struct_index_1_1_unit_owners_1ad45be0b23ba27500260712fcae6292ec" prot="public" virt="non-virtual"><scope>Index::UnitOwners</scope><name>getRow</name></member>
-      <member refid="struct_index_1_1_unit_owners_1a5d23fbca51f97dd6dc373dbe16d841f7" prot="public" virt="non-virtual"><scope>Index::UnitOwners</scope><name>isForeign</name></member>
+      <member refid="struct_index_1_1_unit_owners_1a3514ad30e3fa7706c168b53636a0838d" prot="public" virt="non-virtual"><scope>Index::UnitOwners</scope><name>isForeign</name></member>
       <member refid="struct_index_1_1_unit_owners_1a4d97e88b2fe0dc72c9501810c805e2d0" prot="public" virt="non-virtual"><scope>Index::UnitOwners</scope><name>noRow</name></member>
       <member refid="struct_index_1_1_unit_owners_1a8421c85ab608410b783f69d96f5ae2ea" prot="public" virt="non-virtual"><scope>Index::UnitOwners</scope><name>roots</name></member>
       <member refid="struct_index_1_1_unit_owners_1ab0a2755672d0179f2edfccfa5d35c8b7" prot="public" virt="non-virtual"><scope>Index::UnitOwners</scope><name>rows</name></member>

@@ -58,8 +58,6 @@ void Client::start()
 
 bool Client::connectToDaemon()
 {
-    static constexpr int connectTimeoutMs { 200 };
-
     const auto port { Server::getPortFile (LINGModel::getExecutableHash()).loadFileAsString().getIntValue() };
     const auto isConnected { connectToSocket (jam::IPAddress::local().toString(), port, connectTimeoutMs) };
 

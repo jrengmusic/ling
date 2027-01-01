@@ -544,6 +544,39 @@ function stopProcess(pid: number): void {
     }
 }
 
+export async function listWorkerPids(binary = lingBinary): Promise<number[]> {
+    const workerFlag = "--indexWorker:";
+
+    if (process.platform === "win32") {
+        const script = "Get-CimInstance Win32_Process -Filter \"Name='ling.exe'\" | ForEach-Object { \"$($_.ProcessId)|$($_.ExecutablePath)|$($_.CommandLine)\" }";
+        const listing = Bun.spawn(["powershell", "-NoProfile", "-Command", script], { stdout: "pipe", stderr: "ignore" });
+        const listingText = await new Response(listing.stdout).text();
+        await listing.exited;
+        const normalizedBinary = binary.replaceAll("\\", "/").toLowerCase();
+
+        return listingText.split(/\r?\n/).flatMap((line) => {
+            const parts = line.split("|");
+            if (parts.length < 3) return [];
+            const pid = Number(parts[0]);
+            const executablePath = parts[1]!.replaceAll("\\", "/").toLowerCase();
+            const commandLine = parts.slice(2).join("|");
+            return Number.isInteger(pid) && pid > 0 && executablePath === normalizedBinary && commandLine.includes(workerFlag) ? [pid] : [];
+        });
+    }
+
+    const listing = Bun.spawn(psArguments, { stdout: "pipe", stderr: "ignore" });
+    const listingText = await new Response(listing.stdout).text();
+    await listing.exited;
+
+    return listingText.split("\n").flatMap((line) => {
+        const match = processLinePattern.exec(line);
+        if (match === null) return [];
+        const tokens = match[2]!.split(" ");
+        const isOwnWorker = tokens[0] === binary && tokens.some((token) => token.startsWith(workerFlag));
+        return isOwnWorker ? [Number(match[1])] : [];
+    });
+}
+
 export async function stopDaemonsOf(homeDir: string, binary = lingBinary): Promise<number[]> {
     const pids = await listDaemonPids(homeDir, binary);
     for (const pid of pids) stopProcess(pid);

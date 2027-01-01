@@ -16,11 +16,12 @@
  * connection then sends the bytes and removes the row. The row is the only link, so a request needs no table
  * of open calls.
  *
- * A client sends three types of tree:
+ * A client sends four types of tree:
  * - `Id::connection`: the first one names the manifest, and `Server` attaches the connection to the workspace
  *   of that manifest. A later one updates the properties of the session, such as the position encoding.
  * - `Id::request`: a new row of `state`.
  * - `Id::cancel`: the row with the same id gets the error `RequestCancelled`.
+ * - `Id::stop`: invokes `onStop()` so `ling --stop` shuts down the daemon cleanly.
  *
  * A connection owns no work and no index. `Server` creates it through `createConnectionObject()`, and it
  * removes itself from the list of the server when the socket closes.
@@ -32,7 +33,8 @@
  *     {
  *         attachConnection (client, state, manifest, argument);
  *     },
- *     [this] (jam::Properties& state) { detachConnection (state); }) };
+ *     [this] (jam::Properties& state) { detachConnection (state); },
+ *     [this] { stopAndQuit(); }) };
  * @endcode
  *
  * @see Client, Server, Processor
@@ -45,15 +47,18 @@ public:
     using Attach = jam::FixedSizeFunction<jam::Function::pointerCapacity * 2, void (Connection&, jam::Properties&, const jam::File&, std::string_view)>;
     /** @brief Detaches the state of a connection from its workspace. Called when the socket closes, also when no workspace has the connection. */
     using Detach = jam::FixedSizeFunction<jam::Function::pointerCapacity * 2, void (jam::Properties&)>;
+    /** @brief Requests immediate daemon shutdown when a client sends an `Id::stop` tree. */
+    using Stop = jam::FixedSizeFunction<jam::Function::pointerCapacity * 2, void()>;
 
     /**
-     * @brief Creates a connection that is not attached to a workspace.
+     * @brief Creates a connection that is not yet attached to a workspace.
      *
-     * @param newConnections  List of the server that owns this connection. The connection removes itself from it.
-     * @param newOnAttach     Finds or creates the workspace. Must not be empty.
-     * @param newOnDetach     Releases the workspace. Must not be empty.
+     * @param newConnections  Server-owned list containing this connection; `connectionLost()` removes `this` from it.
+     * @param newOnAttach     Finds or creates the target workspace on the first `Id::connection` message. Must be valid.
+     * @param newOnDetach     Detaches `state` from its workspace when the socket closes. Must be valid.
+     * @param newOnStop       Stops the daemon when an `Id::stop` control message arrives. Must be valid.
      */
-    Connection (jam::Owner<Connection>& newConnections, Attach newOnAttach, Detach newOnDetach);
+    Connection (jam::Owner<Connection>& newConnections, Attach newOnAttach, Detach newOnDetach, Stop newOnStop);
 
     /** @brief Stops listening to `state`. */
     ~Connection() override;
@@ -94,10 +99,11 @@ private:
      */
     void propertyChanged (jam::Properties& tree, const jam::Identifier& property) override;
 
-    jam::Owner<Connection>& connections;
-    Attach onAttach;
-    Detach onDetach;
-    jam::Properties state;
+    jam::Owner<Connection>& connections;///< Server-owned connection container from which `connectionLost()` removes `this`.
+    Attach onAttach;///< Callback binding `state` to the requested workspace.
+    Detach onDetach;///< Callback detaching `state` from its workspace on disconnect.
+    Stop onStop;///< Callback shutting down the daemon on an `Id::stop` message.
+    jam::Properties state;///< Per-connection `Id::connection` properties node holding queued `Id::request` rows.
 
     JAM_DECLARE_NON_COPYABLE (Connection)
 };

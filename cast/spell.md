@@ -31,7 +31,7 @@
 | @HashMaps        | ../Source/generated/HashMaps.h    |
 | @GeneratedSource | ../Source/generated/Generated.cpp |
 | @Generated       | ../Source/generated/Generated.h   |
-| @readiness       | readiness.md                      |
+| @scopes          | scopes.md                         |
 | @parameters      | parameters.md                     |
 | @lsp             | lsp.md                            |
 | @Lsp             | ../Source/generated/Lsp.h         |
@@ -71,9 +71,9 @@
 |               | @brief ling's own file names, referenced by the program.                   |                                           |
 |               | ```                                                                        |                                           |
 +---------------+----------------------------------------------------------------------------+-------------------------------------------+
-| HashMaps.h    | ```                                                                        | Banner rows.                              |
+| HashMaps.h    | ```                                                                        | Banner rows and indexing scope maps.      |
 |               | @file HashMaps.h                                                           |                                           |
-|               | @brief ling's banner rows.                                                 |                                           |
+|               | @brief ling's banner rows and indexing scope maps.                         |                                           |
 |               | ```                                                                        |                                           |
 +---------------+----------------------------------------------------------------------------+-------------------------------------------+
 | Lsp.h         | ```                                                                        | LSP 3.17 values.                          |
@@ -105,6 +105,9 @@
 | - [list]: @project-info:release:stage=        | - [list]: @semicolon      | - [list]: @cmake:clangCl                   |                  |
 | - [list]: @project-info:release:stage=linker  | - [list]: @semicolon      | - [list]: @cmake:win                       |                  |
 | - [list]: @project-info:debug:stage=          | - [list]: @semicolon      | - [list]: @cmake:clangCl                   |                  |
+| - [list]: @project-info:release:stage=        | - [list]: @semicolon      | - [list]: @cmake:linux                     |                  |
+| - [list]: @project-info:release:stage=linker  | - [list]: @semicolon      | - [list]: @cmake:linux                     |                  |
+| - [list]: @project-info:debug:stage=          | - [list]: @semicolon      | - [list]: @cmake:linux                     |                  |
 | - [list]: @project-info:modules               |                           | - [list]: @jam:module                      |                  |
 | - [list]: @project-info:help modules          |                           | - [list]: @jam:module                      |                  |
 | - [list]: @project-info:modules               |                           | - [list]: @jam:module-link                 |                  |
@@ -259,13 +262,13 @@
 |                                               |                           | - keyType: @string                         |                  |
 |                                               |                           | - valueType: @string                       |                  |
 +-----------------------------------------------+---------------------------+--------------------------------------------+------------------+
-| > - [list]: @readiness:readiness              | - [list]: @code:linebreak | @code:namespace                            | @HashMaps        |
+| > - [list]: @scopes:scopes                    | - [list]: @code:linebreak | @code:namespace                            | @HashMaps        |
 |                                               |                           | - macro: #pragma once                      |                  |
 |                                               |                           | - name: map                                |                  |
 |                                               |                           | - [description]: @headers:brief            |                  |
 |                                               |                           |                                            |                  |
 |                                               |                           | @code:shared-hash-map                      |                  |
-|                                               |                           | - name: Readiness                          |                  |
+|                                               |                           | - name: Scopes                             |                  |
 |                                               |                           | - keyType: @id                             |                  |
 |                                               |                           | - valueType: @id                           |                  |
 |                                               |                           | > - [list]: @code:map-entry                |                  |

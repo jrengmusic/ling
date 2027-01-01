@@ -16,7 +16,7 @@
  *
  * The buffer starts with `Header`, followed by aligned flat tables, a deduplicated UTF-8 `stringPool`, and
  * zlib-compressed hover blocks (`HoverBlockEntry` + `hoverData`):
- * - Per-file tables (`SymbolRecord`, `CompletionRecord`, `InlayHintEntry`, `DiagnosticEntry`, `OutlineEntry`,
+ * - Per-file tables (`SymbolRecord`, `CompletionRecord`, `BaseEdge`, `InlayHintEntry`, `DiagnosticEntry`, `OutlineEntry`,
  *   `FixItEntry`, `DeclarationEntry`) group each file's records contiguously through `FileEntry`.
  * - Document-wide tables (`typeSymbols`, `uses`, `hovers`, `hoverBlocks`) deduplicate shared data across all files in
  *   the unit. `getString()` returns zero-copy views into `stringPool`, while `getHoverText()` inflates one 32 KiB
@@ -44,6 +44,8 @@ public:
     static constexpr int noParent { -1 };
     /** @brief Declaration index of a record that names no declaration entry. */
     static constexpr int noDeclaration { -1 };
+    /** @brief Bit in `CompletionRecord::flags` marking a private member hidden from derived-class completion scopes. */
+    static constexpr uint32_t privateCompletionFlag { 1 };
 
     /**
      * @enum Tier
@@ -90,6 +92,9 @@ public:
         uint64_t completionsOffset { 0 };///< Byte offset of the CompletionRecord table.
         uint32_t completionsCount { 0 };///< Total number of CompletionRecord entries.
         uint32_t completionsPadding { 0 };///< Alignment padding for completionsCount.
+        uint64_t basesOffset { 0 };///< Byte offset of the BaseEdge table.
+        uint32_t basesCount { 0 };///< Total number of BaseEdge entries.
+        uint32_t basesPadding { 0 };///< Alignment padding for basesCount.
         uint64_t hoversOffset { 0 };///< Byte offset of the document-wide deduplicated HoverEntry table.
         uint32_t hoversCount { 0 };///< Total number of deduplicated HoverEntry records in the unit.
         uint32_t hoversPadding { 0 };///< Alignment padding for hoversCount.
@@ -134,6 +139,8 @@ public:
         uint32_t symbolsCount { 0 };///< Number of SymbolRecord entries for this file.
         uint32_t completionsStart { 0 };///< Start index in the CompletionRecord table.
         uint32_t completionsCount { 0 };///< Number of CompletionRecord entries for this file.
+        uint32_t basesStart { 0 };///< Start index in the BaseEdge table.
+        uint32_t basesCount { 0 };///< Number of BaseEdge records for this file.
         uint32_t inlayHintsStart { 0 };///< Start index in the InlayHintEntry table.
         uint32_t inlayHintsCount { 0 };///< Number of InlayHintEntry records for this file.
         uint32_t diagnosticsStart { 0 };///< Start index in the DiagnosticEntry table.
@@ -185,7 +192,27 @@ public:
         uint32_t snippetOffset { 0 };///< Byte offset of the insert text or snippet in the string pool.
         uint32_t snippetLength { 0 };///< Byte length of the insert text or snippet.
         int32_t type { 0 };///< Completion item kind index.
-        uint32_t padding { 0 };///< Alignment padding to 8-byte record boundary.
+        uint32_t flags { 0 };///< Bitmask of member visibility flags (such as `privateCompletionFlag`).
+    };
+
+    /**
+     * @struct BaseEdge
+     * @brief Records one direct inheritance edge from a derived class symbol to a base class symbol.
+     *
+     * `Query::completion()` walks `Index::bases` transitively so member completion on a derived class offers public and
+     * protected members inherited from base classes even when the base header belongs to another translation unit.
+     *
+     * @code{.cpp}
+     * for (const auto& edge : symbols.getBases (file))
+     *     registerBase (edge.derivedSymbol, edge.baseSymbol);
+     * @endcode
+     *
+     * @see Builder::addBase, getBases, Index::bases
+     */
+    struct BaseEdge
+    {
+        int64_t derivedSymbol { 0 };///< Symbol identifier of the derived class or struct.
+        int64_t baseSymbol { 0 };///< Symbol identifier of the direct base class or struct.
     };
 
     /**
@@ -448,8 +475,22 @@ public:
          * @param label        Text that the editor shows, and that the typed prefix must match.
          * @param snippet      Text that the editor inserts.
          * @param type         Token type that the language reports. `Language::getCompletionType()` gives the LSP number.
+         * @param flags        Visibility bitmask (for example `privateCompletionFlag` on private class members).
          */
-        void addCompletion (int fileIndex, int64_t scopeSymbol, int64_t symbol, std::string_view label, std::string_view snippet, int32_t type);
+        void addCompletion (int fileIndex, int64_t scopeSymbol, int64_t symbol, std::string_view label, std::string_view snippet, int32_t type, uint32_t flags = 0);
+
+        /**
+         * @brief Records a direct inheritance edge from `derivedSymbol` to `baseSymbol` in `fileIndex`.
+         *
+         * `sortAndDeduplicate()` orders and deduplicates base edges per file so inherited member completion visits each
+         * base class in deterministic order.
+         *
+         * @param fileIndex      File from `getOrCreateFile()`.
+         * @param derivedSymbol  Symbol identifier of the derived class.
+         * @param baseSymbol     Symbol identifier of the direct base class.
+         * @see BaseEdge, getBases
+         */
+        void addBase (int fileIndex, int64_t derivedSymbol, int64_t baseSymbol);
 
         /**
          * @brief Adds a correction that the compiler proposes for a diagnostic.
@@ -670,6 +711,22 @@ public:
          */
         std::unique_ptr<SymbolDocument> buildInMemory (int64_t hash, int64_t languageHash, int family, Tier tier = Tier::semantic) const;
 
+        /**
+         * @brief Serializes the collected tables, string pool, and compressed hover blocks into one owned `jam::MemoryBlock`.
+         *
+         * `IndexWorker` calls `serialize()` when unsaved editor buffers are active so the out-of-process worker can
+         * transmit the semantic `.symbols` image across IPC without writing unsaved state into the shared on-disk cache.
+         * `writeSwapFile()` and `buildInMemory()` delegate to this function.
+         *
+         * @param hash          Content hash of the unit inputs.
+         * @param languageHash  Hash of the language library that produced the records.
+         * @param family        Language family number.
+         * @param tier          Provenance tier of the serialized records.
+         * @return Complete validated binary `.symbols` image.
+         * @see SymbolDocument::read, writeSwapFile, buildInMemory
+         */
+        jam::MemoryBlock serialize (int64_t hash, int64_t languageHash, int family, Tier tier = Tier::semantic) const;
+
     private:
         /**
          * @struct FileBuilder
@@ -683,6 +740,7 @@ public:
             uint32_t pathLength { 0 };///< Byte length of this file's canonical UTF-8 path in `Builder::stringPool`.
             jam::Array<SymbolRecord> symbols;///< Symbol occurrences for this file before `sortAndDeduplicate()` orders them.
             jam::Array<CompletionRecord> completions;///< Scope completion candidates collected for declarations in this file.
+            jam::Array<BaseEdge> bases;///< Direct inheritance edges collected for classes declared in this file.
             jam::Array<InlayHintEntry> inlayHints;///< Parameter and deduced-type inlay hints collected for this file.
             jam::Array<DiagnosticEntry> diagnostics;///< Compiler diagnostics collected in emission order for this file.
             jam::Array<OutlineEntry> outlines;///< Hierarchical document-outline entries collected for this file.
@@ -747,20 +805,6 @@ public:
          * @return Borrowed UTF-8 view. The next `addString()` call invalidates it.
          */
         std::string_view getString (uint32_t offset, uint32_t length) const noexcept;
-        /**
-         * @brief Packs all tables, `stringPool`, and zlib-compressed hover blocks into one aligned binary buffer.
-         *
-         * Both `writeSwapFile()` and `buildInMemory()` call this function so disk and in-memory documents share one
-         * binary layout.
-         *
-         * @param hash          Content stamp of the translation unit inputs.
-         * @param languageHash  Content hash of the language library.
-         * @param family        Language family identifier.
-         * @param tier          Provenance tier of the records.
-         * @return Contiguous buffer beginning with a populated `Header`.
-         */
-        jam::MemoryBlock serialize (int64_t hash, int64_t languageHash, int family, Tier tier) const;
-
         jam::Array<FileBuilder> files;///< Per-file record builders in the order of their first `getOrCreateFile()` call.
         jam::Array<int64_t> typeSymbols;///< Flat array of associated type symbol IDs sliced by `SymbolRecord`.
         jam::Array<int64_t> uses;///< Flat array of deduplicated outgoing symbol IDs sliced by `DeclarationEntry`.
@@ -790,6 +834,33 @@ public:
      * @see Builder::writeSwapFile, LINGModel::getSwapFile
      */
     static std::unique_ptr<SymbolDocument> open (const jam::File& swapFile, int64_t hash, int64_t languageHash, int family);
+
+    /**
+     * @brief Validates a shared in-memory `.symbols` block and wraps it without copying bytes.
+     *
+     * `Processor` uses this entry point when `IndexWorker` returns an in-memory buffer for a unit with unsaved editor
+     * overlays, avoiding disk I/O while applying the exact `isValidBuffer()` checks used for mapped files.
+     *
+     * @param ownedBlock    Shared immutable buffer produced by `Builder::serialize()`. May be `nullptr`.
+     * @param hash          Expected content stamp of the translation unit.
+     * @param languageHash  Expected hash of the language library.
+     * @param family        Expected language family number.
+     * @return Validated `SymbolDocument` sharing `ownedBlock`, or `nullptr` when `ownedBlock` is null or invalid.
+     * @see Builder::serialize, open
+     */
+    static std::unique_ptr<SymbolDocument> read (std::shared_ptr<const jam::MemoryBlock> ownedBlock, int64_t hash, int64_t languageHash, int family);
+
+    /**
+     * @brief Checks whether `swapFile` begins with a `Header` matching `fileMagic` and `currentFormatVersion`.
+     *
+     * Reads only `sizeof (Header)` bytes from `swapFile` so `LINGModel` cache maintenance can purge `.symbols` files
+     * written by older binary layouts without mapping entire files.
+     *
+     * @param swapFile  Candidate `.symbols` file on disk.
+     * @return `true` when `swapFile` opens cleanly and carries the current magic tag and format version.
+     * @see LINGModel::prepareProjectCaches, LINGModel::pruneStaleSwapFiles
+     */
+    static bool isCurrentFormatVersion (const jam::File& swapFile) noexcept;
 
     /**
      * @brief Returns an entry for each file with records. Start here, and pass an entry to the file-scoped readers.
@@ -827,6 +898,18 @@ public:
      * @return Zero-copy span of completion records, valid for the lifetime of this document.
      */
     jam::Span<const CompletionRecord> getCompletions (const FileEntry& file) const noexcept;
+
+    /**
+     * @brief Returns the direct base-class edges declared in `file`.
+     *
+     * `Index` indexes these records by `BaseEdge::derivedSymbol` so `Query::completion()` can walk base classes
+     * transitively across translation units.
+     *
+     * @param file  Entry from `getFiles()` of this document.
+     * @return Zero-copy span of base edges, valid for the lifetime of this document.
+     * @see BaseEdge, Builder::addBase
+     */
+    jam::Span<const BaseEdge> getBases (const FileEntry& file) const noexcept;
 
     /**
      * @brief Returns the document-wide deduplicated hover table indexed by `SymbolRecord::hover`.
@@ -962,7 +1045,7 @@ private:
     /** @brief First bytes of each symbol file: `LING` in ASCII. */
     static constexpr uint32_t fileMagic { 0x4c494e47 };
     /** @brief Version of the layout. Increase it with each change of a record, so that older files are not read. */
-    static constexpr uint32_t currentFormatVersion { 6 };
+    static constexpr uint32_t currentFormatVersion { 7 };
     /** @brief Alignment of each table, the largest alignment of a record. The reader can then use the records in place. */
     static constexpr uint64_t sectionAlignment { 8 };
 
@@ -980,6 +1063,12 @@ public:
      * @param ownedBlock  Buffer from `Builder::serialize()`.
      */
     SymbolDocument (Access, jam::MemoryBlock ownedBlock);
+    /**
+     * @brief Creates a document backed by a shared immutable buffer. Call `read()`.
+     *
+     * @param ownedBlock  Shared buffer accepted by `isValidBuffer()`.
+     */
+    SymbolDocument (Access, std::shared_ptr<const jam::MemoryBlock> ownedBlock);
 
 private:
     /**
@@ -1025,6 +1114,8 @@ private:
     std::unique_ptr<jam::MemoryMappedFile> mapped;
     /** @brief Own memory, for a document from the builder. */
     jam::MemoryBlock owned;
+    /** @brief Shared immutable buffer, for a document from `read()`. */
+    std::shared_ptr<const jam::MemoryBlock> sharedBytes;
     /** @brief First byte of the buffer, in the map or in the own memory. */
     const uint8_t* base { nullptr };
 

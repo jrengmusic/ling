@@ -666,15 +666,11 @@ int Index::UnitOwners::getRow (std::string_view path) const
     return noRow;
 }
 
-bool Index::UnitOwners::isForeign (const char* recordPath, int unitRow) const
+bool Index::UnitOwners::isForeign (const jam::File& file, int unitRow) const
 {
-#if JAM_WINDOWS
-    const auto ownerRow { getRow (jam::File { std::string_view { recordPath } }.getFullPathName()) };
-#else
-    const auto ownerRow { getRow (std::string_view { recordPath }) };
-#endif
+    const auto ownerRow { getRow (file.getFullPathName()) };
 
-    return ownerRow != noRow ? ownerRow != unitRow : not LINGModel::isWithinRoots (roots, jam::File { std::string_view { recordPath } });
+    return ownerRow != noRow ? ownerRow != unitRow : not LINGModel::isWithinRoots (roots, file);
 }
 
 std::pair<const jam::Document::Element*, int> Index::getElement (const Occurrence& occurrence) const
@@ -884,6 +880,7 @@ void Index::removeSymbols (int pathIndex)
     const auto& [unitPathIndex, file] { symbolFiles.at (pathIndex) };
 
     removeCompletions (pathIndex, *symbolDocuments.at (unitPathIndex), *file);
+    removeBases (pathIndex, *symbolDocuments.at (unitPathIndex), *file);
 
     jam::HashSet<int64_t> removedSymbols;
 
@@ -929,49 +926,77 @@ void Index::removeOccurrences (jam::HashMap<int64_t, Occurrences>& symbols,
     }
 }
 
-void Index::removeCompletions (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file)
+template <typename Record, typename GetKey>
+void Index::removeIndexedRecords (jam::HashMap<int64_t, jam::Array<std::pair<int, const Record*>>>& target,
+                                  int pathIndex,
+                                  jam::Span<const Record> records,
+                                  const GetKey& getKey)
 {
-    jam::HashSet<int64_t> removedScopes;
+    jam::HashSet<int64_t> removedKeys;
 
-    for (const auto& completion : symbolDocument.getCompletions (file))
+    for (const auto& record : records)
     {
-        const auto scopeSymbol { completion.scope };
+        const auto key { getKey (record) };
 
-        if (const auto [scopeEntry, isInserted] { removedScopes.insert (scopeSymbol) }; isInserted)
+        if (const auto [keyEntry, isInserted] { removedKeys.insert (key) }; isInserted)
         {
-            if (const auto entry { completions.find (scopeSymbol) }; entry != completions.end())
+            if (const auto entry { target.find (key) }; entry != target.end())
             {
-                auto& [entrySymbol, scopeCompletions] { *entry };
-                const auto pathRange { getPathRange (scopeCompletions, pathIndex) };
+                auto& [entryKey, entries] { *entry };
+                const auto pathRange { getPathRange (entries, pathIndex) };
 
-                scopeCompletions.removeRange (pathRange.getStart(), pathRange.getLength());
+                entries.removeRange (pathRange.getStart(), pathRange.getLength());
 
-                if (scopeCompletions.isEmpty())
-                    completions.erase (scopeSymbol);
+                if (entries.isEmpty())
+                    target.erase (key);
             }
         }
     }
 }
 
+template <typename Record, typename GetKey>
+void Index::addIndexedRecords (jam::HashMap<int64_t, jam::Array<std::pair<int, const Record*>>>& target,
+                               int pathIndex,
+                               jam::Span<const Record> records,
+                               const GetKey& getKey)
+{
+    jam::HashMap<int64_t, jam::Array<std::pair<int, const Record*>>> blocks;
+
+    for (const auto& record : records)
+    {
+        const auto [blockEntry, isBlockAdded] { blocks.try_emplace (getKey (record)) };
+        auto& [blockKey, block] { *blockEntry };
+
+        block.add ({ pathIndex, &record });
+    }
+
+    for (const auto& [key, block] : blocks)
+    {
+        const auto [targetEntry, isTargetAdded] { target.try_emplace (key) };
+        auto& [entryKey, entries] { *targetEntry };
+
+        entries.insertArray (getPathRange (entries, pathIndex).getStart(), block.begin(), block.size());
+    }
+}
+
+void Index::removeCompletions (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file)
+{
+    removeIndexedRecords (completions, pathIndex, symbolDocument.getCompletions (file), [] (const SymbolDocument::CompletionRecord& record) { return record.scope; });
+}
+
 void Index::addCompletions (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file)
 {
-    jam::HashMap<int64_t, jam::Array<std::pair<int, const SymbolDocument::CompletionRecord*>>> completionBlocks;
+    addIndexedRecords (completions, pathIndex, symbolDocument.getCompletions (file), [] (const SymbolDocument::CompletionRecord& record) { return record.scope; });
+}
 
-    for (const auto& completion : symbolDocument.getCompletions (file))
-    {
-        const auto [blockEntry, isBlockAdded] { completionBlocks.try_emplace (completion.scope) };
-        auto& [blockScope, block] { *blockEntry };
+void Index::removeBases (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file)
+{
+    removeIndexedRecords (bases, pathIndex, symbolDocument.getBases (file), [] (const SymbolDocument::BaseEdge& edge) { return edge.derivedSymbol; });
+}
 
-        block.add ({ pathIndex, &completion });
-    }
-
-    for (const auto& [scopeSymbol, block] : completionBlocks)
-    {
-        const auto [scopeEntry, isScopeAdded] { completions.try_emplace (scopeSymbol) };
-        auto& [entryScope, scopeCompletions] { *scopeEntry };
-
-        scopeCompletions.insertArray (getPathRange (scopeCompletions, pathIndex).getStart(), block.begin(), block.size());
-    }
+void Index::addBases (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file)
+{
+    addIndexedRecords (bases, pathIndex, symbolDocument.getBases (file), [] (const SymbolDocument::BaseEdge& edge) { return edge.derivedSymbol; });
 }
 
 void Index::addOccurrences (jam::HashMap<int64_t, Occurrences>& symbols,
@@ -1022,6 +1047,7 @@ SymbolDocument::Tier Index::getTier (int pathIndex) const noexcept
 void Index::addSymbols (int pathIndex, const SymbolDocument& symbolDocument, const SymbolDocument::FileEntry& file)
 {
     addCompletions (pathIndex, symbolDocument, file);
+    addBases (pathIndex, symbolDocument, file);
 
     jam::HashMap<int64_t, Occurrences> declarationBlocks;
     jam::HashMap<int64_t, Occurrences> referenceBlocks;

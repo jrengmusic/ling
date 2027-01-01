@@ -1323,13 +1323,16 @@ private:
     static void appendCodeAction (jam::MemoryBlock& json, const jam::File& file, const jam::Document& document, const jam::Document::Token& range, std::string_view newText, std::string_view encoding);
 
     /**
-     * @brief Appends CompletionItem entries in @p scopeSymbol whose labels fuzzy-match @p pattern.
+     * @brief Appends fuzzy-matched `CompletionItem` entries from `scopeSymbol` and its transitive base classes.
      *
-     * @param entries      Array receiving CompletionItem objects.
-     * @param scopeSymbol  Scope symbol identifier keying index.completions.
+     * Walks `Index::bases` breadth-first starting at `scopeSymbol`, suppressing inherited private members
+     * (`SymbolDocument::privateCompletionFlag`) and deduplicating overridden member symbols across the hierarchy.
+     *
+     * @param entries      Array receiving `CompletionItem` objects.
+     * @param scopeSymbol  Root scope symbol identifier keying `index.completions`.
      * @param pattern      Parsed fuzzy prefix pattern.
      * @param language     Language backend mapping completion item kinds.
-     * @param index        The index holding completion tables and SymbolDocuments.
+     * @param index        Index holding `completions`, `bases`, and `SymbolDocument` instances.
      */
     void appendScopeCompletions (Entries& entries, int64_t scopeSymbol, const jam::Fuzzy::Pattern& pattern, const Language& language, const Index& index) const;
 
@@ -1691,6 +1694,30 @@ private:
      */
     static void appendChanges (jam::MemoryBlock& json, const Index& index, const Occurrences& declarations, const Occurrences& references, std::string_view newName, std::string_view encoding);
 
+    /**
+     * @brief Appends fuzzy-matched completion candidates from one scope while enforcing base visibility and deduplication.
+     *
+     * Skips records flagged with `SymbolDocument::privateCompletionFlag` when `isBaseScope` is `true`, and records each
+     * emitted non-zero member symbol in `visitedMembers` so derived declarations shadow overridden base members.
+     *
+     * @param entries         Destination `Entries` writer receiving `CompletionItem` objects.
+     * @param scopeSymbol     Scope symbol identifier to inspect in `index.completions`.
+     * @param isBaseScope     `true` when `scopeSymbol` was reached through `Index::bases` inheritance traversal.
+     * @param visitedMembers  Set of member symbol identifiers already emitted in more-derived scopes.
+     * @param pattern         Parsed fuzzy prefix pattern.
+     * @param language        Language backend mapping completion item kinds.
+     * @param index           Index holding `completions` and `SymbolDocument` string pools.
+     */
+    void appendScopeCompletionEntries (Entries& entries, int64_t scopeSymbol, bool isBaseScope, jam::HashSet<int64_t>& visitedMembers, const jam::Fuzzy::Pattern& pattern, const Language& language, const Index& index) const;
+    /**
+     * @brief Enqueues unvisited direct base classes of `scopeSymbol` from `index.bases` for breadth-first completion.
+     *
+     * @param scopeSymbol    Derived class symbol whose direct bases are looked up.
+     * @param visitedScopes  Set of scope symbols already queued, preventing diamond or cyclic base revisits.
+     * @param pendingScopes  Breadth-first work queue receiving `(baseSymbol, true)` entries.
+     * @param index          Index holding the `bases` adjacency map.
+     */
+    static void appendBaseScopes (int64_t scopeSymbol, jam::HashSet<int64_t>& visitedScopes, jam::Array<std::pair<int64_t, bool>>& pendingScopes, const Index& index);
     /**
      * @brief Returns the declarations whose last name matches a fuzzy pattern, with their scores.
      *

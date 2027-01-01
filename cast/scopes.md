@@ -1,7 +1,7 @@
-## readiness
+## scopes
 
 ```
-@brief The tree whose Id::isIndexed each operation waits for: the file row, the file row with the units that own its dependencies, or the files child.
+@brief The indexing scope of each operation: the file row, the file row with the units that own its dependencies, or the files child.
 ```
 
 +--------------------------+------------------+
@@ -23,8 +23,8 @@
 | Id::outgoingCalls        | Id::files        |
 | Id::setBuffer            | Id::file         |
 | Id::removeBuffer         | Id::file         |
-| Id::semanticTokens       | Id::file         |
-| Id::semanticTokensRange  | Id::file         |
+| Id::semanticTokens       | Id::dependencies |
+| Id::semanticTokensRange  | Id::dependencies |
 | Id::selectionRange       | Id::file         |
 | Id::textObject           | Id::file         |
 | Id::documentHighlight    | Id::file         |

@@ -53,15 +53,15 @@ export const expectedMcpToolDescriptions: Readonly<Record<string, string>> = {
     outgoingCalls: "Use to trace functions called from inside a function body. Callees of the function at the position: {tier, result: [{to, fromRanges}], total}.",
     impact: "Use before editing a symbol to measure its blast radius. Transitive 2-hop callers and referencing declarations of the symbol: {tier, affected: [{name, kind, uri, range, selectionRange, depth}], total}. affected holds the first 64.",
     documentSymbol: "Use to list every symbol and line range in one file before reading specific lines. Symbols of the file as a tree: {tier, result: [{name, kind, range, selectionRange, children}], total}. total counts the symbols at each depth, children included.",
-    switchSourceHeader: "Use to jump between a C++ header and its counterpart source file. The counterpart header or source file: a uri, or null.",
+    switchSourceHeader: "Use to jump between a header and its counterpart source file. The counterpart header or source file: a uri, or null.",
     inlayHint: "Use to inspect inferred argument parameter names across a file. Parameter-name hints of the file: {tier, result: [{position, label, kind, paddingLeft, paddingRight}], total}.",
     diagnostics: "Use to read compiler errors and warnings for one file. Diagnostics of the file: {tier, result: [{range, severity, message}], total}.",
     workspaceSymbol: "Use first when you have a symbol name and need its file, line, and column. Symbols of the workspace that match the query: {tier, result: [{name, kind, location}], total}.",
 };
 
 export const expectedMcpInstructions: string = [
-    "ling answers questions about C++ source from the compiler AST: definitions, references, implementations, call paths and blast radius.",
-    "Use ling for a name. A text search on C++ source does not prove absence and does not give the blast radius.",
+    "ling answers questions about source code from the compiler AST: definitions, references, implementations, call paths and blast radius.",
+    "Use ling for a name. A text search on source code does not prove absence and does not give the blast radius.",
     "Start with workspaceSymbol: it gives the position of a name. All other tools take a position (file, line and column, each from 1) or a file.",
     "goToDefinition gives the definition. findReferences gives the uses. goToImplementation gives the implementations of a virtual function. impact gives the blast radius.",
     "prepareCallHierarchy, then incomingCalls or outgoingCalls, gives the call paths. documentSymbol gives the symbols and lines of one file.",

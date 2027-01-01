@@ -15,24 +15,11 @@ import {
     type IsolatedEnv,
 } from "./lanes";
 import {
-    type CommandAnswer,
     corruptDatabaseText,
     cppShapeHeader,
-    createLaneProject,
     documentSymbolOf,
     toCommandAnswer,
-    laneDebugSource,
-    laneReleaseSource,
-    laneDebugFolder,
-    laneDebugSymbol,
-    laneDebugWord,
-    laneQuery,
-    laneReleaseFolder,
-    laneReleaseSymbol,
     manifestFileName,
-    newerLogEpochSeconds,
-    olderLogEpochSeconds,
-    runWorkspaceQuery,
     shapeWord,
     withIsolatedEnv,
     listFilesUnder,
@@ -41,12 +28,16 @@ import {
 const validationFailureCode = 1;
 const swapFileExtension = ".swap";
 const symbolFileExtension = ".symbols";
+const symbolFileMagic = 0x4c494e47;
+const preV7FormatVersion = 6;
+const symbolHeaderBytes = 288;
 const invertMask = 0xff;
 const damagedHeaderBytes = 64;
 const staleSwapStamp = "version=0 source=stale";
 const emptyArrayResult = '"result":[]';
 const brokenTableRow = "\n## broken table\n\n+-------+-------+\n| a     | b     |\n| c     |\n";
-const daemonTimeoutRow = "\n## daemon\n\n| key | value |\n|---|---|\n| timeout | 0 |\n";
+const daemonTimeoutRow = "\n## daemon\n\n| key | value |\n|---|---|\n| timeout | -1 |\n";
+const zeroDaemonTimeoutRow = "\n## daemon\n\n| key | value |\n|---|---|\n| timeout | 0 |\n";
 const unbuiltBinaryRow = "\n## binary\n\n| name | value |\n|---|---|\n| app | Builds/Release/app |\n";
 const missingCommandColumnFrom = "| argument | command | flag";
 const missingCommandColumnTo = "| argument | flag";
@@ -54,6 +45,15 @@ const missingExtensionColumnFrom = "| path  | extension | description";
 const missingExtensionColumnTo = "| path  | description";
 const unknownAliasFrom = "@root | cpp";
 const unknownAliasTo = "@missing | cpp";
+
+function createPreV7SymbolHeader(): Uint8Array {
+    const buffer = new ArrayBuffer(symbolHeaderBytes);
+    const view = new DataView(buffer);
+    view.setUint32(0, symbolFileMagic, true);
+    view.setUint32(4, preV7FormatVersion, true);
+    view.setBigUint64(8, BigInt(symbolHeaderBytes), true);
+    return new Uint8Array(buffer);
+}
 
 function seedStaleCacheDirectories(directories: readonly string[], unmarkedHash: string, orphanedHash: string, deletedManifestPath: string): void {
     for (const baseDir of directories) {
@@ -66,9 +66,30 @@ function seedStaleCacheDirectories(directories: readonly string[], unmarkedHash:
         writeFileSync(join(orphanedDir, "stale.symbols"), "stale", "utf8");
     }
 }
-function symbolNamesOf(answer: CommandAnswer): string[] {
-    const parsed = JSON.parse(answer.stdout) as { result: Array<{ name: string }> };
-    return parsed.result.map((item) => item.name);
+
+function listProjectHashDirs(baseDir: string): string[] {
+    return readdirSync(baseDir, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && projectHashPattern.test(entry.name))
+        .map((entry) => entry.name);
+}
+
+function normalizeForCompare(value: string): string {
+    return process.platform === "win32" ? value.replaceAll("\\", "/").toLowerCase() : value;
+}
+
+function assertCachePruneState(swapCacheDir: string, globalCacheDir: string, manifestPath: string, outdatedSymbolFile: string, staleHashes: readonly string[]): void {
+    for (const baseDir of [swapCacheDir, globalCacheDir]) {
+        for (const hash of staleHashes) {
+            expect(existsSync(join(baseDir, hash))).toBe(false);
+        }
+    }
+    expect(existsSync(outdatedSymbolFile)).toBe(false);
+    expect(listProjectHashDirs(swapCacheDir)).toHaveLength(0);
+    expect(listFilesUnder(swapCacheDir).some((file) => file.endsWith(symbolFileExtension))).toBe(true);
+    const activeGlobalHashDirs = listProjectHashDirs(globalCacheDir);
+    expect(activeGlobalHashDirs).toHaveLength(1);
+    const ownerPath = readFileSync(join(globalCacheDir, activeGlobalHashDirs[0]!, manifestOwnerFileName), "utf8").trim();
+    expect(normalizeForCompare(ownerPath)).toBe(normalizeForCompare(manifestPath));
 }
 
 describe("manifest validation lane", () => {
@@ -99,8 +120,16 @@ describe("manifest validation lane", () => {
         await rejectedManifest("V-02", (text) => text.replace(unknownAliasFrom, unknownAliasTo));
     }, singleTestTimeoutMs);
 
-    test("V-03 zero daemon timeout is rejected", async () => {
+    test("V-03 negative daemon timeout is rejected", async () => {
         await rejectedManifest("V-03", (text) => text + daemonTimeoutRow);
+    }, singleTestTimeoutMs);
+
+    test("V-03b zero daemon timeout is accepted", async () => {
+        await using root = createCppFixtureCopy("ling-V-03b-", isolated);
+        const manifestPath = join(root.path, manifestFileName);
+        writeFileSync(manifestPath, readFileSync(manifestPath, "utf8") + zeroDaemonTimeoutRow, "utf8");
+        const answer = await documentSymbolOf(manifestPath, root.path, isolated.env);
+        expect(answer.code).toBe(0);
     }, singleTestTimeoutMs);
 
     test("V-04 glob table without an extension column is rejected", async () => {
@@ -186,122 +215,20 @@ describe("manifest validation lane", () => {
         expect(answer.stderr).toContain(expectedError);
     }, singleTestTimeoutMs);
 
-    test("prunes stale project hash caches while keeping the active project cache", async () => {
-        await using root = createCppFixtureCopy("ling-cache-prune-", isolated);
-        const manifestPath = join(root.path, manifestFileName);
-        const swapCacheDir = join(root.path, cacheSubdirectory);
-        const globalCacheDir = join(isolated.env.HOME!, cacheSubdirectory);
-        const unmarkedStaleHash = "0123456789abcdef";
-        const orphanedStaleHash = "fedcba9876543210";
-        const deletedManifestPath = join(root.path, "deleted-project-info.md");
+    test("prunes stale project hash caches and keeps root symbols flat", async () => {
+        await withIsolatedEnv("ling-cache-prune-home-", async (env) => {
+            await using root = createCppFixtureCopy("ling-cache-prune-");
+            const manifestPath = join(root.path, manifestFileName);
+            const swapCacheDir = join(root.path, cacheSubdirectory);
+            const globalCacheDir = join(env.HOME!, cacheSubdirectory);
+            const staleHashes = ["0123456789abcdef", "fedcba9876543210"];
+            const outdatedSymbolFile = join(swapCacheDir, `stale-legacy${symbolFileExtension}`);
 
-        seedStaleCacheDirectories([swapCacheDir, globalCacheDir], unmarkedStaleHash, orphanedStaleHash, deletedManifestPath);
+            seedStaleCacheDirectories([swapCacheDir, globalCacheDir], staleHashes[0]!, staleHashes[1]!, join(root.path, "deleted-project-info.md"));
+            writeFileSync(outdatedSymbolFile, createPreV7SymbolHeader());
 
-        await awaitWholeIndex(manifestPath, root.path, isolated.env, cppShapeHeader, shapeWord);
-
-        for (const baseDir of [swapCacheDir, globalCacheDir]) {
-            expect(existsSync(join(baseDir, unmarkedStaleHash))).toBe(false);
-            expect(existsSync(join(baseDir, orphanedStaleHash))).toBe(false);
-        }
-
-        const activeHashDirs = readdirSync(swapCacheDir, { withFileTypes: true })
-            .filter((entry) => entry.isDirectory() && projectHashPattern.test(entry.name))
-            .map((entry) => entry.name);
-        expect(activeHashDirs).toHaveLength(1);
-        const activeHash = activeHashDirs[0]!;
-        const normalizeForCompare = (value: string): string => process.platform === "win32" ? value.replaceAll("\\", "/").toLowerCase() : value;
-        expect(normalizeForCompare(readFileSync(join(swapCacheDir, activeHash, manifestOwnerFileName), "utf8").trim())).toBe(normalizeForCompare(manifestPath));
-        expect(normalizeForCompare(readFileSync(join(globalCacheDir, activeHash, manifestOwnerFileName), "utf8").trim())).toBe(normalizeForCompare(manifestPath));
-        expect(listFilesUnder(join(swapCacheDir, activeHash)).some((file) => file.endsWith(symbolFileExtension))).toBe(true);
-    }, singleTestTimeoutMs);
-});
-
-describe("toolchain lane selection lane", () => {
-    let isolated: IsolatedEnv;
-
-    beforeAll(async () => {
-        isolated = await createIsolatedEnv("ling-lane-test-");
-    });
-
-    afterAll(async () => {
-        await isolated[Symbol.asyncDispose]();
-    }, singleTestTimeoutMs);
-
-    async function laneAnswer(name: string, root: string, word?: string): Promise<CommandAnswer> {
-        const answer = toCommandAnswer(await runWorkspaceQuery(join(root, manifestFileName), root, isolated.env, laneQuery, word));
-        expectAnswer(`lane-${name}`, answer, root);
-        return answer;
-    }
-
-    test("L-01 only Builds/Debug built selects debug with no word", async () => {
-        await using root = createLaneProject("ling-L-01-", [{ folder: laneDebugFolder, logEpochSeconds: newerLogEpochSeconds }], true, isolated);
-        await awaitWholeIndex(join(root.path, manifestFileName), root.path, isolated.env, laneDebugSource, laneDebugSymbol);
-        const names = symbolNamesOf(await laneAnswer("L-01", root.path));
-        expect(names).toContain(laneDebugSymbol);
-        expect(names).not.toContain(laneReleaseSymbol);
-    }, singleTestTimeoutMs);
-
-    test("L-02 only Builds/Release built selects the default lane", async () => {
-        await using root = createLaneProject("ling-L-02-", [{ folder: laneReleaseFolder, logEpochSeconds: newerLogEpochSeconds }], true, isolated);
-        await awaitWholeIndex(join(root.path, manifestFileName), root.path, isolated.env, laneReleaseSource, laneReleaseSymbol);
-        const names = symbolNamesOf(await laneAnswer("L-02", root.path));
-        expect(names).toContain(laneReleaseSymbol);
-        expect(names).not.toContain(laneDebugSymbol);
-    }, singleTestTimeoutMs);
-
-    test("L-03 newer Release .ninja_log selects the default lane", async () => {
-        await using root = createLaneProject(
-            "ling-L-03-",
-            [
-                { folder: laneDebugFolder, logEpochSeconds: olderLogEpochSeconds },
-                { folder: laneReleaseFolder, logEpochSeconds: newerLogEpochSeconds },
-            ],
-            true,
-            isolated,
-        );
-        await awaitWholeIndex(join(root.path, manifestFileName), root.path, isolated.env, laneReleaseSource, laneReleaseSymbol);
-        const names = symbolNamesOf(await laneAnswer("L-03", root.path));
-        expect(names).toContain(laneReleaseSymbol);
-        expect(names).not.toContain(laneDebugSymbol);
-    }, singleTestTimeoutMs);
-
-    test("L-04 equal .ninja_log mtimes tie-break to the first lane of the toolchain table", async () => {
-        await using root = createLaneProject(
-            "ling-L-04-",
-            [
-                { folder: laneDebugFolder, logEpochSeconds: newerLogEpochSeconds },
-                { folder: laneReleaseFolder, logEpochSeconds: newerLogEpochSeconds },
-            ],
-            true,
-            isolated,
-        );
-        await awaitWholeIndex(join(root.path, manifestFileName), root.path, isolated.env, laneReleaseSource, laneReleaseSymbol);
-        await laneAnswer("L-04", root.path);
-    }, singleTestTimeoutMs);
-
-    test("L-05 no lane built, manifest declares debug: the answer is the build message", async () => {
-        await using root = createLaneProject("ling-L-05-", [], true, isolated);
-        await laneAnswer("L-05", root.path);
-    }, singleTestTimeoutMs);
-
-    test("L-06 no lane built, no debug lane: the answer is the build message", async () => {
-        await using root = createLaneProject("ling-L-06-", [], false, isolated);
-        await laneAnswer("L-06", root.path);
-    }, singleTestTimeoutMs);
-
-    test("L-07 explicit --debug overrides a newer Release .ninja_log", async () => {
-        await using root = createLaneProject(
-            "ling-L-07-",
-            [
-                { folder: laneDebugFolder, logEpochSeconds: olderLogEpochSeconds },
-                { folder: laneReleaseFolder, logEpochSeconds: newerLogEpochSeconds },
-            ],
-            true,
-            isolated,
-        );
-        await awaitWholeIndex(join(root.path, manifestFileName), root.path, isolated.env, laneDebugSource, laneDebugSymbol, laneDebugWord);
-        const names = symbolNamesOf(await laneAnswer("L-07", root.path, laneDebugWord));
-        expect(names).toContain(laneDebugSymbol);
-        expect(names).not.toContain(laneReleaseSymbol);
+            await awaitWholeIndex(manifestPath, root.path, env, cppShapeHeader, shapeWord);
+            assertCachePruneState(swapCacheDir, globalCacheDir, manifestPath, outdatedSymbolFile, staleHashes);
+        });
     }, singleTestTimeoutMs);
 });

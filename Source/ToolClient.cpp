@@ -11,6 +11,9 @@ ToolClient::~ToolClient() = default;
 void ToolClient::addRequest (const jam::Properties& request)
 {
     requests.appendChild (request);
+
+    if (not isConnected() and not hasNoPort() and requests.getNumChildren() == 1)
+        reconnect();
 }
 
 void ToolClient::messageReceived (const jam::MemoryBlock& reply)
@@ -31,22 +34,30 @@ void ToolClient::messageReceived (const jam::MemoryBlock& reply)
             pendingRequests.clear();
         }
     }
-    else if (document->contains (root, lsp::Member::result))
+    else
     {
-        const auto id { document->getView (document->get (root, lsp::Member::id)) };
+        handleReply (*document, root);
+    }
+}
+
+void ToolClient::handleReply (const jam::JsonDocument& document, const jam::Document::Element& root)
+{
+    if (document.contains (root, lsp::Member::result))
+    {
+        const auto id { document.getView (document.get (root, lsp::Member::id)) };
         pendingRequests.erase (id);
-        const auto& resultToken { document->get (root, lsp::Member::result) };
-        const auto* resultElement { document->getChildByToken (root, resultToken) };
-        const auto resultView { resultElement != nullptr ? document->getView (resultElement->get<jam::Document::Tokens> (Id::range)->at (0))
-                                                         : document->getView (resultToken) };
+        const auto& resultToken { document.get (root, lsp::Member::result) };
+        const auto* resultElement { document.getChildByToken (root, resultToken) };
+        const auto resultView { resultElement != nullptr ? document.getView (resultElement->get<jam::Document::Tokens> (Id::range)->at (0))
+                                                         : document.getView (resultToken) };
 
         server.sendResponse (id, resultView);
     }
-    else if (const auto* error { document->getChildByToken (root, lsp::Member::error) }; error != nullptr)
+    else if (const auto* error { document.getChildByToken (root, lsp::Member::error) }; error != nullptr)
     {
-        const auto id { document->getView (document->get (root, lsp::Member::id)) };
+        const auto id { document.getView (document.get (root, lsp::Member::id)) };
         pendingRequests.erase (id);
-        server.sendToolError (id, document->getString (document->get (*error, lsp::Member::message)));
+        server.sendToolError (id, document.getString (document.get (*error, lsp::Member::message)));
     }
 }
 
@@ -56,7 +67,6 @@ void ToolClient::connectionLost()
         server.sendToolError (id, text::Diagnostics::failDaemonLost);
 
     pendingRequests.clear();
-    reconnect();
 }
 
 void ToolClient::sendRequest (const jam::Properties& row)

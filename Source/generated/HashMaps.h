@@ -16,7 +16,7 @@
 
 /**
  * @file HashMaps.h
- * @brief ling's banner rows.
+ * @brief ling's banner rows and indexing scope maps.
  */
 
 #pragma once
@@ -29,10 +29,10 @@ extern const jam::HashMap<jam::String, jam::String> banner;
 
 //==============================================================================
 
-/** @brief The tree whose Id::isIndexed each operation waits for: the file row, the file row with the units that own its dependencies, or the files child. */
-struct Readiness : public jam::HashMap<jam::Identifier, jam::Identifier>
+/** @brief The indexing scope of each operation: the file row, the file row with the units that own its dependencies, or the files child. */
+struct Scopes : public jam::HashMap<jam::Identifier, jam::Identifier>
 {
-    Readiness() : jam::HashMap<jam::Identifier, jam::Identifier> {
+    Scopes() : jam::HashMap<jam::Identifier, jam::Identifier> {
     { Id::documentSymbol,       Id::file },
     { Id::hover,                Id::file },
     { Id::inlayHint,            Id::file },
@@ -49,8 +49,8 @@ struct Readiness : public jam::HashMap<jam::Identifier, jam::Identifier>
     { Id::outgoingCalls,        Id::files },
     { Id::setBuffer,            Id::file },
     { Id::removeBuffer,         Id::file },
-    { Id::semanticTokens,       Id::file },
-    { Id::semanticTokensRange,  Id::file },
+    { Id::semanticTokens,       Id::dependencies },
+    { Id::semanticTokensRange,  Id::dependencies },
     { Id::selectionRange,       Id::file },
     { Id::textObject,           Id::file },
     { Id::documentHighlight,    Id::file },
@@ -60,9 +60,9 @@ struct Readiness : public jam::HashMap<jam::Identifier, jam::Identifier>
     { Id::impact,               Id::files },
     } {}
 
-    static const Readiness* getInstance() noexcept
+    static const Scopes* getInstance() noexcept
     {
-        static const Readiness instance;
+        static const Scopes instance;
         return &instance;
     }
 };

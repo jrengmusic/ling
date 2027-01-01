@@ -1,5 +1,5 @@
 #include "Operation.h"
-#include "Server.h"
+#include "Query.h"
 
 Operation::Operation (LINGModel& newModel, const jam::File& newManifestFile, std::string_view newToolchainArgument, jam::MemoryBlock&& newRequest)
     : Client { newModel, newManifestFile, newToolchainArgument }

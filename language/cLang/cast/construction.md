@@ -350,76 +350,118 @@
 
 ## toolchainWords
 
-| name                      | value                                                     |
-| ------------------------- | --------------------------------------------------------- |
-| installDirectoryPrefix    | `InstalledDir:`                                           |
-| versionFlag               | `--version`                                               |
-| workingDirectoryFlag      | `-working-directory`                                      |
-| precompiledSuffix         | `.pch`                                                    |
-| sdkIncludeDirectory       | `usr/include`                                             |
-| sdkFrameworkDirectory     | `System/Library/Frameworks`                               |
-| frameworkSuffix           | `.framework`                                              |
-| templateParameterSpelling | `type-parameter-`                                         |
-| frameworkHeaders          | `Headers`                                                 |
-| conditionalDirective      | `if`                                                      |
-| errorDirective            | `error`                                                   |
-| includeWord               | `includ`                                                  |
-| outputFlag                | `-o`                                                      |
-| precompiledEmitFlag       | `-emit-pch`                                               |
-| instantiateTemplatesFlag  | `-fpch-instantiate-templates`                             |
-| compilerManifestCommand   | `cmake`                                                   |
-| flagBuildDirectory        | `-B`                                                      |
-| compilerManifest          | `compile_commands.json`                                   |
-| dependencyCommand         | `ninja`                                                   |
-| flagDependencyDirectory   | `-C`                                                      |
-| dependencyFlag            | `-t deps`                                                 |
-| dependencyHead            | `: #deps`                                                 |
-| dependencyRecord          | `.ninja_deps`                                             |
-| architectureFlag          | `-arch`                                                   |
-| architecturePrefix        | `-Xarch_`                                                 |
-| architectureArm64         | `arm64`                                                   |
-| architectureX64           | `x86_64`                                                  |
-| frontendFlag              | `-Xclang`                                                 |
-| includeFlag               | `-include`                                                |
-| precompiledIncludeFlag    | `-include-pch`                                            |
-| outputPrefix              | `/Fo`                                                     |
-| clangDriverPrefix         | `/clang:`                                                 |
-| clangClDriver             | `clang-cl`                                                |
-| commandKey                | `"command"`                                               |
-| argumentsKey              | `"arguments"`                                             |
-| messageSeparator          | `: `                                                      |
-| unitNotFound              | `unit file not found`                                     |
-| compilerManifestNotFound  | `no build found - build the project so ling can index it` |
-| compilerManifestInvalid   | `compiler manifest is not valid - rebuild the project`    |
-| dependenciesNotFound      | `dependencies not found - rebuild the project`            |
-| moduleIdField             | `ID:`                                                     |
-| moduleDependenciesField   | `dependencies:`                                           |
-| moduleStandardField       | `minimumCppStandard:`                                     |
-| moduleSearchPathsField    | `searchpaths:`                                            |
-| moduleAvailableValue      | `=1`                                                      |
-| defineFlag                | `-D`                                                      |
-| undefineFlag              | `-U`                                                      |
-| definedOperator           | `defined`                                                 |
-| hasIncludeOperator        | `__has_include`                                           |
-| endDirective              | `endif`                                                   |
-| standardFlag              | `-std=c++`                                                |
-| includeDirectoryFlag      | `-I`                                                      |
-| headerExtension           | `.h`                                                      |
-| cExtension                | `.c`                                                      |
-| cLanguageFlag             | `-xc`                                                     |
-| defineDirective           | `define`                                                  |
-| undefineDirective         | `undef`                                                   |
-| cppExtension              | `.cpp`                                                    |
-| objectiveCppExtension     | `.mm`                                                     |
-| cppHeaderFlag             | `-xc++-header`                                            |
-| objectiveCppHeaderFlag    | `-xobjective-c++-header`                                  |
-| cStandardFlag             | `-std=gnu11`                                              |
-| dependencySeparators      | `, `                                                      |
-| ignoredMacrosCommand      | `ignored_macros`                                          |
-| ignoredUnitsCommand       | `ignored_units`                                           |
-| moduleDeclarationsCommand | `module_declarations`                                     |
-| modulePathsCommand        | `module_paths`                                            |
-| platformMacrosCommand     | `platform_macros`                                         |
+| name                           | value                                                      |
+| ------------------------------ | ---------------------------------------------------------- |
+| installDirectoryPrefix         | `InstalledDir:`                                            |
+| versionFlag                    | `--version`                                                |
+| workingDirectoryFlag           | `-working-directory`                                       |
+| precompiledSuffix              | `.pch`                                                     |
+| sdkIncludeDirectory            | `usr/include`                                              |
+| sdkFrameworkDirectory          | `System/Library/Frameworks`                                |
+| frameworkSuffix                | `.framework`                                               |
+| templateParameterSpelling      | `type-parameter-`                                          |
+| frameworkHeaders               | `Headers`                                                  |
+| conditionalDirective           | `if`                                                       |
+| errorDirective                 | `error`                                                    |
+| includeWord                    | `includ`                                                   |
+| outputFlag                     | `-o`                                                       |
+| precompiledEmitFlag            | `-emit-pch`                                                |
+| instantiateTemplatesFlag       | `-fpch-instantiate-templates`                              |
+| compilerManifestCommand        | `cmake`                                                    |
+| flagBuildDirectory             | `-B`                                                       |
+| compilerManifest               | `compile_commands.json`                                    |
+| dependencyCommand              | `ninja`                                                    |
+| flagDependencyDirectory        | `-C`                                                       |
+| dependencyFlag                 | `-t deps`                                                  |
+| dependencyHead                 | `: #deps`                                                  |
+| dependencyRecord               | `.ninja_deps`                                              |
+| architectureFlag               | `-arch`                                                    |
+| architecturePrefix             | `-Xarch_`                                                  |
+| architectureArm64              | `arm64`                                                    |
+| architectureX64                | `x86_64`                                                   |
+| frontendFlag                   | `-Xclang`                                                  |
+| includeFlag                    | `-include`                                                 |
+| precompiledIncludeFlag         | `-include-pch`                                             |
+| outputPrefix                   | `/Fo`                                                      |
+| clangDriverPrefix              | `/clang:`                                                  |
+| clangClDriver                  | `clang-cl`                                                 |
+| commandKey                     | `"command"`                                                |
+| argumentsKey                   | `"arguments"`                                              |
+| messageSeparator               | `: `                                                       |
+| unitNotFound                   | `unit file not found`                                      |
+| compilerManifestNotFound       | `no build found - build the project so ling can index it`  |
+| compilerManifestInvalid        | `compile_commands.json is not valid - rebuild the project` |
+| dependenciesNotFound           | `dependencies not found - rebuild the project`             |
+| moduleIdField                  | `ID:`                                                      |
+| moduleDependenciesField        | `dependencies:`                                            |
+| moduleStandardField            | `minimumCppStandard:`                                      |
+| moduleSearchPathsField         | `searchpaths:`                                             |
+| moduleAvailableValue           | `=1`                                                       |
+| defineFlag                     | `-D`                                                       |
+| undefineFlag                   | `-U`                                                       |
+| definedOperator                | `defined`                                                  |
+| hasIncludeOperator             | `__has_include`                                            |
+| endDirective                   | `endif`                                                    |
+| standardFlag                   | `-std=c++`                                                 |
+| includeDirectoryFlag           | `-I`                                                       |
+| headerExtension                | `.h`                                                       |
+| cExtension                     | `.c`                                                       |
+| cLanguageFlag                  | `-xc`                                                      |
+| defineDirective                | `define`                                                   |
+| undefineDirective              | `undef`                                                    |
+| cppExtension                   | `.cpp`                                                     |
+| objectiveCppExtension          | `.mm`                                                      |
+| cppHeaderFlag                  | `-xc++-header`                                             |
+| objectiveCppHeaderFlag         | `-xobjective-c++-header`                                   |
+| cStandardFlag                  | `-std=gnu11`                                               |
+| dependencySeparators           | `, `                                                       |
+| ignoredMacrosCommand           | `ignored_macros`                                           |
+| ignoredUnitsCommand            | `ignored_units`                                            |
+| moduleDeclarationsCommand      | `module_declarations`                                      |
+| modulePathsCommand             | `module_paths`                                             |
+| platformMacrosCommand          | `platform_macros`                                          |
+| toolchainArgumentNotDeclared   | `toolchain argument not declared`                          |
+| toolchainBuildDirectoryMissing | `toolchain build directory flag missing`                   |
+| patternColumnNotDeclared       | `pattern column not declared`                              |
+| patternValueEmpty              | `pattern value is empty`                                   |
+| unknownIndexAlias              | `unknown index alias`                                      |
+| unknownPlatform                | `unknown platform`                                         |
+| buildLog                       | `.ninja_log`                                               |
+| debugLane                      | `debug`                                                    |
+| cLangConfig                    | `cLang.md`                                                 |
+| modulesManifest                | `modules.md`                                               |
+| moduleAvailableSuffix          | `MODULE_AVAILABLE_`                                        |
+| moduleDeclarationBeginPrefix   | `BEGIN_`                                                   |
+| moduleDeclarationEndPrefix     | `END_`                                                     |
+| moduleDeclarationSuffix        | `MODULE_DECLARATION`                                       |
+| headerMarker                   | `header`                                                   |
+| rowMarker                      | `row`                                                      |
+| beginColumn                    | `begin`                                                    |
+| endColumn                      | `end`                                                      |
+| availableColumn                | `available`                                                |
+| defineColumn                   | `define`                                                   |
+| prefixColumn                   | `prefix`                                                   |
+| pathColumn                     | `path`                                                     |
+| nameColumn                     | `name`                                                     |
+| platformColumn                 | `platform`                                                 |
+| valueColumn                    | `value`                                                    |
+| identitySection                | `identity`                                                 |
+| macroPrefixColumn              | `macroPrefix`                                              |
+| regionSection                  | `region`                                                   |
+| indexSection                   | `index`                                                    |
+| symbolColumn                   | `symbol`                                                   |
+| keyColumn                      | `key`                                                      |
+| aliasColumn                    | `alias`                                                    |
+| platformMacName                | `mac`                                                      |
+| platformWindowsName            | `windows`                                                  |
+| platformLinuxName              | `linux`                                                    |
+| moduleDeclarationsHeading      | `module declarations`                                      |
+| modulePathsHeading             | `module paths`                                             |
+| platformMacrosHeading          | `platform macros`                                          |
+| ignoredMacrosHeading           | `ignored macros`                                           |
+| ignoredUnitsHeading            | `ignored units`                                            |
+| homeVariable                   | `HOME`                                                     |
+| userProfileVariable            | `USERPROFILE`                                              |
 
 ## toolchainValues
 
@@ -575,6 +617,7 @@
 | --------------- | ----------------------- |
 | platformMac     | `../lib/libclang.dylib` |
 | platformWindows | `libclang.dll`          |
+| platformLinux   | `../lib/libclang.so`    |
 
 ## indexFailures
 

@@ -123,7 +123,7 @@
         <inbodydescription>
         </inbodydescription>
         <location file="Operation.h" line="48" column="10" bodyfile="Operation.cpp" bodystart="12" bodyend="17"/>
-        <references refid="class_client_1aa5def1c21072f5ed6f70a8859489d2da" compoundref="_client_8cpp" startline="125" endline="139">Client::connectionMade</references>
+        <references refid="class_client_1aa5def1c21072f5ed6f70a8859489d2da" compoundref="_client_8cpp" startline="123" endline="137">Client::connectionMade</references>
         <references refid="class_operation_1a9500fadd2a1a9ac775fa2c6095e23d0f" compoundref="_operation_8h" startline="76">request</references>
         <references refid="classjam_1_1InterprocessConnection_1a0e9ca41321139b5aa5d623d39a91e54e">jam::InterprocessConnection::sendMessage</references>
       </memberdef>
@@ -163,13 +163,13 @@
         <references refid="classjam_1_1MemoryBlock_1a43187f225bbed1b0ee9577bf1cc7409e">jam::MemoryBlock::getData</references>
         <references refid="structjam_1_1Instance_1ad5d2bbb58e37d8d260b428b334823140">jam::Instance&lt; ApplicationBase &gt;::getInstance</references>
         <references refid="classjam_1_1MemoryBlock_1a233c48bacfa78d3faf8c221ec7d0c828">jam::MemoryBlock::getSize</references>
-        <references refid="class_client_1a02c9b37369068c3ea4ff21e30c07d9d5" compoundref="_client_8cpp" startline="174" endline="177">Client::hasNoPort</references>
+        <references refid="class_client_1a02c9b37369068c3ea4ff21e30c07d9d5" compoundref="_client_8cpp" startline="172" endline="175">Client::hasNoPort</references>
         <references refid="structlsp_1_1_member_1aa9dc40ea8adab90b093e8f650a57954e" compoundref="_lsp_8h" startline="81" endline="81">lsp::Member::message</references>
         <references refid="structlsp_1_1_member_1a8413533706e5a2170bfed01445d08bca" compoundref="_lsp_8h" startline="90" endline="90">lsp::Member::method</references>
         <references refid="classjam_1_1ApplicationBase_1ab5159fb9a9266b49a81140feb4f21678">jam::ApplicationBase::quit</references>
         <references refid="structjam_1_1JsonDocument_1a90799dd13771233d118011eb2f2fdf85">jam::JsonDocument::read</references>
-        <references refid="class_client_1ad054cdf5ac65b2e2c7e54e463940266f" compoundref="_client_8cpp" startline="157" endline="172">Client::setMessage</references>
-        <references refid="class_client_1a01701aa13e5173aaf80f731c908f9f37" compoundref="_client_8h" startline="260" endline="260">Client::waitForDisconnect</references>
+        <references refid="class_client_1ad054cdf5ac65b2e2c7e54e463940266f" compoundref="_client_8cpp" startline="155" endline="170">Client::setMessage</references>
+        <references refid="class_client_1a01701aa13e5173aaf80f731c908f9f37" compoundref="_client_8h" startline="262" endline="262">Client::waitForDisconnect</references>
       </memberdef>
       <memberdef kind="function" id="class_operation_1a10d4d71fdac242afa8d546e1a9cd0701" prot="private" static="no" const="no" explicit="no" inline="no" virt="virtual">
         <type>void</type>
@@ -220,14 +220,14 @@
         <references refid="structjam_1_1JsonWriter_1af7e36be58d2d47daf877904d7c6d77e1">jam::JsonWriter::appendObject</references>
         <references refid="classjam_1_1String_1a4e7c830ede2d319b15fa423f89a1ef99">jam::String::data</references>
         <references refid="structjam_1_1Instance_1ad5d2bbb58e37d8d260b428b334823140">jam::Instance&lt; ApplicationBase &gt;::getInstance</references>
-        <references refid="class_client_1a02c9b37369068c3ea4ff21e30c07d9d5" compoundref="_client_8cpp" startline="174" endline="177">Client::hasNoPort</references>
+        <references refid="class_client_1a02c9b37369068c3ea4ff21e30c07d9d5" compoundref="_client_8cpp" startline="172" endline="175">Client::hasNoPort</references>
         <references refid="structlsp_1_1_member_1a7d93bc5b332cdf72fc94c5c7272b7cca" compoundref="_lsp_8h" startline="94" endline="94">lsp::Member::id</references>
-        <references refid="namespace_id_1afbb8f26af52259e838d3da266aab92e4" compoundref="_generated_8cpp" startline="99" endline="99">Id::port</references>
-        <references refid="class_client_1afa6715bb27ba35b02bc7b93d42067aa9" compoundref="_client_8cpp" startline="102" endline="111">Client::propertyChanged</references>
+        <references refid="namespace_id_1afbb8f26af52259e838d3da266aab92e4" compoundref="_generated_8cpp" startline="86" endline="86">Id::port</references>
+        <references refid="class_client_1afa6715bb27ba35b02bc7b93d42067aa9" compoundref="_client_8cpp" startline="100" endline="109">Client::propertyChanged</references>
         <references refid="classjam_1_1ApplicationBase_1ab5159fb9a9266b49a81140feb4f21678">jam::ApplicationBase::quit</references>
         <references refid="structlsp_1_1_member_1ae9bfa39d11b9fef5e326242f2fef977e" compoundref="_lsp_8h" startline="89" endline="89">lsp::Member::result</references>
         <references refid="classjam_1_1String_1a167109b0e2c0bffd8195ab65f889b5f9">jam::String::size</references>
-        <references refid="class_client_1a48cb7e6b5329dc19ae376150514d91db" compoundref="_client_8h" startline="250" endline="250">Client::state</references>
+        <references refid="class_client_1a48cb7e6b5329dc19ae376150514d91db" compoundref="_client_8h" startline="252" endline="252">Client::state</references>
       </memberdef>
     </sectiondef>
     <briefdescription>
@@ -753,6 +753,7 @@
       <member refid="class_client_1a0278711a667a0a1e1f1aa3f043f3e052" prot="public" virt="non-virtual"><scope>Operation</scope><name>Client</name></member>
       <member refid="class_client_1af9ec2edf06d69e92a25c53ce4260fa27" prot="protected" virt="virtual"><scope>Operation</scope><name>connectionLost</name></member>
       <member refid="class_operation_1adbaf08b5363a7a022d86f41bd1a5838c" prot="private" virt="virtual"><scope>Operation</scope><name>connectionMade</name></member>
+      <member refid="class_client_1a61d2ac7e18277691aa73738a51ed7b89" prot="public" virt="non-virtual"><scope>Operation</scope><name>connectTimeoutMs</name></member>
       <member refid="class_client_1a03fbf335433a66624210457ba50f83fb" prot="private" virt="non-virtual"><scope>Operation</scope><name>connectToDaemon</name></member>
       <member refid="classjam_1_1InterprocessConnection_1a60261265b5a8a083e973de133e0dc3c8" prot="public" virt="non-virtual"><scope>Operation</scope><name>connectToPipe</name></member>
       <member refid="classjam_1_1InterprocessConnection_1a67d14f588897679bfabb09ea82b4b33c" prot="public" virt="non-virtual"><scope>Operation</scope><name>connectToSocket</name></member>

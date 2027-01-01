@@ -1,5 +1,6 @@
 ```head
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cassert>
 #include <cctype>
@@ -77,6 +78,8 @@ static constexpr int platformLinux { 3 };
 static constexpr int currentPlatform { platformWindows };
 #elif defined (__APPLE__)
 static constexpr int currentPlatform { platformMac };
+#elif defined (__linux__)
+static constexpr int currentPlatform { platformLinux };
 #else
 static constexpr int currentPlatform { platformNone };
 #endif
@@ -833,8 +836,663 @@ static int index (const char* const* arguments, int argumentCount, const char* d
 
 ```
 ```addUnits
-static int addUnits (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const char* cacheDirectory, const char* const* configArguments, const int* configCounts, int configRowCount, const LanguageCallbacks& callbacks)
+enum class ConfigTableKind { none, moduleDeclarations, modulePaths, platformMacros, ignoredMacros, ignoredUnits };
+
+struct ConfigTableSpec
 {
+    ConfigTableKind kind { ConfigTableKind::none };
+    const char* command { nullptr };
+    std::initializer_list<const char*> requiredColumns {};
+};
+
+static const ConfigTableSpec& getConfigTableSpec (std::string_view tableKey)
+{
+    static constexpr std::size_t configTableCount { 5 };
+    static const ConfigTableSpec noneSpec {};
+    static const std::array<ConfigTableSpec, configTableCount> specs {{
+        { ConfigTableKind::moduleDeclarations, ToolchainWord::moduleDeclarationsCommand, { ToolchainWord::beginColumn, ToolchainWord::endColumn, ToolchainWord::availableColumn, ToolchainWord::defineColumn } },
+        { ConfigTableKind::modulePaths, ToolchainWord::modulePathsCommand, { ToolchainWord::prefixColumn, ToolchainWord::pathColumn } },
+        { ConfigTableKind::platformMacros, ToolchainWord::platformMacrosCommand, { ToolchainWord::nameColumn, ToolchainWord::platformColumn } },
+        { ConfigTableKind::ignoredMacros, ToolchainWord::ignoredMacrosCommand, { ToolchainWord::valueColumn } },
+        { ConfigTableKind::ignoredUnits, ToolchainWord::ignoredUnitsCommand, { ToolchainWord::valueColumn } }
+    }};
+    static const ling::TextMap tableLookup {
+        {
+            { ToolchainWord::moduleDeclarationsCommand, 0 },
+            { ToolchainWord::moduleDeclarationsHeading, 0 },
+            { ToolchainWord::modulePathsCommand, 1 },
+            { ToolchainWord::modulePathsHeading, 1 },
+            { ToolchainWord::platformMacrosCommand, 2 },
+            { ToolchainWord::platformMacrosHeading, 2 },
+            { ToolchainWord::ignoredMacrosCommand, 3 },
+            { ToolchainWord::ignoredMacrosHeading, 3 },
+            { ToolchainWord::ignoredUnitsCommand, 4 },
+            { ToolchainWord::ignoredUnitsHeading, 4 }
+        }
+    };
+
+    if (tableLookup.contains (tableKey))
+        return specs.at (static_cast<std::size_t> (tableLookup.at (tableKey)));
+
+    return noneSpec;
+}
+
+static bool isValidConfigPlatform (std::string_view platform)
+{
+    static const ling::TextMap validPlatforms {
+        {
+            { ToolchainWord::platformMacName, 1 },
+            { ToolchainWord::platformWindowsName, 1 },
+            { ToolchainWord::platformLinuxName, 1 }
+        }
+    };
+    return validPlatforms.contains (platform);
+}
+
+static std::string getUserHomeDirectory()
+{
+#if defined (_WIN32)
+    const char* value { std::getenv (ToolchainWord::userProfileVariable) };
+#else
+    const char* value { std::getenv (ToolchainWord::homeVariable) };
+#endif
+    return value != nullptr ? std::string { value } : std::string {};
+}
+
+static std::string getConfigPath (std::string_view rawPath, const std::string& baseDirectory)
+{
+    if (rawPath.empty())
+        return {};
+
+    std::filesystem::path candidate { rawPath };
+
+    if (candidate.is_relative() and not baseDirectory.empty())
+        candidate = std::filesystem::path { baseDirectory } / candidate;
+
+    return getNormalPath (candidate.string());
+}
+
+struct ConfigField
+{
+    std::string location;
+    std::string value;
+};
+
+struct UnitsConfigState
+{
+    ling::Texts moduleDeclarations;
+    ling::Texts modulePaths;
+    ling::Texts ignoredUnits;
+    std::vector<std::vector<std::string>> emittedRows;
+    std::set<std::string> seenRows;
+    bool hasError { false };
+
+    void addError (const LanguageCallbacks& callbacks, const std::string& location, std::string_view message)
+    {
+        hasError = true;
+        std::string text;
+
+        if (not location.empty())
+        {
+            text = location;
+            text += ToolchainWord::messageSeparator;
+        }
+
+        text += message;
+        callbacks.addMessage (callbacks.context, text.c_str());
+    }
+
+    void addRow (std::vector<std::string> row)
+    {
+        std::string key;
+
+        for (std::size_t index { 0 }; index < row.size(); ++index)
+        {
+            if (index > 0)
+                key.push_back ('\0');
+
+            key += row.at (index);
+        }
+
+        const auto [insertedEntry, isNewRow] { seenRows.insert (std::move (key)) };
+        [[maybe_unused]] const auto& unusedEntry { insertedEntry };
+
+        if (isNewRow)
+        {
+            if (row.size() >= ToolchainValue::moduleDeclarationRowSize and row.at (0).compare (ToolchainWord::moduleDeclarationsCommand) == 0)
+            {
+                for (int offset { 1 }; offset < ToolchainValue::moduleDeclarationRowSize; ++offset)
+                    moduleDeclarations.add (row.at (static_cast<std::size_t> (offset)));
+            }
+            else if (row.size() >= ToolchainValue::modulePathRowSize and row.at (0).compare (ToolchainWord::modulePathsCommand) == 0)
+            {
+                modulePaths.add (row.at (1));
+                modulePaths.add (row.at (2));
+            }
+            else if (row.size() >= ToolchainValue::singleValueRowSize and row.at (0).compare (ToolchainWord::ignoredUnitsCommand) == 0)
+            {
+                ignoredUnits.add (row.at (1));
+            }
+
+            emittedRows.push_back (std::move (row));
+        }
+    }
+
+    void emit (const LanguageCallbacks& callbacks) const
+    {
+        if (callbacks.addConfigRow != nullptr)
+        {
+            for (const auto& row : emittedRows)
+            {
+                std::vector<const char*> pointers;
+                pointers.reserve (row.size());
+
+                for (const auto& value : row)
+                    pointers.push_back (value.c_str());
+
+                callbacks.addConfigRow (callbacks.context, pointers.data(), static_cast<int> (pointers.size()));
+            }
+        }
+    }
+};
+
+static bool hasColumn (const std::vector<std::string>& headers, std::string_view name)
+{
+    for (const auto& header : headers)
+        if (header.compare (name) == 0)
+            return true;
+
+    return false;
+}
+
+static bool hasRequiredColumns (const ConfigTableSpec& spec, const std::vector<std::string>& headers, const std::string& location, UnitsConfigState& state, const LanguageCallbacks& callbacks)
+{
+    bool isValid { true };
+
+    for (const char* name : spec.requiredColumns)
+    {
+        if (not hasColumn (headers, name))
+        {
+            state.addError (callbacks, location, std::string { name } + ToolchainWord::messageSeparator + ToolchainWord::patternColumnNotDeclared);
+            isValid = false;
+        }
+    }
+
+    return isValid;
+}
+
+static void addValidatedConfigRow (const ConfigTableSpec& spec, const std::map<std::string, ConfigField>& fields, const std::string& baseDirectory, UnitsConfigState& state, const LanguageCallbacks& callbacks)
+{
+    const auto getField = [&fields] (std::string_view name) -> ConfigField
+    {
+        if (const auto found { fields.find (std::string { name }) }; found != fields.end())
+        {
+            const auto& [fieldKey, fieldValue] { *found };
+            [[maybe_unused]] const auto& unusedKey { fieldKey };
+            return fieldValue;
+        }
+
+        return {};
+    };
+
+    if (spec.kind == ConfigTableKind::moduleDeclarations)
+    {
+        const auto begin { getField (ToolchainWord::beginColumn) };
+        const auto end { getField (ToolchainWord::endColumn) };
+        const auto available { getField (ToolchainWord::availableColumn) };
+        const auto define { getField (ToolchainWord::defineColumn) };
+
+        if (begin.value.empty())
+            state.addError (callbacks, begin.location, ToolchainWord::patternValueEmpty);
+        else if (end.value.empty())
+            state.addError (callbacks, end.location, ToolchainWord::patternValueEmpty);
+        else
+            state.addRow ({ spec.command, begin.value, end.value, available.value, define.value });
+    }
+    else if (spec.kind == ConfigTableKind::modulePaths)
+    {
+        const auto prefix { getField (ToolchainWord::prefixColumn) };
+        const auto path { getField (ToolchainWord::pathColumn) };
+
+        if (prefix.value.empty())
+            state.addError (callbacks, prefix.location, ToolchainWord::patternValueEmpty);
+        else if (path.value.empty())
+            state.addError (callbacks, path.location, ToolchainWord::patternValueEmpty);
+        else
+            state.addRow ({ spec.command, prefix.value, getConfigPath (path.value, baseDirectory) });
+    }
+    else if (spec.kind == ConfigTableKind::platformMacros)
+    {
+        const auto name { getField (ToolchainWord::nameColumn) };
+        const auto platform { getField (ToolchainWord::platformColumn) };
+
+        if (name.value.empty())
+            state.addError (callbacks, name.location, ToolchainWord::patternValueEmpty);
+        else if (platform.value.empty())
+            state.addError (callbacks, platform.location, ToolchainWord::patternValueEmpty);
+        else if (not isValidConfigPlatform (platform.value))
+            state.addError (callbacks, platform.location, std::string { ToolchainWord::unknownPlatform } + ToolchainWord::messageSeparator + platform.value);
+        else
+            state.addRow ({ spec.command, name.value, platform.value });
+    }
+    else
+    {
+        const auto entry { getField (ToolchainWord::valueColumn) };
+
+        if (entry.value.empty())
+            state.addError (callbacks, entry.location, ToolchainWord::patternValueEmpty);
+        else
+            state.addRow ({ spec.command, entry.value });
+    }
+}
+
+static std::string expandConfigAlias (std::string_view value, const std::map<std::string, std::string>& aliases, const std::string& location, UnitsConfigState& state, const LanguageCallbacks& callbacks)
+{
+    if (not value.empty() and value.front() == '@')
+    {
+        if (const auto found { aliases.find (std::string { value.substr (1) }) }; found != aliases.end())
+        {
+            const auto& [aliasName, aliasValue] { *found };
+            [[maybe_unused]] const auto& unusedName { aliasName };
+            return aliasValue;
+        }
+
+        state.addError (callbacks, location, ToolchainWord::unknownIndexAlias);
+        return {};
+    }
+
+    return std::string { value };
+}
+
+static std::map<std::string, std::string> getIndexAliases (const ling::MarkdownDocument& document)
+{
+    std::map<std::string, std::string> aliases;
+
+    for (int tableIndex { 0 }; tableIndex < document.getNumTables(); ++tableIndex)
+    {
+        if (document.getTableId (tableIndex).compare (ToolchainWord::indexSection) == 0)
+        {
+            for (int rowIndex { 0 }; rowIndex < document.getNumRows (tableIndex); ++rowIndex)
+            {
+                const auto aliasCell { document.getCellValue (tableIndex, rowIndex, ToolchainWord::aliasColumn) };
+                const auto symbolCell { document.getCellValue (tableIndex, rowIndex, ToolchainWord::symbolColumn) };
+                const auto name { not aliasCell.empty() ? aliasCell : document.getCellValue (tableIndex, rowIndex, ToolchainWord::nameColumn) };
+                const auto value { not aliasCell.empty() ? symbolCell : document.getCellValue (tableIndex, rowIndex, ToolchainWord::valueColumn) };
+
+                if (not name.empty())
+                    aliases.insert_or_assign (name, value);
+            }
+        }
+    }
+
+    return aliases;
+}
+
+static void loadCLangConfigFile (const std::filesystem::path& filePath, UnitsConfigState& state, const LanguageCallbacks& callbacks)
+{
+    if (std::filesystem::is_regular_file (filePath))
+    {
+        const std::string text { ling::File (filePath.string().c_str()).loadFileAsString() };
+        const auto document { ling::MarkdownDocument::parse (text, filePath.string()) };
+
+        if (document.isValid())
+        {
+            const auto aliases { getIndexAliases (document) };
+            const std::string homeDirectory { getUserHomeDirectory() };
+
+            for (int tableIndex { 0 }; tableIndex < document.getNumTables(); ++tableIndex)
+            {
+                const auto& spec { getConfigTableSpec (document.getTableId (tableIndex)) };
+
+                if (spec.kind != ConfigTableKind::none)
+                {
+                    std::vector<std::string> headers;
+
+                    for (int columnIndex { 0 }; columnIndex < document.getNumHeaders (tableIndex); ++columnIndex)
+                        headers.push_back (document.getHeader (tableIndex, columnIndex));
+
+                    if (hasRequiredColumns (spec, headers, document.getHeaderLocation (tableIndex), state, callbacks))
+                    {
+                        for (int rowIndex { 0 }; rowIndex < document.getNumRows (tableIndex); ++rowIndex)
+                        {
+                            std::map<std::string, ConfigField> fields;
+
+                            for (const char* columnName : spec.requiredColumns)
+                            {
+                                const auto location { document.getCellLocation (tableIndex, rowIndex, columnName) };
+                                const auto rawValue { document.getCellValue (tableIndex, rowIndex, columnName) };
+                                fields.insert_or_assign (std::string { columnName }, ConfigField { location, expandConfigAlias (rawValue, aliases, location, state, callbacks) });
+                            }
+
+                            addValidatedConfigRow (spec, fields, homeDirectory, state, callbacks);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+static void loadModulesManifestFile (const std::filesystem::path& filePath, UnitsConfigState& state)
+{
+    if (std::filesystem::is_regular_file (filePath))
+    {
+        const std::string text { ling::File (filePath.string().c_str()).loadFileAsString() };
+        const auto document { ling::MarkdownDocument::parse (text, filePath.string()) };
+
+        if (document.isValid())
+        {
+            std::string macroPrefix;
+            std::string regionBegin;
+            std::string regionEnd;
+
+            for (int tableIndex { 0 }; tableIndex < document.getNumTables(); ++tableIndex)
+            {
+                const auto tableId { document.getTableId (tableIndex) };
+
+                if (tableId.compare (ToolchainWord::identitySection) == 0)
+                {
+                    for (int rowIndex { 0 }; rowIndex < document.getNumRows (tableIndex); ++rowIndex)
+                    {
+                        const auto keyCell { document.getCellValue (tableIndex, rowIndex, ToolchainWord::keyColumn) };
+                        const auto valueCell { document.getCellValue (tableIndex, rowIndex, ToolchainWord::valueColumn) };
+                        const auto directCell { document.getCellValue (tableIndex, rowIndex, ToolchainWord::macroPrefixColumn) };
+
+                        if (keyCell.compare (ToolchainWord::macroPrefixColumn) == 0 and not valueCell.empty())
+                            macroPrefix = valueCell;
+                        else if (not directCell.empty())
+                            macroPrefix = directCell;
+                    }
+                }
+                else if (tableId.compare (ToolchainWord::regionSection) == 0)
+                {
+                    for (int rowIndex { 0 }; rowIndex < document.getNumRows (tableIndex); ++rowIndex)
+                    {
+                        const auto beginCandidate { document.getCellValue (tableIndex, rowIndex, ToolchainWord::beginColumn) };
+                        const auto endCandidate { document.getCellValue (tableIndex, rowIndex, ToolchainWord::endColumn) };
+
+                        if ((regionBegin.empty() or beginCandidate.find (ToolchainWord::moduleDeclarationSuffix) != std::string::npos)
+                            and not beginCandidate.empty() and not endCandidate.empty())
+                        {
+                            regionBegin = beginCandidate;
+                            regionEnd = endCandidate;
+                        }
+                    }
+                }
+            }
+
+            if (not macroPrefix.empty())
+            {
+                const std::string begin { regionBegin.empty() ? std::string { ToolchainWord::moduleDeclarationBeginPrefix } + macroPrefix + ToolchainWord::moduleDeclarationSuffix : regionBegin };
+                const std::string end { regionEnd.empty() ? std::string { ToolchainWord::moduleDeclarationEndPrefix } + macroPrefix + ToolchainWord::moduleDeclarationSuffix : regionEnd };
+                const std::string available { macroPrefix + ToolchainWord::moduleAvailableSuffix };
+                state.addRow ({ ToolchainWord::moduleDeclarationsCommand, begin, end, available, std::string {} });
+            }
+        }
+    }
+}
+
+static void loadManifestConfigRows (const char* const* configArguments, const int* configCounts, int configRowCount, const char* directory, UnitsConfigState& state, const LanguageCallbacks& callbacks)
+{
+    static constexpr int descriptorHeaderStartIndex { 3 };
+    static constexpr int descriptorMinCount { 3 };
+    static constexpr int descriptorFieldStartIndex { 2 };
+    static constexpr int descriptorFieldStride { 3 };
+
+    const std::string projectDirectory { directory != nullptr ? std::string { directory } : std::string {} };
+    std::set<std::string> invalidTables;
+
+    applyToRows (configArguments, configCounts, configRowCount, [&projectDirectory, &invalidTables, &state, &callbacks] (const char* const* row, int argumentCount)
+    {
+        if (argumentCount >= descriptorMinCount)
+        {
+            const std::vector<const char*> args { row, row + static_cast<std::size_t> (argumentCount) };
+            const std::string_view tableName { args.at (0) };
+            const std::string_view marker { args.at (1) };
+            const auto& spec { getConfigTableSpec (tableName) };
+
+            if (spec.kind != ConfigTableKind::none)
+            {
+                if (marker.compare (ToolchainWord::headerMarker) == 0)
+                {
+                    std::vector<std::string> headers;
+
+                    for (int index { descriptorHeaderStartIndex }; index < argumentCount; ++index)
+                        headers.emplace_back (args.at (static_cast<std::size_t> (index)));
+
+                    if (not hasRequiredColumns (spec, headers, args.at (2), state, callbacks))
+                        invalidTables.insert (std::string { tableName });
+                }
+                else if (marker.compare (ToolchainWord::rowMarker) == 0 and invalidTables.find (std::string { tableName }) == invalidTables.end())
+                {
+                    std::map<std::string, ConfigField> fields;
+
+                    for (int index { descriptorFieldStartIndex }; index + 2 < argumentCount; index += descriptorFieldStride)
+                        fields.insert_or_assign (std::string { args.at (static_cast<std::size_t> (index)) }, ConfigField { args.at (static_cast<std::size_t> (index + 1)), args.at (static_cast<std::size_t> (index + 2)) });
+
+                    addValidatedConfigRow (spec, fields, projectDirectory, state, callbacks);
+                }
+            }
+        }
+    });
+}
+
+static bool isToolchainLaneCommand (std::string_view command)
+{
+    return command.compare (ToolchainWord::compilerManifestCommand) == 0
+           or command.compare (ToolchainWord::dependencyCommand) == 0;
+}
+
+struct LaneSelection
+{
+    std::set<std::string> laneSet;
+    std::string firstLane;
+    std::string selectedLane;
+    bool hasToolchainRows { false };
+    bool hasNewestLog { false };
+    std::filesystem::file_time_type newestLogTime {};
+};
+
+static LaneSelection collectLaneSelection (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, UnitsConfigState& configState, const LanguageCallbacks& callbacks)
+{
+    static constexpr int laneMinArgumentCount { 2 };
+    LaneSelection selection;
+
+    applyToRows (arguments, argumentCounts, rowCount, [&directory, &configState, &selection, &callbacks] (const char* const* row, int argumentCount)
+    {
+        if (argumentCount >= laneMinArgumentCount)
+        {
+            const std::vector<const char*> args { row, row + static_cast<std::size_t> (argumentCount) };
+            const std::string_view lane { args.at (0) };
+            const std::string_view command { args.at (1) };
+
+            if (isToolchainLaneCommand (command))
+            {
+                if (not selection.hasToolchainRows)
+                    selection.firstLane = std::string { lane };
+
+                selection.hasToolchainRows = true;
+                selection.laneSet.insert (std::string { lane });
+
+                if (command.compare (ToolchainWord::compilerManifestCommand) == 0)
+                {
+                    static constexpr std::string_view flagScriptMode { "-P" };
+                    const auto buildFlag { getFlagValue (row + laneMinArgumentCount, row + argumentCount, ToolchainWord::flagBuildDirectory) };
+
+                    if (buildFlag.empty())
+                    {
+                        if (getFlagValue (row + laneMinArgumentCount, row + argumentCount, flagScriptMode).empty())
+                            configState.addError (callbacks, std::string {}, ToolchainWord::toolchainBuildDirectoryMissing);
+                    }
+                    else
+                    {
+                        const auto buildDirectory { getNormalPath ((std::filesystem::path { directory } / std::string { buildFlag }).string()) };
+                        const auto compilerManifest { getNormalPath ((std::filesystem::path { buildDirectory } / ToolchainWord::compilerManifest).string()) };
+                        const auto dependencyRecord { getNormalPath ((std::filesystem::path { buildDirectory } / ToolchainWord::dependencyRecord).string()) };
+                        const auto buildLog { getNormalPath ((std::filesystem::path { buildDirectory } / ToolchainWord::buildLog).string()) };
+
+                        callbacks.addBuildFile (callbacks.context, compilerManifest.c_str());
+                        callbacks.addBuildFile (callbacks.context, dependencyRecord.c_str());
+                        callbacks.addBuildFile (callbacks.context, buildLog.c_str());
+
+                        if (std::filesystem::exists (compilerManifest) and std::filesystem::exists (buildLog))
+                        {
+                            std::error_code timeError;
+                            const auto logTime { std::filesystem::last_write_time (buildLog, timeError) };
+
+                            if (not timeError and (not selection.hasNewestLog or logTime > selection.newestLogTime))
+                            {
+                                selection.hasNewestLog = true;
+                                selection.newestLogTime = logTime;
+                                selection.selectedLane = std::string { lane };
+                            }
+                        }
+                    }
+                }
+                else if (getFlagValue (row + laneMinArgumentCount, row + argumentCount, ToolchainWord::flagDependencyDirectory).empty())
+                {
+                    configState.addError (callbacks, std::string {}, ToolchainWord::toolchainBuildDirectoryMissing);
+                }
+            }
+        }
+    });
+
+    return selection;
+}
+
+static bool selectLane (LaneSelection& selection, const char* toolchainArgument, const LanguageCallbacks& callbacks)
+{
+    if (selection.hasToolchainRows)
+    {
+        const std::string_view requestedLane { toolchainArgument != nullptr ? toolchainArgument : "" };
+
+        if (not requestedLane.empty())
+        {
+            if (selection.laneSet.find (std::string { requestedLane }) == selection.laneSet.end())
+            {
+                callbacks.addMessage (callbacks.context, (std::string { requestedLane } + ToolchainWord::messageSeparator + ToolchainWord::toolchainArgumentNotDeclared).c_str());
+                return false;
+            }
+
+            selection.selectedLane = std::string { requestedLane };
+        }
+        else if (not selection.hasNewestLog)
+        {
+            if (selection.laneSet.find (ToolchainWord::debugLane) != selection.laneSet.end())
+                selection.selectedLane = std::string { ToolchainWord::debugLane };
+            else if (selection.laneSet.find (std::string {}) != selection.laneSet.end())
+                selection.selectedLane.clear();
+            else
+                selection.selectedLane = selection.firstLane;
+        }
+    }
+
+    return true;
+}
+
+static bool collectSelectedLaneRows (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const std::string& selectedLane, std::vector<const char*>& selectedPointers, std::vector<int>& selectedCounts, const LanguageCallbacks& callbacks)
+{
+    static constexpr int laneMinArgumentCount { 2 };
+    bool hasBuildError { false };
+
+    applyToRows (arguments, argumentCounts, rowCount, [&directory, &selectedLane, &selectedPointers, &selectedCounts, &hasBuildError, &callbacks] (const char* const* row, int argumentCount)
+    {
+        if (argumentCount >= laneMinArgumentCount)
+        {
+            const std::vector<const char*> args { row, row + static_cast<std::size_t> (argumentCount) };
+            const std::string_view lane { args.at (0) };
+            const std::string_view command { args.at (1) };
+
+            if (isToolchainLaneCommand (command) and lane.compare (selectedLane) == 0)
+            {
+                for (int index { 1 }; index < argumentCount; ++index)
+                    selectedPointers.push_back (args.at (static_cast<std::size_t> (index)));
+
+                selectedCounts.push_back (argumentCount - 1);
+
+                if (command.compare (ToolchainWord::compilerManifestCommand) == 0)
+                {
+                    const auto buildFlag { getFlagValue (row + laneMinArgumentCount, row + argumentCount, ToolchainWord::flagBuildDirectory) };
+
+                    if (not buildFlag.empty())
+                    {
+                        const auto compilerManifest { getNormalPath ((std::filesystem::path { directory } / std::string { buildFlag } / ToolchainWord::compilerManifest).string()) };
+
+                        if (not std::filesystem::exists (compilerManifest))
+                        {
+                            hasBuildError = true;
+                            callbacks.addMessage (callbacks.context, ToolchainWord::compilerManifestNotFound);
+                        }
+                        else if (not ling::JsonDocument::isValidArray (ling::File (compilerManifest.c_str()).loadFileAsString()))
+                        {
+                            hasBuildError = true;
+                            callbacks.addMessage (callbacks.context, ToolchainWord::compilerManifestInvalid);
+                        }
+                    }
+                }
+                else
+                {
+                    const auto dependencyFlag { getFlagValue (row + laneMinArgumentCount, row + argumentCount, ToolchainWord::flagDependencyDirectory) };
+
+                    if (not dependencyFlag.empty())
+                    {
+                        const auto dependencyRecord { getNormalPath ((std::filesystem::path { directory } / std::string { dependencyFlag } / ToolchainWord::dependencyRecord).string()) };
+
+                        if (not std::filesystem::exists (dependencyRecord))
+                        {
+                            hasBuildError = true;
+                            callbacks.addMessage (callbacks.context, ToolchainWord::compilerManifestNotFound);
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    return not hasBuildError;
+}
+
+static int addUnits (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const char* cacheDirectory, const char* toolchainArgument, const char* configDirectory, const char* const* roots, int rootCount, const char* const* configArguments, const int* configCounts, int configRowCount, const LanguageCallbacks& callbacks)
+{
+    UnitsConfigState configState;
+    auto selection { collectLaneSelection (arguments, argumentCounts, rowCount, directory, configState, callbacks) };
+
+    if (configDirectory != nullptr and *configDirectory != '\0')
+    {
+        const auto cLangConfigPath { std::filesystem::path { configDirectory } / ToolchainWord::cLangConfig };
+        callbacks.addBuildFile (callbacks.context, getNormalPath (cLangConfigPath.string()).c_str());
+        loadCLangConfigFile (cLangConfigPath, configState, callbacks);
+    }
+
+    for (int rootIndex { 0 }; rootIndex < rootCount; ++rootIndex)
+    {
+        const char* rootPath { roots[rootIndex] };
+
+        if (rootPath != nullptr and *rootPath != '\0')
+        {
+            const auto modulesManifestPath { std::filesystem::path { rootPath } / ToolchainWord::modulesManifest };
+            callbacks.addBuildFile (callbacks.context, getNormalPath (modulesManifestPath.string()).c_str());
+            loadModulesManifestFile (modulesManifestPath, configState);
+        }
+    }
+
+    loadManifestConfigRows (configArguments, configCounts, configRowCount, directory, configState, callbacks);
+
+    if (configState.hasError)
+        return indexFailure;
+
+    configState.emit (callbacks);
+
+    if (not selectLane (selection, toolchainArgument, callbacks))
+        return indexFailure;
+
+    std::vector<const char*> selectedPointers;
+    std::vector<int> selectedCounts;
+
+    if (not collectSelectedLaneRows (arguments, argumentCounts, rowCount, directory, selection.selectedLane, selectedPointers, selectedCounts, callbacks))
+        return indexFailure;
+
+    const auto selectedRowCount { static_cast<int> (selectedCounts.size()) };
     auto sdkOutput { std::async (std::launch::async, [directory] () -> std::optional<std::string>
     {
         if (getSdkCommands().contains (currentPlatform))
@@ -842,14 +1500,13 @@ static int addUnits (const char* const* arguments, const int* argumentCounts, in
 
         return std::nullopt;
     }) };
-    const auto installDirectory { getInstallDirectory (arguments, argumentCounts, rowCount, directory) };
-    const auto library { installDirectory.empty() ? std::shared_ptr<const LibClang> {} : getOrCreateLibClang ((std::filesystem::path (installDirectory) / static_cast<const char*> (getLibraryPaths().getAddress (currentPlatform))).string()) };
+    const auto installDirectory { getInstallDirectory (selectedPointers.data(), selectedCounts.data(), selectedRowCount, directory) };
+    const auto library { installDirectory.empty() or not getLibraryPaths().contains (currentPlatform) ? std::shared_ptr<const LibClang> {} : getOrCreateLibClang ((std::filesystem::path { installDirectory } / static_cast<const char*> (getLibraryPaths().getAddress (currentPlatform))).string()) };
 
     if (library != nullptr and library->isLoaded())
     {
         const auto& libclang { *library };
         const std::string sdkPath { sdkOutput.get().value_or (std::string {}) };
-
         ling::Texts texts;
         ling::Words unitRows;
         ling::WordLists unitArguments;
@@ -857,38 +1514,10 @@ static int addUnits (const char* const* arguments, const int* argumentCounts, in
         ling::TextMap outputs;
         ling::WordLists dependencies;
         ling::WordLists prerequisites;
-        ling::Texts moduleDeclarations;
-        ling::Texts modulePaths;
-        ling::Texts ignoredUnits;
 
-        applyToRows (configArguments, configCounts, configRowCount, [&moduleDeclarations, &modulePaths, &ignoredUnits] (const char* const* row, int rowArgumentCount)
-        {
-            if (rowArgumentCount > 0)
-            {
-                const std::string_view command { row[0] };
-
-                if (rowArgumentCount >= ToolchainValue::moduleDeclarationRowSize and command.compare (ToolchainWord::moduleDeclarationsCommand) == 0)
-                {
-                    moduleDeclarations.add (row[1]);
-                    moduleDeclarations.add (row[2]);
-                    moduleDeclarations.add (row[3]);
-                    moduleDeclarations.add (row[4]);
-                }
-                else if (rowArgumentCount >= ToolchainValue::modulePathRowSize and command.compare (ToolchainWord::modulePathsCommand) == 0)
-                {
-                    modulePaths.add (row[1]);
-                    modulePaths.add (row[2]);
-                }
-                else if (rowArgumentCount >= ToolchainValue::singleValueRowSize and command.compare (ToolchainWord::ignoredUnitsCommand) == 0)
-                {
-                    ignoredUnits.add (row[1]);
-                }
-            }
-        });
-
-        applyToRows (arguments, argumentCounts, rowCount, [&texts, &unitRows, &unitArguments, &paths, &libclang, &installDirectory, &sdkPath, &ignoredUnits, directory, &callbacks] (const char* const* row, int argumentCount) { addUnitCommands (texts, unitRows, unitArguments, paths, libclang, installDirectory, sdkPath, ignoredUnits, row, argumentCount, directory, callbacks); });
+        applyToRows (selectedPointers.data(), selectedCounts.data(), selectedRowCount, [&texts, &unitRows, &unitArguments, &paths, &libclang, &installDirectory, &sdkPath, &configState, directory, &callbacks] (const char* const* row, int argumentCount) { addUnitCommands (texts, unitRows, unitArguments, paths, libclang, installDirectory, sdkPath, configState.ignoredUnits, row, argumentCount, directory, callbacks); });
         addOutputs (texts, unitRows, outputs);
-        applyToRows (arguments, argumentCounts, rowCount, [directory, &texts, &unitRows, &outputs, &dependencies, &callbacks] (const char* const* row, int argumentCount)
+        applyToRows (selectedPointers.data(), selectedCounts.data(), selectedRowCount, [directory, &texts, &unitRows, &outputs, &dependencies, &callbacks] (const char* const* row, int argumentCount)
         {
             if (std::string_view (row[0]).compare (ToolchainWord::dependencyCommand) == 0)
                 addDependencies (row, argumentCount, directory, texts, unitRows, outputs, dependencies, callbacks);
@@ -896,8 +1525,8 @@ static int addUnits (const char* const* arguments, const int* argumentCounts, in
         addPrerequisites (texts, unitRows, unitArguments, outputs, cacheDirectory, prerequisites);
         addUnitRows (texts, unitRows, unitArguments, dependencies, prerequisites, callbacks);
 
-        if (rowCount == 0)
-            addModuleUnits (installDirectory, sdkPath, cacheDirectory, directory, moduleDeclarations, modulePaths, ignoredUnits, callbacks);
+        if (selectedRowCount == 0)
+            addModuleUnits (installDirectory, sdkPath, cacheDirectory, directory, configState.moduleDeclarations, configState.modulePaths, configState.ignoredUnits, callbacks);
         return 0;
     }
 
@@ -3980,7 +4609,23 @@ static void addPrerequisites (ling::Texts& texts, ling::Words& unitRows, ling::W
 {
     outputs.applyToEntries ([&texts, &unitRows, &unitArguments, cacheDirectory] (std::string_view output, unsigned long long producer)
     {
-        setCachePath (texts, unitRows, unitArguments, static_cast<int> (producer), getCachePath (cacheDirectory, std::string (output)));
+        const int producerUnit { static_cast<int> (producer) };
+
+        if (getFlagPosition (texts, unitArguments, producerUnit, ToolchainWord::precompiledEmitFlag) != invalidPosition)
+        {
+            setCachePath (texts, unitRows, unitArguments, producerUnit, getCachePath (cacheDirectory, std::string { output }));
+        }
+        else
+        {
+            unitRows.set (producerUnit * unitStride + 1, ling::HalfWords::pack (invalidPosition, 0));
+            const auto outputPosition { getFlagPosition (texts, unitArguments, producerUnit, ToolchainWord::outputFlag) };
+            const auto prefixPosition { outputPosition == invalidPosition ? getPrefixPosition (texts, unitArguments, producerUnit, ToolchainWord::outputPrefix) : invalidPosition };
+
+            if (outputPosition != invalidPosition)
+                unitArguments.removeRange (producer, outputPosition - 1, 2);
+            else if (prefixPosition != invalidPosition)
+                unitArguments.removeRange (producer, prefixPosition, 1);
+        }
     });
 
     for (int unit { 0 }; unit < unitRows.size() / unitStride; ++unit)
@@ -4270,6 +4915,7 @@ struct IndexContext
     ling::WordSet ownedContainers;
     ling::WordMap classCursors;
     ling::WordSet populatedBases;
+    ling::WordSet emittedScopes;
 
     bool isForeign (SourceFile file)
     {
@@ -5609,7 +6255,11 @@ static void addCompletion (IndexContext& context, unsigned long long scope, unsi
         const auto insertTexts { ling::HalfWords::unpackSecond (context.completionRows.at (base + 2)) };
         const auto pathText { getNormalPath (getText (context.libclang, context.libclang.getFileName (file))) };
 
-        context.callbacks.addCompletion (context.callbacks.context, pathText.c_str(), scope, context.completionRows.at (base + 1), context.texts.getPointer (texts), context.texts.getPointer (insertTexts), ling::HalfWords::unpackFirst (context.completionRows.at (base + 3)));
+        static constexpr int privateCompletionCallbackFlag { 1 };
+        const int flags { (ling::HalfWords::unpackSecond (context.completionRows.at (base + 3)) & completionPrivateFlag) != 0 ? privateCompletionCallbackFlag : 0 };
+
+        context.emittedScopes.add (scope);
+        context.callbacks.addCompletion (context.callbacks.context, pathText.c_str(), scope, context.completionRows.at (base + 1), context.texts.getPointer (texts), context.texts.getPointer (insertTexts), ling::HalfWords::unpackFirst (context.completionRows.at (base + 3)), flags);
     }
 }
 
@@ -5633,7 +6283,7 @@ static void addForeignBaseCompletions (IndexContext& context, unsigned long long
         }
     };
 
-    if (not context.populatedBases.contains (base) and context.completionsByScope.getSize (base) == 0 and context.classCursors.contains (base))
+    if (not context.populatedBases.contains (base) and not context.emittedScopes.contains (base) and context.classCursors.contains (base))
     {
         context.populatedBases.add (base);
 
@@ -5659,23 +6309,28 @@ static void addForeignBaseCompletions (IndexContext& context, unsigned long long
     }
 }
 
-static void addInheritedCompletions (IndexContext& context, unsigned long long derived, unsigned long long base, ling::WordSet& inheritedBases)
+static void populateBaseHierarchy (IndexContext& context, unsigned long long base, ling::WordSet& visitedBases)
 {
-    if (not inheritedBases.contains (base))
+    if (not visitedBases.contains (base))
     {
-        inheritedBases.add (base);
+        visitedBases.add (base);
         addForeignBaseCompletions (context, base);
 
-        for (int position { 0 }; position < context.completionsByScope.getSize (base); ++position)
-        {
-            const auto row { context.completionsByScope.at (base, position) };
+        for (int basePosition { 0 }; basePosition < context.completionBases.getSize (base); ++basePosition)
+            populateBaseHierarchy (context, context.completionBases.at (base, basePosition), visitedBases);
+    }
+}
 
-            if ((ling::HalfWords::unpackSecond (context.completionRows.at (static_cast<int> (row) * completionStride + 3)) & completionPrivateFlag) == 0)
-                addCompletion (context, derived, row, context.derivedPaths.at (derived));
-        }
+static void addBaseEdges (IndexContext& context, unsigned long long derived, const std::string& derivedPath, ling::WordSet& visitedBases)
+{
+    for (int basePosition { 0 }; basePosition < context.completionBases.getSize (derived); ++basePosition)
+    {
+        const auto base { context.completionBases.at (derived, basePosition) };
 
-        for (int position { 0 }; position < context.completionBases.getSize (base); ++position)
-            addInheritedCompletions (context, derived, context.completionBases.at (base, position), inheritedBases);
+        if (context.callbacks.addBase != nullptr)
+            context.callbacks.addBase (context.callbacks.context, derivedPath.c_str(), derived, base);
+
+        populateBaseHierarchy (context, base, visitedBases);
     }
 }
 
@@ -5685,19 +6340,30 @@ static void addCompletions (IndexContext& context)
 {
     if (context.callbacks.addCompletion != nullptr)
     {
-        for (int row { 0 }; row < context.completionRows.size() / completionStride; ++row)
+        const int initialCount { context.completionRows.size() / completionStride };
+
+        for (int row { 0 }; row < initialCount; ++row)
             addCompletion (context, context.completionRows.at (row * completionStride), static_cast<unsigned long long> (row), context.completionRows.at (row * completionStride + 4));
 
         for (int position { 0 }; position < context.derivedClasses.size(); ++position)
         {
             const auto derived { context.derivedClasses.at (position) };
-            ling::WordSet inheritedBases;
+            const auto derivedFile { getSourceFile (context.derivedPaths.at (derived)) };
 
-            inheritedBases.add (derived);
+            if (derivedFile == nullptr or not context.isForeign (derivedFile))
+            {
+                const auto derivedPath { getNormalPath (getText (context.libclang, context.libclang.getFileName (derivedFile))) };
+                ling::WordSet visitedBases;
 
-            for (int basePosition { 0 }; basePosition < context.completionBases.getSize (derived); ++basePosition)
-                addInheritedCompletions (context, derived, context.completionBases.at (derived, basePosition), inheritedBases);
+                visitedBases.add (derived);
+                addBaseEdges (context, derived, derivedPath, visitedBases);
+            }
         }
+
+        const int finalCount { context.completionRows.size() / completionStride };
+
+        for (int row { initialCount }; row < finalCount; ++row)
+            addCompletion (context, context.completionRows.at (row * completionStride), static_cast<unsigned long long> (row), context.completionRows.at (row * completionStride + 4));
     }
 }
 
@@ -6736,14 +7402,14 @@ static void addPositionSymbols (IndexContext& context, const std::string& path, 
     for (int position { start }; position < end; ++position)
     {
         const auto row { getRow (position) };
-        const auto hoverPosition { ling::HalfWords::unpackFirst (context.recordRows.at (row + 4)) };
-        const auto hoverWord { hoverPosition != invalidPosition ? context.hoverPositions.at (hoverPosition * hoverPositionStride + 4) : ling::HalfWords::pack (invalidPosition, invalidPosition) };
-        const auto textIndex { ling::HalfWords::unpackFirst (hoverWord) };
         const auto types { context.recordRows.at (row + 5) };
 
         if (isMacroUse or position == best or isNamed (position))
         {
-            const auto hoverKey { ling::Wyhash::mix (key, static_cast<unsigned long long> (textIndex)) };
+            const auto hoverPosition { ling::HalfWords::unpackFirst (context.recordRows.at (row + 4)) };
+            const bool isLocalFile { file == nullptr or not context.isForeign (file) };
+            const auto textIndex { isLocalFile and hoverPosition != invalidPosition ? getHoverTextIndex (context.libclang, context, hoverPosition) : invalidPosition };
+            const auto hoverKey { static_cast<unsigned long long> (textIndex) };
             const bool hasHover { textIndex != invalidPosition };
 
             if (hasHover and not context.hoverIndices.contains (hoverKey))
@@ -7339,35 +8005,39 @@ static int getOrCreateHoverText (const LibClang& libclang, IndexContext& context
 
 ```
 ```addHovers
-static void addHovers (const LibClang& libclang, IndexContext& context)
+static int getHoverTextIndex (const LibClang& libclang, IndexContext& context, int hoverPosition)
 {
-    for (int position { 0 }; position < context.hoverPositions.size(); position += hoverPositionStride)
+    const auto base { hoverPosition * hoverPositionStride };
+    const auto cached { context.hoverPositions.at (base + 4) };
+
+    if (ling::HalfWords::unpackSecond (cached) == invalidPosition)
+        return ling::HalfWords::unpackFirst (cached);
+
+    const auto file { getSourceFile (context.hoverPositions.at (base)) };
+    const auto cursor { getCursor (context.cursors, ling::HalfWords::unpackSecond (context.hoverPositions.at (base + 2))) };
+    const auto symbol { context.hoverPositions.at (base + 3) };
+    SourceFile definitionFile { nullptr };
+
+    libclang.getExpansionLocation (libclang.getRangeStart (libclang.getCursorExtent (cursor)), &definitionFile, nullptr, nullptr, nullptr);
+
+    const bool hasDefinition { definitionFile != nullptr and hasDefinitionText (libclang, cursor) };
+    const auto offset { static_cast<unsigned> (ling::HalfWords::unpackFirst (context.hoverPositions.at (base + 2))) };
+    int textIndex { invalidPosition };
+
+    if (context.getPassing (file, offset).empty())
     {
-        const auto file { getSourceFile (context.hoverPositions.at (position)) };
-        const auto cursor { getCursor (context.cursors, ling::HalfWords::unpackSecond (context.hoverPositions.at (position + 2))) };
-        const auto symbol { context.hoverPositions.at (position + 3) };
-        SourceFile definitionFile { nullptr };
-
-        libclang.getExpansionLocation (libclang.getRangeStart (libclang.getCursorExtent (cursor)), &definitionFile, nullptr, nullptr, nullptr);
-
-        const bool hasDefinition { definitionFile != nullptr and hasDefinitionText (libclang, cursor) };
-        const auto offset { static_cast<unsigned> (ling::HalfWords::unpackFirst (context.hoverPositions.at (position + 2))) };
-        int textIndex { invalidPosition };
-
-        if (context.getPassing (file, offset).empty())
-        {
-            textIndex = getOrCreateHoverText (libclang, context, cursor, symbol, file, hasDefinition);
-        }
-        else
-        {
-            const auto provider { getOrCreateProvider (libclang, context, cursor, symbol, file) };
-            const auto parts { getOrCreateHoverParts (context, cursor, hasDefinition) };
-
-            textIndex = context.texts.add (getHover (context, parts, context.getPassing (file, offset), context.texts.get (provider), hasDefinition));
-        }
-
-        context.hoverPositions.set (position + 4, ling::HalfWords::pack (textIndex, invalidPosition));
+        textIndex = getOrCreateHoverText (libclang, context, cursor, symbol, file, hasDefinition);
     }
+    else
+    {
+        const auto provider { getOrCreateProvider (libclang, context, cursor, symbol, file) };
+        const auto parts { getOrCreateHoverParts (context, cursor, hasDefinition) };
+
+        textIndex = context.texts.add (getHover (context, parts, context.getPassing (file, offset), context.texts.get (provider), hasDefinition));
+    }
+
+    context.hoverPositions.set (base + 4, ling::HalfWords::pack (textIndex, invalidPosition));
+    return textIndex;
 }
 
 ```
@@ -7435,7 +8105,6 @@ static void addUnitRecords (const LibClang& libclang, IndexContext& context, con
     addIncludes (libclang, context, translationUnit, commandLine);
     addMacroUses (libclang, context);
     addCallPassings (libclang, context, translationUnit);
-    addHovers (libclang, context);
     addChosenSymbols (libclang, context);
     addCompletions (context);
     addDiagnostics (libclang, context, translationUnit);
@@ -8186,7 +8855,6 @@ static ling::WordLists addContextPass (const IndexSession& session, const ling::
         addMacroSymbols (libclang, context, translationUnit);
         addIncludes (libclang, context, translationUnit, commandLine);
         addCallPassings (libclang, context, translationUnit);
-        addHovers (libclang, context);
         addChosenSymbols (libclang, context);
         remaining = getRemainingRanges (context, getSkippedRanges (libclang, context));
         return 0;

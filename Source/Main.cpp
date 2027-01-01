@@ -9,6 +9,7 @@
 #include "Manifest.h"
 #include "SchemaSuite.h"
 #include "StdioClientProbe.h"
+#include "IndexWorker.h"
 
 static void writeBytes (FILE* stream, const void* data, size_t size)
 {
@@ -59,9 +60,6 @@ static void printError (std::string_view argument, std::string_view message)
     jam::Codec::Utf8::appendEncoded (errorLine, Chars::newline);
     writeBytes (stderr, errorLine.data(), errorLine.size());
 }
-
-static constexpr int commandIndex { 0 };
-static constexpr int manifestIndex { 1 };
 
 /**
  * @brief Writes the project name, the version, and the build commit to stdout.
@@ -194,14 +192,11 @@ static jam::String getToolchainArgument (const jam::ArgumentList& arguments, int
 
 /**
  * @class Application
+ * @brief Entry-point application dispatching worker subprocesses, daemon servers, LSP/MCP relays, plugin builds, and CLI queries.
  *
- * initialise() starts one of three runs: the manifest run, the daemon run, or the operation run.
- * Any other command line runs the command line, which sets the exit code and quits.
- *
- * The manifest run writes the toolchain argument and the manifest path to the model. The processor
- * and the manifest reading then parse the files, and the application prints the documents and quits.
- * The daemon run starts the processor, the manifest reading, and the socket server, when it takes
- * the lock of the daemon. The operation run starts a client that sends one request to the daemon.
+ * `initialise()` checks first for `--index-worker:<pipe>` so out-of-process semantic workers attach directly to
+ * `IndexCoordinator` without terminal output. Otherwise it registers CLI flags (`--help`, `--version`, `--build`,
+ * `--mcp`, `--stop`), `daemon`, every operation in `map::Scopes`, and the default manifest LSP relay.
  */
 class Application : public jam::ApplicationBase
 #if JAM_USING_PROFILER
@@ -249,32 +244,48 @@ public:
     bool moreThanOneInstanceAllowed() override { return true; }
 
     /**
-     * @brief Starts the manifest run, the daemon run, or the operation run. Any other argument list runs the command line.
+     * @brief Routes `commandLine` into `IndexWorker`, a registered CLI subcommand, or the default manifest LSP relay.
      *
-     * The manifest run starts when the first argument names an existing manifest, with at most one
-     * toolchain argument after it. The daemon run starts when the first argument is the daemon word
-     * and the second argument names an existing file. The operation run starts when the second argument
-     * names an existing file and the first argument is not the daemon word. Any other argument list runs
-     * the command line, which sets the exit code and quits. On a terminal, the screen is erased first.
+     * Clears the terminal screen when standard output is a TTY outside `--index-worker:` mode, then dispatches through
+     * `commands`. Sets the process exit code and quits immediately when command parsing or worker connection fails.
+     *
+     * @param commandLine  Full command-line string passed by `jam::ApplicationBase`.
      */
-    void initialise (const jam::String&) override
+    void initialise (const jam::String& commandLine) override
     {
-        if (jam::ConsoleApplication::isTerminalOutput())
+        const auto workerPrefix { jam::String { Chars::doubleDash } + Id::indexWorker.toString() + static_cast<char> (Chars::colon) };
+
+        if (commandLine.contains (workerPrefix))
         {
-            const BinaryData::Raw erase { files::screenErase };
-            EXPECT (erase.exists());
-            writeBytes (stdout, erase.data, static_cast<size_t> (erase.size));
-            fflush (stdout);
+            auto candidate { std::make_unique<IndexWorker>() };
+
+            if (candidate->initialiseFromCommandLine (commandLine, Id::indexWorker.toString()))
+            {
+                indexWorker = std::move (candidate);
+            }
+            else
+            {
+                setApplicationReturnValue (EXIT_FAILURE);
+                quit();
+            }
         }
-
-        addCommands();
-
-        const auto exitCode { commands.findAndRunCommand ({ ProjectInfo::projectName, getCommandLineParameterArray() }, true) };
-
-        if (exitCode != EXIT_SUCCESS)
+        else
         {
-            setApplicationReturnValue (exitCode);
-            quit();
+            if (jam::ConsoleApplication::isTerminalOutput())
+            {
+                const BinaryData::Raw erase { files::screenErase };
+                EXPECT (erase.exists());
+                writeBytes (stdout, erase.data, static_cast<size_t> (erase.size));
+                fflush (stdout);
+            }
+
+            addCommands();
+
+            if (const auto exitCode { commands.findAndRunCommand ({ ProjectInfo::projectName, getCommandLineParameterArray() }, true) }; exitCode != EXIT_SUCCESS)
+            {
+                setApplicationReturnValue (exitCode);
+                quit();
+            }
         }
     }
 
@@ -296,26 +307,34 @@ public:
     }
 
 private:
+    static constexpr int commandIndex { 0 };
+    static constexpr int manifestIndex { 1 };
+
+    class StopConnection final : public jam::InterprocessConnection
+    {
+    public:
+        void connectionMade() override {}
+        void connectionLost() override {}
+        void messageReceived (const jam::MemoryBlock&) override {}
+    };
+
     void addCommands()
     {
         commands.addCommand ({ jam::String { Chars::doubleDash } + Id::help.toString(), {}, {}, {}, [this] (const jam::ArgumentList&) { printBannerAndHelp(); quit(); } });
         commands.addCommand ({ jam::String { Chars::doubleDash } + Id::version.toString(), {}, {}, {}, [this] (const jam::ArgumentList&) { writeVersion(); quit(); } });
         commands.addCommand ({ jam::String { Chars::doubleDash } + Id::build.toString(), {}, {}, {}, [this] (const jam::ArgumentList& arguments) { runBuild (arguments); } });
         commands.addCommand ({ jam::String { Chars::doubleDash } + Id::mcp.toString(), {}, {}, {}, [this] (const jam::ArgumentList& arguments) { runToolRelay (arguments); } });
+        commands.addCommand ({ jam::String { Chars::doubleDash } + Id::stop.toString(), {}, {}, {}, [this] (const jam::ArgumentList&) { runStop(); } });
         commands.addCommand ({ Id::daemon.toString(), {}, {}, {}, [this] (const jam::ArgumentList& arguments) { runDaemon (arguments); } });
 
-        for (const auto& [word, scope] : *map::Readiness::getInstance())
+        for (const auto& [word, scope] : *map::Scopes::getInstance())
             commands.addCommand ({ word.toString(), {}, {}, {}, [this] (const jam::ArgumentList& arguments) { runOperation (arguments); } });
 
         commands.addDefaultCommand ({ {}, {}, {}, {}, [this] (const jam::ArgumentList& arguments) { runManifest (arguments); } });
     }
 
-    void runBuild (const jam::ArgumentList& arguments)
+    void stageBuildResources (const jam::File& folder)
     {
-        arguments.checkMinNumArguments (commandIndex + 2);
-
-        const auto folder { arguments[commandIndex + 1].resolveAsExistingFolder() };
-
         for (const auto& fileName : { files::core, files::syntaxTree, files::lsp, files::languageInterface })
         {
             const BinaryData::Raw resource { fileName };
@@ -328,7 +347,10 @@ private:
             [[maybe_unused]] const auto isCopied { file.copyFileTo (folder.getChildFile (file.getFileName())) };
             EXPECT (isCopied);
         }
+    }
 
+    int launchBuild (const jam::File& folder)
+    {
         jam::WaitableEvent finished {};
         int exitCode { EXIT_FAILURE };
         jam::Subprocess subprocess {};
@@ -347,7 +369,46 @@ private:
                            });
 
         finished.wait();
-        setApplicationReturnValue (exitCode);
+        return exitCode;
+    }
+
+    void runBuild (const jam::ArgumentList& arguments)
+    {
+        arguments.checkMinNumArguments (commandIndex + 2);
+        const auto folder { arguments[commandIndex + 1].resolveAsExistingFolder() };
+        stageBuildResources (folder);
+        setApplicationReturnValue (launchBuild (folder));
+        quit();
+    }
+
+    void runStop()
+    {
+        static constexpr int stopPollMs { 20 };
+        static constexpr int stopTimeoutMs { 2000 };
+
+        const auto portFile { Server::getPortFile (LINGModel::getExecutableHash()) };
+
+        if (portFile.existsAsFile())
+        {
+            const auto port { portFile.loadFileAsString().getIntValue() };
+            StopConnection stopConnection;
+
+            if (port > 0 and stopConnection.connectToSocket (jam::IPAddress::local().toString(), port, Client::connectTimeoutMs))
+            {
+                if (stopConnection.sendMessage (Client::getMessageData (jam::Properties { jam::Identifier::toType (Id::stop) })))
+                {
+                    for (int elapsedMs { 0 }; elapsedMs < stopTimeoutMs and portFile.existsAsFile(); elapsedMs += stopPollMs)
+                        jam::Thread::sleep (stopPollMs);
+                }
+
+                stopConnection.disconnect();
+            }
+
+            if (portFile.existsAsFile())
+                jam::Utilities::ignoreUnused (portFile.deleteFile());
+        }
+
+        setApplicationReturnValue (EXIT_SUCCESS);
         quit();
     }
 
@@ -358,8 +419,37 @@ private:
         const auto manifestFile { getExistingManifestFile (arguments, manifestIndex) };
         const auto toolchainArgument { getToolchainArgument (arguments, manifestIndex) };
 
-        toolRelay = std::make_unique<ToolRelay> (model, manifestFile, arguments[manifestIndex].resolveAsFile().getFileName(), toolchainArgument);
+        toolRelay = std::make_unique<ToolRelay> (model, manifestFile, manifestFile.getFileName(), toolchainArgument);
         toolRelay->start();
+    }
+
+    void runManifestMode (const jam::File& manifestFile, std::string_view toolchainArgument)
+    {
+#if LING_USING_SCHEMA
+        const auto document { getConfigDocument (manifestFile) };
+        const auto folder { manifestFile.getParentDirectory() };
+        const auto result { document->getTables (Id::stdioClient).size() > 0
+                                ? StdioClientProbe::run (*document, folder)
+                                : SchemaSuite::run (folder.getChildFile (jam::PropertyConvert::toString (document->getProperties (Id::manifest).getChildWithName (jam::Identifier::toType (Id::schema)).getProperty (jam::Identifier::toType (Id::suite))))) };
+
+        profiler->drain();
+        profiler->writeSamples (manifestFile, jam::Identifier::toType (ProjectInfo::projectName));
+        setApplicationReturnValue (result.wasOk() ? EXIT_SUCCESS : EXIT_FAILURE);
+        quit();
+#elif JAM_USING_PROFILER
+        processor = std::make_unique<Processor> (model);
+        model.getProperties().addListener (this);
+        manifest = std::make_unique<Manifest> (model);
+
+        const auto document { getConfigDocument (manifestFile) };
+        const auto profilerTable { document->getProperties (Id::manifest).getChildWithName (jam::Identifier::toType (Id::profiler)) };
+
+        model.getProperties().setProperty (Id::toolchainArgument, profilerTable.getProperty (jam::Identifier::toType (Id::argument)));
+        model.getProperties().setProperty (Id::manifest, manifestFile.getParentDirectory().getChildFile (jam::PropertyConvert::toString (profilerTable.getProperty (jam::Identifier::toType (Id::manifest)))).getFullPathName());
+#else
+        relay = std::make_unique<Relay> (model, manifestFile, toolchainArgument);
+        relay->start();
+#endif
     }
 
     void runManifest (const jam::ArgumentList& arguments)
@@ -373,63 +463,45 @@ private:
         {
             const auto manifestFile { getExistingManifestFile (arguments, commandIndex) };
             const auto toolchainArgument { getToolchainArgument (arguments, commandIndex) };
-            const int expectedCount { commandIndex + 1 + (toolchainArgument.isNotEmpty() ? 1 : 0) };
+            const int numExpectedArguments { commandIndex + 1 + (toolchainArgument.isNotEmpty() ? 1 : 0) };
 
-            if (arguments.size() == expectedCount)
-            {
-#if LING_USING_SCHEMA
-                const auto document { getConfigDocument (manifestFile) };
-                const auto folder { manifestFile.getParentDirectory() };
-                const auto result { document->getTables (Id::stdioClient).size() > 0
-                                        ? StdioClientProbe::run (*document, folder)
-                                        : SchemaSuite::run (folder.getChildFile (jam::PropertyConvert::toString (document->getProperties (Id::manifest).getChildWithName (jam::Identifier::toType (Id::schema)).getProperty (jam::Identifier::toType (Id::suite))))) };
-
-                profiler->drain();
-                profiler->writeSamples (manifestFile, jam::Identifier::toType (ProjectInfo::projectName));
-                setApplicationReturnValue (result.wasOk() ? EXIT_SUCCESS : EXIT_FAILURE);
-                quit();
-#elif JAM_USING_PROFILER
-                processor = std::make_unique<Processor> (model);
-                model.getProperties().addListener (this);
-                manifest = std::make_unique<Manifest> (model);
-
-                const auto document { getConfigDocument (manifestFile) };
-                const auto profilerTable { document->getProperties (Id::manifest).getChildWithName (jam::Identifier::toType (Id::profiler)) };
-
-                model.getProperties().setProperty (Id::toolchainArgument, profilerTable.getProperty (jam::Identifier::toType (Id::argument)));
-                model.getProperties().setProperty (Id::manifest, manifestFile.getParentDirectory().getChildFile (jam::PropertyConvert::toString (profilerTable.getProperty (jam::Identifier::toType (Id::manifest)))).getFullPathName());
-#else
-                relay = std::make_unique<Relay> (model, manifestFile, toolchainArgument);
-                relay->start();
-#endif
-            }
+            if (arguments.size() == numExpectedArguments)
+                runManifestMode (manifestFile, toolchainArgument);
             else
-            {
-                jam::ConsoleApplication::fail (getErrorLine (arguments[expectedCount].text, text::Diagnostics::failFlagUnknown), EXIT_FAILURE);
-            }
+                jam::ConsoleApplication::fail (getErrorLine (arguments[numExpectedArguments].text, text::Diagnostics::failFlagUnknown), EXIT_FAILURE);
         }
     }
 
     /**
-     * @brief Starts the daemon server when no other daemon holds the lock.
+     * @brief Acquires the build-scoped daemon lock and starts `Server`, waiting across an exiting daemon's drain window.
      *
-     * The lock has the name of this build, so the old daemon of another build does not stop the start.
-     * A second daemon of the same build does not wait for the lock. It quits, because each client uses
-     * the first one.
+     * Polls `lock->enter (daemonLockPollMs)` up to `daemonLockTimeoutMs` while `Server::getPortFile()` is absent on
+     * disk. If an idle daemon unlinked its `.port` file and is finishing its `50 ms` drain, the newly spawned daemon
+     * waits for lock release and takes over cleanly; if a live daemon already published `.port`, this process quits.
      */
     void runDaemon (const jam::ArgumentList&)
     {
+        static constexpr int daemonLockPollMs { 20 };
+        static constexpr int daemonLockTimeoutMs { 5000 };
+
         lock = std::make_unique<jam::InterProcessLock> (LINGModel::getDaemonName (LINGModel::getBuildHash()));
 
-        if (lock->enter (0))
+        for (int elapsedMs { 0 }; elapsedMs < daemonLockTimeoutMs; elapsedMs += daemonLockPollMs)
         {
-            server = std::make_unique<Server>();
-            server->start();
+            if (lock->enter (daemonLockPollMs))
+            {
+                server = std::make_unique<Server>();
+                server->start();
+                break;
+            }
+            else if (Server::getPortFile (LINGModel::getBuildHash()).existsAsFile())
+            {
+                break;
+            }
         }
-        else
-        {
+
+        if (server == nullptr)
             quit();
-        }
     }
 
     /**
@@ -502,6 +574,7 @@ private:
 #endif
     /** @brief The state model of the run. The application owns it. */
     LINGModel model {};
+    /** @brief Command table dispatching CLI flags, `daemon`, query operations, and the default manifest mode. */
     jam::ConsoleApplication commands {};
     /** @brief The processor that parses the files of the model. It holds the model by reference. */
     std::unique_ptr<Processor> processor {};
@@ -515,8 +588,12 @@ private:
     std::unique_ptr<Server> server {};
     /** @brief The operation run. It sends the request to the daemon and prints the reply. */
     std::unique_ptr<Operation> operation {};
+    /** @brief Standard-I/O LSP relay serving an editor session. */
     std::unique_ptr<Relay> relay {};
+    /** @brief Standard-I/O MCP tool server routing agent queries across project daemons. */
     std::unique_ptr<ToolRelay> toolRelay {};
+    /** @brief Out-of-process semantic indexing worker connected to `IndexCoordinator` over a named pipe. */
+    std::unique_ptr<IndexWorker> indexWorker {};
 
     JAM_DECLARE_NON_COPYABLE (Application)
 };

@@ -46,14 +46,14 @@ ToolRelay::ToolRelay (LINGModel& newModel, const jam::File& newManifestFile, std
             jam::Properties cancel { jam::Identifier::toType (Id::cancel) };
 
             cancel.setProperty (Id::id, requestId);
-            client->addRequest (cancel);
+            if (client->isConnected())
+                client->addRequest (cancel);
         }
     };
 }
 
 void ToolRelay::start()
 {
-    getOrCreateClient (manifestFile);
     server.start();
 }
 
@@ -89,10 +89,7 @@ ToolClient& ToolRelay::getOrCreateClient (const jam::File& requestManifest)
     auto& [path, client] { *entry };
 
     if (isAdded)
-    {
         client = std::make_unique<ToolClient> (model, requestManifest, toolchainArgument, server);
-        client->start();
-    }
 
     return *client;
 }

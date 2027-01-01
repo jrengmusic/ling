@@ -117,6 +117,16 @@ elseif(WIN32)
 -Wno-shadow;-Wno-unused-parameter;-Wno-float-equal;-Wno-sign-conversion;-Wno-switch-enum;-Wno-implicit-float-conversion;-Wno-macro-redefined;/Z7
         )
     endif()
+else()
+    set(CAST_RELEASE_COMPILE_FLAGS
+-Wno-shadow;-Wno-unused-parameter;-Wno-float-equal;-Wno-sign-conversion;-Wno-switch-enum;-Wno-implicit-float-conversion;-Wno-macro-redefined;-O3
+    )
+    set(CAST_RELEASE_LINK_FLAGS
+-Wl,--gc-sections
+    )
+    set(CAST_DEBUG_COMPILE_FLAGS
+-Wno-shadow;-Wno-unused-parameter;-Wno-float-equal;-Wno-sign-conversion;-Wno-switch-enum;-Wno-implicit-float-conversion;-Wno-macro-redefined;-O0;-g
+    )
 endif()
 
 set(CAST_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../jam")
@@ -978,21 +988,26 @@ if(APPLE)
     set(CAST_PACK_folder "../Release")
 elseif(WIN32)
     set(CAST_PACK_folder "../Release")
+else()
+    set(CAST_PACK_folder "../Release")
 endif()
 if(APPLE)
     set(CAST_PACK_format "pkg")
 elseif(WIN32)
     set(CAST_PACK_format "exe")
+else()
+    set(CAST_PACK_format "tar.gz")
 endif()
 if(APPLE)
     set(CAST_PACK_platform "macOS")
 elseif(WIN32)
     set(CAST_PACK_platform "Windows")
+else()
+    set(CAST_PACK_platform "Linux")
 endif()
 
 file(GLOB CAST_BINARY_FILES CONFIGURE_DEPENDS
 Source/tools.json
-language/cLang/cast/construction.md
 ../jam/cast/syntax_tree.md
 ../jam/cast/core.md
 cast/lsp.md

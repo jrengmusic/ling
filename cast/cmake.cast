@@ -102,6 +102,16 @@ elseif(WIN32)
 :::[list]:::
         )
     endif()
+else()
+    set(CAST_RELEASE_COMPILE_FLAGS
+:::[list]:::
+    )
+    set(CAST_RELEASE_LINK_FLAGS
+:::[list]:::
+    )
+    set(CAST_DEBUG_COMPILE_FLAGS
+:::[list]:::
+    )
 endif()
 
 set(CAST_MODULE_PATH ":::modulePath:::")
@@ -287,6 +297,10 @@ message(STATUS "━━━━━━━━━━━━━━━━━━━━━�
 :::clangCl:::
 ```
 
+```linux
+:::linux:::
+```
+
 ```link
 :::name:::
 ```
@@ -348,6 +362,8 @@ if(APPLE)
     set(CAST_PACK_:::name::: ":::mac:::")
 elseif(WIN32)
     set(CAST_PACK_:::name::: ":::win:::")
+else()
+    set(CAST_PACK_:::name::: ":::linux:::")
 endif()
 ```
 

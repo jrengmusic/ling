@@ -83,39 +83,47 @@ public:
      * @param bufferPaths    Files that an editor has open. Their text replaces the text on the disk.
      * @param bufferTexts    Text of each file in `bufferPaths`, in UTF-8.
      * @param bufferCount    Number of entries in `bufferPaths` and in `bufferTexts`.
-     * @param configArguments  Words of all configuration rows, one row after the other. The first word of a row is its command.
-     * @param configCounts     Number of words of each configuration row.
-     * @param configRowCount   Number of configuration rows.
-     * @param callbacks      Receives the records.
-     * @return Zero for success.
+     * @param configArguments  Flattened words of all custom manifest table descriptors (`header` and `row` entries).
+     * @param configCounts     Number of words in each configuration descriptor.
+     * @param configRowCount   Number of configuration descriptors in `configCounts`.
+     * @param callbacks        Callback table that receives symbol, base-edge, outline, hover, hint, diagnostic, completion, and fix-it records.
+     * @return Zero for success, or a non-zero language error code.
      */
     virtual int index (const char* const* arguments, int argumentCount, const char* directory, const char* const* bufferPaths, const char* const* bufferTexts, int bufferCount, const char* const* configArguments, const int* configCounts, int configRowCount, const jam::LanguageCallbacks& callbacks) const = 0;
 
     /**
-     * @brief Tells whether `index()` gives more than `parse()`.
+     * @brief Tells whether `index()` produces semantic records beyond `parse()`.
      *
-     * @return `false` when the records of the parse are final.
+     * When this function returns `false`, `Processor` treats `parse()` records as final semantic data and skips
+     * `IndexCoordinator` worker dispatch.
+     *
+     * @return `true` when units require background semantic indexing, or `false` when `parse()` records are final.
      */
     virtual bool hasIndex() const = 0;
 
     /**
-     * @brief Finds the files of this language in a project, and the units that must be indexed.
+     * @brief Discovers project files and compilation units belonging to this language.
      *
-     * The language gets the toolchain rows of the manifest and takes the rows that it knows. All languages get the same
-     * rows.
+     * `Processor` passes every toolchain row and every custom configuration table descriptor from the manifest to each
+     * registered language. Each language inspects only the commands and configuration tables that it owns and ignores
+     * foreign rows.
      *
-     * @param arguments       Words of all rows, one row after the other. The first word of a row is its command.
-     * @param argumentCounts  Number of words of each row.
-     * @param rowCount        Number of rows.
-     * @param directory       Folder of the project.
-     * @param cacheDirectory  Folder where the language can write files for the project.
-     * @param configArguments  Words of all configuration rows, one row after the other. The first word of a row is its command.
-     * @param configCounts     Number of words of each configuration row.
-     * @param configRowCount   Number of configuration rows.
-     * @param callbacks       Receives each unit, each file whose change means a new search, and each message.
-     * @return Zero for success.
+     * @param arguments          Flattened words of all toolchain rows. Each row starts with its selector argument, then its command, then its command flags.
+     * @param argumentCounts     Number of words in each toolchain row.
+     * @param rowCount           Number of toolchain rows in `argumentCounts`.
+     * @param directory          Project root directory.
+     * @param cacheDirectory     Project cache directory where the language can write build or database artifacts.
+     * @param toolchainArgument  Active `--toolchain` selector value, or an empty string when no selector is active.
+     * @param configDirectory    User configuration directory containing language construction files.
+     * @param roots              Declared workspace root directory paths.
+     * @param numRoots           Number of entries in `roots`.
+     * @param configArguments    Flattened words of all custom manifest table descriptors (`header` and `row` entries).
+     * @param configCounts       Number of words in each configuration descriptor.
+     * @param configRowCount     Number of configuration descriptors in `configCounts`.
+     * @param callbacks          Callback table that receives discovered units, tracked build files, configuration hashes, and status messages.
+     * @return Zero for success, or a non-zero language error code.
      */
-    virtual int addUnits (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const char* cacheDirectory, const char* const* configArguments, const int* configCounts, int configRowCount, const jam::LanguageCallbacks& callbacks) const = 0;
+    virtual int addUnits (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory, const char* cacheDirectory, const char* toolchainArgument, const char* configDirectory, const char* const* roots, int numRoots, const char* const* configArguments, const int* configCounts, int configRowCount, const jam::LanguageCallbacks& callbacks) const = 0;
 
     /**
      * @brief Tells whether an element has a role, such as a declaration or a call.

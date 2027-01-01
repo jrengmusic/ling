@@ -9,6 +9,7 @@
     <includes refid="_language_8h" local="yes">Language.h</includes>
     <includes refid="_swap_validator_8h" local="yes">SwapValidator.h</includes>
     <includedby refid="_index_8cpp" local="yes">Index.cpp</includedby>
+    <includedby refid="_index_worker_8cpp" local="yes">IndexWorker.cpp</includedby>
     <includedby refid="_processor_8h" local="yes">Processor.h</includedby>
     <includedby refid="_query_8h" local="yes">Query.h</includedby>
     <incdepgraph>
@@ -105,20 +106,20 @@
       </node>
     </incdepgraph>
     <invincdepgraph>
-      <node id="7">
+      <node id="9">
         <label>Client.cpp</label>
         <link refid="_client_8cpp"/>
       </node>
-      <node id="12">
+      <node id="13">
         <label>Connection.cpp</label>
         <link refid="_connection_8cpp"/>
       </node>
-      <node id="11">
+      <node id="12">
         <label>Connection.h</label>
         <link refid="_connection_8h"/>
-        <childnode refid="12" relation="include">
+        <childnode refid="13" relation="include">
         </childnode>
-        <childnode refid="6" relation="include">
+        <childnode refid="8" relation="include">
         </childnode>
       </node>
       <node id="2">
@@ -132,89 +133,105 @@
         </childnode>
         <childnode refid="3" relation="include">
         </childnode>
-        <childnode refid="10" relation="include">
+        <childnode refid="4" relation="include">
+        </childnode>
+        <childnode refid="11" relation="include">
         </childnode>
       </node>
-      <node id="4">
+      <node id="3">
+        <label>IndexWorker.cpp</label>
+        <link refid="_index_worker_8cpp"/>
+      </node>
+      <node id="5">
+        <label>IndexWorker.h</label>
+        <link refid="_index_worker_8h"/>
+        <childnode refid="3" relation="include">
+        </childnode>
+        <childnode refid="6" relation="include">
+        </childnode>
+      </node>
+      <node id="6">
         <label>Main.cpp</label>
         <link refid="_main_8cpp"/>
       </node>
-      <node id="8">
+      <node id="14">
         <label>Operation.cpp</label>
         <link refid="_operation_8cpp"/>
       </node>
-      <node id="5">
+      <node id="7">
         <label>Processor.cpp</label>
         <link refid="_processor_8cpp"/>
       </node>
-      <node id="3">
+      <node id="4">
         <label>Processor.h</label>
         <link refid="_processor_8h"/>
-        <childnode refid="4" relation="include">
-        </childnode>
         <childnode refid="5" relation="include">
         </childnode>
         <childnode refid="6" relation="include">
         </childnode>
-      </node>
-      <node id="13">
-        <label>Query.cpp</label>
-        <link refid="_query_8cpp"/>
-      </node>
-      <node id="10">
-        <label>Query.h</label>
-        <link refid="_query_8h"/>
-        <childnode refid="11" relation="include">
+        <childnode refid="7" relation="include">
         </childnode>
-        <childnode refid="3" relation="include">
-        </childnode>
-        <childnode refid="13" relation="include">
-        </childnode>
-        <childnode refid="14" relation="include">
-        </childnode>
-        <childnode refid="6" relation="include">
-        </childnode>
-        <childnode refid="16" relation="include">
+        <childnode refid="8" relation="include">
         </childnode>
       </node>
       <node id="15">
-        <label>Relay.cpp</label>
-        <link refid="_relay_8cpp"/>
+        <label>Query.cpp</label>
+        <link refid="_query_8cpp"/>
       </node>
-      <node id="14">
-        <label>Relay.h</label>
-        <link refid="_relay_8h"/>
+      <node id="11">
+        <label>Query.h</label>
+        <link refid="_query_8h"/>
+        <childnode refid="12" relation="include">
+        </childnode>
+        <childnode refid="14" relation="include">
+        </childnode>
         <childnode refid="4" relation="include">
         </childnode>
         <childnode refid="15" relation="include">
         </childnode>
-      </node>
-      <node id="9">
-        <label>Server.cpp</label>
-        <link refid="_server_8cpp"/>
-      </node>
-      <node id="6">
-        <label>Server.h</label>
-        <link refid="_server_8h"/>
-        <childnode refid="7" relation="include">
-        </childnode>
-        <childnode refid="4" relation="include">
+        <childnode refid="16" relation="include">
         </childnode>
         <childnode refid="8" relation="include">
         </childnode>
-        <childnode refid="9" relation="include">
+        <childnode refid="18" relation="include">
         </childnode>
       </node>
       <node id="17">
+        <label>Relay.cpp</label>
+        <link refid="_relay_8cpp"/>
+      </node>
+      <node id="16">
+        <label>Relay.h</label>
+        <link refid="_relay_8h"/>
+        <childnode refid="6" relation="include">
+        </childnode>
+        <childnode refid="17" relation="include">
+        </childnode>
+      </node>
+      <node id="10">
+        <label>Server.cpp</label>
+        <link refid="_server_8cpp"/>
+      </node>
+      <node id="8">
+        <label>Server.h</label>
+        <link refid="_server_8h"/>
+        <childnode refid="9" relation="include">
+        </childnode>
+        <childnode refid="6" relation="include">
+        </childnode>
+        <childnode refid="10" relation="include">
+        </childnode>
+      </node>
+      <node id="19">
         <label>ToolRelay.cpp</label>
         <link refid="_tool_relay_8cpp"/>
       </node>
-      <node id="16">
+      <node id="18">
         <label>ToolRelay.h</label>
         <link refid="_tool_relay_8h"/>
-        <childnode refid="4" relation="include">
+        <childnode refid="6" relation="include">
         </childnode>
-        <childnode refid="17" relation="include">
+        <childnode refid="19" relation="include">
         </childnode>
       </node>
     </invincdepgraph>
@@ -249,7 +266,7 @@
 <codeline lineno="78"><highlight class="normal"></highlight></codeline>
 <codeline lineno="86"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="struct_index_1_1_unit_owners_1a89475a7d392c4dbe158225094eb4ebbe" kindref="member">addIfAbsent</ref><sp/>(std::string_view<sp/>path,<sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>fileRow,<sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>unitRow);</highlight></codeline>
 <codeline lineno="93"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="struct_index_1_1_unit_owners_1ad45be0b23ba27500260712fcae6292ec" kindref="member">getRow</ref><sp/>(std::string_view<sp/>path)<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
-<codeline lineno="104"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="struct_index_1_1_unit_owners_1a5d23fbca51f97dd6dc373dbe16d841f7" kindref="member">isForeign</ref><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">char</highlight><highlight class="normal">*<sp/>recordPath,<sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>unitRow)<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="104"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="struct_index_1_1_unit_owners_1a3514ad30e3fa7706c168b53636a0838d" kindref="member">isForeign</ref><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref>&amp;<sp/>file,<sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>unitRow)<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
 <codeline lineno="105"><highlight class="normal"></highlight></codeline>
 <codeline lineno="107" refid="struct_index_1_1_unit_owners_1ab0a2755672d0179f2edfccfa5d35c8b7" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;jam::String, int&gt;</ref><sp/><ref refid="struct_index_1_1_unit_owners_1ab0a2755672d0179f2edfccfa5d35c8b7" kindref="member">rows</ref>;</highlight></codeline>
 <codeline lineno="114" refid="struct_index_1_1_unit_owners_1a0e6a94c402414c0a81962a7f7816d1c2" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;int, jam::Array&lt;int&gt;</ref>&gt;<sp/><ref refid="namespacefiles" kindref="compound">files</ref>;</highlight></codeline>
@@ -411,110 +428,128 @@
 <codeline lineno="705"><highlight class="normal"></highlight></codeline>
 <codeline lineno="707" refid="class_index_1a77d0c83472c6da70ad4dcc1b189c196e" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;int64_t, jam::Array&lt;std::pair&lt;int, const SymbolDocument::CompletionRecord*&gt;</ref>&gt;&gt;<sp/><ref refid="class_index_1a77d0c83472c6da70ad4dcc1b189c196e" kindref="member">completions</ref>;</highlight></codeline>
 <codeline lineno="708"><highlight class="normal"></highlight></codeline>
-<codeline lineno="710" refid="class_index_1a47930ebefc4c543825088ac19e5b2b6c" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;int, std::unique_ptr&lt;SymbolDocument&gt;</ref>&gt;<sp/><ref refid="class_index_1a47930ebefc4c543825088ac19e5b2b6c" kindref="member">symbolDocuments</ref>;</highlight></codeline>
+<codeline lineno="710" refid="class_index_1a139356fa3a25092fd96a1b76d46a9615" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;int64_t, jam::Array&lt;std::pair&lt;int, const SymbolDocument::BaseEdge*&gt;</ref>&gt;&gt;<sp/><ref refid="class_index_1a139356fa3a25092fd96a1b76d46a9615" kindref="member">bases</ref>;</highlight></codeline>
 <codeline lineno="711"><highlight class="normal"></highlight></codeline>
-<codeline lineno="713" refid="class_index_1a3423d676022aa03008833a02664e2fc6" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;int, std::pair&lt;int, const SymbolDocument::FileEntry*&gt;</ref>&gt;<sp/><ref refid="class_index_1a3423d676022aa03008833a02664e2fc6" kindref="member">symbolFiles</ref>;</highlight></codeline>
+<codeline lineno="713" refid="class_index_1a47930ebefc4c543825088ac19e5b2b6c" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;int, std::unique_ptr&lt;SymbolDocument&gt;</ref>&gt;<sp/><ref refid="class_index_1a47930ebefc4c543825088ac19e5b2b6c" kindref="member">symbolDocuments</ref>;</highlight></codeline>
 <codeline lineno="714"><highlight class="normal"></highlight></codeline>
-<codeline lineno="716" refid="class_index_1a70b78124f5619abe7ea93b9710de1b93" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/>std::shared_ptr&lt;const<sp/>UnitOwners&gt;<sp/><ref refid="class_index_1a70b78124f5619abe7ea93b9710de1b93" kindref="member">unitOwners</ref><sp/>{<sp/>std::make_shared&lt;const<sp/>UnitOwners&gt;()<sp/>};</highlight></codeline>
+<codeline lineno="716" refid="class_index_1a3423d676022aa03008833a02664e2fc6" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;int, std::pair&lt;int, const SymbolDocument::FileEntry*&gt;</ref>&gt;<sp/><ref refid="class_index_1a3423d676022aa03008833a02664e2fc6" kindref="member">symbolFiles</ref>;</highlight></codeline>
 <codeline lineno="717"><highlight class="normal"></highlight></codeline>
-<codeline lineno="719" refid="class_index_1a7ea853e63792730d2eabc430a7ac0870" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;jam::String, jam::Array&lt;int&gt;</ref>&gt;<sp/><ref refid="class_index_1a7ea853e63792730d2eabc430a7ac0870" kindref="member">stemRows</ref>;</highlight></codeline>
+<codeline lineno="719" refid="class_index_1a70b78124f5619abe7ea93b9710de1b93" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/>std::shared_ptr&lt;const<sp/>UnitOwners&gt;<sp/><ref refid="class_index_1a70b78124f5619abe7ea93b9710de1b93" kindref="member">unitOwners</ref><sp/>{<sp/>std::make_shared&lt;const<sp/>UnitOwners&gt;()<sp/>};</highlight></codeline>
 <codeline lineno="720"><highlight class="normal"></highlight></codeline>
-<codeline lineno="726" refid="class_index_1a3430e23c7e8588727e72fbf20f2d63c7" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array&lt;jam::Array&lt;int&gt;</ref>&gt;<sp/><ref refid="class_index_1a3430e23c7e8588727e72fbf20f2d63c7" kindref="member">unitRows</ref>;</highlight></codeline>
-<codeline lineno="727"><highlight class="normal"></highlight></codeline>
-<codeline lineno="734" refid="class_index_1a6c2044a23b54542be21ef7c80de76884" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array&lt;int&gt;</ref><sp/><ref refid="class_index_1a6c2044a23b54542be21ef7c80de76884" kindref="member">rowPaths</ref>;</highlight></codeline>
-<codeline lineno="735"><highlight class="normal"></highlight></codeline>
-<codeline lineno="751"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/><ref refid="classjam_1_1Span" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Span&lt;const int&gt;</ref><sp/><ref refid="class_index_1a15d88bc5cbab1bea9125305fa16ad952" kindref="member">getIntSpan</ref><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="namespacejam_1aaae84a8a10dbcab3487d082ba4159ab5" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::PropertyValue</ref>&amp;<sp/>value)<sp/></highlight><highlight class="keyword">noexcept</highlight><highlight class="normal">;</highlight></codeline>
-<codeline lineno="752"><highlight class="normal"></highlight></codeline>
-<codeline lineno="762"><highlight class="normal"><sp/><sp/><sp/><sp/>int64_t<sp/><ref refid="class_index_1a0f41831e9c54fdfb68b97935a99392e9" kindref="member">getModificationTime</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>rowIndex)<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
-<codeline lineno="763"><highlight class="normal"></highlight></codeline>
-<codeline lineno="774" refid="struct_index_1_1_document_job" refkind="compound"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">struct<sp/></highlight><highlight class="normal"><ref refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" kindref="member">DocumentJob</ref><sp/>final<sp/>:<sp/><ref refid="classjam_1_1ThreadPoolJob" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::ThreadPoolJob</ref></highlight></codeline>
-<codeline lineno="775"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight></codeline>
-<codeline lineno="787"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" kindref="member">DocumentJob</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndexToUse,</highlight></codeline>
-<codeline lineno="788"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref>&amp;<sp/>fileToUse,</highlight></codeline>
-<codeline lineno="789"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref>&amp;<sp/>swapFileToUse,</highlight></codeline>
-<codeline lineno="790"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>std::shared_ptr&lt;const<sp/>Language&gt;<sp/>languageToUse,</highlight></codeline>
-<codeline lineno="791"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>int64_t<sp/>hashToUse,</highlight></codeline>
-<codeline lineno="792"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>int64_t<sp/>languageHashToUse,</highlight></codeline>
-<codeline lineno="793"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>familyToUse);</highlight></codeline>
-<codeline lineno="794"><highlight class="normal"></highlight></codeline>
-<codeline lineno="803"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="classjam_1_1ThreadPoolJob_1a40cb1126144dcdc4c73edc4cf0b7dc46" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">JobStatus</ref><sp/><ref refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" kindref="member">runJob</ref>()<sp/></highlight><highlight class="keyword">override</highlight><highlight class="normal">;</highlight></codeline>
-<codeline lineno="804"><highlight class="normal"></highlight></codeline>
-<codeline lineno="805" refid="struct_index_1_1_document_job_1ac0aef21d59b7fe8e5ceed5ba638d4003" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="struct_index_1_1_document_job_1ac0aef21d59b7fe8e5ceed5ba638d4003" kindref="member">pathIndex</ref>;</highlight></codeline>
-<codeline lineno="806" refid="struct_index_1_1_document_job_1ae39e9d301d92ccaee6b6e40bfac81734" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref><sp/><ref refid="struct_index_1_1_document_job_1ae39e9d301d92ccaee6b6e40bfac81734" kindref="member">file</ref>;</highlight></codeline>
-<codeline lineno="807" refid="struct_index_1_1_document_job_1a2627d0c090801a0586cd9bde644e2502" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref><sp/><ref refid="struct_index_1_1_document_job_1a2627d0c090801a0586cd9bde644e2502" kindref="member">swapFile</ref>;</highlight></codeline>
-<codeline lineno="808" refid="struct_index_1_1_document_job_1a519a4daaa146bb53747cc740ae19065d" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>std::shared_ptr&lt;const<sp/>Language&gt;<sp/><ref refid="struct_index_1_1_document_job_1a519a4daaa146bb53747cc740ae19065d" kindref="member">language</ref>;</highlight></codeline>
-<codeline lineno="809" refid="struct_index_1_1_document_job_1a8526d3babcaf4cc15c3bd515822a6a5f" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>int64_t<sp/><ref refid="struct_index_1_1_document_job_1a8526d3babcaf4cc15c3bd515822a6a5f" kindref="member">hash</ref>;</highlight></codeline>
-<codeline lineno="810" refid="struct_index_1_1_document_job_1a04317d1e5427b6190cedbffb0405315d" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>int64_t<sp/><ref refid="struct_index_1_1_document_job_1a04317d1e5427b6190cedbffb0405315d" kindref="member">languageHash</ref>;</highlight></codeline>
-<codeline lineno="811" refid="struct_index_1_1_document_job_1ae454a1b3c58f172b964ddbe1582a3403" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="struct_index_1_1_document_job_1ae454a1b3c58f172b964ddbe1582a3403" kindref="member">family</ref>;</highlight></codeline>
-<codeline lineno="812" refid="struct_index_1_1_document_job_1a640fcc2d1ffb4c4866078280b0750422" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>std::unique_ptr&lt;jam::Document&gt;<sp/><ref refid="struct_index_1_1_document_job_1a640fcc2d1ffb4c4866078280b0750422" kindref="member">document</ref>;</highlight></codeline>
-<codeline lineno="813" refid="struct_index_1_1_document_job_1a160837b8279bf3f383acb402c017d7a7" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="classjam_1_1Result" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref><sp/><ref refid="struct_index_1_1_document_job_1a160837b8279bf3f383acb402c017d7a7" kindref="member">result</ref><sp/>{<sp/><ref refid="classjam_1_1Result_1ab24d9a3daa51c4f5e81edc6f3bd39f99" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Result::ok</ref>()<sp/>};</highlight></codeline>
-<codeline lineno="814" refid="struct_index_1_1_document_job_1a0a0c99752bc88aa620bd01a26c1a4104" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="struct_index_1_1_document_job_1a0a0c99752bc88aa620bd01a26c1a4104" kindref="member">isFinished</ref><sp/>{<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal"><sp/>};</highlight></codeline>
-<codeline lineno="815"><highlight class="normal"><sp/><sp/><sp/><sp/>};</highlight></codeline>
-<codeline lineno="816"><highlight class="normal"></highlight></codeline>
-<codeline lineno="824"><highlight class="normal"><sp/><sp/><sp/><sp/>std::unique_ptr&lt;DocumentJob&gt;<sp/><ref refid="class_index_1a1500107357de90b630efc76fe219de6b" kindref="member">getDocumentJob</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex,<sp/>int64_t<sp/>storedHash)<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
-<codeline lineno="825"><highlight class="normal"></highlight></codeline>
-<codeline lineno="826"><highlight class="normal"></highlight><highlight class="keyword">private</highlight><highlight class="normal">:</highlight></codeline>
-<codeline lineno="834"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="class_index_1a5837c1f93d2f053f686a2056533af55a" kindref="member">isRecordBefore</ref><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref>&amp;<sp/>record,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref>&amp;<sp/>otherRecord);</highlight></codeline>
-<codeline lineno="835"><highlight class="normal"></highlight></codeline>
-<codeline lineno="847"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">template</highlight><highlight class="normal">&lt;</highlight><highlight class="keyword">typename</highlight><highlight class="normal"><sp/>Record&gt;</highlight></codeline>
-<codeline lineno="848" refid="class_index_1a6bea1bf0cf02a3c6e46ceb3cde578e14" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1Range" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Range&lt;int&gt;</ref><sp/><ref refid="class_index_1a6bea1bf0cf02a3c6e46ceb3cde578e14" kindref="member">getPathRange</ref><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt;std::pair&lt;int,<sp/>const<sp/>Record*&gt;&gt;&amp;<sp/>occurrences,<sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex)</highlight><highlight class="keyword"><sp/>const</highlight></codeline>
-<codeline lineno="849"><highlight class="keyword"><sp/><sp/><sp/><sp/></highlight><highlight class="normal">{</highlight></codeline>
-<codeline lineno="850"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>isPathBefore<sp/>{<sp/>[</highlight><highlight class="keyword">this</highlight><highlight class="normal">]<sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>std::pair&lt;int,<sp/>const<sp/>Record*&gt;&amp;<sp/>left,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>std::pair&lt;int,<sp/>const<sp/>Record*&gt;&amp;<sp/>right)</highlight></codeline>
-<codeline lineno="851"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>{</highlight></codeline>
-<codeline lineno="852"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal">&amp;<sp/>[leftPathIndex,<sp/>leftRecord]<sp/>{<sp/>left<sp/>};</highlight></codeline>
-<codeline lineno="853"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal">&amp;<sp/>[rightPathIndex,<sp/>rightRecord]<sp/>{<sp/>right<sp/>};</highlight></codeline>
-<codeline lineno="854"><highlight class="normal"></highlight></codeline>
-<codeline lineno="855"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/><ref refid="class_index_1a787b5943f55b59f85d657a2a0513f0c0" kindref="member">paths</ref>.<ref refid="classjam_1_1Strings_1adfb32d159be94dc4a4004c50be876e3c" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">getView</ref><sp/>(leftPathIndex).compare<sp/>(<ref refid="class_index_1a787b5943f55b59f85d657a2a0513f0c0" kindref="member">paths</ref>.<ref refid="classjam_1_1Strings_1adfb32d159be94dc4a4004c50be876e3c" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">getView</ref><sp/>(rightPathIndex))<sp/>&lt;<sp/>0;</highlight></codeline>
-<codeline lineno="856"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>}<sp/>};</highlight></codeline>
-<codeline lineno="857"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>std::pair&lt;int,<sp/>const<sp/>Record*&gt;<sp/>probe<sp/>{<sp/>pathIndex,<sp/></highlight><highlight class="keyword">nullptr</highlight><highlight class="normal"><sp/>};</highlight></codeline>
-<codeline lineno="858"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>[first,<sp/>last]<sp/>{<sp/>std::equal_range<sp/>(occurrences.begin(),<sp/>occurrences.end(),<sp/>probe,<sp/>isPathBefore)<sp/>};</highlight></codeline>
-<codeline lineno="859"><highlight class="normal"></highlight></codeline>
-<codeline lineno="860"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>{<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">int</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal"><sp/>(std::distance<sp/>(occurrences.begin(),<sp/>first)),<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">int</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal"><sp/>(std::distance<sp/>(occurrences.begin(),<sp/>last))<sp/>};</highlight></codeline>
-<codeline lineno="861"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
+<codeline lineno="722" refid="class_index_1a7ea853e63792730d2eabc430a7ac0870" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;jam::String, jam::Array&lt;int&gt;</ref>&gt;<sp/><ref refid="class_index_1a7ea853e63792730d2eabc430a7ac0870" kindref="member">stemRows</ref>;</highlight></codeline>
+<codeline lineno="723"><highlight class="normal"></highlight></codeline>
+<codeline lineno="729" refid="class_index_1a3430e23c7e8588727e72fbf20f2d63c7" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array&lt;jam::Array&lt;int&gt;</ref>&gt;<sp/><ref refid="class_index_1a3430e23c7e8588727e72fbf20f2d63c7" kindref="member">unitRows</ref>;</highlight></codeline>
+<codeline lineno="730"><highlight class="normal"></highlight></codeline>
+<codeline lineno="737" refid="class_index_1a6c2044a23b54542be21ef7c80de76884" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array&lt;int&gt;</ref><sp/><ref refid="class_index_1a6c2044a23b54542be21ef7c80de76884" kindref="member">rowPaths</ref>;</highlight></codeline>
+<codeline lineno="738"><highlight class="normal"></highlight></codeline>
+<codeline lineno="754"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/><ref refid="classjam_1_1Span" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Span&lt;const int&gt;</ref><sp/><ref refid="class_index_1a15d88bc5cbab1bea9125305fa16ad952" kindref="member">getIntSpan</ref><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="namespacejam_1aaae84a8a10dbcab3487d082ba4159ab5" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::PropertyValue</ref>&amp;<sp/>value)<sp/></highlight><highlight class="keyword">noexcept</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="755"><highlight class="normal"></highlight></codeline>
+<codeline lineno="765"><highlight class="normal"><sp/><sp/><sp/><sp/>int64_t<sp/><ref refid="class_index_1a0f41831e9c54fdfb68b97935a99392e9" kindref="member">getModificationTime</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>rowIndex)<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="766"><highlight class="normal"></highlight></codeline>
+<codeline lineno="777" refid="struct_index_1_1_document_job" refkind="compound"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">struct<sp/></highlight><highlight class="normal"><ref refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" kindref="member">DocumentJob</ref><sp/>final<sp/>:<sp/><ref refid="classjam_1_1ThreadPoolJob" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::ThreadPoolJob</ref></highlight></codeline>
+<codeline lineno="778"><highlight class="normal"><sp/><sp/><sp/><sp/>{</highlight></codeline>
+<codeline lineno="790"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="struct_index_1_1_document_job_1af7ad605851e59d6070bdb314fc644935" kindref="member">DocumentJob</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndexToUse,</highlight></codeline>
+<codeline lineno="791"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref>&amp;<sp/>fileToUse,</highlight></codeline>
+<codeline lineno="792"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref>&amp;<sp/>swapFileToUse,</highlight></codeline>
+<codeline lineno="793"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>std::shared_ptr&lt;const<sp/>Language&gt;<sp/>languageToUse,</highlight></codeline>
+<codeline lineno="794"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>int64_t<sp/>hashToUse,</highlight></codeline>
+<codeline lineno="795"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>int64_t<sp/>languageHashToUse,</highlight></codeline>
+<codeline lineno="796"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>familyToUse);</highlight></codeline>
+<codeline lineno="797"><highlight class="normal"></highlight></codeline>
+<codeline lineno="806"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="classjam_1_1ThreadPoolJob_1a40cb1126144dcdc4c73edc4cf0b7dc46" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">JobStatus</ref><sp/><ref refid="struct_index_1_1_document_job_1a98fd8235425483c4831a076a9735ffa9" kindref="member">runJob</ref>()<sp/></highlight><highlight class="keyword">override</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="807"><highlight class="normal"></highlight></codeline>
+<codeline lineno="808" refid="struct_index_1_1_document_job_1ac0aef21d59b7fe8e5ceed5ba638d4003" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="struct_index_1_1_document_job_1ac0aef21d59b7fe8e5ceed5ba638d4003" kindref="member">pathIndex</ref>;</highlight></codeline>
+<codeline lineno="809" refid="struct_index_1_1_document_job_1ae39e9d301d92ccaee6b6e40bfac81734" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref><sp/><ref refid="struct_index_1_1_document_job_1ae39e9d301d92ccaee6b6e40bfac81734" kindref="member">file</ref>;</highlight></codeline>
+<codeline lineno="810" refid="struct_index_1_1_document_job_1a2627d0c090801a0586cd9bde644e2502" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref><sp/><ref refid="struct_index_1_1_document_job_1a2627d0c090801a0586cd9bde644e2502" kindref="member">swapFile</ref>;</highlight></codeline>
+<codeline lineno="811" refid="struct_index_1_1_document_job_1a519a4daaa146bb53747cc740ae19065d" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>std::shared_ptr&lt;const<sp/>Language&gt;<sp/><ref refid="struct_index_1_1_document_job_1a519a4daaa146bb53747cc740ae19065d" kindref="member">language</ref>;</highlight></codeline>
+<codeline lineno="812" refid="struct_index_1_1_document_job_1a8526d3babcaf4cc15c3bd515822a6a5f" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>int64_t<sp/><ref refid="struct_index_1_1_document_job_1a8526d3babcaf4cc15c3bd515822a6a5f" kindref="member">hash</ref>;</highlight></codeline>
+<codeline lineno="813" refid="struct_index_1_1_document_job_1a04317d1e5427b6190cedbffb0405315d" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>int64_t<sp/><ref refid="struct_index_1_1_document_job_1a04317d1e5427b6190cedbffb0405315d" kindref="member">languageHash</ref>;</highlight></codeline>
+<codeline lineno="814" refid="struct_index_1_1_document_job_1ae454a1b3c58f172b964ddbe1582a3403" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="struct_index_1_1_document_job_1ae454a1b3c58f172b964ddbe1582a3403" kindref="member">family</ref>;</highlight></codeline>
+<codeline lineno="815" refid="struct_index_1_1_document_job_1a640fcc2d1ffb4c4866078280b0750422" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>std::unique_ptr&lt;jam::Document&gt;<sp/><ref refid="struct_index_1_1_document_job_1a640fcc2d1ffb4c4866078280b0750422" kindref="member">document</ref>;</highlight></codeline>
+<codeline lineno="816" refid="struct_index_1_1_document_job_1a160837b8279bf3f383acb402c017d7a7" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="classjam_1_1Result" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Result</ref><sp/><ref refid="struct_index_1_1_document_job_1a160837b8279bf3f383acb402c017d7a7" kindref="member">result</ref><sp/>{<sp/><ref refid="classjam_1_1Result_1ab24d9a3daa51c4f5e81edc6f3bd39f99" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Result::ok</ref>()<sp/>};</highlight></codeline>
+<codeline lineno="817" refid="struct_index_1_1_document_job_1a0a0c99752bc88aa620bd01a26c1a4104" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="struct_index_1_1_document_job_1a0a0c99752bc88aa620bd01a26c1a4104" kindref="member">isFinished</ref><sp/>{<sp/></highlight><highlight class="keyword">false</highlight><highlight class="normal"><sp/>};</highlight></codeline>
+<codeline lineno="818"><highlight class="normal"><sp/><sp/><sp/><sp/>};</highlight></codeline>
+<codeline lineno="819"><highlight class="normal"></highlight></codeline>
+<codeline lineno="827"><highlight class="normal"><sp/><sp/><sp/><sp/>std::unique_ptr&lt;DocumentJob&gt;<sp/><ref refid="class_index_1a1500107357de90b630efc76fe219de6b" kindref="member">getDocumentJob</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex,<sp/>int64_t<sp/>storedHash)<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="828"><highlight class="normal"></highlight></codeline>
+<codeline lineno="829"><highlight class="normal"></highlight><highlight class="keyword">private</highlight><highlight class="normal">:</highlight></codeline>
+<codeline lineno="837"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="class_index_1a5837c1f93d2f053f686a2056533af55a" kindref="member">isRecordBefore</ref><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref>&amp;<sp/>record,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="struct_symbol_document_1_1_symbol_record" kindref="compound">SymbolDocument::SymbolRecord</ref>&amp;<sp/>otherRecord);</highlight></codeline>
+<codeline lineno="838"><highlight class="normal"></highlight></codeline>
+<codeline lineno="850"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">template</highlight><highlight class="normal">&lt;</highlight><highlight class="keyword">typename</highlight><highlight class="normal"><sp/>Record&gt;</highlight></codeline>
+<codeline lineno="851" refid="class_index_1a6bea1bf0cf02a3c6e46ceb3cde578e14" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1Range" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Range&lt;int&gt;</ref><sp/><ref refid="class_index_1a6bea1bf0cf02a3c6e46ceb3cde578e14" kindref="member">getPathRange</ref><sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt;std::pair&lt;int,<sp/>const<sp/>Record*&gt;&gt;&amp;<sp/>occurrences,<sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex)</highlight><highlight class="keyword"><sp/>const</highlight></codeline>
+<codeline lineno="852"><highlight class="keyword"><sp/><sp/><sp/><sp/></highlight><highlight class="normal">{</highlight></codeline>
+<codeline lineno="853"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>isPathBefore<sp/>{<sp/>[</highlight><highlight class="keyword">this</highlight><highlight class="normal">]<sp/>(</highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>std::pair&lt;int,<sp/>const<sp/>Record*&gt;&amp;<sp/>left,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>std::pair&lt;int,<sp/>const<sp/>Record*&gt;&amp;<sp/>right)</highlight></codeline>
+<codeline lineno="854"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>{</highlight></codeline>
+<codeline lineno="855"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal">&amp;<sp/>[leftPathIndex,<sp/>leftRecord]<sp/>{<sp/>left<sp/>};</highlight></codeline>
+<codeline lineno="856"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal">&amp;<sp/>[rightPathIndex,<sp/>rightRecord]<sp/>{<sp/>right<sp/>};</highlight></codeline>
+<codeline lineno="857"><highlight class="normal"></highlight></codeline>
+<codeline lineno="858"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/><ref refid="class_index_1a787b5943f55b59f85d657a2a0513f0c0" kindref="member">paths</ref>.<ref refid="classjam_1_1Strings_1adfb32d159be94dc4a4004c50be876e3c" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">getView</ref><sp/>(leftPathIndex).compare<sp/>(<ref refid="class_index_1a787b5943f55b59f85d657a2a0513f0c0" kindref="member">paths</ref>.<ref refid="classjam_1_1Strings_1adfb32d159be94dc4a4004c50be876e3c" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">getView</ref><sp/>(rightPathIndex))<sp/>&lt;<sp/>0;</highlight></codeline>
+<codeline lineno="859"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>}<sp/>};</highlight></codeline>
+<codeline lineno="860"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>std::pair&lt;int,<sp/>const<sp/>Record*&gt;<sp/>probe<sp/>{<sp/>pathIndex,<sp/></highlight><highlight class="keyword">nullptr</highlight><highlight class="normal"><sp/>};</highlight></codeline>
+<codeline lineno="861"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>[first,<sp/>last]<sp/>{<sp/>std::equal_range<sp/>(occurrences.begin(),<sp/>occurrences.end(),<sp/>probe,<sp/>isPathBefore)<sp/>};</highlight></codeline>
 <codeline lineno="862"><highlight class="normal"></highlight></codeline>
-<codeline lineno="864" refid="class_index_1a567ae54ad5c330c59b83e6c481b10764" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array&lt;int&gt;</ref><sp/><ref refid="class_index_1a567ae54ad5c330c59b83e6c481b10764" kindref="member">pathOrder</ref>;</highlight></codeline>
+<codeline lineno="863"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordflow">return</highlight><highlight class="normal"><sp/>{<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">int</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal"><sp/>(std::distance<sp/>(occurrences.begin(),<sp/>first)),<sp/></highlight><highlight class="keyword">static_cast&lt;</highlight><highlight class="keywordtype">int</highlight><highlight class="keyword">&gt;</highlight><highlight class="normal"><sp/>(std::distance<sp/>(occurrences.begin(),<sp/>last))<sp/>};</highlight></codeline>
+<codeline lineno="864"><highlight class="normal"><sp/><sp/><sp/><sp/>}</highlight></codeline>
 <codeline lineno="865"><highlight class="normal"></highlight></codeline>
-<codeline lineno="876"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="class_index_1a0b3855ade4cc0b3e0b7891e838c468e1" kindref="member">isUnitRetained</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>unitPathIndex,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref>&amp;<sp/><ref refid="namespacefiles" kindref="compound">files</ref>)<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
-<codeline lineno="877"><highlight class="normal"></highlight></codeline>
-<codeline lineno="886"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1adf7a648a3360d0f60f7eed9cb8f97504" kindref="member">addSyntacticBindings</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>unitPathIndex,<sp/>std::unique_ptr&lt;SymbolDocument&gt;<sp/>symbolDocument);</highlight></codeline>
-<codeline lineno="887"><highlight class="normal"></highlight></codeline>
-<codeline lineno="895"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1ac0ab304c427c4a8a6009cb9bcd21ba59" kindref="member">addSemanticBindings</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>rowIndex,<sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>unitPathIndex,<sp/>std::unique_ptr&lt;SymbolDocument&gt;<sp/>symbolDocument);</highlight></codeline>
-<codeline lineno="896"><highlight class="normal"></highlight></codeline>
-<codeline lineno="902"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1a0ecb3fc5d2fd51a19309796afb0a3a20" kindref="member">removeBindings</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>unitPathIndex);</highlight></codeline>
-<codeline lineno="903"><highlight class="normal"></highlight></codeline>
-<codeline lineno="910"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1a2257c6e1804af58d06b860f55d1fae38" kindref="member">removeSymbols</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex);</highlight></codeline>
-<codeline lineno="920"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1adfd3c07a56502f25342a39c05aaa2e7f" kindref="member">removeSymbolFile</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex,<sp/>int64_t<sp/>sourceHash);</highlight></codeline>
-<codeline lineno="921"><highlight class="normal"></highlight></codeline>
-<codeline lineno="929"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1a72abc10060991004e8c3b32eeb24a992" kindref="member">removeOccurrences</ref><sp/>(<ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;int64_t, Occurrences&gt;</ref>&amp;<sp/>symbols,</highlight></codeline>
-<codeline lineno="930"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>int64_t<sp/>symbol,</highlight></codeline>
-<codeline lineno="931"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex);</highlight></codeline>
-<codeline lineno="932"><highlight class="normal"></highlight></codeline>
-<codeline lineno="940"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1aa47fa08dfa76c8e7a09023e474bf8863" kindref="member">removeCompletions</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref>&amp;<sp/>symbolDocument,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="struct_symbol_document_1_1_file_entry" kindref="compound">SymbolDocument::FileEntry</ref>&amp;<sp/>file);</highlight></codeline>
-<codeline lineno="941"><highlight class="normal"></highlight></codeline>
-<codeline lineno="951"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1a1b235a0fbfaf240cc47a498d597eb62b" kindref="member">addCompletions</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref>&amp;<sp/>symbolDocument,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="struct_symbol_document_1_1_file_entry" kindref="compound">SymbolDocument::FileEntry</ref>&amp;<sp/>file);</highlight></codeline>
-<codeline lineno="952"><highlight class="normal"></highlight></codeline>
-<codeline lineno="962"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1ac19cde19cea8e9b6df9881fd05ab9bfc" kindref="member">addSymbols</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref>&amp;<sp/>symbolDocument,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="struct_symbol_document_1_1_file_entry" kindref="compound">SymbolDocument::FileEntry</ref>&amp;<sp/>file);</highlight></codeline>
-<codeline lineno="963"><highlight class="normal"></highlight></codeline>
-<codeline lineno="971"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1a73bc310f2e063ace6bff4f653e26920f" kindref="member">addOccurrences</ref><sp/>(<ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;int64_t, Occurrences&gt;</ref>&amp;<sp/>symbols,</highlight></codeline>
-<codeline lineno="972"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex,</highlight></codeline>
-<codeline lineno="973"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;int64_t, Occurrences&gt;</ref>&amp;<sp/>blocks);</highlight></codeline>
-<codeline lineno="982"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="class_index_1a7c8714122ea626cf85be4b9dc8a41890" kindref="member">getOrCreatePathIndex</ref><sp/>(std::string_view<sp/>path);</highlight></codeline>
-<codeline lineno="983"><highlight class="normal"></highlight></codeline>
-<codeline lineno="993"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1a18f557af1bca1f7e0d59c63bbe077488" kindref="member">runDocumentJobs</ref><sp/>(<ref refid="classjam_1_1ThreadPool" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::ThreadPool</ref>&amp;<sp/>pool,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt;std::unique_ptr&lt;DocumentJob&gt;&gt;&amp;<sp/>jobs)<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
-<codeline lineno="994"><highlight class="normal"></highlight></codeline>
-<codeline lineno="1003"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1a78a7c8be61516bad154f0dddde3da6af" kindref="member">addCachedDocument</ref><sp/>(<ref refid="struct_index_1_1_document_job" kindref="compound">DocumentJob</ref>&amp;<sp/>job)<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
-<codeline lineno="1010"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1a78a7c8be61516bad154f0dddde3da6af" kindref="member">addCachedDocument</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex,<sp/>std::unique_ptr&lt;jam::Document&gt;<sp/>document)<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
-<codeline lineno="1019"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array&lt;std::unique_ptr&lt;jam::Document&gt;</ref>&gt;<sp/><ref refid="class_index_1a49ac25380c2623eaf109802b5088aac4" kindref="member">evictCachedDocuments</ref>()<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="867" refid="class_index_1a567ae54ad5c330c59b83e6c481b10764" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array&lt;int&gt;</ref><sp/><ref refid="class_index_1a567ae54ad5c330c59b83e6c481b10764" kindref="member">pathOrder</ref>;</highlight></codeline>
+<codeline lineno="868"><highlight class="normal"></highlight></codeline>
+<codeline lineno="879"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">bool</highlight><highlight class="normal"><sp/><ref refid="class_index_1a0b3855ade4cc0b3e0b7891e838c468e1" kindref="member">isUnitRetained</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>unitPathIndex,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref>&amp;<sp/><ref refid="namespacefiles" kindref="compound">files</ref>)<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="880"><highlight class="normal"></highlight></codeline>
+<codeline lineno="889"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1adf7a648a3360d0f60f7eed9cb8f97504" kindref="member">addSyntacticBindings</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>unitPathIndex,<sp/>std::unique_ptr&lt;SymbolDocument&gt;<sp/>symbolDocument);</highlight></codeline>
+<codeline lineno="890"><highlight class="normal"></highlight></codeline>
+<codeline lineno="898"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1ac0ab304c427c4a8a6009cb9bcd21ba59" kindref="member">addSemanticBindings</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>rowIndex,<sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>unitPathIndex,<sp/>std::unique_ptr&lt;SymbolDocument&gt;<sp/>symbolDocument);</highlight></codeline>
+<codeline lineno="899"><highlight class="normal"></highlight></codeline>
+<codeline lineno="905"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1a0ecb3fc5d2fd51a19309796afb0a3a20" kindref="member">removeBindings</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>unitPathIndex);</highlight></codeline>
+<codeline lineno="906"><highlight class="normal"></highlight></codeline>
+<codeline lineno="913"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1a2257c6e1804af58d06b860f55d1fae38" kindref="member">removeSymbols</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex);</highlight></codeline>
+<codeline lineno="923"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1adfd3c07a56502f25342a39c05aaa2e7f" kindref="member">removeSymbolFile</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex,<sp/>int64_t<sp/>sourceHash);</highlight></codeline>
+<codeline lineno="924"><highlight class="normal"></highlight></codeline>
+<codeline lineno="932"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1a72abc10060991004e8c3b32eeb24a992" kindref="member">removeOccurrences</ref><sp/>(<ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;int64_t, Occurrences&gt;</ref>&amp;<sp/>symbols,</highlight></codeline>
+<codeline lineno="933"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/>int64_t<sp/>symbol,</highlight></codeline>
+<codeline lineno="934"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex);</highlight></codeline>
+<codeline lineno="935"><highlight class="normal"></highlight></codeline>
+<codeline lineno="943"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1aa47fa08dfa76c8e7a09023e474bf8863" kindref="member">removeCompletions</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref>&amp;<sp/>symbolDocument,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="struct_symbol_document_1_1_file_entry" kindref="compound">SymbolDocument::FileEntry</ref>&amp;<sp/>file);</highlight></codeline>
+<codeline lineno="944"><highlight class="normal"></highlight></codeline>
+<codeline lineno="954"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1a1b235a0fbfaf240cc47a498d597eb62b" kindref="member">addCompletions</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref>&amp;<sp/>symbolDocument,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="struct_symbol_document_1_1_file_entry" kindref="compound">SymbolDocument::FileEntry</ref>&amp;<sp/>file);</highlight></codeline>
+<codeline lineno="955"><highlight class="normal"></highlight></codeline>
+<codeline lineno="963"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1a3bf482e154223a9328f1ee6eea00df1c" kindref="member">removeBases</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref>&amp;<sp/>symbolDocument,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="struct_symbol_document_1_1_file_entry" kindref="compound">SymbolDocument::FileEntry</ref>&amp;<sp/>file);</highlight></codeline>
+<codeline lineno="964"><highlight class="normal"></highlight></codeline>
+<codeline lineno="972"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1a670a3f1822c8eab76339ae7c887e433e" kindref="member">addBases</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref>&amp;<sp/>symbolDocument,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="struct_symbol_document_1_1_file_entry" kindref="compound">SymbolDocument::FileEntry</ref>&amp;<sp/>file);</highlight></codeline>
+<codeline lineno="973"><highlight class="normal"></highlight></codeline>
+<codeline lineno="987"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">template</highlight><highlight class="normal"><sp/>&lt;</highlight><highlight class="keyword">typename</highlight><highlight class="normal"><sp/>Record,<sp/></highlight><highlight class="keyword">typename</highlight><highlight class="normal"><sp/>GetKey&gt;</highlight></codeline>
+<codeline lineno="988"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1aea7c2f4ce324c02bbe7373d70080ba06" kindref="member">removeIndexedRecords</ref><sp/>(<ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt;int64_t,<sp/><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt;std::pair&lt;int,<sp/>const<sp/>Record*&gt;&gt;&gt;&amp;<sp/>target,</highlight></codeline>
+<codeline lineno="989"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex,</highlight></codeline>
+<codeline lineno="990"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="classjam_1_1Span" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Span&lt;const Record&gt;</ref><sp/>records,</highlight></codeline>
+<codeline lineno="991"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>GetKey&amp;<sp/>getKey);</highlight></codeline>
+<codeline lineno="992"><highlight class="normal"></highlight></codeline>
+<codeline lineno="1005"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">template</highlight><highlight class="normal"><sp/>&lt;</highlight><highlight class="keyword">typename</highlight><highlight class="normal"><sp/>Record,<sp/></highlight><highlight class="keyword">typename</highlight><highlight class="normal"><sp/>GetKey&gt;</highlight></codeline>
+<codeline lineno="1006"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1ad0c25a12f96060b37e2a87494f1886a2" kindref="member">addIndexedRecords</ref><sp/>(<ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap</ref>&lt;int64_t,<sp/><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt;std::pair&lt;int,<sp/>const<sp/>Record*&gt;&gt;&gt;&amp;<sp/>target,</highlight></codeline>
+<codeline lineno="1007"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex,</highlight></codeline>
+<codeline lineno="1008"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><ref refid="classjam_1_1Span" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Span&lt;const Record&gt;</ref><sp/>records,</highlight></codeline>
+<codeline lineno="1009"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/>GetKey&amp;<sp/>getKey);</highlight></codeline>
+<codeline lineno="1010"><highlight class="normal"></highlight></codeline>
+<codeline lineno="1019"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1ac19cde19cea8e9b6df9881fd05ab9bfc" kindref="member">addSymbols</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="class_symbol_document" kindref="compound">SymbolDocument</ref>&amp;<sp/>symbolDocument,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="struct_symbol_document_1_1_file_entry" kindref="compound">SymbolDocument::FileEntry</ref>&amp;<sp/>file);</highlight></codeline>
 <codeline lineno="1020"><highlight class="normal"></highlight></codeline>
-<codeline lineno="1022" refid="class_index_1a93961c86fa6877a19fe8b428fb13fac6" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="class_index_1a93961c86fa6877a19fe8b428fb13fac6" kindref="member">maxCachedDocuments</ref><sp/>{<sp/>64<sp/>};</highlight></codeline>
-<codeline lineno="1024" refid="class_index_1a1d10723d8567a12de9a23328dcc8a6e5" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">mutable</highlight><highlight class="normal"><sp/><ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;int, std::unique_ptr&lt;jam::Document&gt;</ref>&gt;<sp/><ref refid="class_index_1a1d10723d8567a12de9a23328dcc8a6e5" kindref="member">documents</ref>;</highlight></codeline>
-<codeline lineno="1026" refid="class_index_1a9ed66669b7a73730b130ab9182012f36" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">mutable</highlight><highlight class="normal"><sp/><ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;int, int64_t&gt;</ref><sp/><ref refid="class_index_1a9ed66669b7a73730b130ab9182012f36" kindref="member">cachedDocuments</ref>;</highlight></codeline>
-<codeline lineno="1033" refid="class_index_1a145f9cc3c3039bef8e53172e048aab96" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">mutable</highlight><highlight class="normal"><sp/><ref refid="namespacejam_1ac668c8f0483f7d4878364902a4fc2c06" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashSet&lt;int&gt;</ref><sp/><ref refid="class_index_1a145f9cc3c3039bef8e53172e048aab96" kindref="member">failedDocuments</ref>;</highlight></codeline>
-<codeline lineno="1035" refid="class_index_1a3750554f7f52e750441e488c88ec773e" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">mutable</highlight><highlight class="normal"><sp/>int64_t<sp/><ref refid="class_index_1a3750554f7f52e750441e488c88ec773e" kindref="member">numDocumentUses</ref><sp/>{<sp/>0<sp/>};</highlight></codeline>
-<codeline lineno="1037" refid="class_index_1a9b9542059eb54f7dfcb91e012af44fe0" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">mutable</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="class_index_1a9b9542059eb54f7dfcb91e012af44fe0" kindref="member">evictionLockDepth</ref><sp/>{<sp/>0<sp/>};</highlight></codeline>
-<codeline lineno="1038"><highlight class="normal"></highlight></codeline>
-<codeline lineno="1039"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="jam__PlatformDefs_8h_1a4b358452f68017b65845847ffd410d3d" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">JAM_DECLARE_NON_COPYABLE</ref><sp/>(<ref refid="class_index" kindref="compound">Index</ref>)</highlight></codeline>
-<codeline lineno="1040"><highlight class="normal">};</highlight></codeline>
+<codeline lineno="1028"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1a73bc310f2e063ace6bff4f653e26920f" kindref="member">addOccurrences</ref><sp/>(<ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;int64_t, Occurrences&gt;</ref>&amp;<sp/>symbols,</highlight></codeline>
+<codeline lineno="1029"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex,</highlight></codeline>
+<codeline lineno="1030"><highlight class="normal"><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;int64_t, Occurrences&gt;</ref>&amp;<sp/>blocks);</highlight></codeline>
+<codeline lineno="1039"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="class_index_1a7c8714122ea626cf85be4b9dc8a41890" kindref="member">getOrCreatePathIndex</ref><sp/>(std::string_view<sp/>path);</highlight></codeline>
+<codeline lineno="1040"><highlight class="normal"></highlight></codeline>
+<codeline lineno="1050"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1a18f557af1bca1f7e0d59c63bbe077488" kindref="member">runDocumentJobs</ref><sp/>(<ref refid="classjam_1_1ThreadPool" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::ThreadPool</ref>&amp;<sp/>pool,<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal"><sp/><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt;std::unique_ptr&lt;DocumentJob&gt;&gt;&amp;<sp/>jobs)<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="1051"><highlight class="normal"></highlight></codeline>
+<codeline lineno="1060"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1a78a7c8be61516bad154f0dddde3da6af" kindref="member">addCachedDocument</ref><sp/>(<ref refid="struct_index_1_1_document_job" kindref="compound">DocumentJob</ref>&amp;<sp/>job)<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="1067"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keywordtype">void</highlight><highlight class="normal"><sp/><ref refid="class_index_1a78a7c8be61516bad154f0dddde3da6af" kindref="member">addCachedDocument</ref><sp/>(</highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/>pathIndex,<sp/>std::unique_ptr&lt;jam::Document&gt;<sp/>document)<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="1076"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array&lt;std::unique_ptr&lt;jam::Document&gt;</ref>&gt;<sp/><ref refid="class_index_1a49ac25380c2623eaf109802b5088aac4" kindref="member">evictCachedDocuments</ref>()<sp/></highlight><highlight class="keyword">const</highlight><highlight class="normal">;</highlight></codeline>
+<codeline lineno="1077"><highlight class="normal"></highlight></codeline>
+<codeline lineno="1079" refid="class_index_1a93961c86fa6877a19fe8b428fb13fac6" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">static</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">constexpr</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="class_index_1a93961c86fa6877a19fe8b428fb13fac6" kindref="member">maxCachedDocuments</ref><sp/>{<sp/>64<sp/>};</highlight></codeline>
+<codeline lineno="1081" refid="class_index_1a1d10723d8567a12de9a23328dcc8a6e5" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">mutable</highlight><highlight class="normal"><sp/><ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;int, std::unique_ptr&lt;jam::Document&gt;</ref>&gt;<sp/><ref refid="class_index_1a1d10723d8567a12de9a23328dcc8a6e5" kindref="member">documents</ref>;</highlight></codeline>
+<codeline lineno="1083" refid="class_index_1a9ed66669b7a73730b130ab9182012f36" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">mutable</highlight><highlight class="normal"><sp/><ref refid="classjam_1_1HashMap" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashMap&lt;int, int64_t&gt;</ref><sp/><ref refid="class_index_1a9ed66669b7a73730b130ab9182012f36" kindref="member">cachedDocuments</ref>;</highlight></codeline>
+<codeline lineno="1090" refid="class_index_1a145f9cc3c3039bef8e53172e048aab96" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">mutable</highlight><highlight class="normal"><sp/><ref refid="namespacejam_1ac668c8f0483f7d4878364902a4fc2c06" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::HashSet&lt;int&gt;</ref><sp/><ref refid="class_index_1a145f9cc3c3039bef8e53172e048aab96" kindref="member">failedDocuments</ref>;</highlight></codeline>
+<codeline lineno="1092" refid="class_index_1a3750554f7f52e750441e488c88ec773e" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">mutable</highlight><highlight class="normal"><sp/>int64_t<sp/><ref refid="class_index_1a3750554f7f52e750441e488c88ec773e" kindref="member">numDocumentUses</ref><sp/>{<sp/>0<sp/>};</highlight></codeline>
+<codeline lineno="1094" refid="class_index_1a9b9542059eb54f7dfcb91e012af44fe0" refkind="member"><highlight class="normal"><sp/><sp/><sp/><sp/></highlight><highlight class="keyword">mutable</highlight><highlight class="normal"><sp/></highlight><highlight class="keywordtype">int</highlight><highlight class="normal"><sp/><ref refid="class_index_1a9b9542059eb54f7dfcb91e012af44fe0" kindref="member">evictionLockDepth</ref><sp/>{<sp/>0<sp/>};</highlight></codeline>
+<codeline lineno="1095"><highlight class="normal"></highlight></codeline>
+<codeline lineno="1096"><highlight class="normal"><sp/><sp/><sp/><sp/><ref refid="jam__PlatformDefs_8h_1a4b358452f68017b65845847ffd410d3d" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">JAM_DECLARE_NON_COPYABLE</ref><sp/>(<ref refid="class_index" kindref="compound">Index</ref>)</highlight></codeline>
+<codeline lineno="1097"><highlight class="normal">};</highlight></codeline>
     </programlisting>
     <location file="Index.h"/>
   </compounddef>

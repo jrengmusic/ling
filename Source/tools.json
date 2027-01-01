@@ -1,5 +1,5 @@
 {
-  "instructions": "ling answers questions about C++ source from the compiler AST: definitions, references, implementations, call paths and blast radius.\nUse ling for a name. A text search on C++ source does not prove absence and does not give the blast radius.\nStart with workspaceSymbol: it gives the position of a name. All other tools take a position (file, line and column, each from 1) or a file.\ngoToDefinition gives the definition. findReferences gives the uses. goToImplementation gives the implementations of a virtual function. impact gives the blast radius.\nprepareCallHierarchy, then incomingCalls or outgoingCalls, gives the call paths. documentSymbol gives the symbols and lines of one file.\nhover gives the declaration and comment. completion gives completions before the cursor. switchSourceHeader gives the counterpart file. inlayHint gives parameter hints. diagnostics gives compiler diagnostics.\ntier tells how an answer was made. semantic is final. syntactic matches names only: it can hold false hits, and an empty syntactic answer does not prove absence.\ntotal counts all entries of an answer. When result holds fewer entries than total, the answer is not complete: use a more exact query. For documentSymbol, count the children too.\nThen read only the lines that ling gives.",
+  "instructions": "ling answers questions about source code from the compiler AST: definitions, references, implementations, call paths and blast radius.\nUse ling for a name. A text search on source code does not prove absence and does not give the blast radius.\nStart with workspaceSymbol: it gives the position of a name. All other tools take a position (file, line and column, each from 1) or a file.\ngoToDefinition gives the definition. findReferences gives the uses. goToImplementation gives the implementations of a virtual function. impact gives the blast radius.\nprepareCallHierarchy, then incomingCalls or outgoingCalls, gives the call paths. documentSymbol gives the symbols and lines of one file.\nhover gives the declaration and comment. completion gives completions before the cursor. switchSourceHeader gives the counterpart file. inlayHint gives parameter hints. diagnostics gives compiler diagnostics.\ntier tells how an answer was made. semantic is final. syntactic matches names only: it can hold false hits, and an empty syntactic answer does not prove absence.\ntotal counts all entries of an answer. When result holds fewer entries than total, the answer is not complete: use a more exact query. For documentSymbol, count the children too.\nThen read only the lines that ling gives.",
   "tools": [
     {
       "name": "goToDefinition",
@@ -313,7 +313,7 @@
     },    {
       "name": "switchSourceHeader",
       "title": "Switch source header",
-      "description": "Use to jump between a C++ header and its counterpart source file. The counterpart header or source file: a uri, or null.",
+      "description": "Use to jump between a header and its counterpart source file. The counterpart header or source file: a uri, or null.",
       "inputSchema": {
         "type": "object",
         "properties": {

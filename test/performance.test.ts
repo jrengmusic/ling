@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { join } from "node:path";
-import { awaitWholeIndex } from "./cases";
-import { cliPositionArguments, semanticTier, toCommandAnswer, writeModule, writeModulesManifest, type OperationAnswer } from "./fixtures";
-import { createIsolatedEnv, createTempDirectory, recordExpected, runCli, type IsolatedEnv, type ProcessResult, type TempDirectory } from "./lanes";
+import { awaitWholeIndex, findSymbolLineColumn1Based, readLines } from "./cases";
+import { semanticTier, waitUntil, writeModule, writeModulesManifest } from "./fixtures";
+import { createIsolatedEnv, createTempDirectory, listWorkerPids, McpSession, recordExpected, type IsolatedEnv, type TempDirectory } from "./lanes";
 
 const moduleCount = 48;
 const impactCallCount = 20;
@@ -11,6 +11,7 @@ const coldIndexLimitMs = 3000;
 const impactLimitMs = 200;
 const peakMemoryLimitBytes = 600000000;
 const performanceTimeoutMs = 120000;
+const workerExitTimeoutMs = 10000;
 const rootName = "base";
 const rootWord = "baseValue";
 const rootHeader = join(rootName, `${rootName}.h`);
@@ -41,6 +42,32 @@ async function createModuleProject(owner?: IsolatedEnv): Promise<TempDirectory> 
     }
 }
 
+async function measureImpactCalls(rootPath: string, env: Record<string, string>, toolArguments: Record<string, unknown>): Promise<{ impactMs: number; answers: Array<Record<string, unknown>> }> {
+    const answers: Array<Record<string, unknown>> = [];
+    const session = new McpSession(rootPath, rootPath, env);
+    let impactMs = 0;
+    let closed: { code: number; stderr: string };
+
+    try {
+        const discovered = await session.discover();
+        expect(discovered.error).toBeUndefined();
+        const warmup = await session.callTool("impact", toolArguments, performanceTimeoutMs);
+        expect(warmup.error).toBeUndefined();
+        const impactStartMs = performance.now();
+
+        for (let call = 0; call < impactCallCount; call += 1) {
+            answers.push(await session.callTool("impact", toolArguments, performanceTimeoutMs));
+        }
+
+        impactMs = performance.now() - impactStartMs;
+    } finally {
+        closed = await session.close();
+    }
+
+    expect(closed.code).toBe(0);
+    return { impactMs, answers };
+}
+
 test.skipIf(recordExpected)("P-01 the index time, the impact time and the peak memory stay under their limits", async () => {
     await using isolated = await createIsolatedEnv("ling-P-01-home-");
     await using root = await createModuleProject(isolated);
@@ -49,25 +76,20 @@ test.skipIf(recordExpected)("P-01 the index time, the impact time and the peak m
     await awaitWholeIndex(root.path, root.path, isolated.env, rootHeader, rootWord);
     const coldIndexMs = performance.now() - coldStartMs;
 
-    const impactArguments = ["impact", root.path, ...cliPositionArguments(root.path, rootHeader, rootWord)];
-    const answers: ProcessResult[] = [];
-    const impactStartMs = performance.now();
-
-    for (let call = 0; call < impactCallCount; call += 1) {
-        answers.push(await runCli(impactArguments, root.path, isolated.env));
-    }
-
-    const impactMs = performance.now() - impactStartMs;
+    const found = findSymbolLineColumn1Based(readLines(join(root.path, rootHeader)), rootWord);
+    const { impactMs, answers } = await measureImpactCalls(root.path, isolated.env, { file: rootHeader, line: found.line, column: found.column });
 
     for (const answer of answers) {
-        expect(answer.code).toBe(0);
-        const { result } = JSON.parse(toCommandAnswer(answer).stdout) as OperationAnswer<{ tier: string; total: number }>;
-        expect(result.tier).toBe(semanticTier);
-        expect(result.total).toBe(moduleCount * callersPerModule);
+        expect(answer.error).toBeUndefined();
+        const result = answer.result as { isError?: boolean; structuredContent?: { tier: string; total: number } };
+        expect(result.isError).not.toBe(true);
+        expect(result.structuredContent?.tier).toBe(semanticTier);
+        expect(result.structuredContent?.total).toBe(moduleCount * callersPerModule);
     }
 
-    const peakMemoryBytes = isolated.getPeakMemoryBytes();
+    expect(await waitUntil(async () => (await listWorkerPids()).length === 0, workerExitTimeoutMs)).toBe(true);
 
+    const peakMemoryBytes = isolated.getPeakMemoryBytes();
     console.log(`P-01 cold index ${Math.round(coldIndexMs)} ms, impact ${Math.round(impactMs)} ms, peak memory ${peakMemoryBytes} bytes`);
     expect(coldIndexMs).toBeLessThan(coldIndexLimitMs);
     expect(impactMs).toBeLessThan(impactLimitMs);

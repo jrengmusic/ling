@@ -9,34 +9,39 @@
 #include "Index.h"
 #include "Query.h"
 #include "Language.h"
+#include "IndexCoordinator.h"
 
 /**
  * @class Processor
- * @brief Builds only the part of the index that the requests need, and answers each request when that part is ready.
+ * @brief Keeps the syntactic and semantic index current and answers each request when its scope is ready.
  *
- * An index of all units of a large project takes long, and most requests touch few units. The processor therefore
- * parses every file, which is fast, and indexes a unit only when a request needs it.
+ * `Processor` starts syntactic parsing for every recognized file as soon as unit discovery completes, and stages
+ * background semantic indexing automatically for every stale or unindexed unit once its parse dependencies finish.
+ * Semantic indexing runs out-of-process inside isolated `IndexWorker` subprocesses managed by `IndexCoordinator`, so
+ * compiler front-end arenas return directly to the OS when idle while active requests hoist the units in their scope
+ * (`Id::isRequested`) to the front of the queue.
  *
- * It has no function for a request. Append an `Id::request` row to a connection of the model, and the processor
- * writes `Id::result` on the row. In between it works in three steps, and each step is one type of worker job:
+ * Callers interact with `Processor` strictly through `LINGModel`. Append an `Id::request` row to a connection on the
+ * model, and `Processor` writes `Id::result` onto that row after advancing up to three asynchronous stages:
  *
- * 1. `UnitsJob` asks each language for the translation units of the toolchain. The result is the `files` tree: one
- *    row for each file, with the compiler arguments, the dependencies and the prerequisites of each unit.
- * 2. `ParseJob` builds the syntax tree of one file, or reads it from a swap file.
- * 3. `IndexJob` runs the compiler front end on one unit and collects its symbols, or reads them from a swap file.
+ * 1. `UnitsJob` queries each `Language` for compilation units, tracked build files, and normalized plugin
+ *    configuration rows, publishing the `files`, `buildFiles`, and `config` subtrees.
+ * 2. `ParseJob` loads or builds each file's syntax tree and syntactic `SymbolDocument` on the in-process worker pool.
+ * 3. `IndexCoordinator` maps content-addressed `.symbols` cache hits directly or dispatches cold units to
+ *    `IndexWorker` subprocesses over `jam::Properties` IPC.
  *
- * Each file row has the properties `Id::isParsed` and `Id::isIndexed`. A request runs when the rows that it needs have
- * the property that it needs:
+ * Each file row carries `Id::isParsed` and `Id::isIndexed`. A request runs when every row in its `map::Scopes` domain
+ * satisfies the command's readiness contract:
  *
- * - A command of `isSyntaxCommand()` reads no compiler symbol. It waits for the parse only.
- * - A command of `isStrictCommand()` waits for the index, because a partial answer would be wrong: a rename must change
- *   every use.
- * - Each other command can answer from the parse, but only while no unit in its scope has compiler symbols. A symbol has
- *   one number from the parse and another one from the compiler. With both in the index, an answer would leave out uses
- *   and say nothing, so the request then waits for the index of its scope. The answer tells its tier.
+ * - `isSyntaxCommand()` reads only syntax trees and source text, waiting solely for `Id::isParsed`.
+ * - `isStrictCommand()` waits for `Id::isIndexed` across its scope because partial edits or blast-radius answers
+ *   corrupt caller decisions.
+ * - Every other command answers immediately from syntactic bindings while zero units in its scope hold semantic
+ *   bindings, and waits for full scope semantic bindings once any unit in scope is semantic so symbol identifiers
+ *   never mix across tiers. MCP responses report the answered tier.
  *
- * All state changes run on the message thread. A job holds a copy or a shared pointer of what it reads, and gives its
- * result back through `handleAsyncUpdate()`, so the index needs no lock.
+ * All model and `Index` mutations execute on the message thread. Workers operate on immutable snapshots and deliver
+ * results through `handleAsyncUpdate()` and `onIndexJobFinished()`, keeping `Index` lock-free.
  *
  * @code{.cpp}
  * LINGModel model;
@@ -47,7 +52,7 @@
  * connection.appendChild (request);
  * @endcode
  *
- * @see Index, Query, Language
+ * @see Index, Query, Language, IndexCoordinator, IndexWorker
  */
 class Processor : public jam::Properties::Listener,
                   public jam::AsyncUpdater
@@ -103,6 +108,34 @@ public:
     static jam::ThreadPool::Options getPoolOptions (int threadCount);
 
     /**
+     * @brief Appends one null-terminated argument string to a flat argument buffer.
+     *
+     * @param arguments  Destination buffer built for `getArgumentPointers()`.
+     * @param argument   UTF-8 argument text without a trailing null byte.
+     */
+    static void addArgument (jam::Array<char>& arguments, std::string_view argument);
+    /**
+     * @brief Builds an `argv` pointer array over a null-delimited argument buffer.
+     *
+     * Each pointer addresses storage inside `arguments` directly. Do not mutate or reallocate `arguments` while the
+     * pointers remain in use.
+     *
+     * @param arguments  Flat null-delimited buffer from `getArguments()` or `getConfig()`.
+     * @return Ordered pointers to the start of each null-terminated argument.
+     */
+    static jam::Array<const char*> getArgumentPointers (const jam::Array<char>& arguments);
+    /**
+     * @brief Adds to the hash of a unit whether its build output exists.
+     *
+     * A precompiled header is the output of its unit. When it is deleted, the unit must run again, although no input changed.
+     *
+     * @param unitHash  Result of `getUnitHash()`.
+     * @param output    Build output of the unit. It does not exist for a unit without an output.
+     * @return Stamp of the symbol file.
+     */
+    static int64_t getUnitStamp (int64_t unitHash, const jam::File& output);
+
+    /**
      * @brief Calls a function for each document of the index, for a report about the complete project.
      *
      * @code{.cpp}
@@ -122,9 +155,10 @@ public:
     }
 
     /**
-     * @brief Indexes every unit, with no request.
+     * @brief Marks every discovered unit as `Id::isRequested` and prioritizes full-project semantic indexing.
      *
-     * A profile run uses it to measure the complete index. The daemon does not, because it indexes on demand.
+     * Profile and batch runs call this function to prioritize semantic indexing across all units without opening a
+     * client request row.
      */
     void requestAllUnits();
 
@@ -141,23 +175,14 @@ private:
      */
     bool hasParseJob (const jam::Properties& unit, int unitIndex, int rowIndex) const;
     /**
-     * @brief Checks whether a unit already has a running or queued index job.
+     * @brief Checks whether a unit already has a running or staged semantic index job.
      *
-     * Prevents duplicate front-end runs when multiple requests or edits touch the same unit.
+     * Prevents duplicate worker dispatches when multiple edits or requests touch the same unit.
      *
      * @param unitRow  Zero-based row index of the unit in the `files` tree.
-     * @return `true` when `indexJobs` or `nextIndexJobs` holds a job for `unitRow`.
+     * @return `true` when `indexCoordinator` runs `unitRow` or `pendingIndexRows` stages `unitRow`.
      */
     bool hasIndexJob (int unitRow) const;
-    /**
-     * @brief Checks whether an editor holds an open buffer for the unit or one of its dependencies.
-     *
-     * Active editor units re-index immediately after each edit without waiting for an explicit query.
-     *
-     * @param unit  Unit row in the `files` tree.
-     * @return `true` when the unit path or any dependency path has a row in `Id::buffers`.
-     */
-    bool hasOpenBuffer (const jam::Properties& unit) const;
     /**
      * @brief Finds the unit row that owns a file path.
      *
@@ -178,23 +203,6 @@ private:
      */
     jam::Array<char> getArguments (const jam::Properties& unit) const;
     /**
-     * @brief Appends one null-terminated argument string to a flat argument buffer.
-     *
-     * @param arguments  Destination buffer built for `getArgumentPointers()`.
-     * @param argument   UTF-8 argument text without a trailing null byte.
-     */
-    static void addArgument (jam::Array<char>& arguments, std::string_view argument);
-    /**
-     * @brief Builds an `argv` pointer array over a null-delimited argument buffer.
-     *
-     * Each pointer addresses storage inside `arguments` directly. Do not mutate or reallocate `arguments` while the
-     * pointers remain in use.
-     *
-     * @param arguments  Flat null-delimited buffer from `getArguments()` or `getConfig()`.
-     * @return Ordered pointers to the start of each null-terminated argument.
-     */
-    static jam::Array<const char*> getArgumentPointers (const jam::Array<char>& arguments);
-    /**
      * @brief Packs the model's `Id::config` rows into one flat argument buffer and per-row counts.
      *
      * Language front ends run on worker threads and cannot read `LINGModel`. This snapshot transfers every configuration
@@ -206,9 +214,9 @@ private:
     /**
      * @brief Computes a hash over every input that determines the semantic symbols of a unit.
      *
-     * Folds the compiler arguments, the language library hash, the source hash of each dependency, and the owned file
-     * paths. Owned paths matter because a unit skips foreign headers. When ownership shifts, the new owner must re-index
-     * even if source text and flags stay unchanged.
+     * Folds the compiler arguments, the `Id::config` table hash, the dependency source hashes, the language library
+     * binary hash, and the unit's owned file paths. Owned paths matter because a unit skips foreign headers; when
+     * ownership shifts, the new owner must re-index even if source text and flags stay unchanged.
      *
      * @param unit       Unit row in the `files` tree.
      * @param unitIndex  Zero-based row index of `unit` in the `files` tree.
@@ -225,16 +233,6 @@ private:
      * @return 64-bit hash of the loaded library binary, or `0` when the family has no library.
      */
     int64_t getLanguageHash (int family) const;
-    /**
-     * @brief Adds to the hash of a unit whether its build output exists.
-     *
-     * A precompiled header is the output of its unit. When it is deleted, the unit must run again, although no input changed.
-     *
-     * @param unitHash  Result of `getUnitHash()`.
-     * @param output    Build output of the unit. It does not exist for a unit without an output.
-     * @return Stamp of the symbol file.
-     */
-    static int64_t getUnitStamp (int64_t unitHash, const jam::File& output);
     /** @brief Connects each command, property and tree type to its function. Called one time, by the constructors. */
     void registerEvents();
     /**
@@ -274,6 +272,16 @@ private:
      * @return `true` when every unit in scope holds semantic symbols and has no pending parse.
      */
     bool isRequestIndexed (const jam::Properties& request) const;
+    /**
+     * @brief Checks whether any unit in the scope of `request` still waits on an active `ParseJob`.
+     *
+     * Guards `isRequestIndexed()` so a request does not read installed semantic symbols that an in-flight parse of the
+     * unit or one of its headers is about to invalidate.
+     *
+     * @param request  Request row holding the command and optional target file.
+     * @return `true` when at least one unit in `getUnitRows (request)` has an unfinished parse on itself or a dependency.
+     */
+    bool hasPendingUnitParse (const jam::Properties& request) const;
     /**
      * @brief Checks whether any unit in the scope of a request already holds compiler symbols.
      *
@@ -325,7 +333,7 @@ private:
     /**
      * @brief Returns how far a request looks, so that a question about one file does not wait for the project.
      *
-     * The table `map::Readiness` holds the scope of each command:
+     * The table `map::Scopes` holds the scope of each command:
      *
      * - `Id::file`: the unit that owns the file.
      * - `Id::dependencies`: that unit, and the owner of each file that it includes. A completion needs it, because the unit
@@ -452,10 +460,10 @@ private:
      */
     int addBuiltInLanguages();
     /**
-     * @brief Resets index tables for a newly discovered `files` tree and queues a parse job for every recognized file.
+     * @brief Resets index tables for a newly discovered `files` tree, queues parses, and stages semantic indexing.
      *
-     * Preserves cached semantic bindings for unchanged units. Clears `nextIndexJobs` because queued unit row indices belong
-     * to the old `files` tree.
+     * Preserves cached semantic bindings for unchanged units, cancels in-flight `IndexCoordinator` jobs, clears
+     * `pendingIndexRows`, queues a `ParseJob` for every recognized file, and calls `updateUnitOnEdit()` on every unit.
      *
      * @param files  Newly installed `Id::files` tree on `LINGModel`.
      */
@@ -534,237 +542,6 @@ private:
     };
 
     /**
-     * @struct IndexJob
-     * @brief Collects the symbols of one unit from the compiler front end, or reads them from its symbol file.
-     *
-     * The language library is C code behind function pointers. Each static function of this struct is one of its callbacks,
-     * and `context` is the job.
-     *
-     * A last step connects each use to the declaration around it, and adds the declarations that the compiler skipped
-     * (`addDeclarations()`). This needs the syntax tree of each file, so it runs here on the worker. A query about the blast
-     * radius then reads no tree to find the callers.
-     *
-     * The worker serializes symbols into a temporary file beside the content-addressed `<stem>.<hash>.symbols` target.
-     * The message thread then unmaps older views, installs the swap file, and prunes stale siblings.
-     */
-    struct IndexJob : public jam::ThreadPoolJob
-    {
-        /**
-         * @brief Takes all inputs of the unit, so the worker reads nothing of the processor.
-         *
-         * @param ownerToUse           Processor that gets the result.
-         * @param rowIndexToUse        Row of the unit in the `files` tree.
-         * @param pathToUse            Full path of the source file.
-         * @param directoryToUse       Working folder of the compiler. A relative path of the compiler starts there.
-         * @param argumentsToUse       Block from `getArguments()`.
-         * @param configArgumentsToUse  Flattened configuration argument block moved into this job.
-         * @param configCountsToUse     Argument count for each configuration row moved into this job.
-         * @param unitHashToUse        Result of `getUnitHash()`.
-         * @param outputToUse          Build output of the unit.
-         * @param symbolSwapFileToUse  Base unhashed `.symbols` swap path from `LINGModel::getOrCreateSwapFile()`.
-         * @param languageHashToUse    Hash of the language library.
-         * @param languageToUse        Language of the unit.
-         * @param familyToUse          Family number of the language.
-         * @param bufferPathsToUse     Path of each open buffer.
-         * @param bufferTextsToUse     Text of each open buffer, in the same order.
-         * @param unitOwnersToUse      Owner of each file at the start of the job.
-         * @param documentJobsToUse    For each file that the unit owns, the job that reads its tree.
-         */
-        IndexJob (Processor& ownerToUse, int rowIndexToUse, std::string_view pathToUse, std::string_view directoryToUse, jam::Array<char> argumentsToUse, jam::Array<char> configArgumentsToUse, jam::Array<int> configCountsToUse, int64_t unitHashToUse, const jam::File& outputToUse, const jam::File& symbolSwapFileToUse, int64_t languageHashToUse, std::shared_ptr<const Language> languageToUse, int familyToUse, jam::Array<jam::String> bufferPathsToUse, jam::Array<jam::String> bufferTextsToUse, std::shared_ptr<const Index::UnitOwners> unitOwnersToUse, jam::HashMap<jam::String, std::unique_ptr<Index::DocumentJob>> documentJobsToUse);
-        /**
-         * @brief Opens the content-addressed `.symbols` swap file when valid, or runs the compiler front end.
-         *
-         * Resolves `<stem>.<hash>.symbols` through `LINGModel::getSwapFile()` before falling back to `addSymbols()`.
-         *
-         * @return `jobHasFinished` after publishing completion to `owner`.
-         */
-        JobStatus runJob() override;
-        /**
-         * @brief Runs the compiler front end and stores what it gives.
-         *
-         * The stamp is computed again after the run, because the run can create the output of the unit.
-         */
-        void addSymbols();
-        /**
-         * @brief Gives each symbol record the declaration around it.
-         *
-         * It takes one tree after the other and drops each one before the next, so a unit with many headers does not hold
-         * all of them.
-         *
-         * @return `false` when the tree of an owned file is not available, for example because the file changed during the
-         *         job. The symbols then stay in memory and no symbol file is written: a file on the disk is always complete.
-         */
-        bool addDeclarations();
-        /**
-         * @brief Gets the syntax tree of one owned file.
-         *
-         * The compiler read the text of an open buffer, so the tree must come from the same text and not from the disk.
-         *
-         * @param documentJob   Job that holds the inputs of the read. It gets the tree.
-         * @param documentPath  Full path of the file.
-         */
-        void setDocument (Index::DocumentJob& documentJob, std::string_view documentPath);
-
-        /**
-         * @brief C callback that records one symbol declaration or reference emitted by the language front end.
-         *
-         * @param context      Opaque pointer to the active `IndexJob`.
-         * @param recordPath   File path reported by the compiler front end.
-         * @param line         One-based line number (`> 0`).
-         * @param column       One-based UTF-8 byte column (`> 0`).
-         * @param symbol       Stable 64-bit cross-unit symbol identifier.
-         * @param nameLength   Identifier length in bytes.
-         * @param role         Bitmask of `SymbolDocument::Role` flags.
-         * @param type         `SymbolDocument::SymbolType` classification.
-         * @param hover        Unit-wide hover index returned by `addHover()`, or `SymbolDocument::noHover`.
-         * @param typeSymbols  Optional array of 64-bit symbol identifiers for go-to-type-definition targets.
-         * @param typeCount    Number of entries in `typeSymbols`.
-         */
-        static void addSymbol (void* context, const char* recordPath, int line, int column, unsigned long long symbol, int nameLength, int role, int type, int hover, const unsigned long long* typeSymbols, int typeCount);
-        /**
-         * @brief C callback that interns hover markdown and optional definition coordinates in the unit-wide hover table.
-         *
-         * Ignores `recordPath` because `SymbolDocument::Builder::addHover()` deduplicates hover entries across all files in
-         * the unit. Keeps `recordPath` in the signature to satisfy `jam::LanguageCallbacks`.
-         *
-         * @param context         Opaque pointer to the active `IndexJob`.
-         * @param recordPath      File path passed by the C callback ABI; unused.
-         * @param text            Null-terminated hover text.
-         * @param definitionPath  Null-terminated definition file path, or `nullptr` when unavailable.
-         * @param line            One-based definition start line.
-         * @param column          One-based definition start byte column.
-         * @param endLine         One-based definition end line.
-         * @param endColumn       One-based definition end byte column.
-         * @return Unit-wide hover index for `addSymbol()`, or `SymbolDocument::noHover` when empty.
-         */
-        static int addHover (void* context, const char* recordPath, const char* text, const char* definitionPath, int line, int column, int endLine, int endColumn);
-        /**
-         * @brief C callback that records one editor inlay hint at a source position.
-         *
-         * @param context       Opaque pointer to the active `IndexJob`.
-         * @param recordPath    File path reported by the compiler front end.
-         * @param line          One-based line number.
-         * @param column        One-based UTF-8 byte column.
-         * @param label         Null-terminated hint label text.
-         * @param type          Inlay hint category code.
-         * @param paddingLeft   Non-zero to insert leading space before the hint.
-         * @param paddingRight  Non-zero to insert trailing space after the hint.
-         */
-        static void addInlayHint (void* context, const char* recordPath, int line, int column, const char* label, int type, int paddingLeft, int paddingRight);
-        /**
-         * @brief C callback that records one compiler warning or error span.
-         *
-         * @param context     Opaque pointer to the active `IndexJob`.
-         * @param recordPath  File path reported by the compiler front end.
-         * @param line        One-based start line.
-         * @param column      One-based start byte column.
-         * @param endLine     One-based end line.
-         * @param endColumn   One-based end byte column.
-         * @param severity    Diagnostic severity code.
-         * @param message     Null-terminated diagnostic text.
-         */
-        static void addDiagnostic (void* context, const char* recordPath, int line, int column, int endLine, int endColumn, int severity, const char* message);
-        /**
-         * @brief C callback that deduplicates and records one document outline node.
-         *
-         * Language front ends can report the same declaration multiple times. Folding the eight key fields deduplicates
-         * storage while returning a distinct slot handle for child parenting.
-         *
-         * @param context          Opaque pointer to the active `IndexJob`.
-         * @param recordPath       File path reported by the compiler front end.
-         * @param line             One-based start line.
-         * @param column           One-based start byte column.
-         * @param endLine          One-based end line.
-         * @param endColumn        One-based end byte column.
-         * @param nameLength       Unqualified identifier byte length.
-         * @param qualifierLength  Qualifier prefix byte length.
-         * @param type             `SymbolDocument::SymbolType` classification.
-         * @param parent           Slot handle returned by an enclosing `addOutline()` call, or `-1` at root scope.
-         * @return Slot handle that nested declarations pass as `parent`.
-         */
-        static int addOutline (void* context, const char* recordPath, int line, int column, int endLine, int endColumn, int nameLength, int qualifierLength, int type, int parent);
-        /**
-         * @brief C callback that records one scope member for code completion, ignoring duplicate `(scopeSymbol, symbol)` pairs.
-         *
-         * @param context      Opaque pointer to the active `IndexJob`.
-         * @param recordPath   File path reported by the compiler front end.
-         * @param scopeSymbol  64-bit symbol identifier of the enclosing scope, or `0` for global scope.
-         * @param symbol       64-bit symbol identifier of the completion candidate.
-         * @param label        Null-terminated display label.
-         * @param insertText   Null-terminated text to insert upon acceptance.
-         * @param type         `SymbolDocument::SymbolType` classification.
-         */
-        static void addCompletion (void* context, const char* recordPath, unsigned long long scopeSymbol, unsigned long long symbol, const char* label, const char* insertText, int type);
-        /**
-         * @brief C callback that records a compiler-suggested text replacement for the preceding diagnostic.
-         *
-         * @param context     Opaque pointer to the active `IndexJob`.
-         * @param recordPath  File path reported by the compiler front end.
-         * @param line        One-based replacement start line.
-         * @param column      One-based replacement start byte column.
-         * @param endLine     One-based replacement end line.
-         * @param endColumn   One-based replacement end byte column.
-         * @param text        Null-terminated replacement string.
-         */
-        static void addFixIt (void* context, const char* recordPath, int line, int column, int endLine, int endColumn, const char* text);
-        /**
-         * @brief C callback that marks the `IndexJob` as failed with an error message from the language front end.
-         *
-         * @param context      Opaque pointer to the active `IndexJob`.
-         * @param messageText  Null-terminated error description.
-         */
-        static void addMessage (void* context, const char* messageText);
-
-        /** @brief Number of fields folded to test whether two outline entries match. */
-        static constexpr int outlineFieldCount { 8 };
-
-        /**
-         * @brief Resolves an `addOutline()` slot handle to its stored per-file outline index.
-         *
-         * @param parent     Slot handle passed to `addOutline()`, or `-1` for top-level declarations.
-         * @param pathIndex  Builder file index of the child outline entry.
-         * @return Stored outline index within `pathIndex`, or `SymbolDocument::noParent` when the parent lives in another file.
-         */
-        int getOutlineParent (int parent, int pathIndex) const;
-        /**
-         * @brief Checks whether another translation unit owns `recordPath` so the front end can skip its declarations.
-         *
-         * Resolves relative include paths against `directory` before querying `Index::UnitOwners::isForeign()`.
-         *
-         * @param recordPath  Null-terminated path reported by the compiler front end.
-         * @return `true` when another unit owns `recordPath`.
-         */
-        bool isForeign (const char* recordPath) const;
-
-        Processor& owner;///< Processor that gets the result.
-        int rowIndex { 0 };///< Row of the unit when the job started.
-        jam::String path;///< Full path of the source file.
-        jam::String directory;///< Working folder of the compiler.
-        jam::Array<char> arguments;///< Block from `getArguments()`.
-        jam::Array<char> configArguments;///< Flattened configuration arguments from `getConfig()`.
-        jam::Array<int> configCounts;///< Number of arguments of each configuration row.
-        int64_t unitHash { 0 };///< Hash of the inputs, without the output.
-        jam::File output;///< Build output of the unit.
-        int64_t hash { 0 };///< Stamp of the symbols.
-        jam::File symbolSwapFile;///< Base unhashed `.symbols` swap path; combine with `hash` via `LINGModel::getSwapFile (symbolSwapFile, hash)`.
-        int64_t languageHash { 0 };///< Hash of the language library.
-        std::shared_ptr<const Language> language;///< Language of the unit.
-        int family { 0 };///< Family number of the language.
-        jam::Array<jam::String> bufferPaths;///< Path of each open buffer.
-        jam::Array<jam::String> bufferTexts;///< Text of each open buffer. `setDocument()` moves the text out after the compiler read it.
-        std::shared_ptr<const Index::UnitOwners> unitOwners;///< Owner of each file at the start of the job.
-        jam::HashMap<jam::String, std::unique_ptr<Index::DocumentJob>> documentJobs;///< Reads of the owned files, by full path.
-        SymbolDocument::Builder builder;///< Symbols during the run.
-        std::unique_ptr<SymbolDocument> symbols;///< Result from the symbol file, or from memory when a tree was not available.
-        jam::Array<std::pair<int, int>> outlineSlots;///< For each number that `addOutline()` returned: the file and the stored entry.
-        jam::HashMap<int64_t, int> outlineKeys;///< Stored entry for the hash of its fields.
-        jam::HashSet<int64_t> completionKeys;///< Hash of each stored pair of scope and symbol.
-        jam::Result result { jam::Result::ok() };///< Failure of the job.
-        std::unique_ptr<jam::TemporaryFile> temporary;///< New symbol file, when the job wrote one.
-        std::atomic<bool> isFinished { false };///< Publishes the result. See `jam::ThreadPoolJobs`.
-    };
-
-    /**
      * @struct UnitsJob
      * @brief Asks each language which files the project has and how the compiler reads them.
      *
@@ -803,22 +580,25 @@ private:
         };
 
         /**
-         * @brief Takes all inputs, so the worker reads nothing of the processor.
+         * @brief Captures an immutable snapshot of model state so unit discovery runs off the message thread.
          *
-         * @param ownerToUse           Processor that gets the result.
-         * @param argumentsToUse       Commands of the toolchain table, one after the other, in the form of `getArguments()`.
-         * @param argumentCountsToUse  Number of arguments of each command.
-         * @param configArgumentsToUse  Flattened configuration argument block moved into this job.
-         * @param configCountsToUse     Argument count for each configuration row moved into this job.
-         * @param directoryToUse       Project folder.
-         * @param cacheDirectoryToUse  Cache folder of the project, for the output of a prerequisite.
-         * @param languagesToUse       Languages by family number.
-         * @param familiesToUse        Family number by extension, without the dot.
-         * @param rootsToUse           Folders of the project.
-         * @param buildFilesToUse      Build files that the manifest names.
-         * @param messagesToUse        Failures that exist before the job.
+         * @param ownerToUse              Owning `Processor` notified on completion.
+         * @param argumentsToUse          Flattened null-terminated toolchain command words.
+         * @param argumentCountsToUse     Word count for each toolchain row.
+         * @param configArgumentsToUse    Flattened null-terminated custom configuration descriptors.
+         * @param configCountsToUse       Word count for each configuration descriptor.
+         * @param directoryToUse          Project root directory.
+         * @param cacheDirectoryToUse     Project global cache directory.
+         * @param toolchainArgumentToUse  Active `--toolchain` selector value, or empty string.
+         * @param configDirectoryToUse    User configuration directory holding language construction files.
+         * @param languagesToUse          Loaded language backends keyed by family identifier.
+         * @param familiesToUse           Language family map keyed by file extension without a dot.
+         * @param rootsToUse              Declared workspace root directories.
+         * @param buildFilesToUse         Tracked build files carried before discovery.
+         * @param manifestTimeToUse       Manifest modification timestamp in milliseconds at job creation.
+         * @param messagesToUse           Pre-existing manifest or toolchain diagnostic messages.
          */
-        UnitsJob (Processor& ownerToUse, jam::Array<char> argumentsToUse, jam::Array<int> argumentCountsToUse, jam::Array<char> configArgumentsToUse, jam::Array<int> configCountsToUse, std::string_view directoryToUse, std::string_view cacheDirectoryToUse, jam::HashMap<int, std::shared_ptr<const Language>> languagesToUse, jam::HashMap<jam::String, int> familiesToUse, jam::Array<jam::File> rootsToUse, jam::Strings buildFilesToUse, jam::Strings messagesToUse);
+        UnitsJob (Processor& ownerToUse, jam::Array<char> argumentsToUse, jam::Array<int> argumentCountsToUse, jam::Array<char> configArgumentsToUse, jam::Array<int> configCountsToUse, std::string_view directoryToUse, std::string_view cacheDirectoryToUse, std::string_view toolchainArgumentToUse, std::string_view configDirectoryToUse, jam::HashMap<int, std::shared_ptr<const Language>> languagesToUse, jam::HashMap<jam::String, int> familiesToUse, jam::Array<jam::File> rootsToUse, jam::Strings buildFilesToUse, int64_t manifestTimeToUse, jam::Strings messagesToUse);
         /**
          * @brief Queries each registered language for translation units and build files on a worker thread.
          *
@@ -859,6 +639,14 @@ private:
          * @param text     Null-terminated diagnostic message.
          */
         static void addMessage (void* context, const char* text);
+        /**
+         * @brief C callback that records one normalized plugin configuration row emitted during unit discovery.
+         *
+         * @param context       Opaque pointer to the active `UnitsJob`.
+         * @param arguments     Array of null-terminated configuration tokens.
+         * @param numArguments  Number of entries in `arguments`.
+         */
+        static void addConfigRow (void* context, const char* const* arguments, int numArguments);
 
         /**
          * @brief Returns the `fileRows` index for `path`, appending a new `FileRow` when absent.
@@ -914,12 +702,17 @@ private:
         jam::Array<int> configCounts;///< Number of arguments of each configuration row.
         jam::String directory;///< Project folder.
         jam::String cacheDirectory;///< Cache folder of the project.
+        jam::String toolchainArgument;///< Active `--toolchain` selector value passed to `Language::addUnits()`.
+        jam::String configDirectory;///< User configuration directory passed to `Language::addUnits()`.
+        jam::Array<jam::Strings> configRows;///< Normalized plugin configuration rows reported through `addConfigRow()`.
         jam::HashMap<int, std::shared_ptr<const Language>> languages;///< Languages by family number.
         jam::HashMap<jam::String, int> families;///< Family number by extension.
         jam::Array<jam::File> roots;///< Folders of the project.
         jam::Array<FileRow> fileRows;///< Result: one entry for each file.
         jam::Strings paths;///< Path of each entry of `fileRows`, for the search.
         jam::Strings buildFiles;///< Result: files that start a new job when they change.
+        int64_t manifestTime { 0 };///< Manifest modification time in milliseconds recorded when the job started.
+        jam::HashMap<jam::String, int64_t> buildFileTimes;///< Modification times in milliseconds of tracked build files.
         jam::Strings messages;///< Result: failures for the user.
         std::atomic<bool> isFinished { false };///< Publishes the result. See `jam::ThreadPoolJobs`.
     };
@@ -974,24 +767,23 @@ private:
     };
 
     /**
-     * @brief Stages a new `IndexJob` in `nextIndexJobs` for a unit row.
+     * @brief Stages a unit row in `pendingIndexRows` and cancels any stale in-flight `IndexCoordinator` run for it.
      *
-     * Signals any running `IndexJob` for `rowIndex` to exit early because its inputs are stale. `addIndexJobs()` dispatches
-     * the staged job once any prior run finishes.
+     * Recomputes unit and project readiness immediately so incoming strict or mixed-tier queries wait until the fresh
+     * semantic snapshot binds.
      *
      * @param row       Unit row in the `files` tree.
      * @param rowIndex  Zero-based row index of `row` in the `files` tree.
      */
     void addIndexJob (jam::Properties row, int rowIndex);
     /**
-     * @brief Dispatches ready jobs from `nextIndexJobs` under the semantic concurrency cap and requests missing prerequisites.
+     * @brief Binds warm `.symbols` cache hits and dispatches cold staged units from `pendingIndexRows` to `IndexCoordinator`.
      *
-     * Caps active `IndexJob` runs in `indexJobs` to `clip (poolThreads - 2, 1, 6)`. Reserving two pool threads keeps
-     * `ParseJob` workers responsive and bounds peak compiler front-end memory.
-     *
-     * Sorts ready units by `Id::isRequested`, then prerequisite producers, then descending `Id::parsedSize` to avoid
-     * long-pole tail latency. When requests cover every unit and `parseJobs` is non-empty, dispatches only prerequisite
-     * producers so syntactic parses finish first.
+     * Enforces prerequisite ordering first. While `parseJobs` is non-empty, unrequested non-prerequisite units wait so
+     * syntactic parses finish across the workspace without contention. Ready rows sort by `Id::isRequested`, then
+     * prerequisite producer status, then descending `Id::parsedSize` to avoid long-pole tail latency. Warm
+     * content-addressed `.symbols` files map immediately on the message thread, while cold units launch on free
+     * `IndexCoordinator` slots up to `getIndexConcurrencyLimit()`.
      */
     void addIndexJobs();
     /**
@@ -1019,21 +811,55 @@ private:
      */
     void addPrerequisiteJobs (const jam::Properties& files, const jam::Properties& unit, int finishedRowIndex);
     /**
-     * @brief Marks a unit row as `Id::isRequested` and stages its `IndexJob` once all its files finish parsing.
+     * @brief Marks `unitRow` as `Id::isRequested` and stages semantic indexing once its parse jobs complete.
      *
-     * While a parse remains active, setting `Id::isRequested` suffices because `updateUnitOnEdit()` stages the job after
-     * the final parse finishes.
+     * While a parse remains active, setting `Id::isRequested` suffices because `addDocument()` invokes
+     * `updateUnitOnEdit()` after the final dependency parse finishes.
      *
      * @param unitRow           Zero-based row index of the unit in the `files` tree.
      * @param finishedRowIndex  Row index of a parse completing right now, or `Index::UnitOwners::noRow`.
      */
     void requestUnit (int unitRow, int finishedRowIndex);
     /**
-     * @brief Installs semantic bindings or temporary `.symbols` files from a completed `IndexJob` onto `Index` and records unit errors.
+     * @brief Serializes all inputs needed by `IndexWorker` to index `rowIndex` into an `Id::request` properties tree.
      *
-     * @param job  Completed `IndexJob` harvested on the message thread.
+     * Packages the unit path, working directory, build output, base `.symbols` swap path, language binary path and
+     * hash, normalized `Id::config` rows, unsaved editor `Id::buffers`, workspace `Id::roots`, owned and foreign
+     * header partitions from `Index::UnitOwners`, and parsed `.swap` paths with their source hashes.
+     *
+     * @param rowIndex  Zero-based row index of the unit in the `files` tree.
+     * @return Self-contained `Id::request` tree transmitted over `IndexCoordinator` IPC.
+     * @see IndexCoordinator::startJob, IndexWorker
      */
-    void addBindings (IndexJob& job);
+    jam::Properties buildIndexRequest (int rowIndex) const;
+    /**
+     * @brief Installs semantic bindings from a completed `IndexWorker` result tree onto `Index` and records diagnostics.
+     *
+     * Wraps in-memory `Id::result` bytes through `SymbolDocument::read()` when unsaved buffers were active, or maps the
+     * stamped `Id::swap` `.symbols` file read-only and prunes outdated siblings via `LINGModel::pruneStaleSwapFiles()`.
+     *
+     * @param jobResult  Completed `Id::result` properties tree delivered by `IndexCoordinator`.
+     */
+    void addBindings (const jam::Properties& jobResult);
+    /**
+     * @brief Handles `IndexCoordinator` job completion on the message thread, binding current results and refilling slots.
+     *
+     * Skips `addBindings()` when the completed run was cancelled, superseded in `pendingIndexRows`, or shifted by unit
+     * rediscovery, re-requesting `rowIndex` if a query still awaits it.
+     *
+     * @param result  Completed or cancelled `Id::result` properties tree from `IndexCoordinator`.
+     */
+    void onIndexJobFinished (const jam::Properties& result);
+    /**
+     * @brief Computes the maximum number of concurrent `IndexWorker` slots for `workerPool`.
+     *
+     * Reserves two thread-pool capacity units for interactive parse and document jobs and clamps concurrency to
+     * `[1, 6]` so multi-unit compiler runs remain bounded in memory.
+     *
+     * @param workerPool  Active worker thread pool.
+     * @return Maximum concurrent `IndexCoordinator` slots in `[1, 6]`.
+     */
+    static int getIndexConcurrencyLimit (const jam::ThreadPool& workerPool) noexcept;
     /**
      * @brief Harvests completed discovery, parse, and index jobs on the message thread, dispatches queued work, and updates readiness.
      */
@@ -1130,6 +956,7 @@ private:
      * @param rowIndex          Index of that row in the `files` tree.
      * @param modificationTime  Time of the file on the disk in milliseconds, from `Index::getModificationTime()`. The caller
      *                          reads it, so that a request about the project can read all times on the workers.
+     * @return `true` when the file holds no open buffer, has no parse in progress, and differs from `modificationTime`.
      */
     bool isFileStale (const jam::Properties& file, int rowIndex, int64_t modificationTime) const;
     /**
@@ -1141,14 +968,15 @@ private:
      */
     bool isUnitStale (const jam::Properties& unit, int unitIndex) const;
     /**
-     * @brief Prepares a new index of a unit after an edit of one of its files.
+     * @brief Stages background semantic indexing for `unit` once all of its source and dependency parses finish.
      *
-     * Only an active unit gets it: one that a request needs, that has symbols or a job, or that is open in the editor. The
-     * index of all others stays a job for the first question about them.
+     * Schedules prerequisite producers and calls `addIndexJob()` whenever `unit` belongs to a language with
+     * `hasIndex() == true`, has no active parse on itself or its dependencies, and is either stale (`isUnitStale()`)
+     * or already tracked by `hasIndexJob()`.
      *
-     * @param unit              Row of the unit.
-     * @param unitIndex         Index of that row in the `files` tree.
-     * @param finishedRowIndex  Row of the parse that the caller handles now.
+     * @param unit              Unit row in the `files` tree.
+     * @param unitIndex         Zero-based row index of `unit` in the `files` tree.
+     * @param finishedRowIndex  Row index of a parse completing right now, or `Index::UnitOwners::noRow`.
      */
     void updateUnitOnEdit (const jam::Properties& unit, int unitIndex, int finishedRowIndex);
     /** @brief Starts the search for the units again. A job that runs gets the exit signal. */
@@ -1172,6 +1000,12 @@ private:
      * @param files  Newly assembled `Id::files` tree.
      */
     void setFiles (const jam::Properties& files);
+    /**
+     * @brief Recomputes the 64-bit Wyhash digest of `Id::config` rows and stores it on the `config` tree's `Id::hash`.
+     *
+     * `getUnitHash()` folds this property into every unit stamp so plugin configuration edits invalidate `.symbols`.
+     */
+    void updateConfigHashes();
 
     /** @brief Model of the project. All persistent state is there. */
     LINGModel& model;
@@ -1181,16 +1015,16 @@ private:
     Query query;
     /** @brief Parses, by file row. */
     jam::ThreadPoolJobs<ParseJob> parseJobs;
-    /** @brief Active semantic index jobs running in `pool`, keyed by unit row and capped by `addIndexJobs()`. */
-    jam::HashMap<int, std::unique_ptr<IndexJob>> indexJobs;
-    /** @brief Index jobs that wait: for a prerequisite, or for the end of an old job of the same unit. */
-    jam::HashMap<int, std::unique_ptr<IndexJob>> nextIndexJobs;
-    /** @brief Searches for the units, by the row of the toolchain. */
+    /** @brief Unit row indices staged for semantic indexing once parse priority and coordinator slots allow. */
+    jam::HashSet<int> pendingIndexRows;
+    /** @brief Active unit-discovery job slot (`UnitsJob`), keyed at row `0`. */
     jam::ThreadPoolJobs<UnitsJob> unitsJobs;
-    /** @brief Worker pool of a process with one project, or `nullptr` with a shared pool. */
+    /** @brief Private worker pool allocated by the single-project constructor, or `nullptr` when sharing a daemon pool. */
     std::unique_ptr<jam::ThreadPool> ownedPool;
-    /** @brief Worker pool in use: `ownedPool` or the shared one. */
+    /** @brief Reference to either `*ownedPool` or the daemon's shared worker pool. */
     std::reference_wrapper<jam::ThreadPool> pool;
+    /** @brief Out-of-process `IndexWorker` pool coordinator running semantic unit jobs over `jam::Properties` IPC. */
+    IndexCoordinator indexCoordinator;
     /** @brief Commands with an answer from the index. */
     Events events;
     /** @brief Commands that change the text of an open file. They need no symbol. */

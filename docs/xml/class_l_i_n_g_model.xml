@@ -13,20 +13,18 @@
         <argsstring></argsstring>
         <name>defaultTimeoutMs</name>
         <qualifiedname>LINGModel::defaultTimeoutMs</qualifiedname>
-        <initializer>{ 60000 }</initializer>
+        <initializer>{ 0 }</initializer>
         <briefdescription>
-<para>Time in milliseconds that the daemon keeps an index with no client. </para>
+<para>Default time in milliseconds that the daemon keeps a workspace alive after its last client disconnects. </para>
         </briefdescription>
         <detaileddescription>
-<para>A manifest can state another value. </para>
+<para>Defaults to <computeroutput>0</computeroutput> so idle workspaces release memory immediately when a CLI or MCP session closes. A manifest can override this duration through the <computeroutput>timeout</computeroutput> row of its <computeroutput>daemon</computeroutput> table. </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="70" column="26" bodyfile="LINGModel.h" bodystart="70" bodyend="70"/>
-        <referencedby refid="class_l_i_n_g_model_1a027340bbc7ee3868a010942469b1f1ec" compoundref="_l_i_n_g_model_8cpp" startline="63" endline="82">LINGModel</referencedby>
-        <referencedby refid="class_server_1a4b4a8f8a05021ff3182f6feba666b7e6" compoundref="_server_8cpp" startline="176" endline="187">Server::removeWorkspace</referencedby>
-        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="261" endline="331">Manifest::ManifestJob::runJob</referencedby>
-        <referencedby refid="class_server_1a7eac07d2582fa01c2671362efa955b31" compoundref="_server_8cpp" startline="113" endline="125">Server::start</referencedby>
+        <location file="LINGModel.h" line="75" column="26" bodyfile="LINGModel.h" bodystart="75" bodyend="75"/>
+        <referencedby refid="class_l_i_n_g_model_1a027340bbc7ee3868a010942469b1f1ec" compoundref="_l_i_n_g_model_8cpp" startline="74" endline="93">LINGModel</referencedby>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="90" endline="112">Manifest::ManifestJob::runJob</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_l_i_n_g_model_1a1c57527a53635e5f4efbcb6d27aa843e" prot="public" static="yes" constexpr="yes" mutable="no">
         <type>int</type>
@@ -42,9 +40,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="85" column="26" bodyfile="LINGModel.h" bodystart="85" bodyend="85"/>
-        <referencedby refid="class_server_1ad5ec9462b520e59f7ea831e157ee5e59" compoundref="_server_8cpp" startline="100" endline="105">Server::Server</referencedby>
-        <referencedby refid="class_client_1a269b800125824b5f60b109a15ba0ed9d" compoundref="_client_8cpp" startline="72" endline="81">Client::startWatching</referencedby>
+        <location file="LINGModel.h" line="90" column="26" bodyfile="LINGModel.h" bodystart="90" bodyend="90"/>
+        <referencedby refid="class_server_1ad5ec9462b520e59f7ea831e157ee5e59" compoundref="_server_8cpp" startline="109" endline="114">Server::Server</referencedby>
+        <referencedby refid="class_client_1a269b800125824b5f60b109a15ba0ed9d" compoundref="_client_8cpp" startline="70" endline="79">Client::startWatching</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_l_i_n_g_model_1a674f52534ba5188acf86da725adb3077" prot="public" static="yes" constexpr="yes" mutable="no">
         <type>int</type>
@@ -61,9 +59,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="87" column="26" bodyfile="LINGModel.h" bodystart="87" bodyend="87"/>
-        <referencedby refid="class_l_i_n_g_model_1a027340bbc7ee3868a010942469b1f1ec" compoundref="_l_i_n_g_model_8cpp" startline="63" endline="82">LINGModel</referencedby>
-        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="261" endline="331">Manifest::ManifestJob::runJob</referencedby>
+        <location file="LINGModel.h" line="92" column="26" bodyfile="LINGModel.h" bodystart="92" bodyend="92"/>
+        <referencedby refid="class_l_i_n_g_model_1a027340bbc7ee3868a010942469b1f1ec" compoundref="_l_i_n_g_model_8cpp" startline="74" endline="93">LINGModel</referencedby>
+        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="90" endline="112">Manifest::ManifestJob::runJob</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-attrib">
@@ -80,20 +78,21 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="364" column="18" bodyfile="LINGModel.h" bodystart="364" bodyend="-1"/>
+        <location file="LINGModel.h" line="374" column="18" bodyfile="LINGModel.h" bodystart="374" bodyend="-1"/>
         <referencedby refid="class_index_1ac53a94acd0bde4c30a5da4c4ee361361" compoundref="_index_8cpp" startline="367" endline="383">Index::addCachedDocument</referencedby>
-        <referencedby refid="class_processor_1af4ad9c4831adc660a610b6a223175a60" compoundref="_processor_8cpp" startline="1661" endline="1709">Processor::addParseJobs</referencedby>
-        <referencedby refid="class_l_i_n_g_model_1a79282b48fb912957cd70c2ad32eb3640" compoundref="_l_i_n_g_model_8cpp" startline="480" endline="514">fileChanged</referencedby>
+        <referencedby refid="class_processor_1af4ad9c4831adc660a610b6a223175a60" compoundref="_processor_8cpp" startline="1534" endline="1586">Processor::addParseJobs</referencedby>
+        <referencedby refid="_l_i_n_g_model_8cpp_1ab9abe61b58f76a6354d26fb46b4320ea" compoundref="_l_i_n_g_model_8cpp" startline="26" endline="64">addWatchedFileFolders</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1a79282b48fb912957cd70c2ad32eb3640" compoundref="_l_i_n_g_model_8cpp" startline="512" endline="546">fileChanged</referencedby>
         <referencedby refid="class_query_1a8292d92d33e99104badc503c26a5a9d9" compoundref="_query_8cpp" startline="108" endline="153">Query::getCounterpart</referencedby>
         <referencedby refid="class_index_1a1500107357de90b630efc76fe219de6b" compoundref="_index_8cpp" startline="233" endline="256">Index::getDocumentJob</referencedby>
-        <referencedby refid="class_processor_1a512e28568949e450fd27f5f381738dcb" compoundref="_processor_8cpp" startline="390" endline="408">Processor::getRequestError</referencedby>
-        <referencedby refid="class_processor_1aa8fe894fd8525726d7fc4268b78987ea" compoundref="_processor_8cpp" startline="315" endline="330">Processor::getScope</referencedby>
-        <referencedby refid="class_processor_1ae39da15f716817dc7444524aec777188" compoundref="_processor_8cpp" startline="439" endline="454">Processor::hasReadyRows</referencedby>
-        <referencedby refid="class_processor_1a0d042f376a2d1a201ad6e0e2c742a0be" compoundref="_processor_8cpp" startline="307" endline="313">Processor::isOutside</referencedby>
+        <referencedby refid="class_processor_1a512e28568949e450fd27f5f381738dcb" compoundref="_processor_8cpp" startline="422" endline="440">Processor::getRequestError</referencedby>
+        <referencedby refid="class_processor_1aa8fe894fd8525726d7fc4268b78987ea" compoundref="_processor_8cpp" startline="347" endline="362">Processor::getScope</referencedby>
+        <referencedby refid="class_processor_1ae39da15f716817dc7444524aec777188" compoundref="_processor_8cpp" startline="471" endline="486">Processor::hasReadyRows</referencedby>
+        <referencedby refid="class_processor_1a0d042f376a2d1a201ad6e0e2c742a0be" compoundref="_processor_8cpp" startline="339" endline="345">Processor::isOutside</referencedby>
         <referencedby refid="class_index_1a0b3855ade4cc0b3e0b7891e838c468e1" compoundref="_index_8cpp" startline="8" endline="46">Index::isUnitRetained</referencedby>
-        <referencedby refid="class_processor_1a74a9f88a5c95e8af0a20c565166422e1" compoundref="_processor_8cpp" startline="506" endline="551">Processor::moveRequestJobsToFront</referencedby>
+        <referencedby refid="class_processor_1a74a9f88a5c95e8af0a20c565166422e1" compoundref="_processor_8cpp" startline="545" endline="584">Processor::moveRequestJobsToFront</referencedby>
         <referencedby refid="class_index_1a19965665b881dd65beb0ce1553d06f44" compoundref="_index_8cpp" startline="48" endline="80">Index::removeDocuments</referencedby>
-        <referencedby refid="class_processor_1a323214a917d989c76bb445b1452eb1da" compoundref="_processor_8cpp" startline="1086" endline="1094">Processor::sendFileChangeMessage</referencedby>
+        <referencedby refid="class_processor_1a323214a917d989c76bb445b1452eb1da" compoundref="_processor_8cpp" startline="1121" endline="1129">Processor::sendFileChangeMessage</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-attrib">
@@ -105,15 +104,15 @@
         <qualifiedname>LINGModel::propertiesListener</qualifiedname>
         <initializer>{ *this }</initializer>
         <briefdescription>
-<para>Tree listener that registers watched folders and refreshes <computeroutput><ref refid="class_l_i_n_g_model_1a2083a3e9a19a140dbc507192785bcaeb" kindref="member">pathRows</ref></computeroutput>. </para>
+<para>Tree listener that updates <computeroutput><ref refid="class_l_i_n_g_model_1a6d57b2fd0f06f0e9de14fa929bc8b104" kindref="member">watcher</ref></computeroutput> folders, <computeroutput><ref refid="class_l_i_n_g_model_1a6d57b2fd0f06f0e9de14fa929bc8b104" kindref="member">watcher</ref></computeroutput> coalescing, and <computeroutput><ref refid="class_l_i_n_g_model_1a2083a3e9a19a140dbc507192785bcaeb" kindref="member">pathRows</ref></computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="417" column="24" bodyfile="LINGModel.h" bodystart="417" bodyend="417"/>
-        <referencedby refid="class_l_i_n_g_model_1a027340bbc7ee3868a010942469b1f1ec" compoundref="_l_i_n_g_model_8cpp" startline="63" endline="82">LINGModel</referencedby>
-        <referencedby refid="class_l_i_n_g_model_1afff28d2c8c5257adb25d3f40345e1fb8" compoundref="_l_i_n_g_model_8cpp" startline="84" endline="89">~LINGModel</referencedby>
+        <location file="LINGModel.h" line="430" column="24" bodyfile="LINGModel.h" bodystart="430" bodyend="430"/>
+        <referencedby refid="class_l_i_n_g_model_1a027340bbc7ee3868a010942469b1f1ec" compoundref="_l_i_n_g_model_8cpp" startline="74" endline="93">LINGModel</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1afff28d2c8c5257adb25d3f40345e1fb8" compoundref="_l_i_n_g_model_8cpp" startline="95" endline="100">~LINGModel</referencedby>
       </memberdef>
       <memberdef kind="variable" id="class_l_i_n_g_model_1a6d57b2fd0f06f0e9de14fa929bc8b104" prot="private" static="no" mutable="no">
         <type><ref refid="classjam_1_1FileWatcher" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::FileWatcher</ref></type>
@@ -122,17 +121,18 @@
         <name>watcher</name>
         <qualifiedname>LINGModel::watcher</qualifiedname>
         <briefdescription>
-<para>Directory watcher that reports disk edits on manifest, build, language, and source files. </para>
+<para>Coalescing directory watcher for in-root source folders and user language plugin folders. </para>
         </briefdescription>
         <detaileddescription>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="419" column="22" bodyfile="LINGModel.h" bodystart="419" bodyend="-1"/>
-        <referencedby refid="_l_i_n_g_model_8cpp_1aab2cdacc749c48949605e73f2df24819" compoundref="_l_i_n_g_model_8cpp" startline="22" endline="29">addWatchedFolder</referencedby>
-        <referencedby refid="class_l_i_n_g_model_1a027340bbc7ee3868a010942469b1f1ec" compoundref="_l_i_n_g_model_8cpp" startline="63" endline="82">LINGModel</referencedby>
-        <referencedby refid="struct_l_i_n_g_model_1_1_properties_listener_1a43f5d12c6c25e911e42338704858d4d6" compoundref="_l_i_n_g_model_8cpp" startline="14" endline="20">LINGModel::PropertiesListener::propertyChanged</referencedby>
-        <referencedby refid="class_l_i_n_g_model_1afff28d2c8c5257adb25d3f40345e1fb8" compoundref="_l_i_n_g_model_8cpp" startline="84" endline="89">~LINGModel</referencedby>
+        <location file="LINGModel.h" line="432" column="22" bodyfile="LINGModel.h" bodystart="432" bodyend="-1"/>
+        <referencedby refid="_l_i_n_g_model_8cpp_1ab9abe61b58f76a6354d26fb46b4320ea" compoundref="_l_i_n_g_model_8cpp" startline="26" endline="64">addWatchedFileFolders</referencedby>
+        <referencedby refid="_l_i_n_g_model_8cpp_1a210ecefe14d9fd5e244164ddd471d851" compoundref="_l_i_n_g_model_8cpp" startline="20" endline="24">addWatchedFolder</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1a027340bbc7ee3868a010942469b1f1ec" compoundref="_l_i_n_g_model_8cpp" startline="74" endline="93">LINGModel</referencedby>
+        <referencedby refid="struct_l_i_n_g_model_1_1_properties_listener_1a43f5d12c6c25e911e42338704858d4d6" compoundref="_l_i_n_g_model_8cpp" startline="9" endline="13">LINGModel::PropertiesListener::propertyChanged</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1afff28d2c8c5257adb25d3f40345e1fb8" compoundref="_l_i_n_g_model_8cpp" startline="95" endline="100">~LINGModel</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-func">
@@ -150,30 +150,30 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="49" column="5" bodyfile="LINGModel.cpp" bodystart="63" bodyend="82"/>
+        <location file="LINGModel.h" line="49" column="5" bodyfile="LINGModel.cpp" bodystart="74" bodyend="93"/>
         <references refid="classjam_1_1Model_1a2e9f2a86ddcec028c3d268fed524fd51">jam::Model::addInt</references>
         <references refid="classjam_1_1FileWatcher_1a8767ef013237fbfa0e42baeaf7b8a92b">jam::FileWatcher::addListener</references>
         <references refid="classjam_1_1Properties_1a5930ffb4c7d812d10200ea25ffb240f0">jam::Properties::addListener</references>
         <references refid="classjam_1_1Model_1ab624e84cb341990bb79eae9a63f2bfad">jam::Model::addText</references>
-        <references refid="namespace_id_1a9f67826f7fd83106d986c416e6ff4466" compoundref="_generated_8cpp" startline="34" endline="34">Id::buffers</references>
-        <references refid="namespace_id_1a57b99ddc518202612767cddd6275b4c8" compoundref="_generated_8cpp" startline="40" endline="40">Id::coalesce</references>
+        <references refid="namespace_id_1a9f67826f7fd83106d986c416e6ff4466" compoundref="_generated_8cpp" startline="32" endline="32">Id::buffers</references>
+        <references refid="namespace_id_1a57b99ddc518202612767cddd6275b4c8" compoundref="_generated_8cpp" startline="37" endline="37">Id::coalesce</references>
         <references refid="classjam_1_1FileWatcher_1a8076219b883f5720c9a4c57b3065a019">jam::FileWatcher::coalesceEvents</references>
-        <references refid="namespace_id_1a607a309b5b20d59fb6c163201e104346" compoundref="_generated_8cpp" startline="47" endline="47">Id::connections</references>
-        <references refid="class_l_i_n_g_model_1a674f52534ba5188acf86da725adb3077" compoundref="_l_i_n_g_model_8h" startline="87" endline="87">defaultCoalesceMs</references>
-        <references refid="class_l_i_n_g_model_1a98c415ab589e5c16c6e98d1a8f0859a5" compoundref="_l_i_n_g_model_8h" startline="70" endline="70">defaultTimeoutMs</references>
-        <references refid="namespace_id_1a6c5bc8be826c33c9f1d4db3eac4a32d4" compoundref="_generated_8cpp" startline="58" endline="58">Id::files</references>
+        <references refid="namespace_id_1a607a309b5b20d59fb6c163201e104346" compoundref="_generated_8cpp" startline="43" endline="43">Id::connections</references>
+        <references refid="class_l_i_n_g_model_1a674f52534ba5188acf86da725adb3077" compoundref="_l_i_n_g_model_8h" startline="92" endline="92">defaultCoalesceMs</references>
+        <references refid="class_l_i_n_g_model_1a98c415ab589e5c16c6e98d1a8f0859a5" compoundref="_l_i_n_g_model_8h" startline="75" endline="75">defaultTimeoutMs</references>
+        <references refid="namespace_id_1a6c5bc8be826c33c9f1d4db3eac4a32d4" compoundref="_generated_8cpp" startline="54" endline="54">Id::files</references>
         <references refid="classjam_1_1Properties_1a3bac1cb810ba7f37228a48aa1d6f7008">jam::Properties::getOrCreateChildWithName</references>
         <references refid="classjam_1_1Model_1aaf1ab0654a96fa163bb2acac1aeb1019">jam::Model::getProperties</references>
-        <references refid="namespace_id_1a04377abd81d949e6e5ada783e654b227" compoundref="_generated_8cpp" startline="79" endline="79">Id::jobCount</references>
         <references refid="classjam_1_1Model_1a05ef2ed5254c00b9cda09ca3ed4f0be4">jam::Model::Model</references>
-        <references refid="namespace_id_1a88c49309f77e3bf92bec317545ae3105" compoundref="_generated_8cpp" startline="98" endline="98">Id::pendingJobCount</references>
-        <references refid="class_l_i_n_g_model_1a86ac59c047419523034fe6c38f2050f6" compoundref="_l_i_n_g_model_8h" startline="417" endline="417">propertiesListener</references>
-        <references refid="namespace_id_1a582770bcc6deb4efc16cde4047fd1615" compoundref="_generated_8cpp" startline="111" endline="111">Id::roots</references>
+        <references refid="namespace_id_1a1c919b84b2c6c69c514bed1695ff506c" compoundref="_generated_8cpp" startline="81" endline="81">Id::numJobs</references>
+        <references refid="namespace_id_1ab23b4434cfb18c94fcba156e0ba2941a" compoundref="_generated_8cpp" startline="82" endline="82">Id::numPendingJobs</references>
+        <references refid="class_l_i_n_g_model_1a86ac59c047419523034fe6c38f2050f6" compoundref="_l_i_n_g_model_8h" startline="430" endline="430">propertiesListener</references>
+        <references refid="namespace_id_1a582770bcc6deb4efc16cde4047fd1615" compoundref="_generated_8cpp" startline="98" endline="98">Id::roots</references>
         <references refid="classjam_1_1Properties_1a69225d9851659b959ce10e69ab912412">jam::Properties::setProperty</references>
-        <references refid="namespace_id_1a6bee14fbea0b10e3353b59897cc5ee0b" compoundref="_generated_8cpp" startline="132" endline="132">Id::timeout</references>
+        <references refid="namespace_id_1a6bee14fbea0b10e3353b59897cc5ee0b" compoundref="_generated_8cpp" startline="118" endline="118">Id::timeout</references>
         <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
-        <references refid="class_l_i_n_g_model_1a6d57b2fd0f06f0e9de14fa929bc8b104" compoundref="_l_i_n_g_model_8h" startline="419">watcher</references>
-        <referencedby refid="struct_l_i_n_g_model_1_1_properties_listener_1a2a7ef2dbfd358dd56f3543ca424429df" compoundref="_l_i_n_g_model_8cpp" startline="9" endline="12">LINGModel::PropertiesListener::PropertiesListener</referencedby>
+        <references refid="class_l_i_n_g_model_1a6d57b2fd0f06f0e9de14fa929bc8b104" compoundref="_l_i_n_g_model_8h" startline="432">watcher</references>
+        <referencedby refid="struct_l_i_n_g_model_1_1_properties_listener_1a2a7ef2dbfd358dd56f3543ca424429df" compoundref="_l_i_n_g_model_8cpp" startline="4" endline="7">LINGModel::PropertiesListener::PropertiesListener</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1afff28d2c8c5257adb25d3f40345e1fb8" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type></type>
@@ -189,13 +189,13 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="57" column="5" bodyfile="LINGModel.cpp" bodystart="84" bodyend="89"/>
+        <location file="LINGModel.h" line="57" column="5" bodyfile="LINGModel.cpp" bodystart="95" bodyend="100"/>
         <references refid="classjam_1_1Model_1aaf1ab0654a96fa163bb2acac1aeb1019">jam::Model::getProperties</references>
-        <references refid="class_l_i_n_g_model_1a86ac59c047419523034fe6c38f2050f6" compoundref="_l_i_n_g_model_8h" startline="417" endline="417">propertiesListener</references>
-        <references refid="class_l_i_n_g_model_1a502c5bf10a75ab292bb24ad533391361" compoundref="_l_i_n_g_model_8cpp" startline="405" endline="430">pruneOrphanedCache</references>
+        <references refid="class_l_i_n_g_model_1a86ac59c047419523034fe6c38f2050f6" compoundref="_l_i_n_g_model_8h" startline="430" endline="430">propertiesListener</references>
+        <references refid="class_l_i_n_g_model_1a502c5bf10a75ab292bb24ad533391361" compoundref="_l_i_n_g_model_8cpp" startline="448" endline="464">pruneOrphanedCache</references>
         <references refid="classjam_1_1FileWatcher_1aa72202e6240d02e433c41721607212ba">jam::FileWatcher::removeListener</references>
         <references refid="classjam_1_1Properties_1ab76607abe367805544d8ca9613641da0">jam::Properties::removeListener</references>
-        <references refid="class_l_i_n_g_model_1a6d57b2fd0f06f0e9de14fa929bc8b104" compoundref="_l_i_n_g_model_8h" startline="419">watcher</references>
+        <references refid="class_l_i_n_g_model_1a6d57b2fd0f06f0e9de14fa929bc8b104" compoundref="_l_i_n_g_model_8h" startline="432">watcher</references>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1a7cf7258f013fcbccc469d3d697f5afa0" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -225,16 +225,17 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="67" column="10" bodyfile="LINGModel.cpp" bodystart="91" bodyend="94"/>
+        <location file="LINGModel.h" line="67" column="10" bodyfile="LINGModel.cpp" bodystart="102" bodyend="105"/>
         <references refid="classjam_1_1Model_1a181f5e4125a5923eba4788abc2febb86">jam::Model::storeValue</references>
         <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
-        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1877" endline="1892">Processor::addBindings</referencedby>
+        <referencedby refid="class_processor_1a559e77f9b62359836dcd6f1d2827e968" compoundref="_processor_8cpp" startline="1764" endline="1811">Processor::addBindings</referencedby>
         <referencedby refid="class_index_1ac53a94acd0bde4c30a5da4c4ee361361" compoundref="_index_8cpp" startline="367" endline="383">Index::addCachedDocument</referencedby>
-        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1808" endline="1839">Processor::addDocument</referencedby>
-        <referencedby refid="class_processor_1a430f6d649f41fa62c9f683fdbefd6a4c" compoundref="_processor_8cpp" startline="1021" endline="1048">Processor::setBuffer</referencedby>
-        <referencedby refid="class_processor_1ad4f40997d321c41c79825619cd1ee8a9" compoundref="_processor_8cpp" startline="2013" endline="2020">Processor::setFiles</referencedby>
-        <referencedby refid="class_processor_1a525a04580889538c01d4f10f70876925" compoundref="_processor_8cpp" startline="765" endline="832">Processor::setLanguage</referencedby>
-        <referencedby refid="class_manifest_1acc6a3ae9039621c6baec352f0a392c49" compoundref="_manifest_8cpp" startline="373" endline="387">Manifest::setToolchain</referencedby>
+        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1670" endline="1701">Processor::addDocument</referencedby>
+        <referencedby refid="class_processor_1a20cfa778e3c1df0713b19a09c9e5b06b" compoundref="_processor_8cpp" startline="1404" endline="1506">Processor::addIndexJobs</referencedby>
+        <referencedby refid="class_processor_1a430f6d649f41fa62c9f683fdbefd6a4c" compoundref="_processor_8cpp" startline="1056" endline="1083">Processor::setBuffer</referencedby>
+        <referencedby refid="class_processor_1ad4f40997d321c41c79825619cd1ee8a9" compoundref="_processor_8cpp" startline="1997" endline="2004">Processor::setFiles</referencedby>
+        <referencedby refid="class_processor_1a525a04580889538c01d4f10f70876925" compoundref="_processor_8cpp" startline="798" endline="852">Processor::setLanguage</referencedby>
+        <referencedby refid="class_manifest_1a0dbd3637297ea32977f3cdb236c77c2d" compoundref="_manifest_8cpp" startline="145" endline="157">Manifest::setToolchain</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1a411fc8cf82928a87d0af7b52640b02e9" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type><ref refid="classjam_1_1Properties" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Properties</ref></type>
@@ -269,59 +270,63 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="241" column="21" bodyfile="LINGModel.cpp" bodystart="217" bodyend="220"/>
+        <location file="LINGModel.h" line="246" column="21" bodyfile="LINGModel.cpp" bodystart="228" bodyend="231"/>
         <references refid="classjam_1_1Properties_1adffb1d57a18fa2795bae002cb3a53aa1">jam::Properties::getChildWithName</references>
         <references refid="classjam_1_1Model_1aaf1ab0654a96fa163bb2acac1aeb1019">jam::Model::getProperties</references>
         <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
         <referencedby refid="class_index_1abc77587bc2c22b42d401866e3f402e03" compoundref="_index_8cpp" startline="518" endline="537">Index::addBindings</referencedby>
         <referencedby refid="class_index_1a4ab90c817535f110465f55e5088f9b18" compoundref="_index_8cpp" startline="445" endline="458">Index::addBindings</referencedby>
-        <referencedby refid="class_processor_1ada6bec4ded26df0af355111366519094" compoundref="_processor_8cpp" startline="1877" endline="1892">Processor::addBindings</referencedby>
+        <referencedby refid="class_processor_1a559e77f9b62359836dcd6f1d2827e968" compoundref="_processor_8cpp" startline="1764" endline="1811">Processor::addBindings</referencedby>
         <referencedby refid="class_index_1ac53a94acd0bde4c30a5da4c4ee361361" compoundref="_index_8cpp" startline="367" endline="383">Index::addCachedDocument</referencedby>
-        <referencedby refid="class_processor_1a039da843cf59944ab58fcafd2f09490e" compoundref="_processor_8cpp" startline="569" endline="592">Processor::addDiagnosticRequests</referencedby>
-        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1808" endline="1839">Processor::addDocument</referencedby>
-        <referencedby refid="class_processor_1a442126722300cd4d948ac617fdef29fa" compoundref="_processor_8cpp" startline="1484" endline="1537">Processor::addIndexJob</referencedby>
-        <referencedby refid="class_processor_1a20cfa778e3c1df0713b19a09c9e5b06b" compoundref="_processor_8cpp" startline="1539" endline="1645">Processor::addIndexJobs</referencedby>
-        <referencedby refid="class_processor_1ac145bfde5130bf0764337d58b7d50265" compoundref="_processor_8cpp" startline="1711" endline="1727">Processor::addIndexJobs</referencedby>
-        <referencedby refid="class_processor_1a82a08f8020766f33cb3795d4933e7c3d" compoundref="_processor_8cpp" startline="1470" endline="1482">Processor::addJob</referencedby>
-        <referencedby refid="class_processor_1ab7c59503dfd4f42e54776f17b365537b" compoundref="_processor_8cpp" startline="894" endline="928">Processor::addJobs</referencedby>
-        <referencedby refid="class_processor_1af4ad9c4831adc660a610b6a223175a60" compoundref="_processor_8cpp" startline="1661" endline="1709">Processor::addParseJobs</referencedby>
+        <referencedby refid="class_processor_1a039da843cf59944ab58fcafd2f09490e" compoundref="_processor_8cpp" startline="602" endline="625">Processor::addDiagnosticRequests</referencedby>
+        <referencedby refid="class_processor_1a87bca016816c718f0b53d670f34e27b0" compoundref="_processor_8cpp" startline="1670" endline="1701">Processor::addDocument</referencedby>
+        <referencedby refid="class_processor_1a20cfa778e3c1df0713b19a09c9e5b06b" compoundref="_processor_8cpp" startline="1404" endline="1506">Processor::addIndexJobs</referencedby>
+        <referencedby refid="class_processor_1ac145bfde5130bf0764337d58b7d50265" compoundref="_processor_8cpp" startline="1588" endline="1609">Processor::addIndexJobs</referencedby>
+        <referencedby refid="class_processor_1a82a08f8020766f33cb3795d4933e7c3d" compoundref="_processor_8cpp" startline="1254" endline="1266">Processor::addJob</referencedby>
+        <referencedby refid="class_processor_1ab7c59503dfd4f42e54776f17b365537b" compoundref="_processor_8cpp" startline="914" endline="957">Processor::addJobs</referencedby>
+        <referencedby refid="class_processor_1af4ad9c4831adc660a610b6a223175a60" compoundref="_processor_8cpp" startline="1534" endline="1586">Processor::addParseJobs</referencedby>
         <referencedby refid="class_index_1a8ebb0a5627690b37ffa0b8f1a8627285" compoundref="_index_8cpp" startline="568" endline="645">Index::addUnitRows</referencedby>
-        <referencedby refid="class_processor_1abf0bbb797d13002db872460f570b964d" compoundref="_processor_8cpp" startline="1894" endline="1905">Processor::addUnitsJob</referencedby>
-        <referencedby refid="class_l_i_n_g_model_1aca126b4a1c31e8cb474ca830d7f77d94" compoundref="_l_i_n_g_model_8cpp" startline="374" endline="394">applyToProjectCaches</referencedby>
-        <referencedby refid="class_processor_1a995bf50617f99b06a47a7ff28a3251f5" compoundref="_processor_8cpp" startline="862" endline="892">Processor::clearUnusedRequests</referencedby>
+        <referencedby refid="class_processor_1abf0bbb797d13002db872460f570b964d" compoundref="_processor_8cpp" startline="1813" endline="1824">Processor::addUnitsJob</referencedby>
+        <referencedby refid="class_processor_1ace7b2a712648b464bb84bfcfc7d7e2e0" compoundref="_processor_8cpp" startline="1302" endline="1402">Processor::buildIndexRequest</referencedby>
+        <referencedby refid="class_processor_1a995bf50617f99b06a47a7ff28a3251f5" compoundref="_processor_8cpp" startline="882" endline="912">Processor::clearUnusedRequests</referencedby>
         <referencedby refid="class_client_1a0278711a667a0a1e1f1aa3f043f3e052" compoundref="_client_8cpp" startline="20" endline="28">Client::Client</referencedby>
-        <referencedby refid="class_l_i_n_g_model_1a79282b48fb912957cd70c2ad32eb3640" compoundref="_l_i_n_g_model_8cpp" startline="480" endline="514">fileChanged</referencedby>
-        <referencedby refid="class_processor_1a03f314aa9fb1adc09956051cdd7fe30e" compoundref="_processor_8cpp" startline="186" endline="206">Processor::getConfig</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1a79282b48fb912957cd70c2ad32eb3640" compoundref="_l_i_n_g_model_8cpp" startline="512" endline="546">fileChanged</referencedby>
+        <referencedby refid="class_processor_1a03f314aa9fb1adc09956051cdd7fe30e" compoundref="_processor_8cpp" startline="182" endline="202">Processor::getConfig</referencedby>
         <referencedby refid="class_query_1a8292d92d33e99104badc503c26a5a9d9" compoundref="_query_8cpp" startline="108" endline="153">Query::getCounterpart</referencedby>
         <referencedby refid="class_index_1a1500107357de90b630efc76fe219de6b" compoundref="_index_8cpp" startline="233" endline="256">Index::getDocumentJob</referencedby>
-        <referencedby refid="class_processor_1a7e23770859763132ad030ecbc00927f5" compoundref="_processor_8cpp" startline="363" endline="373">Processor::getFailedRows</referencedby>
-        <referencedby refid="class_processor_1a01e3cf890f0a8f3bec6f694a7f91d2a2" compoundref="_processor_8cpp" startline="375" endline="388">Processor::getMessage</referencedby>
-        <referencedby refid="class_processor_1a512e28568949e450fd27f5f381738dcb" compoundref="_processor_8cpp" startline="390" endline="408">Processor::getRequestError</referencedby>
-        <referencedby refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" compoundref="_l_i_n_g_model_8cpp" startline="229" endline="264">getSwapFile</referencedby>
-        <referencedby refid="class_processor_1adc0f981aee8d22e57aa7967686ecba28" compoundref="_processor_8cpp" startline="149" endline="155">Processor::getUnit</referencedby>
-        <referencedby refid="class_processor_1a463af8e69bf9db6f174f9573fa58619e" compoundref="_processor_8cpp" startline="332" endline="361">Processor::getUnitRows</referencedby>
-        <referencedby refid="class_processor_1a7fa37be608746ab9ae9e65b2eff513b6" compoundref="_processor_8cpp" startline="1907" endline="1964">Processor::getUnitsJob</referencedby>
-        <referencedby refid="class_processor_1a6487194419302dd1602150479e2f0259" compoundref="_processor_8cpp" startline="1759" endline="1806">Processor::handleAsyncUpdate</referencedby>
-        <referencedby refid="class_l_i_n_g_model_1a055b77230b0b31892a514cee80299922" compoundref="_l_i_n_g_model_8cpp" startline="222" endline="227">hasEmptyFiles</referencedby>
-        <referencedby refid="class_processor_1a65cd754fc834652993463b93a4405706" compoundref="_processor_8cpp" startline="71" endline="94">Processor::hasOpenBuffer</referencedby>
-        <referencedby refid="class_processor_1acdcd4bb24e203d4be5493a2b2650abbc" compoundref="_processor_8cpp" startline="483" endline="491">Processor::hasPendingRequest</referencedby>
-        <referencedby refid="class_processor_1ae39da15f716817dc7444524aec777188" compoundref="_processor_8cpp" startline="439" endline="454">Processor::hasReadyRows</referencedby>
-        <referencedby refid="class_processor_1ae1c29129e12f2047c0151c6787f8a1c5" compoundref="_processor_8cpp" startline="469" endline="481">Processor::hasSemanticUnit</referencedby>
-        <referencedby refid="class_processor_1a0d042f376a2d1a201ad6e0e2c742a0be" compoundref="_processor_8cpp" startline="307" endline="313">Processor::isOutside</referencedby>
-        <referencedby refid="class_processor_1a9012ce97a88b9eedaf3e32be63cddadc" compoundref="_processor_8cpp" startline="456" endline="467">Processor::isRequestIndexed</referencedby>
-        <referencedby refid="class_processor_1a74a9f88a5c95e8af0a20c565166422e1" compoundref="_processor_8cpp" startline="506" endline="551">Processor::moveRequestJobsToFront</referencedby>
-        <referencedby refid="class_processor_1aa9608c5aac78434f7ffd969da9c66577" compoundref="_processor_8cpp" startline="1072" endline="1084">Processor::removeUnusedBuffer</referencedby>
-        <referencedby refid="class_processor_1a7e37b2bb3701cabc65c491ad6aad1184" compoundref="_processor_8cpp" startline="1748" endline="1757">Processor::requestAllUnits</referencedby>
-        <referencedby refid="class_processor_1a447b636e3037c2d4e07ada6e0dcb88c8" compoundref="_processor_8cpp" startline="1729" endline="1746">Processor::requestUnit</referencedby>
-        <referencedby refid="class_processor_1a9cdc6be848450a5d856a71bcb56acedf" compoundref="_processor_8cpp" startline="553" endline="567">Processor::runRequests</referencedby>
-        <referencedby refid="class_processor_1a323214a917d989c76bb445b1452eb1da" compoundref="_processor_8cpp" startline="1086" endline="1094">Processor::sendFileChangeMessage</referencedby>
-        <referencedby refid="class_processor_1a430f6d649f41fa62c9f683fdbefd6a4c" compoundref="_processor_8cpp" startline="1021" endline="1048">Processor::setBuffer</referencedby>
-        <referencedby refid="class_processor_1ad4f40997d321c41c79825619cd1ee8a9" compoundref="_processor_8cpp" startline="2013" endline="2020">Processor::setFiles</referencedby>
-        <referencedby refid="class_processor_1a00330f936fb8bceb2e4e6c09a9dd50b3" compoundref="_processor_8cpp" startline="637" endline="668">Processor::setIndexed</referencedby>
-        <referencedby refid="class_processor_1a5e43b7d54be9ef787556218304fcf682" compoundref="_processor_8cpp" startline="594" endline="613">Processor::setIndexed</referencedby>
-        <referencedby refid="class_processor_1ab0d61200b9ac29641e9a8b8323e02de9" compoundref="_processor_8cpp" startline="1115" endline="1127">Processor::setLanguageHash</referencedby>
-        <referencedby refid="class_manifest_1acc6a3ae9039621c6baec352f0a392c49" compoundref="_manifest_8cpp" startline="373" endline="387">Manifest::setToolchain</referencedby>
-        <referencedby refid="class_processor_1a4000fb8cc986bb9a272808e21068750d" compoundref="_processor_8cpp" startline="615" endline="635">Processor::setUnitIndexed</referencedby>
+        <referencedby refid="class_processor_1a7e23770859763132ad030ecbc00927f5" compoundref="_processor_8cpp" startline="395" endline="405">Processor::getFailedRows</referencedby>
+        <referencedby refid="class_processor_1a01e3cf890f0a8f3bec6f694a7f91d2a2" compoundref="_processor_8cpp" startline="407" endline="420">Processor::getMessage</referencedby>
+        <referencedby refid="class_processor_1a512e28568949e450fd27f5f381738dcb" compoundref="_processor_8cpp" startline="422" endline="440">Processor::getRequestError</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" compoundref="_l_i_n_g_model_8cpp" startline="240" endline="271">getSwapFile</referencedby>
+        <referencedby refid="class_processor_1adc0f981aee8d22e57aa7967686ecba28" compoundref="_processor_8cpp" startline="145" endline="151">Processor::getUnit</referencedby>
+        <referencedby refid="class_processor_1abf441db72ff21dea5b7d06f7dd7b4a86" compoundref="_processor_8cpp" startline="96" endline="133">Processor::getUnitHash</referencedby>
+        <referencedby refid="class_processor_1a463af8e69bf9db6f174f9573fa58619e" compoundref="_processor_8cpp" startline="364" endline="393">Processor::getUnitRows</referencedby>
+        <referencedby refid="class_processor_1a7fa37be608746ab9ae9e65b2eff513b6" compoundref="_processor_8cpp" startline="1826" endline="1918">Processor::getUnitsJob</referencedby>
+        <referencedby refid="class_processor_1a6487194419302dd1602150479e2f0259" compoundref="_processor_8cpp" startline="1641" endline="1668">Processor::handleAsyncUpdate</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1a055b77230b0b31892a514cee80299922" compoundref="_l_i_n_g_model_8cpp" startline="233" endline="238">hasEmptyFiles</referencedby>
+        <referencedby refid="class_processor_1acdcd4bb24e203d4be5493a2b2650abbc" compoundref="_processor_8cpp" startline="521" endline="529">Processor::hasPendingRequest</referencedby>
+        <referencedby refid="class_processor_1a06a6a90b187a45c75b32a3664844ee51" compoundref="_processor_8cpp" startline="488" endline="500">Processor::hasPendingUnitParse</referencedby>
+        <referencedby refid="class_processor_1ae39da15f716817dc7444524aec777188" compoundref="_processor_8cpp" startline="471" endline="486">Processor::hasReadyRows</referencedby>
+        <referencedby refid="class_processor_1ae1c29129e12f2047c0151c6787f8a1c5" compoundref="_processor_8cpp" startline="507" endline="519">Processor::hasSemanticUnit</referencedby>
+        <referencedby refid="class_processor_1a0d042f376a2d1a201ad6e0e2c742a0be" compoundref="_processor_8cpp" startline="339" endline="345">Processor::isOutside</referencedby>
+        <referencedby refid="class_processor_1a74a9f88a5c95e8af0a20c565166422e1" compoundref="_processor_8cpp" startline="545" endline="584">Processor::moveRequestJobsToFront</referencedby>
+        <referencedby refid="class_processor_1a06f7811971039fc47134fb175d705730" compoundref="_processor_8cpp" startline="1738" endline="1762">Processor::onIndexJobFinished</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1ad05171f39aeb337cf38b5c3fbc2281b3" compoundref="_l_i_n_g_model_8cpp" startline="412" endline="446">prepareProjectCaches</referencedby>
+        <referencedby refid="class_processor_1a24b069461f4161553899d2a8f84d3287" compoundref="_processor_8cpp" startline="204" endline="337">Processor::registerEvents</referencedby>
+        <referencedby refid="class_processor_1aa9608c5aac78434f7ffd969da9c66577" compoundref="_processor_8cpp" startline="1107" endline="1119">Processor::removeUnusedBuffer</referencedby>
+        <referencedby refid="class_processor_1a7e37b2bb3701cabc65c491ad6aad1184" compoundref="_processor_8cpp" startline="1630" endline="1639">Processor::requestAllUnits</referencedby>
+        <referencedby refid="class_processor_1a447b636e3037c2d4e07ada6e0dcb88c8" compoundref="_processor_8cpp" startline="1611" endline="1628">Processor::requestUnit</referencedby>
+        <referencedby refid="class_processor_1a9cdc6be848450a5d856a71bcb56acedf" compoundref="_processor_8cpp" startline="586" endline="600">Processor::runRequests</referencedby>
+        <referencedby refid="class_processor_1a323214a917d989c76bb445b1452eb1da" compoundref="_processor_8cpp" startline="1121" endline="1129">Processor::sendFileChangeMessage</referencedby>
+        <referencedby refid="class_processor_1a430f6d649f41fa62c9f683fdbefd6a4c" compoundref="_processor_8cpp" startline="1056" endline="1083">Processor::setBuffer</referencedby>
+        <referencedby refid="class_processor_1ad4f40997d321c41c79825619cd1ee8a9" compoundref="_processor_8cpp" startline="1997" endline="2004">Processor::setFiles</referencedby>
+        <referencedby refid="class_processor_1a00330f936fb8bceb2e4e6c09a9dd50b3" compoundref="_processor_8cpp" startline="670" endline="701">Processor::setIndexed</referencedby>
+        <referencedby refid="class_processor_1a5e43b7d54be9ef787556218304fcf682" compoundref="_processor_8cpp" startline="627" endline="646">Processor::setIndexed</referencedby>
+        <referencedby refid="class_processor_1ab0d61200b9ac29641e9a8b8323e02de9" compoundref="_processor_8cpp" startline="1150" endline="1162">Processor::setLanguageHash</referencedby>
+        <referencedby refid="class_manifest_1a0dbd3637297ea32977f3cdb236c77c2d" compoundref="_manifest_8cpp" startline="145" endline="157">Manifest::setToolchain</referencedby>
+        <referencedby refid="class_processor_1a4000fb8cc986bb9a272808e21068750d" compoundref="_processor_8cpp" startline="648" endline="668">Processor::setUnitIndexed</referencedby>
+        <referencedby refid="class_processor_1a3b13eabafa4cd0af24ebf4b4bd1e5564" compoundref="_processor_8cpp" startline="1920" endline="1995">Processor::setUnitsJobs</referencedby>
+        <referencedby refid="class_processor_1a18593a2b8b90c1ffbb4ca45ca4410998" compoundref="_processor_8cpp" startline="82" endline="94">Processor::updateConfigHashes</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1a055b77230b0b31892a514cee80299922" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type>bool</type>
@@ -340,11 +345,11 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="252" column="10" bodyfile="LINGModel.cpp" bodystart="222" bodyend="227"/>
-        <references refid="namespace_id_1ab8e67f2b054d2218ded055a750205a20" compoundref="_generated_8cpp" startline="36" endline="36">Id::buildFiles</references>
-        <references refid="namespace_id_1a6c5bc8be826c33c9f1d4db3eac4a32d4" compoundref="_generated_8cpp" startline="58" endline="58">Id::files</references>
-        <references refid="class_l_i_n_g_model_1a411fc8cf82928a87d0af7b52640b02e9" compoundref="_l_i_n_g_model_8cpp" startline="217" endline="220">getTree</references>
-        <referencedby refid="class_processor_1a1b12ff372f5b1b4ca5f949d9fb81d076" compoundref="_processor_8cpp" startline="493" endline="504">Processor::isRequestReady</referencedby>
+        <location file="LINGModel.h" line="257" column="10" bodyfile="LINGModel.cpp" bodystart="233" bodyend="238"/>
+        <references refid="namespace_id_1ab8e67f2b054d2218ded055a750205a20" compoundref="_generated_8cpp" startline="34" endline="34">Id::buildFiles</references>
+        <references refid="namespace_id_1a6c5bc8be826c33c9f1d4db3eac4a32d4" compoundref="_generated_8cpp" startline="54" endline="54">Id::files</references>
+        <references refid="class_l_i_n_g_model_1a411fc8cf82928a87d0af7b52640b02e9" compoundref="_l_i_n_g_model_8cpp" startline="228" endline="231">getTree</references>
+        <referencedby refid="class_processor_1a1b12ff372f5b1b4ca5f949d9fb81d076" compoundref="_processor_8cpp" startline="531" endline="543">Processor::isRequestReady</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type><ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
@@ -364,12 +369,8 @@
 <para>Returns the base swap-file path for a source file without creating directories. </para>
         </briefdescription>
         <detaileddescription>
-<para>Places the swap file in the cache folder of the deepest project root containing <computeroutput>file</computeroutput>, so workspaces sharing a framework root reuse cached trees. The layout depends on <computeroutput>extension</computeroutput>:<itemizedlist>
-<listitem><para><computeroutput><ref refid="namespacefiles_1a7a7f5a95b80591c17081ba11c6e6988d" kindref="member">files::lingSwap</ref></computeroutput>: syntax tree cache that all projects share because it depends only on source text.</para>
-</listitem><listitem><para><computeroutput><ref refid="namespacefiles_1a918147f157b4dfadd25c2bdcf767c633" kindref="member">files::lingSymbols</ref></computeroutput>: base <computeroutput>.symbols</computeroutput> path under the project&apos;s hash subfolder. Pass it with the unit stamp to <computeroutput><ref refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" kindref="member">getSwapFile</ref> (const <ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref>&amp;, int64_t)</computeroutput> to address the immutable file on disk.</para>
-</listitem></itemizedlist>
-</para>
-<para>A file outside all roots maps to a path-hashed file inside the project&apos;s global cache folder.</para>
+<para>Places both <computeroutput>.swap</computeroutput> (<computeroutput><ref refid="namespacefiles_1a7a7f5a95b80591c17081ba11c6e6988d" kindref="member">files::lingSwap</ref></computeroutput>) and <computeroutput>.symbols</computeroutput> (<computeroutput><ref refid="namespacefiles_1a918147f157b4dfadd25c2bdcf767c633" kindref="member">files::lingSymbols</ref></computeroutput>) flat inside <computeroutput>&lt;root&gt;/.cache/ling/</computeroutput> of the deepest declared root containing <computeroutput>file</computeroutput>. Multiple projects that share a framework or module root therefore share both cached syntax trees and content-addressed <computeroutput>.symbols</computeroutput> snapshots without per-project duplication. Pass the returned base path and a 64-bit stamp to <computeroutput><ref refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" kindref="member">getSwapFile</ref> (const <ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref>&amp;, int64_t)</computeroutput> to address the immutable stamped file on disk.</para>
+<para>A file outside all declared roots maps to a path-hashed file inside <computeroutput>&lt;cacheDirectory&gt;/&lt;projectName&gt;/</computeroutput>.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>file</parametername>
@@ -395,33 +396,34 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="270" column="15" bodyfile="LINGModel.cpp" bodystart="229" bodyend="264"/>
+        <location file="LINGModel.h" line="275" column="15" bodyfile="LINGModel.cpp" bodystart="240" bodyend="271"/>
         <references refid="structjam_1_1Codec_1_1Hex_1ae0a7d06eb03885156556c044faa1147e">jam::Codec::Hex::appendEncoded</references>
         <references refid="classjam_1_1String_1a4e7c830ede2d319b15fa423f89a1ef99">jam::String::data</references>
-        <references refid="class_l_i_n_g_model_1ad0f5e7290f2a345c0c0772995732b65c" compoundref="_l_i_n_g_model_8cpp" startline="139" endline="142">getCacheDirectory</references>
+        <references refid="class_l_i_n_g_model_1ad0f5e7290f2a345c0c0772995732b65c" compoundref="_l_i_n_g_model_8cpp" startline="150" endline="153">getCacheDirectory</references>
         <references refid="structjam_1_1File_1abdc75fcdb97bbfff663ab2e7a4ad7461">jam::File::getChildFile</references>
         <references refid="structjam_1_1File_1ae8d0ce57d7bb5f4be282d72842b748ef">jam::File::getFullPathName</references>
-        <references refid="class_l_i_n_g_model_1a4de8bb802ca34682e04d68d418226185" compoundref="_l_i_n_g_model_8cpp" startline="105" endline="114">getProjectName</references>
         <references refid="classjam_1_1Model_1aaf1ab0654a96fa163bb2acac1aeb1019">jam::Model::getProperties</references>
         <references refid="classjam_1_1Properties_1ac64d3d821ee2f156309487b44e5020f7">jam::Properties::getProperty</references>
         <references refid="structjam_1_1File_1a435ae68836ccaaa3bf7d8ea93147be75">jam::File::getRelativePathFrom</references>
-        <references refid="class_l_i_n_g_model_1a411fc8cf82928a87d0af7b52640b02e9" compoundref="_l_i_n_g_model_8cpp" startline="217" endline="220">getTree</references>
+        <references refid="class_l_i_n_g_model_1a411fc8cf82928a87d0af7b52640b02e9" compoundref="_l_i_n_g_model_8cpp" startline="228" endline="231">getTree</references>
         <references refid="structjam_1_1Wyhash_1ae23ca315970a1ebef7583535095582a4">jam::Wyhash::hashBytes</references>
         <references refid="structjam_1_1File_1a788e7ca563d757e6dcd26504493cc1eb">jam::File::isAChildOf</references>
         <references refid="classjam_1_1Properties_1ae228abc39b02b03b3415ac705599d780">jam::Properties::isValid</references>
         <references refid="classjam_1_1String_1aa8e4ed18e027f4d711b15f3cb1c68f79">jam::String::length</references>
-        <references refid="namespacefiles_1a7a7f5a95b80591c17081ba11c6e6988d" compoundref="_generated_8cpp" startline="170" endline="170">files::lingSwap</references>
-        <references refid="namespace_id_1a582770bcc6deb4efc16cde4047fd1615" compoundref="_generated_8cpp" startline="111" endline="111">Id::roots</references>
+        <references refid="namespace_id_1a582770bcc6deb4efc16cde4047fd1615" compoundref="_generated_8cpp" startline="98" endline="98">Id::roots</references>
         <references refid="classjam_1_1String_1a167109b0e2c0bffd8195ab65f889b5f9">jam::String::size</references>
-        <references refid="namespace_id_1a9823f03b79941c695580347e6c46c480" compoundref="_generated_8cpp" startline="126" endline="126">Id::swap</references>
+        <references refid="namespace_id_1a9823f03b79941c695580347e6c46c480" compoundref="_generated_8cpp" startline="112" endline="112">Id::swap</references>
         <references refid="classjam_1_1String_1a83a50a21f6c2c5b63eb35040e6d5d956">jam::String::toFileName</references>
-        <references refid="namespace_id_1a3551a5cff3df87c66f119854225528f1" compoundref="_generated_8cpp" startline="134" endline="134">Id::toolchainArgument</references>
+        <references refid="namespace_id_1a3551a5cff3df87c66f119854225528f1" compoundref="_generated_8cpp" startline="120" endline="120">Id::toolchainArgument</references>
         <references refid="namespacejam_1_1PropertyConvert_1a12114cddf02ac961ec61511249b5b155">jam::PropertyConvert::toString</references>
         <referencedby refid="class_index_1abc77587bc2c22b42d401866e3f402e03" compoundref="_index_8cpp" startline="518" endline="537">Index::addBindings</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1a19788b304f87f62cedcb9b528ce3b1c6" compoundref="_processor_8cpp" startline="1265" endline="1310">Processor::IndexJob::addSymbols</referencedby>
+        <referencedby refid="class_processor_1a559e77f9b62359836dcd6f1d2827e968" compoundref="_processor_8cpp" startline="1764" endline="1811">Processor::addBindings</referencedby>
+        <referencedby refid="class_processor_1a442126722300cd4d948ac617fdef29fa" compoundref="_processor_8cpp" startline="1268" endline="1300">Processor::addIndexJob</referencedby>
+        <referencedby refid="class_processor_1a20cfa778e3c1df0713b19a09c9e5b06b" compoundref="_processor_8cpp" startline="1404" endline="1506">Processor::addIndexJobs</referencedby>
+        <referencedby refid="class_processor_1ace7b2a712648b464bb84bfcfc7d7e2e0" compoundref="_processor_8cpp" startline="1302" endline="1402">Processor::buildIndexRequest</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a5f105c5029bbb65397383a32f4abbdc7" compoundref="_index_worker_8cpp" startline="120" endline="160">IndexWorker::WorkerJob::finalizeResult</referencedby>
         <referencedby refid="class_index_1a1500107357de90b630efc76fe219de6b" compoundref="_index_8cpp" startline="233" endline="256">Index::getDocumentJob</referencedby>
-        <referencedby refid="class_l_i_n_g_model_1a801e5e7e08c49d3344de2cd857fc0e19" compoundref="_l_i_n_g_model_8cpp" startline="359" endline="372">getOrCreateSwapFile</referencedby>
-        <referencedby refid="struct_processor_1_1_index_job_1ac39a50ea5cd6a06f0b4521852b0f7331" compoundref="_processor_8cpp" startline="1241" endline="1263">Processor::IndexJob::runJob</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1a801e5e7e08c49d3344de2cd857fc0e19" compoundref="_l_i_n_g_model_8cpp" startline="370" endline="383">getOrCreateSwapFile</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1a801e5e7e08c49d3344de2cd857fc0e19" prot="public" static="no" const="yes" explicit="no" inline="no" virt="non-virtual">
         <type><ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
@@ -467,13 +469,15 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="305" column="15" bodyfile="LINGModel.cpp" bodystart="359" bodyend="372"/>
+        <location file="LINGModel.h" line="310" column="15" bodyfile="LINGModel.cpp" bodystart="370" bodyend="383"/>
         <references refid="structjam_1_1File_1acea1e54c4d383e2c4fb07d703044fd92">jam::File::exists</references>
         <references refid="classjam_1_1Model_1aaf1ab0654a96fa163bb2acac1aeb1019">jam::Model::getProperties</references>
-        <references refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" compoundref="_l_i_n_g_model_8cpp" startline="229" endline="264">getSwapFile</references>
+        <references refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" compoundref="_l_i_n_g_model_8cpp" startline="240" endline="271">getSwapFile</references>
         <references refid="namespacejam_1_1PropertyConvert_1a12114cddf02ac961ec61511249b5b155">jam::PropertyConvert::toString</references>
-        <referencedby refid="class_processor_1a442126722300cd4d948ac617fdef29fa" compoundref="_processor_8cpp" startline="1484" endline="1537">Processor::addIndexJob</referencedby>
-        <referencedby refid="class_processor_1a82a08f8020766f33cb3795d4933e7c3d" compoundref="_processor_8cpp" startline="1470" endline="1482">Processor::addJob</referencedby>
+        <referencedby refid="class_processor_1a442126722300cd4d948ac617fdef29fa" compoundref="_processor_8cpp" startline="1268" endline="1300">Processor::addIndexJob</referencedby>
+        <referencedby refid="class_processor_1a20cfa778e3c1df0713b19a09c9e5b06b" compoundref="_processor_8cpp" startline="1404" endline="1506">Processor::addIndexJobs</referencedby>
+        <referencedby refid="class_processor_1a82a08f8020766f33cb3795d4933e7c3d" compoundref="_processor_8cpp" startline="1254" endline="1266">Processor::addJob</referencedby>
+        <referencedby refid="class_processor_1ace7b2a712648b464bb84bfcfc7d7e2e0" compoundref="_processor_8cpp" startline="1302" endline="1402">Processor::buildIndexRequest</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1ad05171f39aeb337cf38b5c3fbc2281b3" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -482,24 +486,43 @@
         <name>prepareProjectCaches</name>
         <qualifiedname>LINGModel::prepareProjectCaches</qualifiedname>
         <briefdescription>
-<para>Writes manifest ownership markers and prunes orphaned sibling project folders across all cache roots. </para>
+<para>Updates project cache ownership markers and purges legacy or outdated symbol files across cache roots. </para>
         </briefdescription>
         <detaileddescription>
-<para>When <computeroutput>Id::manifest</computeroutput> exists on disk, updates <computeroutput>&lt;cacheRoot&gt;/&lt;projectName&gt;</computeroutput> and each root&apos;s <computeroutput>&lt;swap&gt;/&lt;projectName&gt;</computeroutput> folder under a cross-process lock. Call this function when loading or reloading an active manifest. Call <computeroutput><ref refid="class_l_i_n_g_model_1a502c5bf10a75ab292bb24ad533391361" kindref="member">pruneOrphanedCache()</ref></computeroutput> when cleaning up a deleted manifest.</para>
+<para>Performs three maintenance steps under cross-process <computeroutput><ref refid="classjam_1_1InterProcessLock" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::InterProcessLock</ref></computeroutput> guards:<orderedlist>
+<listitem><para>Writes <computeroutput>.manifest</computeroutput> inside <computeroutput>&lt;cacheDirectory&gt;/&lt;projectName&gt;</computeroutput> when <computeroutput>Id::manifest</computeroutput> exists on disk and removes sibling project cache folders whose manifest file no longer exists.</para>
+</listitem><listitem><para>Deletes legacy 16-hex project-hash subdirectories inside each root&apos;s <computeroutput>.cache/ling</computeroutput> folder and removes <computeroutput>.symbols</computeroutput> files whose header fails <computeroutput><ref refid="class_symbol_document_1aa5f94ca2ba538ff6903edb5d9fb901a4" kindref="member">SymbolDocument::isCurrentFormatVersion()</ref></computeroutput>.</para>
+</listitem><listitem><para>Purges outdated <computeroutput>.symbols</computeroutput> files inside <computeroutput>&lt;cacheDirectory&gt;/&lt;projectName&gt;</computeroutput>.</para>
+</listitem></orderedlist>
+</para>
 <para><programlisting filename=".cpp"><codeline><highlight class="normal">model.getProperties().setProperty<sp/>(Id::manifest,<sp/>manifestFile.getFullPathName());</highlight></codeline>
 <codeline><highlight class="normal">model.prepareProjectCaches();</highlight></codeline>
 </programlisting></para>
-<para><simplesect kind="see"><para><ref refid="class_l_i_n_g_model_1a502c5bf10a75ab292bb24ad533391361" kindref="member">pruneOrphanedCache</ref> </para>
+<para><simplesect kind="see"><para><ref refid="class_l_i_n_g_model_1a502c5bf10a75ab292bb24ad533391361" kindref="member">pruneOrphanedCache</ref>, <ref refid="class_l_i_n_g_model_1a2d92678e0e504ccd55d629b29ff6f927" kindref="member">pruneStaleSwapFiles</ref> </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="321" column="10" bodyfile="LINGModel.cpp" bodystart="396" bodyend="403"/>
-        <references refid="class_l_i_n_g_model_1aca126b4a1c31e8cb474ca830d7f77d94" compoundref="_l_i_n_g_model_8cpp" startline="374" endline="394">applyToProjectCaches</references>
+        <location file="LINGModel.h" line="329" column="10" bodyfile="LINGModel.cpp" bodystart="412" bodyend="446"/>
+        <references refid="class_l_i_n_g_model_1aca126b4a1c31e8cb474ca830d7f77d94" compoundref="_l_i_n_g_model_8cpp" startline="385" endline="398">applyToProjectCaches</references>
+        <references refid="_l_i_n_g_model_8cpp_1af50ec7cefa71b6dbb0a29570f05fa2f4" compoundref="_l_i_n_g_model_8cpp" startline="307" endline="315">applyWithCacheLock</references>
         <references refid="structjam_1_1File_1acea1e54c4d383e2c4fb07d703044fd92">jam::File::exists</references>
-        <references refid="_l_i_n_g_model_8cpp_1a7fb30569c8120e51993772037bf6f489" compoundref="_l_i_n_g_model_8cpp" startline="342" endline="357">updateProjectCache</references>
-        <referencedby refid="class_processor_1ab7c59503dfd4f42e54776f17b365537b" compoundref="_processor_8cpp" startline="894" endline="928">Processor::addJobs</referencedby>
+        <references refid="structjam_1_1File_1af91ab2c5d7b3aee5b293d771463dd2b1">jam::File::findChildFiles</references>
+        <references refid="class_l_i_n_g_model_1ad0f5e7290f2a345c0c0772995732b65c" compoundref="_l_i_n_g_model_8cpp" startline="150" endline="153">getCacheDirectory</references>
+        <references refid="classjam_1_1Model_1aaf1ab0654a96fa163bb2acac1aeb1019">jam::Model::getProperties</references>
+        <references refid="class_l_i_n_g_model_1a411fc8cf82928a87d0af7b52640b02e9" compoundref="_l_i_n_g_model_8cpp" startline="228" endline="231">getTree</references>
+        <references refid="structjam_1_1Utilities_1a8336be5cf8ec01e5946c4f60860589d0">jam::Utilities::ignoreUnused</references>
+        <references refid="structjam_1_1File_1a47bb12ca0a8c507c50a80fe16b7ee700">jam::File::isDirectory</references>
+        <references refid="_l_i_n_g_model_8cpp_1a084d3a45137d3a4a447a4fd412332eed" compoundref="_l_i_n_g_model_8cpp" startline="287" endline="293">isLowerHex</references>
+        <references refid="_l_i_n_g_model_8cpp_1a2a9d06b45232a6157bbadcfd11a7174f" compoundref="_l_i_n_g_model_8cpp" startline="285" endline="285">maxProjectHashLength</references>
+        <references refid="_l_i_n_g_model_8cpp_1a91983b6f6609898e68524f9d1a0ce834" compoundref="_l_i_n_g_model_8cpp" startline="400" endline="410">purgeOutdatedSymbolFiles</references>
+        <references refid="namespace_id_1a582770bcc6deb4efc16cde4047fd1615" compoundref="_generated_8cpp" startline="98" endline="98">Id::roots</references>
+        <references refid="namespace_id_1a9823f03b79941c695580347e6c46c480" compoundref="_generated_8cpp" startline="112" endline="112">Id::swap</references>
+        <references refid="namespace_id_1a3551a5cff3df87c66f119854225528f1" compoundref="_generated_8cpp" startline="120" endline="120">Id::toolchainArgument</references>
+        <references refid="namespacejam_1_1PropertyConvert_1a12114cddf02ac961ec61511249b5b155">jam::PropertyConvert::toString</references>
+        <references refid="_l_i_n_g_model_8cpp_1a7fb30569c8120e51993772037bf6f489" compoundref="_l_i_n_g_model_8cpp" startline="361" endline="368">updateProjectCache</references>
+        <referencedby refid="class_processor_1ab7c59503dfd4f42e54776f17b365537b" compoundref="_processor_8cpp" startline="914" endline="957">Processor::addJobs</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1a502c5bf10a75ab292bb24ad533391361" prot="public" static="no" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>void</type>
@@ -508,28 +531,22 @@
         <name>pruneOrphanedCache</name>
         <qualifiedname>LINGModel::pruneOrphanedCache</qualifiedname>
         <briefdescription>
-<para>Deletes this project&apos;s cache folders when its manifest file no longer exists on disk. </para>
+<para>Deletes this project&apos;s global cache folder when its manifest file no longer exists on disk. </para>
         </briefdescription>
         <detaileddescription>
-<para>Acquires a cross-process <computeroutput><ref refid="classjam_1_1InterProcessLock" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::InterProcessLock</ref></computeroutput> on each parent cache directory before deleting <computeroutput>&lt;projectName&gt;</computeroutput> recursively. Deleted workspaces and temporary test fixtures therefore leave no orphaned swap folders behind.</para>
+<para>Acquires a cross-process <computeroutput><ref refid="classjam_1_1InterProcessLock" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::InterProcessLock</ref></computeroutput> on <computeroutput><ref refid="class_l_i_n_g_model_1ad0f5e7290f2a345c0c0772995732b65c" kindref="member">getCacheDirectory()</ref></computeroutput> before deleting <computeroutput>&lt;cacheDirectory&gt;/&lt;projectName&gt;</computeroutput> recursively. Shared root <computeroutput>.cache/ling</computeroutput> folders stay intact because other projects reuse their swap and symbol snapshots.</para>
 <para><simplesect kind="see"><para><ref refid="class_l_i_n_g_model_1ad05171f39aeb337cf38b5c3fbc2281b3" kindref="member">prepareProjectCaches</ref>, <ref refid="class_l_i_n_g_model_1a2d92678e0e504ccd55d629b29ff6f927" kindref="member">pruneStaleSwapFiles</ref> </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="331" column="10" bodyfile="LINGModel.cpp" bodystart="405" bodyend="430"/>
-        <references refid="class_l_i_n_g_model_1aca126b4a1c31e8cb474ca830d7f77d94" compoundref="_l_i_n_g_model_8cpp" startline="374" endline="394">applyToProjectCaches</references>
-        <references refid="_l_i_n_g_model_8cpp_1a9ab7fbbaf89dda69c43f45b76ffc41bf" compoundref="_l_i_n_g_model_8cpp" startline="294" endline="294">cacheLockPrefix</references>
-        <references refid="_l_i_n_g_model_8cpp_1a2a90258b3c940994d152bf86d5fb1808" compoundref="_l_i_n_g_model_8cpp" startline="296" endline="296">cacheLockTimeoutMs</references>
+        <location file="LINGModel.h" line="340" column="10" bodyfile="LINGModel.cpp" bodystart="448" bodyend="464"/>
+        <references refid="class_l_i_n_g_model_1aca126b4a1c31e8cb474ca830d7f77d94" compoundref="_l_i_n_g_model_8cpp" startline="385" endline="398">applyToProjectCaches</references>
+        <references refid="_l_i_n_g_model_8cpp_1af50ec7cefa71b6dbb0a29570f05fa2f4" compoundref="_l_i_n_g_model_8cpp" startline="307" endline="315">applyWithCacheLock</references>
         <references refid="structjam_1_1File_1ab5c4717846597719e35d954dc8209d27">jam::File::deleteRecursively</references>
-        <references refid="classjam_1_1InterProcessLock_1a934f8e1703ad00e9d172e8ee24b967f4">jam::InterProcessLock::enter</references>
         <references refid="structjam_1_1File_1acea1e54c4d383e2c4fb07d703044fd92">jam::File::exists</references>
-        <references refid="classjam_1_1InterProcessLock_1af2a575bf47009c755eced93fd4f07980">jam::InterProcessLock::exit</references>
-        <references refid="_l_i_n_g_model_8cpp_1a9fcd2bf86759369eccec8baffcf0e3f0" compoundref="_l_i_n_g_model_8cpp" startline="295" endline="295">failCacheLock</references>
-        <references refid="structjam_1_1File_1ae8d0ce57d7bb5f4be282d72842b748ef">jam::File::getFullPathName</references>
-        <references refid="classjam_1_1Logger_1a8922f56c66556a303c2c2f9eeb38ac9c">jam::Logger::write</references>
-        <referencedby refid="class_l_i_n_g_model_1afff28d2c8c5257adb25d3f40345e1fb8" compoundref="_l_i_n_g_model_8cpp" startline="84" endline="89">~LINGModel</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1afff28d2c8c5257adb25d3f40345e1fb8" compoundref="_l_i_n_g_model_8cpp" startline="95" endline="100">~LINGModel</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="public-static-func">
@@ -552,7 +569,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="82" column="16" bodyfile="LINGModel.cpp" bodystart="96" bodyend="103"/>
+        <location file="LINGModel.h" line="87" column="16" bodyfile="LINGModel.cpp" bodystart="107" bodyend="114"/>
         <references refid="structjam_1_1Utilities_1ad5b8edaa498c11d7862a305f441b890b">jam::Utilities::clip</references>
         <references refid="structjam_1_1SystemStats_1a57c1d3456cd527f4bf6ab82bd7b97096">jam::SystemStats::getNumCpus</references>
       </memberdef>
@@ -598,7 +615,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="99" column="24" bodyfile="LINGModel.cpp" bodystart="105" bodyend="114"/>
+        <location file="LINGModel.h" line="104" column="24" bodyfile="LINGModel.cpp" bodystart="116" bodyend="125"/>
         <references refid="classjam_1_1String_1a5bd9ccd43c9161f2c72f3b91d5161c11">jam::String::append</references>
         <references refid="structjam_1_1Codec_1_1Hex_1ae0a7d06eb03885156556c044faa1147e">jam::Codec::Hex::appendEncoded</references>
         <references refid="structjam_1_1Codec_1_1Utf8_1afe3e6c129b8bd5270b985fbe4c953f5b">jam::Codec::Utf8::appendEncoded</references>
@@ -606,10 +623,9 @@
         <references refid="structjam_1_1File_1ae8d0ce57d7bb5f4be282d72842b748ef">jam::File::getFullPathName</references>
         <references refid="structjam_1_1Wyhash_1ae23ca315970a1ebef7583535095582a4">jam::Wyhash::hashBytes</references>
         <references refid="classjam_1_1String_1a167109b0e2c0bffd8195ab65f889b5f9">jam::String::size</references>
-        <referencedby refid="class_l_i_n_g_model_1aca126b4a1c31e8cb474ca830d7f77d94" compoundref="_l_i_n_g_model_8cpp" startline="374" endline="394">applyToProjectCaches</referencedby>
-        <referencedby refid="class_server_1a06f5dbdba5c49497d866ee3f8f2162da" compoundref="_server_8cpp" startline="150" endline="162">Server::attachConnection</referencedby>
-        <referencedby refid="class_l_i_n_g_model_1a8350b9ca49e20832694688d9ca1b822e" compoundref="_l_i_n_g_model_8cpp" startline="193" endline="196">getCacheDirectory</referencedby>
-        <referencedby refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" compoundref="_l_i_n_g_model_8cpp" startline="229" endline="264">getSwapFile</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1aca126b4a1c31e8cb474ca830d7f77d94" compoundref="_l_i_n_g_model_8cpp" startline="385" endline="398">applyToProjectCaches</referencedby>
+        <referencedby refid="class_server_1a06f5dbdba5c49497d866ee3f8f2162da" compoundref="_server_8cpp" startline="198" endline="210">Server::attachConnection</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1a8350b9ca49e20832694688d9ca1b822e" compoundref="_l_i_n_g_model_8cpp" startline="204" endline="207">getCacheDirectory</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1a34bae73d28d3750d923f907361a3dd42" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>uint64_t</type>
@@ -630,12 +646,14 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="111" column="21" bodyfile="LINGModel.cpp" bodystart="116" bodyend="121"/>
-        <references refid="class_l_i_n_g_model_1a90696b76899f346bf4fea19a2d973d48" compoundref="_l_i_n_g_model_8cpp" startline="123" endline="129">getExecutableHash</references>
-        <referencedby refid="class_processor_1aa9d56261c04fbac55a81b1bbb72a0db4" compoundref="_processor_8cpp" startline="936" endline="981">Processor::addBuiltInLanguages</referencedby>
-        <referencedby refid="class_application_1a1b0a672ad6d5fdfb790abbc5f7cd2205" compoundref="_main_8cpp" startline="420" endline="433">Application::runDaemon</referencedby>
-        <referencedby refid="class_server_1a7eac07d2582fa01c2671362efa955b31" compoundref="_server_8cpp" startline="113" endline="125">Server::start</referencedby>
-        <referencedby refid="class_server_1a408f595457a668bacb8c44ac186bfaf0" compoundref="_server_8cpp" startline="196" endline="208">Server::timerCallback</referencedby>
+        <location file="LINGModel.h" line="116" column="21" bodyfile="LINGModel.cpp" bodystart="127" bodyend="132"/>
+        <references refid="class_l_i_n_g_model_1a90696b76899f346bf4fea19a2d973d48" compoundref="_l_i_n_g_model_8cpp" startline="134" endline="140">getExecutableHash</references>
+        <referencedby refid="class_processor_1aa9d56261c04fbac55a81b1bbb72a0db4" compoundref="_processor_8cpp" startline="965" endline="1010">Processor::addBuiltInLanguages</referencedby>
+        <referencedby refid="class_server_1a1766a98702633910b83cd95557880886" compoundref="_server_8cpp" startline="254" endline="263">Server::deletePortFile</referencedby>
+        <referencedby refid="class_server_1a4c88710023e394eb9552f7ec7b652747" compoundref="_server_8cpp" startline="186" endline="196">Server::handleAsyncUpdate</referencedby>
+        <referencedby refid="class_application_1a1b0a672ad6d5fdfb790abbc5f7cd2205" compoundref="_main_8cpp" startline="482" endline="505">Application::runDaemon</referencedby>
+        <referencedby refid="class_server_1a408f595457a668bacb8c44ac186bfaf0" compoundref="_server_8cpp" startline="273" endline="305">Server::timerCallback</referencedby>
+        <referencedby refid="class_server_1a2967dd0abc24d032bc628859e0e7e42b" compoundref="_server_8cpp" startline="124" endline="132">Server::writePortFile</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1a90696b76899f346bf4fea19a2d973d48" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>uint64_t</type>
@@ -655,11 +673,12 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="123" column="21" bodyfile="LINGModel.cpp" bodystart="123" bodyend="129"/>
+        <location file="LINGModel.h" line="128" column="21" bodyfile="LINGModel.cpp" bodystart="134" bodyend="140"/>
         <references refid="structjam_1_1Wyhash_1ab2a7f791d1f8170cc0696e870455bfc8">jam::Wyhash::fold</references>
         <references refid="structjam_1_1File_1a2013349bc8a15ce97f03a75a7094c9f5">jam::File::getSpecialLocation</references>
-        <referencedby refid="class_client_1a03fbf335433a66624210457ba50f83fb" compoundref="_client_8cpp" startline="59" endline="70">Client::connectToDaemon</referencedby>
-        <referencedby refid="class_l_i_n_g_model_1a34bae73d28d3750d923f907361a3dd42" compoundref="_l_i_n_g_model_8cpp" startline="116" endline="121">getBuildHash</referencedby>
+        <referencedby refid="class_client_1a03fbf335433a66624210457ba50f83fb" compoundref="_client_8cpp" startline="59" endline="68">Client::connectToDaemon</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1a34bae73d28d3750d923f907361a3dd42" compoundref="_l_i_n_g_model_8cpp" startline="127" endline="132">getBuildHash</referencedby>
+        <referencedby refid="class_application_1a7eae3b346abcd03c3b18e14009bc6f14" compoundref="_main_8cpp" startline="384" endline="413">Application::runStop</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1a300a621867731cd7fbcd5290f71ac063" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type><ref refid="classjam_1_1String" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::String</ref></type>
@@ -694,10 +713,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="137" column="24" bodyfile="LINGModel.cpp" bodystart="131" bodyend="137"/>
+        <location file="LINGModel.h" line="142" column="24" bodyfile="LINGModel.cpp" bodystart="142" bodyend="148"/>
         <references refid="structjam_1_1Codec_1_1Hex_1ae0a7d06eb03885156556c044faa1147e">jam::Codec::Hex::appendEncoded</references>
-        <referencedby refid="class_server_1a8163b480ef36dac92e6f1bdb62b56f01" compoundref="_server_8cpp" startline="127" endline="130">Server::getPortFile</referencedby>
-        <referencedby refid="class_application_1a1b0a672ad6d5fdfb790abbc5f7cd2205" compoundref="_main_8cpp" startline="420" endline="433">Application::runDaemon</referencedby>
+        <referencedby refid="class_server_1a8163b480ef36dac92e6f1bdb62b56f01" compoundref="_server_8cpp" startline="143" endline="146">Server::getPortFile</referencedby>
+        <referencedby refid="class_application_1a1b0a672ad6d5fdfb790abbc5f7cd2205" compoundref="_main_8cpp" startline="482" endline="505">Application::runDaemon</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1ad0f5e7290f2a345c0c0772995732b65c" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type><ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
@@ -710,22 +729,23 @@
         </briefdescription>
         <detaileddescription>
 <para>Does not create the folder.</para>
-<para><simplesect kind="return"><para><computeroutput>~/.cache/ling</computeroutput>, or <computeroutput>ling</computeroutput> in the local application data folder on Windows. </para>
+<para><simplesect kind="return"><para><computeroutput>&lt;userHomeDirectory&gt;/.cache/ling</computeroutput> on every platform. </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="146" column="22" bodyfile="LINGModel.cpp" bodystart="139" bodyend="142"/>
+        <location file="LINGModel.h" line="151" column="22" bodyfile="LINGModel.cpp" bodystart="150" bodyend="153"/>
         <references refid="structjam_1_1File_1a94c693f1e0b34cca74bb9900b4ae69f6">jam::File::getUserCacheDirectory</references>
-        <referencedby refid="class_l_i_n_g_model_1aca126b4a1c31e8cb474ca830d7f77d94" compoundref="_l_i_n_g_model_8cpp" startline="374" endline="394">applyToProjectCaches</referencedby>
-        <referencedby refid="class_l_i_n_g_model_1a8350b9ca49e20832694688d9ca1b822e" compoundref="_l_i_n_g_model_8cpp" startline="193" endline="196">getCacheDirectory</referencedby>
-        <referencedby refid="class_processor_1a201f09cd15a65a954e4357d2b6aee665" compoundref="_processor_8cpp" startline="714" endline="763">Processor::getOrCreateLanguages</referencedby>
-        <referencedby refid="class_server_1a8163b480ef36dac92e6f1bdb62b56f01" compoundref="_server_8cpp" startline="127" endline="130">Server::getPortFile</referencedby>
-        <referencedby refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" compoundref="_l_i_n_g_model_8cpp" startline="229" endline="264">getSwapFile</referencedby>
-        <referencedby refid="class_processor_1a7fa37be608746ab9ae9e65b2eff513b6" compoundref="_processor_8cpp" startline="1907" endline="1964">Processor::getUnitsJob</referencedby>
-        <referencedby refid="class_processor_1a525a04580889538c01d4f10f70876925" compoundref="_processor_8cpp" startline="765" endline="832">Processor::setLanguage</referencedby>
-        <referencedby refid="class_client_1a269b800125824b5f60b109a15ba0ed9d" compoundref="_client_8cpp" startline="72" endline="81">Client::startWatching</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1aca126b4a1c31e8cb474ca830d7f77d94" compoundref="_l_i_n_g_model_8cpp" startline="385" endline="398">applyToProjectCaches</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1a8350b9ca49e20832694688d9ca1b822e" compoundref="_l_i_n_g_model_8cpp" startline="204" endline="207">getCacheDirectory</referencedby>
+        <referencedby refid="class_processor_1a201f09cd15a65a954e4357d2b6aee665" compoundref="_processor_8cpp" startline="747" endline="796">Processor::getOrCreateLanguages</referencedby>
+        <referencedby refid="class_server_1a8163b480ef36dac92e6f1bdb62b56f01" compoundref="_server_8cpp" startline="143" endline="146">Server::getPortFile</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" compoundref="_l_i_n_g_model_8cpp" startline="240" endline="271">getSwapFile</referencedby>
+        <referencedby refid="class_processor_1a7fa37be608746ab9ae9e65b2eff513b6" compoundref="_processor_8cpp" startline="1826" endline="1918">Processor::getUnitsJob</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1ad05171f39aeb337cf38b5c3fbc2281b3" compoundref="_l_i_n_g_model_8cpp" startline="412" endline="446">prepareProjectCaches</referencedby>
+        <referencedby refid="class_processor_1a525a04580889538c01d4f10f70876925" compoundref="_processor_8cpp" startline="798" endline="852">Processor::setLanguage</referencedby>
+        <referencedby refid="class_client_1a269b800125824b5f60b109a15ba0ed9d" compoundref="_client_8cpp" startline="70" endline="79">Client::startWatching</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1a08502041cbed9bfe93dbbea32e10d17c" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type><ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
@@ -744,13 +764,12 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="155" column="22" bodyfile="LINGModel.cpp" bodystart="144" bodyend="147"/>
+        <location file="LINGModel.h" line="160" column="22" bodyfile="LINGModel.cpp" bodystart="155" bodyend="158"/>
         <references refid="structjam_1_1File_1abdc75fcdb97bbfff663ab2e7a4ad7461">jam::File::getChildFile</references>
         <references refid="structjam_1_1File_1a2013349bc8a15ce97f03a75a7094c9f5">jam::File::getSpecialLocation</references>
-        <references refid="namespacefiles_1a62c89812f60ef42825468eda3775ca33" compoundref="_generated_8cpp" startline="166" endline="166">files::lingConfig</references>
-        <referencedby refid="class_processor_1ab00c859ab19953604870768ae8b054bc" compoundref="_processor_8cpp" startline="983" endline="1013">Processor::addLanguages</referencedby>
-        <referencedby refid="class_l_i_n_g_model_1a2b7273ba432d51bc957c13e7b9b2d4ed" compoundref="_l_i_n_g_model_8cpp" startline="149" endline="156">getLanguageDirectories</referencedby>
-        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="261" endline="331">Manifest::ManifestJob::runJob</referencedby>
+        <references refid="namespacefiles_1a62c89812f60ef42825468eda3775ca33" compoundref="_generated_8cpp" startline="143" endline="143">files::lingConfig</references>
+        <referencedby refid="class_l_i_n_g_model_1a2b7273ba432d51bc957c13e7b9b2d4ed" compoundref="_l_i_n_g_model_8cpp" startline="160" endline="167">getLanguageDirectories</referencedby>
+        <referencedby refid="class_processor_1a7fa37be608746ab9ae9e65b2eff513b6" compoundref="_processor_8cpp" startline="1826" endline="1918">Processor::getUnitsJob</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1a2b7273ba432d51bc957c13e7b9b2d4ed" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type><ref refid="classjam_1_1Array" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Array</ref>&lt; <ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref> &gt;</type>
@@ -769,14 +788,14 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="165" column="23" bodyfile="LINGModel.cpp" bodystart="149" bodyend="156"/>
+        <location file="LINGModel.h" line="170" column="23" bodyfile="LINGModel.cpp" bodystart="160" bodyend="167"/>
         <references refid="structjam_1_1File_1aa881460b8e4327deb3b5dc0621b7e799">jam::File::existsAsFile</references>
         <references refid="structjam_1_1File_1abdc75fcdb97bbfff663ab2e7a4ad7461">jam::File::getChildFile</references>
-        <references refid="class_l_i_n_g_model_1a08502041cbed9bfe93dbbea32e10d17c" compoundref="_l_i_n_g_model_8cpp" startline="144" endline="147">getConfigDirectory</references>
-        <references refid="namespacefiles_1a060e7cbd6fb4e810ae47de23a2d4cd02" compoundref="_generated_8cpp" startline="157" endline="157">files::language</references>
-        <references refid="namespacefiles_1a4b65b4264b8fb5c9852ecbc331640d91" compoundref="_generated_8cpp" startline="158" endline="158">files::languageConstruction</references>
-        <referencedby refid="class_processor_1ab00c859ab19953604870768ae8b054bc" compoundref="_processor_8cpp" startline="983" endline="1013">Processor::addLanguages</referencedby>
-        <referencedby refid="class_processor_1a201f09cd15a65a954e4357d2b6aee665" compoundref="_processor_8cpp" startline="714" endline="763">Processor::getOrCreateLanguages</referencedby>
+        <references refid="class_l_i_n_g_model_1a08502041cbed9bfe93dbbea32e10d17c" compoundref="_l_i_n_g_model_8cpp" startline="155" endline="158">getConfigDirectory</references>
+        <references refid="namespacefiles_1a060e7cbd6fb4e810ae47de23a2d4cd02" compoundref="_generated_8cpp" startline="135" endline="135">files::language</references>
+        <references refid="namespacefiles_1a4b65b4264b8fb5c9852ecbc331640d91" compoundref="_generated_8cpp" startline="137" endline="137">files::languageConstruction</references>
+        <referencedby refid="class_processor_1ab00c859ab19953604870768ae8b054bc" compoundref="_processor_8cpp" startline="1012" endline="1048">Processor::addLanguages</referencedby>
+        <referencedby refid="class_processor_1a201f09cd15a65a954e4357d2b6aee665" compoundref="_processor_8cpp" startline="747" endline="796">Processor::getOrCreateLanguages</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1a0d7c3f173a021ace8a1590b694f0e166" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type><ref refid="classjam_1_1Strings" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::Strings</ref></type>
@@ -820,15 +839,15 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="178" column="25" bodyfile="LINGModel.cpp" bodystart="158" bodyend="186"/>
+        <location file="LINGModel.h" line="183" column="25" bodyfile="LINGModel.cpp" bodystart="169" bodyend="197"/>
         <references refid="classjam_1_1String_1a5bd9ccd43c9161f2c72f3b91d5161c11">jam::String::append</references>
         <references refid="classjam_1_1String_1aeef68f09efe3db06572f701c91030275">jam::String::compare</references>
-        <references refid="namespace_id_1aedf28cac88cd3ee026ade5b869a42233" compoundref="_generated_8cpp" startline="56" endline="56">Id::extensions</references>
+        <references refid="namespace_id_1aedf28cac88cd3ee026ade5b869a42233" compoundref="_generated_8cpp" startline="52" endline="52">Id::extensions</references>
         <references refid="structjam_1_1Document_1a367d65133f164cf9421ff0c3ddf2bbf6">jam::Document::parse</references>
         <references refid="classjam_1_1String_1a167109b0e2c0bffd8195ab65f889b5f9">jam::String::size</references>
         <references refid="classjam_1_1String_1a3a4a7f28405c0e426ebea0aa3db9f402">jam::String::trim</references>
         <references refid="classjam_1_1String_1abcae847670ba6459c74cce13744a7784">jam::String::view</references>
-        <referencedby refid="class_processor_1a525a04580889538c01d4f10f70876925" compoundref="_processor_8cpp" startline="765" endline="832">Processor::setLanguage</referencedby>
+        <referencedby refid="class_processor_1a525a04580889538c01d4f10f70876925" compoundref="_processor_8cpp" startline="798" endline="852">Processor::setLanguage</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1a621cd6583a60d6da9dc0190e4fec2486" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type><ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
@@ -860,11 +879,13 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="189" column="22" bodyfile="LINGModel.cpp" bodystart="188" bodyend="191"/>
+        <location file="LINGModel.h" line="194" column="22" bodyfile="LINGModel.cpp" bodystart="199" bodyend="202"/>
         <references refid="structjam_1_1File_1abdc75fcdb97bbfff663ab2e7a4ad7461">jam::File::getChildFile</references>
-        <references refid="_l_i_n_g_model_8cpp_1a50047ec2f52be7067444dd230eddd22b" compoundref="_l_i_n_g_model_8cpp" startline="4" endline="4">platformLanguageLibrary</references>
-        <referencedby refid="class_l_i_n_g_model_1a79282b48fb912957cd70c2ad32eb3640" compoundref="_l_i_n_g_model_8cpp" startline="480" endline="514">fileChanged</referencedby>
-        <referencedby refid="class_processor_1a525a04580889538c01d4f10f70876925" compoundref="_processor_8cpp" startline="765" endline="832">Processor::setLanguage</referencedby>
+        <references refid="classjam_1_1DynamicLibrary_1ac60eee9d08ac2077c9f9aa598024174c">jam::DynamicLibrary::getFileName</references>
+        <references refid="namespacefiles_1a060e7cbd6fb4e810ae47de23a2d4cd02" compoundref="_generated_8cpp" startline="135" endline="135">files::language</references>
+        <references refid="namespacefiles_1aa8e6619f8baf8819f657a415752eb2fb" compoundref="_generated_8cpp" startline="136" endline="136">files::languageBuild</references>
+        <referencedby refid="class_l_i_n_g_model_1a79282b48fb912957cd70c2ad32eb3640" compoundref="_l_i_n_g_model_8cpp" startline="512" endline="546">fileChanged</referencedby>
+        <referencedby refid="class_processor_1a525a04580889538c01d4f10f70876925" compoundref="_processor_8cpp" startline="798" endline="852">Processor::setLanguage</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1a8350b9ca49e20832694688d9ca1b822e" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type><ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
@@ -907,10 +928,10 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="198" column="22" bodyfile="LINGModel.cpp" bodystart="193" bodyend="196"/>
-        <references refid="class_l_i_n_g_model_1ad0f5e7290f2a345c0c0772995732b65c" compoundref="_l_i_n_g_model_8cpp" startline="139" endline="142">getCacheDirectory</references>
+        <location file="LINGModel.h" line="203" column="22" bodyfile="LINGModel.cpp" bodystart="204" bodyend="207"/>
+        <references refid="class_l_i_n_g_model_1ad0f5e7290f2a345c0c0772995732b65c" compoundref="_l_i_n_g_model_8cpp" startline="150" endline="153">getCacheDirectory</references>
         <references refid="structjam_1_1File_1abdc75fcdb97bbfff663ab2e7a4ad7461">jam::File::getChildFile</references>
-        <references refid="class_l_i_n_g_model_1a4de8bb802ca34682e04d68d418226185" compoundref="_l_i_n_g_model_8cpp" startline="105" endline="114">getProjectName</references>
+        <references refid="class_l_i_n_g_model_1a4de8bb802ca34682e04d68d418226185" compoundref="_l_i_n_g_model_8cpp" startline="116" endline="125">getProjectName</references>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1a17b9cb0005f4c3bbdafe4f898c13fc13" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type><ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
@@ -941,15 +962,14 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="206" column="22" bodyfile="LINGModel.cpp" bodystart="198" bodyend="201"/>
+        <location file="LINGModel.h" line="211" column="22" bodyfile="LINGModel.cpp" bodystart="209" bodyend="212"/>
         <references refid="structjam_1_1File_1a4a75d2bc5ad52d5b96a2734a94846cb3">jam::File::getParentDirectory</references>
         <references refid="structjam_1_1File_1a47bb12ca0a8c507c50a80fe16b7ee700">jam::File::isDirectory</references>
-        <referencedby refid="class_manifest_1a3c142062157d572ca7f0f026f90f8aa7" compoundref="_manifest_8cpp" startline="450" endline="462">Manifest::addPatternRows</referencedby>
+        <referencedby refid="class_manifest_1a06cde8c5d538a1a3ed3ade9995a396a0" compoundref="_manifest_8cpp" startline="255" endline="274">Manifest::addConfigRows</referencedby>
+        <referencedby refid="class_manifest_1a3c142062157d572ca7f0f026f90f8aa7" compoundref="_manifest_8cpp" startline="210" endline="222">Manifest::addPatternRows</referencedby>
         <referencedby refid="_manifest_8cpp_1a8e6b5681ec05c0f350b8687723cfec47" compoundref="_manifest_8cpp" startline="32" endline="40">getProjectRoots</referencedby>
-        <referencedby refid="class_manifest_1adae0911616a9b0355d670176849237f5" compoundref="_manifest_8cpp" startline="398" endline="415">Manifest::getRoots</referencedby>
-        <referencedby refid="class_processor_1a7fa37be608746ab9ae9e65b2eff513b6" compoundref="_processor_8cpp" startline="1907" endline="1964">Processor::getUnitsJob</referencedby>
-        <referencedby refid="struct_l_i_n_g_model_1_1_properties_listener_1a43f5d12c6c25e911e42338704858d4d6" compoundref="_l_i_n_g_model_8cpp" startline="14" endline="20">LINGModel::PropertiesListener::propertyChanged</referencedby>
-        <referencedby refid="struct_manifest_1_1_manifest_job_1ac90f188c354ca83cb7e13af52c1a3ae2" compoundref="_manifest_8cpp" startline="261" endline="331">Manifest::ManifestJob::runJob</referencedby>
+        <referencedby refid="class_manifest_1adae0911616a9b0355d670176849237f5" compoundref="_manifest_8cpp" startline="168" endline="185">Manifest::getRoots</referencedby>
+        <referencedby refid="class_processor_1a7fa37be608746ab9ae9e65b2eff513b6" compoundref="_processor_8cpp" startline="1826" endline="1918">Processor::getUnitsJob</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1a018cb145de467065df8179f1f6af1bbc" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type><ref refid="structjam_1_1File" kindref="compound" external="D:/Poems/dev/jam/docs/tagfile.xml">jam::File</ref></type>
@@ -998,9 +1018,9 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="225" column="22" bodyfile="LINGModel.cpp" bodystart="203" bodyend="215"/>
+        <location file="LINGModel.h" line="230" column="22" bodyfile="LINGModel.cpp" bodystart="214" bodyend="226"/>
         <references refid="structjam_1_1File_1aa881460b8e4327deb3b5dc0621b7e799">jam::File::existsAsFile</references>
-        <referencedby refid="_main_8cpp_1abd8e3e0c9ee489448a684ef75400212a" compoundref="_main_8cpp" startline="152" endline="168">getManifestFile</referencedby>
+        <referencedby refid="_main_8cpp_1abd8e3e0c9ee489448a684ef75400212a" compoundref="_main_8cpp" startline="150" endline="166">getManifestFile</referencedby>
         <referencedby refid="class_tool_relay_1a8803de93e4e93e8b997fc60a5fd7396e" compoundref="_tool_relay_8cpp" startline="73" endline="84">ToolRelay::getManifestFile</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1a57716fd02d6a65771ce000da0bf77e8c" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
@@ -1051,7 +1071,7 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="292" column="22" bodyfile="LINGModel.cpp" bodystart="266" bodyend="275"/>
+        <location file="LINGModel.h" line="297" column="22" bodyfile="LINGModel.cpp" bodystart="273" bodyend="282"/>
         <references refid="structjam_1_1Codec_1_1Hex_1ae0a7d06eb03885156556c044faa1147e">jam::Codec::Hex::appendEncoded</references>
         <references refid="structjam_1_1File_1a147a0379098e3f62b4dbdac2212836dc">jam::File::getFileExtension</references>
         <references refid="structjam_1_1File_1ad5834012aeff80d4bf770a9b9b73f12d">jam::File::getFileNameWithoutExtension</references>
@@ -1074,13 +1094,13 @@
           <declname>activeFile</declname>
         </param>
         <briefdescription>
-<para>Deletes superseded sibling swap files for one unit while keeping <computeroutput>activeFile</computeroutput>. </para>
+<para>Deletes unhashed or outdated sibling swap files for one unit while preserving valid shared <computeroutput>.symbols</computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
-<para>Content-addressed writes leave older <computeroutput>&lt;stem&gt;.&lt;hash&gt;.&lt;ext&gt;</computeroutput> snapshots behind after source edits or compiler flag changes. This function scans the parent folder of <computeroutput>baseSwapFile</computeroutput> and deletes <computeroutput>baseSwapFile</computeroutput> itself plus any sibling matching <computeroutput>&lt;stem&gt;.&lt;hex&gt;.&lt;ext&gt;</computeroutput> (1 to 16 lowercase hex digits) other than <computeroutput>activeFile</computeroutput>.</para>
-<para>Ignores deletion failures deliberately. Another process on Windows can still map an older snapshot read-only. A later write or <computeroutput><ref refid="class_l_i_n_g_model_1a502c5bf10a75ab292bb24ad533391361" kindref="member">pruneOrphanedCache()</ref></computeroutput> deletes it after unmap.</para>
+<para>Scans the parent folder of <computeroutput>baseSwapFile</computeroutput> and deletes <computeroutput>baseSwapFile</computeroutput> itself plus stale <computeroutput>&lt;stem&gt;.&lt;hex&gt;.&lt;ext&gt;</computeroutput> siblings other than <computeroutput>activeFile</computeroutput>. For <computeroutput>.swap</computeroutput> files, every older hex sibling is removed. For <computeroutput>.symbols</computeroutput> files, only siblings that fail <computeroutput><ref refid="class_symbol_document_1aa5f94ca2ba538ff6903edb5d9fb901a4" kindref="member">SymbolDocument::isCurrentFormatVersion()</ref></computeroutput> are removed; current-version siblings remain on disk so concurrent projects compiling a shared module under different flags retain their own stamped snapshots.</para>
+<para>Ignores deletion failures deliberately because another process on Windows can hold a read-only mapping open.</para>
 <para><programlisting filename=".cpp"><codeline><highlight class="keyword">const</highlight><highlight class="normal"><sp/></highlight><highlight class="keyword">auto</highlight><highlight class="normal"><sp/>baseSwapFile<sp/>{<sp/>model.getSwapFile<sp/>(jam::File<sp/>{<sp/>unitPath<sp/>},<sp/><ref refid="namespacefiles_1a918147f157b4dfadd25c2bdcf767c633" kindref="member">files::lingSymbols</ref>)<sp/>};</highlight></codeline>
-<codeline><highlight class="normal"><ref refid="class_l_i_n_g_model_1a2d92678e0e504ccd55d629b29ff6f927" kindref="member">LINGModel::pruneStaleSwapFiles</ref><sp/>(baseSwapFile,<sp/>temporary.getTargetFile());</highlight></codeline>
+<codeline><highlight class="normal"><ref refid="class_l_i_n_g_model_1a2d92678e0e504ccd55d629b29ff6f927" kindref="member">LINGModel::pruneStaleSwapFiles</ref><sp/>(baseSwapFile,<sp/>activeSymbolFile);</highlight></codeline>
 </programlisting></para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
@@ -1095,24 +1115,26 @@
 <parametername>activeFile</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Newly mapped content-addressed swap file that must stay on disk. </para>
+<para>Newly written or mapped stamped file that must stay on disk. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
-<simplesect kind="see"><para><ref refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" kindref="member">getSwapFile</ref>, <ref refid="class_index_1a4ab90c817535f110465f55e5088f9b18" kindref="member">Index::addBindings</ref> </para>
+<simplesect kind="see"><para><ref refid="class_l_i_n_g_model_1abf7157bf0f69023c39a712221eaa6e19" kindref="member">getSwapFile</ref>, <ref refid="class_symbol_document_1aa5f94ca2ba538ff6903edb5d9fb901a4" kindref="member">SymbolDocument::isCurrentFormatVersion</ref> </para>
 </simplesect>
 </para>
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="352" column="17" bodyfile="LINGModel.cpp" bodystart="432" bodyend="470"/>
+        <location file="LINGModel.h" line="362" column="17" bodyfile="LINGModel.cpp" bodystart="484" bodyend="502"/>
         <references refid="structjam_1_1File_1a147a0379098e3f62b4dbdac2212836dc">jam::File::getFileExtension</references>
         <references refid="structjam_1_1File_1ad5834012aeff80d4bf770a9b9b73f12d">jam::File::getFileNameWithoutExtension</references>
         <references refid="structjam_1_1File_1a4a75d2bc5ad52d5b96a2734a94846cb3">jam::File::getParentDirectory</references>
+        <references refid="structjam_1_1File_1ad3f77388f08b92e96039c106703ec2cd">jam::File::hasFileExtension</references>
         <references refid="structjam_1_1Utilities_1a8336be5cf8ec01e5946c4f60860589d0">jam::Utilities::ignoreUnused</references>
-        <references refid="_l_i_n_g_model_8cpp_1a084d3a45137d3a4a447a4fd412332eed" compoundref="_l_i_n_g_model_8cpp" startline="281" endline="287">isLowerHex</references>
-        <references refid="_l_i_n_g_model_8cpp_1a2a9d06b45232a6157bbadcfd11a7174f" compoundref="_l_i_n_g_model_8cpp" startline="279" endline="279">maxProjectHashLength</references>
+        <references refid="_l_i_n_g_model_8cpp_1ad606aea23c366fc9f53ce2ae0ce53716" compoundref="_l_i_n_g_model_8cpp" startline="466" endline="482">isStaleSwapSibling</references>
+        <references refid="namespacefiles_1a918147f157b4dfadd25c2bdcf767c633" compoundref="_generated_8cpp" startline="147" endline="147">files::lingSymbols</references>
         <referencedby refid="class_index_1abc77587bc2c22b42d401866e3f402e03" compoundref="_index_8cpp" startline="518" endline="537">Index::addBindings</referencedby>
+        <referencedby refid="class_processor_1a559e77f9b62359836dcd6f1d2827e968" compoundref="_processor_8cpp" startline="1764" endline="1811">Processor::addBindings</referencedby>
       </memberdef>
       <memberdef kind="function" id="class_l_i_n_g_model_1a04bfe6d89c8f7552485fc3bec8b01403" prot="public" static="yes" const="no" explicit="no" inline="no" virt="non-virtual">
         <type>bool</type>
@@ -1155,9 +1177,11 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="361" column="17" bodyfile="LINGModel.cpp" bodystart="472" bodyend="478"/>
-        <referencedby refid="struct_processor_1_1_units_job_1a43c6a8835d3ce53549b142956907bcb4" compoundref="_processor_8cpp" startline="2134" endline="2148">Processor::UnitsJob::getOrCreateDependencyIndices</referencedby>
-        <referencedby refid="struct_index_1_1_unit_owners_1a5d23fbca51f97dd6dc373dbe16d841f7" compoundref="_index_8cpp" startline="669" endline="678">Index::UnitOwners::isForeign</referencedby>
+        <location file="LINGModel.h" line="371" column="17" bodyfile="LINGModel.cpp" bodystart="504" bodyend="510"/>
+        <referencedby refid="_l_i_n_g_model_8cpp_1ab9abe61b58f76a6354d26fb46b4320ea" compoundref="_l_i_n_g_model_8cpp" startline="26" endline="64">addWatchedFileFolders</referencedby>
+        <referencedby refid="struct_processor_1_1_units_job_1a43c6a8835d3ce53549b142956907bcb4" compoundref="_processor_8cpp" startline="2169" endline="2183">Processor::UnitsJob::getOrCreateDependencyIndices</referencedby>
+        <referencedby refid="struct_index_1_1_unit_owners_1a3514ad30e3fa7706c168b53636a0838d" compoundref="_index_8cpp" startline="669" endline="674">Index::UnitOwners::isForeign</referencedby>
+        <referencedby refid="class_index_worker_1_1_worker_job_1a32511bcb0324be53661c579e34ec9d85" compoundref="_index_worker_8cpp" startline="236" endline="248">IndexWorker::WorkerJob::isForeign</referencedby>
       </memberdef>
     </sectiondef>
     <sectiondef kind="private-func">
@@ -1177,16 +1201,16 @@
           <declname>event</declname>
         </param>
         <briefdescription>
-<para>Sends a property change message to the row that names a changed file. </para>
+<para>Dispatches a coalesced disk notification to the model tree row owning <computeroutput>file</computeroutput>. </para>
         </briefdescription>
         <detaileddescription>
-<para>A change of the manifest or of a build file sends <computeroutput>Id::manifest</computeroutput>, because both can change the units. A language library sends <computeroutput>Id::path</computeroutput> of its language row, and a source file sends <computeroutput>Id::path</computeroutput> of its file row. Other files have no effect.</para>
+<para>Emits <computeroutput>Id::manifest</computeroutput> when <computeroutput>file</computeroutput> matches <computeroutput>Id::manifest</computeroutput> or an entry in <computeroutput><ref refid="namespace_id_1ab8e67f2b054d2218ded055a750205a20" kindref="member">Id::buildFiles</ref></computeroutput>, emits <computeroutput>Id::path</computeroutput> on the matching <computeroutput><ref refid="namespace_id_1aa54eee5f354ac1f26a7663f8855a42af" kindref="member">Id::language</ref></computeroutput> row when a user language library or construction file changes, and emits <computeroutput>Id::path</computeroutput> on the matching <computeroutput><ref refid="namespace_id_1a6c5bc8be826c33c9f1d4db3eac4a32d4" kindref="member">Id::files</ref></computeroutput> row when a tracked source file changes.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>file</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>File that changed. </para>
+<para>File that changed on disk. </para>
 </parameterdescription>
 </parameteritem>
 <parameteritem>
@@ -1194,7 +1218,7 @@
 <parametername>event</parametername>
 </parameternamelist>
 <parameterdescription>
-<para>Type of the change. Not used, because each listener reads the file again. </para>
+<para>Filesystem event kind (unused because listeners reload from disk). </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -1202,20 +1226,20 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="405" column="10" bodyfile="LINGModel.cpp" bodystart="480" bodyend="514"/>
-        <references refid="namespace_id_1ab8e67f2b054d2218ded055a750205a20" compoundref="_generated_8cpp" startline="36" endline="36">Id::buildFiles</references>
+        <location file="LINGModel.h" line="418" column="10" bodyfile="LINGModel.cpp" bodystart="512" bodyend="546"/>
+        <references refid="namespace_id_1ab8e67f2b054d2218ded055a750205a20" compoundref="_generated_8cpp" startline="34" endline="34">Id::buildFiles</references>
         <references refid="classjam_1_1HashMap_1ae3cb3c001d91422060b8e8fbd1208d26">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::end</references>
         <references refid="structjam_1_1File_1acea1e54c4d383e2c4fb07d703044fd92">jam::File::exists</references>
-        <references refid="namespace_id_1a6c5bc8be826c33c9f1d4db3eac4a32d4" compoundref="_generated_8cpp" startline="58" endline="58">Id::files</references>
+        <references refid="namespace_id_1a6c5bc8be826c33c9f1d4db3eac4a32d4" compoundref="_generated_8cpp" startline="54" endline="54">Id::files</references>
         <references refid="classjam_1_1HashMap_1af23c69cba9d0769612ed742375ca788e">jam::HashMap&lt; typename Key, typename Mapped, typename HashFn, typename KeyEqual, typename Bucket, bool IsSegmented &gt;::find</references>
         <references refid="classjam_1_1Properties_1ad657fae1121aa16da715b3054852a08e">jam::Properties::getChildWithProperty</references>
         <references refid="structjam_1_1File_1ae8d0ce57d7bb5f4be282d72842b748ef">jam::File::getFullPathName</references>
-        <references refid="class_l_i_n_g_model_1a621cd6583a60d6da9dc0190e4fec2486" compoundref="_l_i_n_g_model_8cpp" startline="188" endline="191">getLanguageLibrary</references>
+        <references refid="class_l_i_n_g_model_1a621cd6583a60d6da9dc0190e4fec2486" compoundref="_l_i_n_g_model_8cpp" startline="199" endline="202">getLanguageLibrary</references>
         <references refid="structjam_1_1File_1a4a75d2bc5ad52d5b96a2734a94846cb3">jam::File::getParentDirectory</references>
         <references refid="classjam_1_1Model_1aaf1ab0654a96fa163bb2acac1aeb1019">jam::Model::getProperties</references>
-        <references refid="class_l_i_n_g_model_1a411fc8cf82928a87d0af7b52640b02e9" compoundref="_l_i_n_g_model_8cpp" startline="217" endline="220">getTree</references>
-        <references refid="namespace_id_1aa54eee5f354ac1f26a7663f8855a42af" compoundref="_generated_8cpp" startline="80" endline="80">Id::language</references>
-        <references refid="class_l_i_n_g_model_1a2083a3e9a19a140dbc507192785bcaeb" compoundref="_l_i_n_g_model_8h" startline="364">pathRows</references>
+        <references refid="class_l_i_n_g_model_1a411fc8cf82928a87d0af7b52640b02e9" compoundref="_l_i_n_g_model_8cpp" startline="228" endline="231">getTree</references>
+        <references refid="namespace_id_1aa54eee5f354ac1f26a7663f8855a42af" compoundref="_generated_8cpp" startline="74" endline="74">Id::language</references>
+        <references refid="class_l_i_n_g_model_1a2083a3e9a19a140dbc507192785bcaeb" compoundref="_l_i_n_g_model_8h" startline="374">pathRows</references>
         <references refid="classjam_1_1Properties_1a333d6ce23bcea7da921b764c06a29789">jam::Properties::sendPropertyChangeMessage</references>
         <references refid="namespacejam_1_1PropertyConvert_1a12114cddf02ac961ec61511249b5b155">jam::PropertyConvert::toString</references>
         <references refid="classjam_1_1Identifier_1aae98a4cfdd0205c3ebb349608f03b9c2">jam::Identifier::toType</references>
@@ -1231,16 +1255,16 @@
           <declname>operation</declname>
         </param>
         <briefdescription>
-<para>Calls <computeroutput>operation</computeroutput> for the global cache folder and every workspace root swap folder. </para>
+<para>Calls <computeroutput>operation</computeroutput> for this project&apos;s global cache folder when <computeroutput>Id::manifest</computeroutput> is non-empty. </para>
         </briefdescription>
         <detaileddescription>
-<para>Does nothing when <computeroutput>Id::manifest</computeroutput> is empty. Otherwise computes <computeroutput>&lt;projectName&gt;</computeroutput> once from <computeroutput>Id::manifest</computeroutput> and <computeroutput><ref refid="namespace_id_1a3551a5cff3df87c66f119854225528f1" kindref="member">Id::toolchainArgument</ref></computeroutput> so <computeroutput><ref refid="class_l_i_n_g_model_1ad05171f39aeb337cf38b5c3fbc2281b3" kindref="member">prepareProjectCaches()</ref></computeroutput> and <computeroutput><ref refid="class_l_i_n_g_model_1a502c5bf10a75ab292bb24ad533391361" kindref="member">pruneOrphanedCache()</ref></computeroutput> visit the exact same folders.</para>
+<para>Computes <computeroutput>&lt;projectName&gt;</computeroutput> once from <computeroutput>Id::manifest</computeroutput> and <computeroutput><ref refid="namespace_id_1a3551a5cff3df87c66f119854225528f1" kindref="member">Id::toolchainArgument</ref></computeroutput> so <computeroutput><ref refid="class_l_i_n_g_model_1ad05171f39aeb337cf38b5c3fbc2281b3" kindref="member">prepareProjectCaches()</ref></computeroutput> and <computeroutput><ref refid="class_l_i_n_g_model_1a502c5bf10a75ab292bb24ad533391361" kindref="member">pruneOrphanedCache()</ref></computeroutput> address the exact same <computeroutput>&lt;cacheRoot&gt;/&lt;projectName&gt;</computeroutput> directory.</para>
 <para><parameterlist kind="param"><parameteritem>
 <parameternamelist>
 <parametername>operation</parametername>
 </parameternamelist>
 <parameterdescription>
-<para><ref refid="classjam_1_1Timer_1a53632f8543fb0798f6353d5dbab2870b" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">Callback</ref> receiving <computeroutput>(parentDirectory, projectDirectory, manifestFile, projectName)</computeroutput>. </para>
+<para><ref refid="classjam_1_1Timer_1a53632f8543fb0798f6353d5dbab2870b" kindref="member" external="D:/Poems/dev/jam/docs/tagfile.xml">Callback</ref> receiving <computeroutput>(cacheRoot, projectCacheDirectory, manifestFile, projectName)</computeroutput>. </para>
 </parameterdescription>
 </parameteritem>
 </parameterlist>
@@ -1248,19 +1272,15 @@
         </detaileddescription>
         <inbodydescription>
         </inbodydescription>
-        <location file="LINGModel.h" line="414" column="10" bodyfile="LINGModel.cpp" bodystart="374" bodyend="394"/>
-        <references refid="class_l_i_n_g_model_1ad0f5e7290f2a345c0c0772995732b65c" compoundref="_l_i_n_g_model_8cpp" startline="139" endline="142">getCacheDirectory</references>
-        <references refid="structjam_1_1File_1abdc75fcdb97bbfff663ab2e7a4ad7461">jam::File::getChildFile</references>
-        <references refid="class_l_i_n_g_model_1a4de8bb802ca34682e04d68d418226185" compoundref="_l_i_n_g_model_8cpp" startline="105" endline="114">getProjectName</references>
+        <location file="LINGModel.h" line="427" column="10" bodyfile="LINGModel.cpp" bodystart="385" bodyend="398"/>
+        <references refid="class_l_i_n_g_model_1ad0f5e7290f2a345c0c0772995732b65c" compoundref="_l_i_n_g_model_8cpp" startline="150" endline="153">getCacheDirectory</references>
+        <references refid="class_l_i_n_g_model_1a4de8bb802ca34682e04d68d418226185" compoundref="_l_i_n_g_model_8cpp" startline="116" endline="125">getProjectName</references>
         <references refid="classjam_1_1Model_1aaf1ab0654a96fa163bb2acac1aeb1019">jam::Model::getProperties</references>
-        <references refid="class_l_i_n_g_model_1a411fc8cf82928a87d0af7b52640b02e9" compoundref="_l_i_n_g_model_8cpp" startline="217" endline="220">getTree</references>
         <references refid="structjam_1_1Function_1ae0c82daeeeb7f4c4eaf062d55601f5cd">jam::Function::pointerCapacity</references>
-        <references refid="namespace_id_1a582770bcc6deb4efc16cde4047fd1615" compoundref="_generated_8cpp" startline="111" endline="111">Id::roots</references>
-        <references refid="namespace_id_1a9823f03b79941c695580347e6c46c480" compoundref="_generated_8cpp" startline="126" endline="126">Id::swap</references>
-        <references refid="namespace_id_1a3551a5cff3df87c66f119854225528f1" compoundref="_generated_8cpp" startline="134" endline="134">Id::toolchainArgument</references>
+        <references refid="namespace_id_1a3551a5cff3df87c66f119854225528f1" compoundref="_generated_8cpp" startline="120" endline="120">Id::toolchainArgument</references>
         <references refid="namespacejam_1_1PropertyConvert_1a12114cddf02ac961ec61511249b5b155">jam::PropertyConvert::toString</references>
-        <referencedby refid="class_l_i_n_g_model_1ad05171f39aeb337cf38b5c3fbc2281b3" compoundref="_l_i_n_g_model_8cpp" startline="396" endline="403">prepareProjectCaches</referencedby>
-        <referencedby refid="class_l_i_n_g_model_1a502c5bf10a75ab292bb24ad533391361" compoundref="_l_i_n_g_model_8cpp" startline="405" endline="430">pruneOrphanedCache</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1ad05171f39aeb337cf38b5c3fbc2281b3" compoundref="_l_i_n_g_model_8cpp" startline="412" endline="446">prepareProjectCaches</referencedby>
+        <referencedby refid="class_l_i_n_g_model_1a502c5bf10a75ab292bb24ad533391361" compoundref="_l_i_n_g_model_8cpp" startline="448" endline="464">pruneOrphanedCache</referencedby>
       </memberdef>
     </sectiondef>
     <briefdescription>
@@ -1274,8 +1294,8 @@
 </listitem><listitem><para><computeroutput><ref refid="class_processor" kindref="compound">Processor</ref></computeroutput> parses each row of <computeroutput><ref refid="namespacefiles" kindref="compound">files</ref></computeroutput>, and answers the request rows of <computeroutput>connections</computeroutput>.</para>
 </listitem></orderedlist>
 </para>
-<para>The model also watches the disk. It adds the folder of each path that enters the tree, and turns a change on the disk into a property change message on the row that names the file. A listener therefore handles an edited file and a new row with the same function.</para>
-<para>The tree holds the state of the project. The <computeroutput>overlay</computeroutput> parameters hold the message and the job counts for the user.</para>
+<para>The model also watches the disk. It watches in-root source directories (excluding <computeroutput>.cache/ling</computeroutput> and <computeroutput><ref refid="namespace_id_1ab8e67f2b054d2218ded055a750205a20" kindref="member">Id::buildFiles</ref></computeroutput> parent folders) and <computeroutput><ref refid="namespace_id_1aa54eee5f354ac1f26a7663f8855a42af" kindref="member">Id::language</ref></computeroutput> plugin directories, and turns each disk notification into a property change message on <computeroutput>Id::manifest</computeroutput>, a <computeroutput>language</computeroutput> row, or a <computeroutput><ref refid="namespacefiles" kindref="compound">files</ref></computeroutput> row.</para>
+<para>The properties tree holds the state of the project. The <computeroutput>overlay</computeroutput> parameters hold <computeroutput>Id::message</computeroutput>, <computeroutput><ref refid="namespace_id_1a1c919b84b2c6c69c514bed1695ff506c" kindref="member">Id::numJobs</ref></computeroutput>, and <computeroutput><ref refid="namespace_id_1ab23b4434cfb18c94fcba156e0ba2941a" kindref="member">Id::numPendingJobs</ref></computeroutput> for user progress reporting.</para>
 <para><programlisting filename=".cpp"><codeline><highlight class="normal"><ref refid="class_l_i_n_g_model_1a027340bbc7ee3868a010942469b1f1ec" kindref="member">LINGModel</ref><sp/>model;</highlight></codeline>
 <codeline><highlight class="normal">Processor<sp/>processor<sp/>{<sp/>model<sp/>};</highlight></codeline>
 <codeline><highlight class="normal">Manifest<sp/>manifest<sp/>{<sp/>model<sp/>};</highlight></codeline>
@@ -1640,7 +1660,7 @@
         </childnode>
       </node>
     </collaborationgraph>
-    <location file="LINGModel.h" line="38" column="1" bodyfile="LINGModel.h" bodystart="41" bodyend="422"/>
+    <location file="LINGModel.h" line="38" column="1" bodyfile="LINGModel.h" bodystart="41" bodyend="435"/>
     <listofallmembers>
       <member refid="classjam_1_1Model_1a54912f50023b68fee727dc7c660676ed" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>addBool</name></member>
       <member refid="classjam_1_1Model_1a8685dc2a50fb2427698e63725ab9dc92" prot="public" virt="non-virtual"><scope>LINGModel</scope><name>addFloat</name></member>

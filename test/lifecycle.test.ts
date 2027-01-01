@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { awaitWholeIndex, expectAnswer, findSymbolLineColumn1Based, readLines } from "./cases";
 import {
@@ -17,6 +17,7 @@ import {
     listDaemonPids,
     McpSession,
     portFileExtension,
+    projectHashPattern,
     recordExpected,
     removeDirectory,
     runCli,
@@ -121,7 +122,7 @@ const longHeaderLineCount = 20000;
 const invalidParamsCode = -32602;
 const otherTargetSource = ["", "namespace other", "{", "", "int targetValue (int input)", "{", "    return input;", "}", "", "}// namespace other", ""].join("\n");
 const wideSource = ['#include "../base/Target.h"', "", 'const char* label = "éé"; int wide (int input) { return targetValue (input); }', ""].join("\n");
-const upperGlobTable = "\n## layout glob\n\n| name | value |\n|---|---|\n| upper | `${CMAKE_CURRENT_SOURCE_DIR}/*.MD` |\n";
+const upperGlobTable = "\n## layout glob\n\n| name | value |\n|---|---|\n| upper | `${PROJECT_ROOT}/*.MD` |\n";
 const moduleWord = "sharedValue";
 const moduleFiles: Readonly<Record<string, string>> = {
     [join("alpha", "alpha.mm")]: "#include \"alpha.cpp\"\n",
@@ -647,7 +648,7 @@ describe("watcher and cache lifecycle lane", () => {
                 isAnswered = true;
                 return reply;
             });
-            await Bun.sleep(reorderDelayMs);
+            expect(await waitUntil(async () => (await listDaemonPids(isolated.env.HOME!)).length > 0, watchTimeoutMs)).toBe(true);
             expect(isAnswered).toBe(false);
             writeCompileDatabase(root.path, [targetSource, ...callerSourcesOf(callerCount)].reverse());
             const settleDeadline = Date.now() + reloadSettleMs;
@@ -675,17 +676,16 @@ describe("watcher and cache lifecycle lane", () => {
         await withMcpSession(root.path, isolated.env, async (session) => {
             first = await askTools(session);
             const originals = editedFiles.map((file) => ({ path: join(root.path, file), text: readFileSync(join(root.path, file), "utf8") }));
-            for (const undoDelay of undoDelaysMs) {
+            const matchesFirst = async (): Promise<boolean> => JSON.stringify(await askTools(session)) === JSON.stringify(first);
+            for (let iteration = 0; iteration < undoDelaysMs.length; iteration += 1) {
                 for (const original of originals) {
                     writeFileSync(original.path, `\n${original.text}`, "utf8");
                 }
-                await Bun.sleep(undoDelay);
+                expect(await waitUntil(async () => (await askTools(session)).length === first.length, watchTimeoutMs)).toBe(true);
                 for (const original of originals) {
                     writeFileSync(original.path, original.text, "utf8");
                 }
-                await Bun.sleep(reloadSettleMs);
-                const again = await askTools(session);
-                again.forEach((answer, index) => expect(answer).toEqual(first[index]!));
+                expect(await waitUntil(matchesFirst, watchTimeoutMs)).toBe(true);
             }
         });
         await withIsolatedEnv("ling-G-undo-second-", async (env) => {
@@ -908,10 +908,11 @@ describe("watcher and cache lifecycle lane", () => {
             renameSync(binary, `${binary}.old`);
             renameSync(incoming, binary);
 
-            const isReplaced = await waitUntil(async () => portFiles().some((name) => !firstPortFiles.includes(name)), watchTimeoutMs);
-            expect(isReplaced).toBe(true);
+            const isStopped = await waitUntil(async () => portFiles().length === 0, watchTimeoutMs);
+            expect(isStopped).toBe(true);
             const second = await callTool<ArrayAnswer>(session, "documentSymbol", { file: "sample.md" });
             expect(second).toEqual(first);
+            expect(portFiles().some((name) => !firstPortFiles.includes(name))).toBe(true);
         } finally {
             closed = await session.close();
         }
@@ -1174,17 +1175,18 @@ describe("watcher and cache lifecycle lane", () => {
 
     test("G-40 a request with no argument gives an error and stops no daemon", async () => {
         await using root = await indexedCallerCopy("ling-G-40-", 1, []);
-        const daemonPids = await listDaemonPids(isolated.env.HOME!);
-        expect(daemonPids).toHaveLength(1);
-        const answer = await operationAnswerOf<unknown>("hover", join(root.path, manifestFileName), root.path, isolated.env, []);
-        expect(answer.error?.code).toBe(invalidParamsCode);
-        expect(await listDaemonPids(isolated.env.HOME!)).toEqual(daemonPids);
+        await withMcpSession(root.path, isolated.env, async (session) => {
+            await callTool<ArrayAnswer>(session, "documentSymbol", { file: targetHeader });
+            const daemonPids = await listDaemonPids(isolated.env.HOME!);
+            expect(daemonPids).toHaveLength(1);
+            const answer = await operationAnswerOf<unknown>("hover", join(root.path, manifestFileName), root.path, isolated.env, []);
+            expect(answer.error?.code).toBe(invalidParamsCode);
+            expect(await listDaemonPids(isolated.env.HOME!)).toEqual(daemonPids);
+        });
     }, edgeTestTimeoutMs);
 
     test("G-41 a compile database with fewer files during the index loses no request", async () => {
         await using root = callerCopy("ling-G-41-");
-        const daemonPids = await listDaemonPids(isolated.env.HOME!);
-        expect(daemonPids).toHaveLength(1);
         await withLspClient(root.path, isolated.env, async (client) => {
             const params = lspTargetParams(root.path, targetHeader);
             let isAnswered = false;
@@ -1192,17 +1194,19 @@ describe("watcher and cache lifecycle lane", () => {
                 isAnswered = true;
                 return reply;
             });
-            await Bun.sleep(reorderDelayMs);
+            expect(await waitUntil(async () => (await listDaemonPids(isolated.env.HOME!)).length > 0, watchTimeoutMs)).toBe(true);
             expect(isAnswered).toBe(false);
             writeCompileDatabase(root.path, [targetSource]);
             expect((await first).error).toBeUndefined();
+            const daemonPids = await listDaemonPids(isolated.env.HOME!);
+            expect(daemonPids).toHaveLength(1);
             expect(await waitUntil(async () => {
                 const reply = await client.request("textDocument/references", params, requestLimitMs);
                 expect(reply.error).toBeUndefined();
                 return sortedKeys(reply.result).length === targetNameCount;
             }, watchTimeoutMs)).toBe(true);
+            expect(await listDaemonPids(isolated.env.HOME!)).toEqual(daemonPids);
         });
-        expect(await listDaemonPids(isolated.env.HOME!)).toEqual(daemonPids);
     }, edgeTestTimeoutMs);
 
     test("G-42 an editor that ends with no didClose leaves the disk state", async () => {
@@ -1470,101 +1474,4 @@ describe("watcher and cache lifecycle lane", () => {
         });
     }, edgeTestTimeoutMs);
 
-    test("invalid cLang.md recovers on fix and config edit updates symbols", async () => {
-        await using root = createTempDirectory("ling-config-recovery-");
-        writeModule(root.path, "alpha", "", [], ["int alphaFn() { return 1; }"]);
-        writeModulesManifest(root.path);
-        await withIsolatedEnv("ling-config-recovery-home-", async (env) => {
-            const configDir = join(env.HOME!, ".config", "ling");
-            const configFile = join(configDir, "cLang.md");
-            mkdirSync(configDir, { recursive: true });
-            writeFileSync(configFile, "## platform macros\n\n| name | platform |\n| --- | --- |\n| FOO_PLAT | solaris |\n", "utf8");
-            const badAnswer = toCommandAnswer(await runCli(["documentSymbol", root.path, join("alpha", "alpha.cpp")], root.path, env));
-            expect(badAnswer.code).toBe(1);
-            expect(badAnswer.stderr).toContain("unknown platform");
-            writeFileSync(configFile, "## platform macros\n\n| name | platform |\n| --- | --- |\n| FOO_PLAT | mac |\n", "utf8");
-            const recovered = await waitUntil(async () => (await operationAnswerOf<unknown[]>("documentSymbol", root.path, root.path, env, [join("alpha", "alpha.cpp")])).error === undefined, watchTimeoutMs);
-            expect(recovered).toBe(true);
-            await awaitWholeIndex(root.path, root.path, env, join("alpha", "alpha.cpp"), "alphaFn");
-            const symbolFiles = listFilesUnder(join(root.path, cacheSubdirectory)).filter((file) => file.endsWith(".symbols")).sort();
-            expect(symbolFiles.length).toBeGreaterThan(0);
-            for (const symbolFile of symbolFiles) {
-                expect(hashedSymbolPattern.test(symbolFile)).toBe(true);
-            }
-            writeFileSync(configFile, "## platform macros\n\n| name | platform |\n| --- | --- |\n| BAR_PLAT | linux |\n", "utf8");
-            let symbolFilesAfter: string[] = [];
-            const rehashed = await waitUntil(async () => {
-                await operationAnswerOf<unknown[]>("documentSymbol", root.path, root.path, env, [join("alpha", "alpha.cpp")]);
-                symbolFilesAfter = listFilesUnder(join(root.path, cacheSubdirectory)).filter((file) => file.endsWith(".symbols")).sort();
-                return symbolFilesAfter.length === symbolFiles.length
-                    && symbolFilesAfter.some((file, index) => file !== symbolFiles[index]);
-            }, watchTimeoutMs);
-            expect(rehashed).toBe(true);
-            for (const symbolFile of symbolFilesAfter) {
-                expect(hashedSymbolPattern.test(symbolFile)).toBe(true);
-            }
-        });
-    }, edgeTestTimeoutMs);
-
-    test("carried cLang indexes .cc files when language dir is empty", async () => {
-        await using root = createTempDirectory("ling-carried-clang-");
-        writeFileSync(join(root.path, manifestFileName), laneManifestText(false), "utf8");
-        writeFileSync(join(root.path, "sample.cc"), "int carriedValue() { return 7; }\n", "utf8");
-        writeCompileDatabase(root.path, ["sample.cc"]);
-        await withIsolatedEnv("ling-carried-clang-home-", async (env) => {
-            expect(existsSync(join(env.HOME!, ".config", "ling", "language"))).toBe(false);
-            await awaitWholeIndex(join(root.path, manifestFileName), root.path, env, "sample.cc", "carriedValue");
-            const answer = await operationAnswerOf<LspDocumentSymbol[]>("documentSymbol", join(root.path, manifestFileName), root.path, env, ["sample.cc"]);
-            expect(answer.error).toBeUndefined();
-            expect(flattenSymbols(answer.result).map((symbol) => symbol.name)).toContain("carriedValue");
-        });
-    }, edgeTestTimeoutMs);
-
-    test("runtime config tables drive module paths, ignored units, platform macros, and ignored macros", async () => {
-        await using root = createTempDirectory("ling-config-tables-");
-        await using externalRoot = createTempDirectory("ling-config-ext-");
-        writeModule(externalRoot.path, "ext_lib", "", [], ["int extFn() { return 2; }"]);
-        writeModulesManifest(root.path);
-        writeModulesManifest(externalRoot.path);
-        writeFileSync(join(root.path, "skip_me.cpp"), "int skippedFn() { return 3; }\n", "utf8");
-        writeFileSync(join(root.path, "keep_me.cpp"), "#ifdef CUSTOM_PLAT\nint keptPlatFn() { return 4; }\n#endif\n#ifdef CUSTOM_IGN\nint keptIgnFn() { return 5; }\n#endif\n", "utf8");
-        await withIsolatedEnv("ling-config-tables-home-", async (env) => {
-            const configDir = join(env.HOME!, ".config", "ling");
-            mkdirSync(configDir, { recursive: true });
-            writeFileSync(join(configDir, "cLang.md"), [
-                "## module paths", "", "| prefix | path |", "| --- | --- |", `| ext_ | ${externalRoot.path} |`, "",
-                "## ignored units", "", "| value |", "| --- |", "| skip_me.cpp |", "",
-                "## platform macros", "", "| name | platform |", "| --- | --- |", "| CUSTOM_PLAT | mac |", "",
-                "## ignored macros", "", "| value |", "| --- |", "| CUSTOM_IGN |", "",
-            ].join("\n"), "utf8");
-            const answer = await operationAnswerOf<unknown[]>("documentSymbol", root.path, root.path, env, ["keep_me.cpp"]);
-            expect(answer.error).toBeUndefined();
-        });
-    }, edgeTestTimeoutMs);
-
-    test("editing a C++ source file replaces its content-addressed symbol file and prunes the old hash", async () => {
-        await using root = createTempDirectory("ling-hashed-symbols-");
-        writeFileSync(join(root.path, manifestFileName), laneManifestText(false), "utf8");
-        const sourcePath = join(root.path, "sample.cpp");
-        writeFileSync(sourcePath, "int beforeEditValue() { return 1; }\n", "utf8");
-        writeCompileDatabase(root.path, ["sample.cpp"]);
-        await withIsolatedEnv("ling-hashed-symbols-home-", async (env) => {
-            await awaitWholeIndex(join(root.path, manifestFileName), root.path, env, "sample.cpp", "beforeEditValue");
-            const beforeFiles = listFilesUnder(join(root.path, cacheSubdirectory)).filter((file) => file.endsWith(".symbols")).sort();
-            expect(beforeFiles.length).toBe(1);
-            expect(hashedSymbolPattern.test(beforeFiles[0]!)).toBe(true);
-            writeFileSync(sourcePath, "int afterEditValue() { return 2; }\n", "utf8");
-            let afterFiles: string[] = [];
-            const updated = await waitUntil(async () => {
-                const answer = await operationAnswerOf<LspDocumentSymbol[]>("documentSymbol", join(root.path, manifestFileName), root.path, env, ["sample.cpp"]);
-                if (answer.error !== undefined || !flattenSymbols(answer.result).map((symbol) => symbol.name).includes("afterEditValue")) {
-                    return false;
-                }
-                afterFiles = listFilesUnder(join(root.path, cacheSubdirectory)).filter((file) => file.endsWith(".symbols")).sort();
-                return afterFiles.length === 1 && afterFiles[0] !== beforeFiles[0];
-            }, watchTimeoutMs);
-            expect(updated).toBe(true);
-            expect(hashedSymbolPattern.test(afterFiles[0]!)).toBe(true);
-        });
-    }, edgeTestTimeoutMs);
 });

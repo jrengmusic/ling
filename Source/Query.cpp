@@ -414,11 +414,13 @@ void Query::appendHoverDefinition (Entries& entries, int pathIndex, const jam::D
 
         if (not definitionPath.empty())
         {
-            entries.add ([&hoverEntry, &index, definitionPath, encoding] (jam::MemoryBlock& json)
+            const std::string_view definitionFilePath { definitionPath };
+
+            entries.add ([&hoverEntry, &index, definitionFilePath, encoding] (jam::MemoryBlock& json)
             {
-                jam::JsonWriter::appendObject (json, [&hoverEntry, &index, definitionPath, encoding] (jam::MemoryBlock& members)
+                jam::JsonWriter::appendObject (json, [&hoverEntry, &index, definitionFilePath, encoding] (jam::MemoryBlock& members)
                 {
-                    const jam::File definitionFile { definitionPath };
+                    const jam::File definitionFile { definitionFilePath };
                     jam::JsonWriter::appendKey (members, lsp::Member::uri);
                     appendUri (members, definitionFile);
                     jam::JsonWriter::appendKey (members, lsp::Member::range);
@@ -851,24 +853,64 @@ void Query::appendOutline (Entries& entries, jam::MemoryBlock& json, const jam::
     });
 }
 
-void Query::appendScopeCompletions (Entries& entries, int64_t scopeSymbol, const jam::Fuzzy::Pattern& pattern, const Language& language, const Index& index) const
+void Query::appendScopeCompletionEntries (Entries& entries, int64_t scopeSymbol, bool isBaseScope, jam::HashSet<int64_t>& visitedMembers, const jam::Fuzzy::Pattern& pattern, const Language& language, const Index& index) const
 {
     if (const auto entry { index.completions.find (scopeSymbol) }; entry != index.completions.end())
     {
         const auto& [entrySymbol, scopeCompletions] { *entry };
 
-        for (const auto& scopeCompletion : scopeCompletions)
+        for (const auto& [completionPathIndex, completion] : scopeCompletions)
         {
-            const auto& [completionPathIndex, completion] { scopeCompletion };
             const auto& symbolDocument { index.getSymbolDocument (completionPathIndex) };
             const auto& completionRecord { *completion };
+            const auto isHiddenPrivate { isBaseScope and (completionRecord.flags & SymbolDocument::privateCompletionFlag) != 0 };
 
-            if (pattern.match (symbolDocument.getString (completion->labelOffset, completion->labelLength), slab).isMatch())
-                entries.add ([&symbolDocument, &completionRecord, &language] (jam::MemoryBlock& json)
+            if (not isHiddenPrivate)
+            {
+                bool isNewMember { completionRecord.symbol == SymbolDocument::noSymbol };
+
+                if (not isNewMember)
                 {
-                    appendCompletionItem (json, symbolDocument, completionRecord, language);
-                });
+                    const auto [memberEntry, isInserted] { visitedMembers.insert (completionRecord.symbol) };
+                    isNewMember = isInserted;
+                }
+
+                if (isNewMember and pattern.match (symbolDocument.getString (completionRecord.labelOffset, completionRecord.labelLength), slab).isMatch())
+                    entries.add ([&symbolDocument, &completionRecord, &language] (jam::MemoryBlock& json)
+                    {
+                        appendCompletionItem (json, symbolDocument, completionRecord, language);
+                    });
+            }
         }
+    }
+}
+
+void Query::appendBaseScopes (int64_t scopeSymbol, jam::HashSet<int64_t>& visitedScopes, jam::Array<std::pair<int64_t, bool>>& pendingScopes, const Index& index)
+{
+    if (const auto baseEntry { index.bases.find (scopeSymbol) }; baseEntry != index.bases.end())
+    {
+        const auto& [derivedSymbol, derivedBases] { *baseEntry };
+
+        for (const auto& [basePathIndex, baseEdge] : derivedBases)
+            if (const auto [visitedEntry, isInserted] { visitedScopes.insert (baseEdge->baseSymbol) }; isInserted)
+                pendingScopes.add ({ baseEdge->baseSymbol, true });
+    }
+}
+
+void Query::appendScopeCompletions (Entries& entries, int64_t scopeSymbol, const jam::Fuzzy::Pattern& pattern, const Language& language, const Index& index) const
+{
+    jam::Array<std::pair<int64_t, bool>> pendingScopes;
+    jam::HashSet<int64_t> visitedScopes;
+    jam::HashSet<int64_t> visitedMembers;
+
+    visitedScopes.insert (scopeSymbol);
+    pendingScopes.add ({ scopeSymbol, false });
+
+    for (int scopeIndex { 0 }; scopeIndex < pendingScopes.size(); ++scopeIndex)
+    {
+        const auto [currentScope, isBaseScope] { pendingScopes.at (scopeIndex) };
+        appendScopeCompletionEntries (entries, currentScope, isBaseScope, visitedMembers, pattern, language, index);
+        appendBaseScopes (currentScope, visitedScopes, pendingScopes, index);
     }
 }
 

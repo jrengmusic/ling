@@ -31,11 +31,14 @@ Every field is a complete literal; nothing downstream derives, concatenates, or 
 
 ## modules
 
-+--------------+----------+------------------+-------------+
-| root         | name     | dependencies     | description |
-+==============+==========+==================+=============+
-| @module-path | jam_core | Threads::Threads | JAM Core    |
-+--------------+----------+------------------+-------------+
++--------------+--------------+-------------------------------+--------------+
+| root         | name         | dependencies                  | description  |
++==============+==============+===============================+==============+
+| @module-path | jam_core     | Threads::Threads              | JAM Core     |
+| @module-path | jam_document | jam_core                      | JAM Document |
+| @module-path | jam_web      | jam_core                      | JAM Web      |
+| @module-path | jam_markdown | jam_core jam_document jam_web | JAM Markdown |
++--------------+--------------+-------------------------------+--------------+
 
 ## macro
 
