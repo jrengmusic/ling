@@ -315,6 +315,8 @@ private:
      */
     static jam::Strings getRequestArguments (const jam::JsonDocument& document, const jam::Document::Element& params, const jam::Identifier& operation);
 
+    /** @brief Launch working directory captured at construction before switching OS `cwd` to `jam::File::getTempDirectory()`. */
+    const jam::String workingDirectory;
     /** @brief State of the LSP session, a child of the model. */
     jam::Properties messages { model.getProperties().getOrCreateChildWithName (jam::Identifier::toType (Id::messages)) };
 

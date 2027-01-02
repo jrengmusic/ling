@@ -75,6 +75,7 @@ static void appendServerInfo (jam::String& json)
 
 Relay::Relay (LINGModel& newModel, const jam::File& newManifestFile, std::string_view newToolchainArgument)
     : Client { newModel, newManifestFile, newToolchainArgument }
+    , workingDirectory { jam::File::getCurrentWorkingDirectory().getFullPathName() }
 {
     model.addInt (jam::Identifier::toType (Id::messages), Id::numMessages, 0);
     model.addInt (jam::Identifier::toType (Id::messages), Id::isOpen, 1);
@@ -322,7 +323,7 @@ jam::Properties Relay::getRequest (const jam::JsonDocument& document, const jam:
 
     request.setProperty (Id::command, operation.toString());
     request.setProperty (Id::positionEncoding, messages.getProperty (Id::positionEncoding));
-    request.setProperty (Id::directory, jam::File::getCurrentWorkingDirectory().getFullPathName());
+    request.setProperty (Id::directory, workingDirectory);
     request.setProperty (Id::arguments, getRequestArguments (document, params, operation));
 
     for (const auto& name : { Id::type, Id::scope, Id::newName })

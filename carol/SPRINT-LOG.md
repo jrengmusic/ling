@@ -114,6 +114,44 @@
 <!-- The entry format is in /log (commands/log.md). It is the only source. -->
 <!-- Sprint entries go here, written by PRIMARY agents -->
 
+## Sprint 34: Unified Daemon Lifecycle Migration and Cold-Index Concurrency Optimization ✅
+
+**Date:** 2027-01-02
+**Duration:** multi-session
+
+### Agents Participated
+- Primary: CONDUCTOR — executes `PLAN-daemon-lifecycle.md` Step 7 and cold-index tuning on `sophia`. Filters subagent returns, writes Doxygen, and logs the sprint.
+- Subagents: `@Engineer` (daemon migration, worker warmup, compact IPC payloads, `cLang` PATH driver lookup, test fixes, and DCF patches) and `@Auditor` (narrow-slice audits).
+
+### Files Modified (26 source, cast, doc, and test files, plus untracked `docs/`)
+- `Source/Server.{h,cpp}`, `Source/Client.{h,cpp}`, `Source/Main.cpp`, `Source/Relay.{h,cpp}`, `Source/ToolRelay.{h,cpp}` — adopts `jam::DaemonServer` and `jam::DaemonClient` with temp `cwd` isolation (`Main.cpp:260,423,452`). Drops `coalesceMs` overrides and unpacks languages on `pool` (`Server.cpp:132`).
+- `Source/LINGModel.{h,cpp}` — removes `coalesceMs`, raises `getDefaultThreads()` cap from `8` to `12` (`LINGModel.cpp:110`), and updates Doxygen.
+- `Source/Processor.{h,cpp}` — raises `getIndexConcurrencyLimit()` to `[1, 12]` (`Processor.cpp:26`). Protects `getOrCreateLanguages()` with `extractionLock` and parallel `archivePool` (`Processor.cpp:749-792`). Flattens `buildIndexRequest()` paths to `jam::Strings` (`Processor.cpp:1350-1375`). Splits worker warmup into `getBinaryExtensions()`, `hasBinaryToolchain()`, and `prepareIndexWorkers()` (`Processor.cpp:1524-1631,1938-1953`), and updates Doxygen.
+- `Source/IndexCoordinator.{h,cpp}`, `Source/IndexWorker.cpp` — adds `prepareWorkers()`, `Slot::pendingWarmup`, `findIdleConnectingSlot()`, `getNumLiveSlots()`, and shared `launchSlot()` (`IndexCoordinator.cpp:112-195`). Handles `Id::language` warmup jobs (`IndexWorker.cpp:37-68,397-429`) and updates Doxygen.
+- `language/cLang/cast/{construction.md,spell.md,language.cast}`, `language/cLang/Source/language.cpp` — adds `findInstallDirectoryOnPath()` (`language.cast:3304-3381`), checks `callbacks.shouldExit` at `index()` entry, and applies `std::error_code` and `buildFlag` audit fixes.
+- `ARCHITECTURE.md`, `CMakeLists.txt` — aligns daemon lifecycle documentation with `jam::DaemonServer` and `jam::DaemonClient`, and regenerates CMake files.
+- `test/{lanes.ts,lifecycle-ondemand.test.ts,parity.test.ts}` — guards `listDaemonPids` against `.port` `ENOENT` races (`lanes.ts:509-535`), probes `verifyMidSessionStop` with strict `hover` (`lifecycle-ondemand.test.ts:30-37`), and adds `warmReferenceBinary` retry cleanup (`parity.test.ts:269-310`).
+
+### Alignment Check
+- [x] BLESSED principles followed
+- [x] NAMES.md adhered
+- [x] MANIFESTO.md principles applied
+
+### Problems Solved
+- **Unified daemon lifecycle.** `Server` and `Client` delegate lock, `.port`, watcher, and drain state to `jam::DaemonServer` and `jam::DaemonClient`. Warm calls open zero `FileWatcher` instances.
+- **Cold-index speedup (`-1,005 ms` / `27.6%` faster on `sophia`).** `P-01` (`test/performance.test.ts`, 48 C++ modules on `AMD Ryzen Z1 Extreme`) drops from `3,637 ms` (Sprint 33 Windows baseline) to `2,632 ms` (`impact 109 ms < 200 ms`, `peak memory 45,359,104 B < 600,000,000 B`).
+- **Post-code audit and Doxygen.** CONDUCTOR resolves `launchSlot` deduplication, `addUnitsJob` responsibility split, brace initialization, and `getInstallDirectory` hygiene. CONDUCTOR rejects single-site `getOrCreateLanguages` relocation (`MANIFESTO.md` §L), `onCursor` result-return false positive (`MANIFESTO.md` §E), and unthreatened `getSkippedNames` clamping (`MANIFESTO.md` §D). `doxygen` finishes with `0` warnings and `0` errors.
+- **Conformance (`121/121` pass, `0` fail).** All 10 test suites pass on `sophia`: `performance` (`1/1`), `carried` (`2/2`), `lifecycle-cache` (`6/6`), `lifecycle-inheritance` (`2/2`), `lifecycle-ondemand` (`3/3`), `manifest` (`16/16`), `toolchain-lane` (`7/7`), `run` (`18/18`), `lifecycle` (`63/63`), and `parity` (`3/3`).
+
+### State for Continuation
+- None — sprint fully closed, nothing open. Sprint 29 leaves the log because the log keeps five entries.
+
+### Debts Paid
+- None
+
+### Debts Deferred
+- None
+
 ## Sprint 33: Language-agnostic architecture, process-isolated semantic indexing, and shared root symbol cache ✅
 
 **Date:** 2027-01-01
@@ -278,69 +316,6 @@
 - `Builds/Release/ling` built via `cast cast/spell.md --no-sign` and verified (`bun test`: 104 pass, 0 fail; G-51 re-verified after audit fix; `P-01` cold index 806 ms, 20x `impact` 127 ms, peak memory 263,979,008 bytes).
 - `~/.local/bin/ling` still holds the 2026-12-27 binary; run a signed install build when ready to deploy.
 - `PLAN-mcp-answer-limit.md` deleted; `DEBT.md` is empty. Changes in `ling` and `jam` are uncommitted.
-
-### Debts Paid
-- None
-
-### Debts Deferred
-- None
-
-## Sprint 29: Cold index performance: the three regressions of Sprint 28 resolved ✅
-
-**Date:** 2026-12-26
-**Duration:** not measured (2026-12-25 to 2026-12-26)
-
-### Agents Participated
-- Primary: CONDUCTOR (Claude Code) — wrote and executed the plan of this sprint (8 steps), validated each step, resolved the audit, compared the answers and the totals, and wrote the doxygen text.
-- Subagents: `@Engineer` (code, tests, `scout` pairs), `@Auditor` (six code slices, A to F), Instrumentalist (builds and `scout`), Housekeeper (git evidence).
-
-### Files Modified (36 in `ling`, without `docs/`)
-- `language/cLang/cast/language.cast`, `language/cLang/cast/construction.md`, `language/cLang/cast/spell.md`, `language/cLang/Source/language.cpp` — the modules of a folder with no manifest share precompiled headers (`SharedHeader`, `getSharedHeaders`), so the compiler reads a common header one time. Extra passes read the `#if` regions that the command of a unit does not select (`Source/HELP.md`, Operation Words).
-- `language/core/cast/core.cast`, `language/core/Source/ling_LanguageCore.h`, `language/core/Source/ling_LanguageCore.cpp` — `Texts` keeps a hash of each text and not a second copy. `Subprocess::getOutput` uses `jam::ChildProcess`. New `File::replaceWithText`. `Words::resize` and `TextMap::set` are removed.
-- `Source/Processor.h`, `Source/Processor.cpp` — new `FileTimesJob` reads the file times on all workers. `UnitsJob::getParsedSize` gives the size of a unit, and the largest unit starts first.
-- `Source/Index.h`, `Source/Index.cpp` — `getUses`, `getModificationTime`, and one name for the pair of path and record (`Occurrence`, `Occurrences`).
-- `Source/Query.h`, `Source/Query.cpp` — `impact` searches the stored use list of a declaration. `incomingCalls` counts a call one time when a name has more than one record.
-- `Source/SymbolDocument.h`, `Source/SymbolDocument.cpp` — `Builder` connects a name with no compiler record to its declaration (`addName`, `addInnerName`, `addNamedUse`, `addNamedSymbols`).
-- `Source/Language.h`, `Source/Language.cpp`, `Source/LibraryLanguage.cpp` — `addLinkedSymbols` and `addNamedUses` add the uses that the compiler does not report.
-- `Source/LINGModel.h`, `Source/LINGModel.cpp` — `pathRows` finds the row of a changed file with one lookup. `getExecutableHash` uses the size and the time of the executable and does not read the file. `getLanguageExtensions` parses only the extension table.
-- `Source/Main.cpp`, `Source/Manifest.cpp`, `Source/Server.cpp`, `Source/Server.h` — a manifest that is not valid and a missing argument give an error. One loop reads the pattern tables. `hasEmptyFiles` is now in `LINGModel`.
-- `cast/identifiers.md`, `cast/readiness.md`, `cast/text.md`, `Source/generated/*` — `completion` waits for the units that own its dependencies. Messages are corrected, and unused identifiers are removed.
-- `Source/HELP.md`, `README.md`, `CLAUDE.md`, `DEBT.md` — state the present behavior.
-- `carol/SPRINT-LOG.md` — four false lines of the Sprint 28 entry are corrected: `jam` has 62 source files in 47 units, and the regressions are resolved.
-- `docs/xml/*`, `docs/tagfile.xml` — regenerated.
-- `PLAN-cold-index-performance.md` — deleted, because the plan is complete. It was never in git.
-- `test/`, `benchmark/` (gitignored) — new test P-01, cases for the audit corrections, and the `scout` manifests.
-
-### Alignment Check
-- [x] BLESSED principles followed
-- [x] NAMES.md adhered
-- [x] MANIFESTO.md principles applied
-
-### Problems Solved
-- **Three regressions of Sprint 28.** The cold index, the daemon memory and `impact` are under their limits. Medians:
-
-| Total | This sprint | Baseline or limit |
-|---|---|---|
-| `jam` cold | 13.91 s, and 15.19 s with less free memory | 24.30 s baseline in the same hour, 15.80 s limit |
-| Daemon memory on `jam` | 3.26 GB (3.14 to 3.32 GB) | 3.64 GB baseline, 3.6 GB limit |
-| `impact`, 20 calls | 503 ms | 517 ms limit |
-| `impact` narrow, 20 calls | 326 ms | 362 ms limit |
-| `jam` warm | 747 ms | 808 ms baseline, 802 ms limit |
-| `cast` warm | 246 ms | 277 ms limit |
-| `user_modules` warm | 304 ms | 357 ms limit |
-| `cast` cold | 6,701 ms | 9,563 ms limit |
-
-- **Memory pressure changes `jam` warm.** The value 747 ms applies when all memory of the daemon is resident. With less free memory, runs gave 793 to 894 ms.
-- **Answers against the baseline.** 1,132,831 uses kept an answer and 438 have none now. The groups that were read are false old hits or moved positions. For hover, 1,595,572 texts are equal, 5,556 changed, 77,314 exist only before and 187,324 exist only after. The changed texts that were read are corrections.
-- **Post-code audit.** Slice A gave 9 findings, B 15, C 12, D 14, E 9, and F 30 (16 for documents and 14 for tests). B15 and E9 are withdrawn after a read. Each other finding is resolved.
-- **A rejected design.** Rows with `JAM_` names in `platformMacros` or `ignoredConditionMacros` put framework names into the language tables. `ling` is language agnostic.
-- **Verification.** The last build (`--no-sign`) started on a clean `jam` `a2f749ac2` and has no error and no warning. The suite gives 101 pass and 0 fail on it. P-01 gives 802 ms cold, 140 ms for 20 `impact` calls and a peak of 264,011,776 bytes. The totals in the table come from the build before it, with the `jam` files of that time. P-01 gave 803 ms, 138 ms and 262,651,904 bytes on that build.
-- **P-01 limits.** 3,000 ms cold, 200 ms for 20 `impact` calls, and 600,000,000 bytes, on a generated project of 48 modules (`test/performance.test.ts`).
-- **Doxygen.** The lane ends with no warning. One earlier run ended with a bus error in `commentscanYYlex` of the `doxygen` program while it read `jam`. This Mac holds 12 such crash reports since 2026-12-20. A new run was clean.
-- **Facts for later sessions.** The installed `ling` is an older build and does not hold this sprint. All builds, tests and totals of this sprint ran on macOS.
-
-### State for Continuation
-- None — sprint fully closed, nothing open.
 
 ### Debts Paid
 - None

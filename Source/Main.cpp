@@ -257,6 +257,7 @@ public:
 
         if (commandLine.contains (workerPrefix))
         {
+            jam::File::getTempDirectory().setAsCurrentWorkingDirectory();
             auto candidate { std::make_unique<IndexWorker>() };
 
             if (candidate->initialiseFromCommandLine (commandLine, Id::indexWorker.toString()))
@@ -418,8 +419,8 @@ private:
 
         const auto manifestFile { getExistingManifestFile (arguments, manifestIndex) };
         const auto toolchainArgument { getToolchainArgument (arguments, manifestIndex) };
-
         toolRelay = std::make_unique<ToolRelay> (model, manifestFile, manifestFile.getFileName(), toolchainArgument);
+        jam::File::getTempDirectory().setAsCurrentWorkingDirectory();
         toolRelay->start();
     }
 
@@ -448,6 +449,7 @@ private:
         model.getProperties().setProperty (Id::manifest, manifestFile.getParentDirectory().getChildFile (jam::PropertyConvert::toString (profilerTable.getProperty (jam::Identifier::toType (Id::manifest)))).getFullPathName());
 #else
         relay = std::make_unique<Relay> (model, manifestFile, toolchainArgument);
+        jam::File::getTempDirectory().setAsCurrentWorkingDirectory();
         relay->start();
 #endif
     }
@@ -481,27 +483,15 @@ private:
      */
     void runDaemon (const jam::ArgumentList&)
     {
-        static constexpr int daemonLockPollMs { 20 };
-        static constexpr int daemonLockTimeoutMs { 5000 };
-
-        lock = std::make_unique<jam::InterProcessLock> (LINGModel::getDaemonName (LINGModel::getBuildHash()));
-
-        for (int elapsedMs { 0 }; elapsedMs < daemonLockTimeoutMs; elapsedMs += daemonLockPollMs)
+        if (auto daemonLock { jam::DaemonServer::enterLock (LINGModel::getDaemonName (LINGModel::getBuildHash()), Server::getPortFile (LINGModel::getBuildHash())) }; daemonLock != nullptr)
         {
-            if (lock->enter (daemonLockPollMs))
-            {
-                server = std::make_unique<Server>();
-                server->start();
-                break;
-            }
-            else if (Server::getPortFile (LINGModel::getBuildHash()).existsAsFile())
-            {
-                break;
-            }
+            server = std::make_unique<Server>();
+            server->start (std::move (daemonLock));
         }
-
-        if (server == nullptr)
+        else
+        {
             quit();
+        }
     }
 
     /**
@@ -582,8 +572,6 @@ private:
     std::unique_ptr<Manifest> manifest {};
     /** @brief The attachment that prints each change of the overlay message to stderr. */
     jam::Parameters::Attachment message;
-    /** @brief The inter-process lock of the daemon name. The daemon run takes it, and it stays held while the daemon runs. */
-    std::unique_ptr<jam::InterProcessLock> lock {};
     /** @brief The socket server of the daemon. The daemon run creates it. */
     std::unique_ptr<Server> server {};
     /** @brief The operation run. It sends the request to the daemon and prints the reply. */

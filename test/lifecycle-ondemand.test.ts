@@ -27,14 +27,14 @@ import {
 } from "./lifecycle-support";
 
 const daemonLostMessage = "daemon connection lost";
-const midStopCallerCount = 12;
+const midStopCallerCount = 24;
 
 async function verifyMidSessionStop(rootPath: string, homeDir: string, env: Record<string, string>): Promise<void> {
     const session = new McpSession(join(rootPath, manifestFileName), rootPath, env);
 
     try {
         expect((await session.discover()).error).toBeUndefined();
-        const inFlight = session.callTool("impact", mcpTargetArguments(rootPath, targetHeader), requestLimitMs);
+        const inFlight = session.callTool("hover", mcpTargetArguments(rootPath, targetHeader), requestLimitMs);
         expect(await waitUntil(async () => (await listDaemonPids(homeDir)).length > 0, watchTimeoutMs)).toBe(true);
         expect((await runCli(["--stop"], rootPath, env)).code).toBe(0);
         const failedReply = await inFlight;

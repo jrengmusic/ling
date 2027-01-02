@@ -1,5 +1,5 @@
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, utimesSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 
 export const projectDir = join(import.meta.dir, "..");
@@ -9,7 +9,9 @@ export const cppFixtureDir = join(testDir, "cpp");
 export const expectedDir = join(testDir, "expected");
 const binaryExtension = process.platform === "win32" ? ".exe" : "";
 export const defaultLingBinary = join(projectDir, "Builds", "Release", `ling${binaryExtension}`);
-export const defaultReferenceBinary = join(projectDir, "..", "jam", "cli-backup", `ling${binaryExtension}`);
+export const cliBackupBinary = join(projectDir, "..", "jam", "cli-backup", `ling${binaryExtension}`);
+const installedReferenceBinary = join(homedir(), ".local", "bin", `ling${binaryExtension}`);
+export const defaultReferenceBinary = existsSync(cliBackupBinary) ? cliBackupBinary : installedReferenceBinary;
 
 export const candidateBinary = process.env.LING_BINARY ? resolve(process.env.LING_BINARY) : defaultLingBinary;
 export const referenceBinary = process.env.LING_REFERENCE_BINARY ? resolve(process.env.LING_REFERENCE_BINARY) : defaultReferenceBinary;
@@ -73,6 +75,8 @@ const dependencyLinePrefix = "    ";
 const depfileExtension = ".d";
 const sourceFolderName = "Source";
 const builtProjectExcludedNames: readonly string[] = [".git", ".cache", "Builds", "docs"];
+const projectManifestName = "project-info.md";
+const manifestParentToken = "${CMAKE_CURRENT_SOURCE_DIR}/..";
 
 export const cppFixtureSources: readonly string[] = [
     join("app", "main.cpp"),
@@ -213,9 +217,18 @@ function ninjaFileText (rules: readonly NinjaRule[], edges: readonly NinjaEdge[]
     return `${lines.join("\n")}\n`;
 }
 
+function replacePathForms (text: string, fromPath: string, toPath: string): string
+{
+    const fromSlash = fromPath.replaceAll("\\", "/");
+    const toSlash = toPath.replaceAll("\\", "/");
+    const fromNative = fromPath.replaceAll("/", "\\");
+    const toNative = toPath.replaceAll("/", "\\");
+    return text.split(fromSlash).join(toSlash).split(fromNative).join(toNative);
+}
+
 function rebaseSourcePath (path: string, sourceDir: string, targetRoot: string): string
 {
-    return path.split(join(sourceDir, sourceFolderName)).join(join(targetRoot, sourceFolderName));
+    return replacePathForms(path, join(sourceDir, sourceFolderName), join(targetRoot, sourceFolderName));
 }
 
 function escapeMakePath (path: string): string
@@ -223,19 +236,22 @@ function escapeMakePath (path: string): string
     return path.split(" ").join("\\ ");
 }
 
-function dependencyFileText (record: DependencyRecord, sourceDir: string, targetRoot: string): string
+function dependencyFileText (record: DependencyRecord, sourceDir: string, sourceBuildFolder: string, targetRoot: string): string
 {
-    const deps = record.deps.map((dependency) => escapeMakePath(rebaseSourcePath(dependency, sourceDir, targetRoot)));
+    const deps = record.deps.map((dependency) => {
+        const resolvedDependency = isAbsolute(dependency) ? dependency : resolve(sourceBuildFolder, dependency);
+        return escapeMakePath(rebaseSourcePath(resolvedDependency, sourceDir, targetRoot).replaceAll("\\", "/"));
+    });
     return `${escapeMakePath(record.output)}: ${deps.join(" \\\n  ")}\n`;
 }
 
 function parseDependencyRecords (listing: string): DependencyRecord[]
 {
     const records: DependencyRecord[] = [];
-    for (const line of listing.split("\n"))
+    for (const line of listing.split(/\r?\n/))
     {
         const head = dependencyHeadPattern.exec(line);
-        if (head) records.push({ output: head[1]!, deps: [] });
+        if (head) records.push({ output: head[1]!.replaceAll("\\", "/"), deps: [] });
         if (line.startsWith(dependencyLinePrefix)) records[records.length - 1]!.deps.push(line.trim());
     }
     return records;
@@ -285,50 +301,57 @@ interface CompileEntry
 export function copyBuiltProject (sourceDir: string, targetDir: string): void
 {
     copyFixture(sourceDir, targetDir, builtProjectExcludedNames);
+    const copiedManifest = join(targetDir, projectManifestName);
+    if (existsSync(copiedManifest))
+        writeFileSync(copiedManifest, readFileSync(copiedManifest, "utf8").replaceAll(manifestParentToken, dirname(sourceDir).replaceAll("\\", "/")), "utf8");
     const sourceBuildFolder = join(sourceDir, compileDatabaseFolder);
     if (existsSync(join(sourceBuildFolder, compileDatabaseName)))
     {
         const targetRoot = realpathSync(targetDir);
         const targetBuildFolder = join(targetRoot, compileDatabaseFolder);
         mkdirSync(targetBuildFolder, { recursive: true });
-        writeRebasedCompileDatabase(sourceDir, sourceBuildFolder, targetRoot, targetBuildFolder);
-        writeDependencyRecord(sourceDir, sourceBuildFolder, targetRoot, targetBuildFolder);
+        const builtOutputs = writeDependencyRecord(sourceDir, sourceBuildFolder, targetRoot, targetBuildFolder);
+        writeRebasedCompileDatabase(sourceDir, sourceBuildFolder, targetRoot, targetBuildFolder, builtOutputs);
     }
 }
 
 function rebaseOutputPath (path: string, sourceBuildFolder: string, targetBuildFolder: string): string
 {
-    return path.split(sourceBuildFolder).join(targetBuildFolder);
+    return replacePathForms(path, sourceBuildFolder, targetBuildFolder).replaceAll("\\", "/");
 }
 
-function writeRebasedCompileDatabase (sourceDir: string, sourceBuildFolder: string, targetRoot: string, targetBuildFolder: string): void
+function writeRebasedCompileDatabase (sourceDir: string, sourceBuildFolder: string, targetRoot: string, targetBuildFolder: string, builtOutputs: Set<string>): void
 {
-    const entries = JSON.parse(readFileSync(join(sourceBuildFolder, compileDatabaseName), "utf8")) as CompileEntry[];
+    const entries = (JSON.parse(readFileSync(join(sourceBuildFolder, compileDatabaseName), "utf8")) as CompileEntry[])
+        .filter((entry) => entry.output === undefined || builtOutputs.has(replacePathForms(entry.output, sourceBuildFolder, "").replace(/^[/\\]+/, "").replaceAll("\\", "/")));
     const outputs = entries.flatMap((entry) => (entry.output === undefined ? [] : [entry.output]));
+    const slashSourceBuild = sourceBuildFolder.replaceAll("\\", "/");
+    const slashTargetBuild = targetBuildFolder.replaceAll("\\", "/");
     const rebased = entries.map((entry) => ({
         ...entry,
-        directory: entry.directory === sourceBuildFolder ? targetBuildFolder : entry.directory,
-        command: outputs.reduce((command, output) => command.split(output).join(rebaseOutputPath(output, sourceBuildFolder, targetBuildFolder)), rebaseSourcePath(entry.command, sourceDir, targetRoot)),
+        directory: entry.directory.replaceAll("\\", "/") === slashSourceBuild ? slashTargetBuild : entry.directory,
+        command: outputs.reduce((command, output) => replacePathForms(command, output, rebaseOutputPath(output, sourceBuildFolder, targetBuildFolder)), rebaseSourcePath(entry.command, sourceDir, targetRoot)),
         file: rebaseSourcePath(entry.file, sourceDir, targetRoot),
         output: entry.output === undefined ? undefined : rebaseOutputPath(entry.output, sourceBuildFolder, targetBuildFolder),
     }));
     writeFileSync(join(targetBuildFolder, compileDatabaseName), JSON.stringify(rebased, null, 4), "utf8");
 }
 
-function writeDependencyRecord (sourceDir: string, sourceBuildFolder: string, targetRoot: string, targetBuildFolder: string): void
+function writeDependencyRecord (sourceDir: string, sourceBuildFolder: string, targetRoot: string, targetBuildFolder: string): Set<string>
 {
     const listing = Bun.spawnSync([ninjaCommand, ninjaTargetDirectoryFlag, sourceBuildFolder, ninjaToolFlag, ninjaDepsTool], { stdout: "pipe", stderr: "pipe" });
     if (listing.exitCode !== ninjaSuccessExitCode) throw new Error(`ninja -t deps failed in ${sourceBuildFolder}:\n${listing.stderr.toString()}`);
-    const records = parseDependencyRecords(listing.stdout.toString()).filter((record) => !isAbsolute(record.output));
+    const records = parseDependencyRecords(listing.stdout.toString()).filter((record) => !isAbsolute(record.output) && record.deps.length > 0);
     for (const record of records) {
         const outputPath = join(targetBuildFolder, record.output);
         mkdirSync(dirname(outputPath), { recursive: true });
-        writeFileSync(`${outputPath}${depfileExtension}`, dependencyFileText(record, sourceDir, targetRoot), "utf8");
+        writeFileSync(`${outputPath}${depfileExtension}`, dependencyFileText(record, sourceDir, sourceBuildFolder, targetRoot), "utf8");
     }
     const rules: NinjaRule[] = [{ name: touchRuleName, command: touchCommand }];
     const edges: NinjaEdge[] = records.map((record) => ({ rule: touchRuleName, output: record.output, inputs: [] }));
     writeFileSync(join(targetBuildFolder, ninjaFileName), ninjaFileText(rules, edges), "utf8");
     runNinja(targetBuildFolder);
+    return new Set(records.map((record) => record.output));
 }
 
 export function setFileTime(filePath: string, epochSeconds: number): void {
@@ -483,6 +506,23 @@ async function waitForPidExit(pid: number, timeoutMs: number): Promise<void> {
     }
 }
 
+function readPortFileIfPresent(portFilePath: string): string {
+    try {
+        return readFileSync(portFilePath, "utf8").trim();
+    } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === "ENOENT") return "";
+        throw error;
+    }
+}
+
+export async function stopWorkersOf(binary = lingBinary): Promise<void> {
+    const pids = await listWorkerPids(binary);
+    for (const pid of pids) {
+        stopProcess(pid);
+        await waitForPidExit(pid, defaultCloseTimeoutMs);
+    }
+}
+
 export async function listDaemonPids(homeDir: string, binary = lingBinary): Promise<number[]> {
     if (process.platform === "win32") {
         const cacheDir = join(homeDir, cacheSubdirectory);
@@ -491,7 +531,7 @@ export async function listDaemonPids(homeDir: string, binary = lingBinary): Prom
         const ports = new Set(
             readdirSync(cacheDir)
                 .filter((entryName) => entryName.endsWith(portFileExtension))
-                .map((entryName) => readFileSync(join(cacheDir, entryName), "utf8").trim())
+                .map((entryName) => readPortFileIfPresent(join(cacheDir, entryName)))
                 .filter((text) => text.length > 0),
         );
         if (ports.size === 0) return [];

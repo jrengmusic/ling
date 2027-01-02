@@ -539,6 +539,8 @@ namespace ToolchainWord
     static constexpr const char* const ignoredUnitsHeading            { "ignored units" };
     static constexpr const char* const homeVariable                   { "HOME" };
     static constexpr const char* const userProfileVariable            { "USERPROFILE" };
+    static constexpr const char* const pathVariable                   { "PATH" };
+    static constexpr const char* const executableExtension            { ".exe" };
 }
 
 namespace ToolchainValue
@@ -1029,7 +1031,7 @@ struct LibClang
               , saveTranslationUnit           { reinterpret_cast<decltype (saveTranslationUnit)>           (library.getFunction ("clang_saveTranslationUnit")) }
               , defaultSaveOptions            { reinterpret_cast<decltype (defaultSaveOptions)>            (library.getFunction ("clang_defaultSaveOptions")) }
               , getNumDiagnostics             { reinterpret_cast<decltype (getNumDiagnostics)>             (library.getFunction ("clang_getNumDiagnostics")) }
-              , getAllSkippedRanges           { reinterpret_cast<decltype (getAllSkippedRanges)>           (library.getFunction ("clang_getAllSkippedRanges")) }
+              , getSkippedRanges              { reinterpret_cast<decltype (getSkippedRanges)>              (library.getFunction ("clang_getSkippedRanges")) }
               , disposeSourceRangeList        { reinterpret_cast<decltype (disposeSourceRangeList)>        (library.getFunction ("clang_disposeSourceRangeList")) }
               , getDiagnostic                 { reinterpret_cast<decltype (getDiagnostic)>                 (library.getFunction ("clang_getDiagnostic")) }
               , disposeDiagnostic             { reinterpret_cast<decltype (disposeDiagnostic)>             (library.getFunction ("clang_disposeDiagnostic")) }
@@ -1154,7 +1156,7 @@ struct LibClang
                 reinterpret_cast<const void*> (saveTranslationUnit),
                 reinterpret_cast<const void*> (defaultSaveOptions),
                 reinterpret_cast<const void*> (getNumDiagnostics),
-                reinterpret_cast<const void*> (getAllSkippedRanges),
+                reinterpret_cast<const void*> (getSkippedRanges),
                 reinterpret_cast<const void*> (disposeSourceRangeList),
                 reinterpret_cast<const void*> (getDiagnostic),
                 reinterpret_cast<const void*> (disposeDiagnostic),
@@ -1277,7 +1279,7 @@ struct LibClang
         std::add_pointer_t<int (TranslationUnit translationUnit, const char* fileName, unsigned options)>                                                                                                                                                                                                                                                               saveTranslationUnit;
         std::add_pointer_t<unsigned (TranslationUnit translationUnit)>                                                                                                                                                                                                                                                                                                  defaultSaveOptions;
         std::add_pointer_t<unsigned (TranslationUnit translationUnit)>                                                                                                                                                                                                                                                                                                  getNumDiagnostics;
-        std::add_pointer_t<SourceRangeList* (TranslationUnit translationUnit)>                                                                                                                                                                                                                                                                                          getAllSkippedRanges;
+        std::add_pointer_t<SourceRangeList* (TranslationUnit translationUnit, SourceFile file)>                                                                                                                                                                                                                                                                         getSkippedRanges;
         std::add_pointer_t<void (SourceRangeList* ranges)>                                                                                                                                                                                                                                                                                                              disposeSourceRangeList;
         std::add_pointer_t<Diagnostic (TranslationUnit translationUnit, unsigned index)>                                                                                                                                                                                                                                                                                getDiagnostic;
         std::add_pointer_t<void (Diagnostic diagnostic)>                                                                                                                                                                                                                                                                                                                disposeDiagnostic;
@@ -1822,47 +1824,54 @@ struct CLanguageDocument
 
         if (session.isLoaded())
         {
-            const auto argumentTexts (getArguments (arguments, argumentCount, directory));
-            ling::Pointers commandLine;
-
-            for (int position { 0 }; position < argumentTexts.size(); ++position)
-                commandLine.add (argumentTexts.getPointer (position));
-
-            const auto precompiledPath { getOutputPath (arguments, argumentCount, directory) };
-
-            ling::TextMap platformMacros;
-            ling::TextMap ignoredConditionMacros;
-
-            getPlatformMacros().applyToEntries ([&platformMacros] (std::string_view macroName, unsigned long long platformValue)
+            if (callbacks.shouldExit != nullptr and callbacks.shouldExit (callbacks.context) != 0)
             {
-                if (not platformMacros.contains (macroName))
-                    platformMacros.add (macroName, static_cast<int> (platformValue));
-            });
-            getIgnoredConditionMacros().applyToEntries ([&ignoredConditionMacros] (std::string_view macroName, unsigned long long flagValue)
+                result = 0;
+            }
+            else
             {
-                if (not ignoredConditionMacros.contains (macroName))
-                    ignoredConditionMacros.add (macroName, static_cast<int> (flagValue));
-            });
-            applyToRows (configArguments, configCounts, configRowCount, [&platformMacros, &ignoredConditionMacros] (const char* const* row, int rowArgumentCount)
-            {
-                if (rowArgumentCount >= ToolchainValue::platformMacroRowSize and std::string_view (row[0]).compare (ToolchainWord::platformMacrosCommand) == 0)
+                const auto argumentTexts (getArguments (arguments, argumentCount, directory));
+                ling::Pointers commandLine;
+
+                for (int position { 0 }; position < argumentTexts.size(); ++position)
+                    commandLine.add (argumentTexts.getPointer (position));
+
+                const auto precompiledPath { getOutputPath (arguments, argumentCount, directory) };
+
+                ling::TextMap platformMacros;
+                ling::TextMap ignoredConditionMacros;
+
+                getPlatformMacros().applyToEntries ([&platformMacros] (std::string_view macroName, unsigned long long platformValue)
                 {
-                    const std::string_view macroName { row[1] };
-                    const std::string_view platformName { row[2] };
-
-                    if (getPlatformNames().contains (platformName) and not platformMacros.contains (macroName))
-                        platformMacros.add (macroName, static_cast<int> (getPlatformNames().at (platformName)));
-                }
-                else if (rowArgumentCount >= ToolchainValue::singleValueRowSize and std::string_view (row[0]).compare (ToolchainWord::ignoredMacrosCommand) == 0)
+                    if (not platformMacros.contains (macroName))
+                        platformMacros.add (macroName, static_cast<int> (platformValue));
+                });
+                getIgnoredConditionMacros().applyToEntries ([&ignoredConditionMacros] (std::string_view macroName, unsigned long long flagValue)
                 {
-                    const std::string_view macroName { row[1] };
-
                     if (not ignoredConditionMacros.contains (macroName))
-                        ignoredConditionMacros.add (macroName, ToolchainValue::ignoredMacroFlag);
-                }
-            });
+                        ignoredConditionMacros.add (macroName, static_cast<int> (flagValue));
+                });
+                applyToRows (configArguments, configCounts, configRowCount, [&platformMacros, &ignoredConditionMacros] (const char* const* row, int rowArgumentCount)
+                {
+                    if (rowArgumentCount >= ToolchainValue::platformMacroRowSize and std::string_view (row[0]).compare (ToolchainWord::platformMacrosCommand) == 0)
+                    {
+                        const std::string_view macroName { row[1] };
+                        const std::string_view platformName { row[2] };
 
-            result = indexSource (session, commandLine, callbacks, directory, precompiledPath, bufferPaths, bufferTexts, bufferCount, platformMacros, ignoredConditionMacros);
+                        if (getPlatformNames().contains (platformName) and not platformMacros.contains (macroName))
+                            platformMacros.add (macroName, static_cast<int> (getPlatformNames().at (platformName)));
+                    }
+                    else if (rowArgumentCount >= ToolchainValue::singleValueRowSize and std::string_view (row[0]).compare (ToolchainWord::ignoredMacrosCommand) == 0)
+                    {
+                        const std::string_view macroName { row[1] };
+
+                        if (not ignoredConditionMacros.contains (macroName))
+                            ignoredConditionMacros.add (macroName, ToolchainValue::ignoredMacroFlag);
+                    }
+                });
+
+                result = indexSource (session, commandLine, callbacks, directory, precompiledPath, bufferPaths, bufferTexts, bufferCount, platformMacros, ignoredConditionMacros);
+            }
         }
 
         if (result != 0)
@@ -7956,33 +7965,83 @@ private:
         return driver;
     }
 
+    static std::string findInstallDirectoryOnPath (std::string_view driverName)
+    {
+        const char* pathValue { std::getenv (ToolchainWord::pathVariable) };
+
+        if (pathValue != nullptr and not driverName.empty() and getLibraryPaths().contains (currentPlatform))
+        {
+            const char delimiter { static_cast<char> (currentPlatform == platformWindows ? Chars::semicolon : Chars::colon) };
+            const char* const libraryRelativePath { static_cast<const char*> (getLibraryPaths().getAddress (currentPlatform)) };
+            const bool needsExtension { currentPlatform == platformWindows and std::filesystem::path (driverName).extension().empty() };
+            std::string_view remaining { pathValue };
+
+            while (not remaining.empty())
+            {
+                const auto separator { remaining.find (delimiter) };
+                const auto segment { separator == std::string_view::npos ? remaining : remaining.substr (0, separator) };
+                remaining = separator == std::string_view::npos ? std::string_view {} : remaining.substr (separator + 1);
+
+                if (not segment.empty())
+                {
+                    const std::filesystem::path folder { segment };
+                    std::error_code errorCode;
+                    const bool hasDriver { std::filesystem::exists (folder / driverName, errorCode)
+                                           or (needsExtension and std::filesystem::exists (folder / (std::string (driverName) + ToolchainWord::executableExtension), errorCode)) };
+
+                    if (hasDriver and std::filesystem::exists (folder / libraryRelativePath, errorCode))
+                        return folder.string();
+                }
+            }
+        }
+
+        return {};
+    }
+
     static std::string getInstallDirectory (const char* const* arguments, const int* argumentCounts, int rowCount, const char* directory)
     {
         std::string driver;
 
         applyToRows (arguments, argumentCounts, rowCount, [directory, &driver] (const char* const* row, int argumentCount)
         {
-            if (driver.empty() and std::string_view (row[0]).compare (ToolchainWord::compilerManifestCommand) == 0 and not getFlagValue (row + 1, row + argumentCount, ToolchainWord::flagBuildDirectory).empty())
+            if (driver.empty() and argumentCount > 0 and row[0] != nullptr and std::string_view (row[0]).compare (ToolchainWord::compilerManifestCommand) == 0)
             {
-                const auto buildDirectory { getNormalPath ((std::filesystem::path (directory) / std::string (getFlagValue (row + 1, row + argumentCount, ToolchainWord::flagBuildDirectory))).string()) };
-                const auto compilerManifest { getNormalPath ((std::filesystem::path (buildDirectory) / ToolchainWord::compilerManifest).string()) };
+                const auto buildFlag { getFlagValue (row + 1, row + argumentCount, ToolchainWord::flagBuildDirectory) };
 
-                if (std::filesystem::exists (compilerManifest))
-                    driver = getManifestDriver (compilerManifest);
+                if (not buildFlag.empty())
+                {
+                    const auto buildDirectory { getNormalPath ((std::filesystem::path (directory) / std::string (buildFlag)).string()) };
+                    const auto compilerManifest { getNormalPath ((std::filesystem::path (buildDirectory) / ToolchainWord::compilerManifest).string()) };
+                    std::error_code errorCode;
+
+                    if (std::filesystem::exists (compilerManifest, errorCode))
+                        driver = getManifestDriver (compilerManifest);
+                }
             }
         });
 
         if (not driver.empty())
         {
             const auto driverParent { std::filesystem::path (driver).parent_path() };
+            std::error_code errorCode;
 
-            if (not driverParent.empty() and std::filesystem::exists (driverParent / static_cast<const char*> (getLibraryPaths().getAddress (currentPlatform))))
+            if (not driverParent.empty() and getLibraryPaths().contains (currentPlatform) and std::filesystem::exists (driverParent / static_cast<const char*> (getLibraryPaths().getAddress (currentPlatform)), errorCode))
                 return driverParent.string();
+
+            if (driverParent.empty())
+                if (const auto pathInstallDirectory { findInstallDirectoryOnPath (driver) }; not pathInstallDirectory.empty())
+                    return pathInstallDirectory;
 
             return getVersionInstallDirectory (getCommandOutput (getQuoted (driver) + static_cast<char> (Chars::space) + ToolchainWord::versionFlag, directory).value_or (std::string {}));
         }
 
-        return getVersionInstallDirectory (getCommandOutput (std::string (static_cast<const char*> (getDatabaseDrivers().getAddress (currentPlatform))) + static_cast<char> (Chars::space) + ToolchainWord::versionFlag, directory).value_or (std::string {}));
+        const std::string_view defaultDriver { static_cast<const char*> (getDatabaseDrivers().getAddress (currentPlatform)) };
+
+        if (const auto pathInstallDirectory { findInstallDirectoryOnPath (defaultDriver) }; not pathInstallDirectory.empty())
+            return pathInstallDirectory;
+
+        static const std::string defaultInstallDirectory { getVersionInstallDirectory (getCommandOutput (std::string (defaultDriver) + static_cast<char> (Chars::space) + ToolchainWord::versionFlag, directory).value_or (std::string {})) };
+        return defaultInstallDirectory;
     }
 
     static void setArchitecture (const ling::Texts& texts, ling::WordLists& unitArguments, int unit)
@@ -11534,49 +11593,50 @@ private:
         if (cursor.type == CursorType::macroDefinition or cursor.type == CursorType::macroExpansion)
         {
             const auto location { libclang.getCursorLocation (cursor) };
-            SourceFile file { nullptr };
-            unsigned offset { 0 };
 
-            libclang.getSpellingLocation (location, &file, nullptr, nullptr, &offset);
-
-            const bool isDefinition { cursor.type == CursorType::macroDefinition };
-            const bool isProjectText { file != nullptr and libclang.isInSystemHeader (location) == 0 };
-
-            if (isProjectText and isDefinition)
+            if (libclang.isInSystemHeader (location) == 0)
             {
-                const auto name { getText (libclang, libclang.getCursorSpelling (cursor)) };
-                const auto nameHash { ling::Wyhash::hashBytes (name.data(), name.size()) };
+                SourceFile file { nullptr };
+                unsigned offset { 0 };
 
-                context.macros.add (nameHash, getFileWord (file));
-                context.macros.add (nameHash, ling::HalfWords::pack (static_cast<int> (offset), addCursor (context.cursors, cursor)));
-            }
+                libclang.getSpellingLocation (location, &file, nullptr, nullptr, &offset);
 
-            if (isProjectText and context.preprocessedFiles.contains (getFileWord (file)) and not context.isForeign (file) and context.isKept (file, offset))
-            {
-                const auto hoverCursor { isDefinition ? cursor : libclang.getCursorReferenced (cursor) };
-                const auto usr { libclang.getCursorUSR (hoverCursor) };
-                const auto spelling { libclang.getCursorSpelling (cursor) };
-                const char* usrText { libclang.getCString (usr) };
-                const char* spellingText { libclang.getCString (spelling) };
-                const std::string_view usrView { usrText != nullptr ? std::string_view (usrText) : std::string_view {} };
-                const std::string_view spellingView { spellingText != nullptr ? std::string_view (spellingText) : std::string_view {} };
+                if (file != nullptr)
+                {
+                    const bool isDefinition { cursor.type == CursorType::macroDefinition };
 
-                context.addSymbol (location, usrText, hoverCursor, isDefinition ? LanguageRole::declaration : LanguageRole::reference, map::SyntaxTokenType::macro, spellingText, context.addHover (location, usrText, hoverCursor));
+                    if (isDefinition)
+                    {
+                        const auto name { getText (libclang, libclang.getCursorSpelling (cursor)) };
+                        const auto nameHash { ling::Wyhash::hashBytes (name.data(), name.size()) };
 
-                if (isDefinition and context.keptRanges.isEmpty())
-                    addMacroCompletion (context, cursor.type, usrView, spellingView, file);
+                        context.macros.add (nameHash, getFileWord (file));
+                        context.macros.add (nameHash, ling::HalfWords::pack (static_cast<int> (offset), addCursor (context.cursors, cursor)));
+                    }
 
-                libclang.disposeString (spelling);
-                libclang.disposeString (usr);
+                    if (context.preprocessedFiles.contains (getFileWord (file)) and not context.isForeign (file) and context.isKept (file, offset))
+                    {
+                        const auto hoverCursor { isDefinition ? cursor : libclang.getCursorReferenced (cursor) };
+                        const auto usr { libclang.getCursorUSR (hoverCursor) };
+                        const auto spelling { libclang.getCursorSpelling (cursor) };
+                        const char* usrText { libclang.getCString (usr) };
+                        const char* spellingText { libclang.getCString (spelling) };
+                        const std::string_view usrView { usrText != nullptr ? std::string_view (usrText) : std::string_view {} };
+                        const std::string_view spellingView { spellingText != nullptr ? std::string_view (spellingText) : std::string_view {} };
+
+                        context.addSymbol (location, usrText, hoverCursor, isDefinition ? LanguageRole::declaration : LanguageRole::reference, map::SyntaxTokenType::macro, spellingText, context.addHover (location, usrText, hoverCursor));
+
+                        if (isDefinition and context.keptRanges.isEmpty())
+                            addMacroCompletion (context, cursor.type, usrView, spellingView, file);
+
+                        libclang.disposeString (spelling);
+                        libclang.disposeString (usr);
+                    }
+                }
             }
         }
 
         return ChildVisitResult::visitContinue;
-    }
-
-    static void addMacroSymbols (const LibClang& libclang, IndexContext& context, TranslationUnit translationUnit)
-    {
-        libclang.visitChildren (libclang.getTranslationUnitCursor (translationUnit), onMacro, &context);
     }
 
     static bool isContinuedLine (std::string_view line)
@@ -12255,7 +12315,7 @@ private:
         }
     }
 
-    static ChildVisitResult onCursor (Cursor cursor, Cursor, ClientData clientData)
+    static ChildVisitResult onCursor (Cursor cursor, Cursor parent, ClientData clientData)
     {
         using AddRecord = void (*) (const LibClang&, IndexContext&, Cursor);
 
@@ -12283,13 +12343,22 @@ private:
         if (context.callbacks.shouldExit (context.callbacks.context) != 0)
             return ChildVisitResult::visitBreak;
 
+        if (cursor.type == CursorType::macroDefinition or cursor.type == CursorType::macroExpansion)
+            return onMacro (cursor, parent, clientData);
+
+        if (static_cast<int> (cursor.type) >= static_cast<int> (CursorType::macroDefinition))
+            return ChildVisitResult::visitContinue;
+
         const auto& libclang { context.libclang };
+        const bool isContainer { cursor.type == CursorType::cursorNamespace or cursor.type == CursorType::linkageSpecification };
         const auto location { libclang.getCursorLocation (cursor) };
+
+        if (not isContainer and libclang.isInSystemHeader (location) != 0)
+            return ChildVisitResult::visitContinue;
+
         SourceFile file { nullptr };
 
         libclang.getSpellingLocation (location, &file, nullptr, nullptr, nullptr);
-
-        const bool isContainer { cursor.type == CursorType::cursorNamespace or cursor.type == CursorType::linkageSpecification };
 
         if (file != nullptr and context.preprocessedFiles.contains (getFileWord (file)))
         {
@@ -12406,10 +12475,9 @@ private:
     static void addUnitRecords (const LibClang& libclang, IndexContext& context, const ling::Pointers& commandLine, const char* directory, TranslationUnit translationUnit)
     {
         addSearchDirectories (context, commandLine, directory);
-        addMacroSymbols (libclang, context, translationUnit);
         addIncludes (libclang, context, translationUnit, commandLine);
-        addMacroUses (libclang, context);
         addCallPassings (libclang, context, translationUnit);
+        addMacroUses (libclang, context);
         addChosenSymbols (libclang, context);
         addCompletions (context);
         addDiagnostics (libclang, context, translationUnit);
@@ -12445,36 +12513,47 @@ private:
         };
     }
 
-    static void applyToSkippedRanges (const LibClang& libclang, TranslationUnit translationUnit, const std::function<void (SourceFile file, SourceRange range, unsigned start, unsigned end)>& function)
+    static void applyToSkippedRanges (const LibClang& libclang, TranslationUnit translationUnit, SourceFile file, const std::function<void (SourceRange range, unsigned start, unsigned end)>& function)
     {
-        auto* skipped { libclang.getAllSkippedRanges (translationUnit) };
+        auto* skipped { libclang.getSkippedRanges (translationUnit, file) };
 
-        for (unsigned index { 0 }; index < skipped->count; ++index)
+        if (skipped != nullptr)
         {
-            const auto range { *(skipped->ranges + index) };
-            const auto rangeStart { libclang.getRangeStart (range) };
-            SourceFile file { nullptr };
-            unsigned start { 0 };
-            unsigned end { 0 };
+            for (unsigned index { 0 }; index < skipped->count; ++index)
+            {
+                const auto range { *(skipped->ranges + index) };
+                const auto rangeStart { libclang.getRangeStart (range) };
 
-            libclang.getSpellingLocation (rangeStart, &file, nullptr, nullptr, &start);
-            libclang.getSpellingLocation (libclang.getRangeEnd (range), nullptr, nullptr, nullptr, &end);
+                if (libclang.isInSystemHeader (rangeStart) == 0)
+                {
+                    unsigned start { 0 };
+                    unsigned end { 0 };
 
-            if (file != nullptr and libclang.isInSystemHeader (rangeStart) == 0)
-                function (file, range, start, end);
+                    libclang.getSpellingLocation (rangeStart, nullptr, nullptr, nullptr, &start);
+                    libclang.getSpellingLocation (libclang.getRangeEnd (range), nullptr, nullptr, nullptr, &end);
+                    function (range, start, end);
+                }
+            }
+
+            libclang.disposeSourceRangeList (skipped);
         }
-
-        libclang.disposeSourceRangeList (skipped);
     }
 
     static ling::WordLists getSkippedRanges (const LibClang& libclang, IndexContext& context)
     {
         ling::WordLists ranges;
 
-        applyToSkippedRanges (libclang, context.translationUnit, [&context, &ranges] (SourceFile file, SourceRange, unsigned start, unsigned end)
+        context.preprocessedFiles.applyToKeys ([&libclang, &context, &ranges] (unsigned long long fileWord)
         {
-            if (not context.isForeign (file))
-                ranges.add (context.getOrCreatePathKey (file), ling::HalfWords::pack (static_cast<int> (start), static_cast<int> (end)));
+            auto* const file { getSourceFile (fileWord) };
+
+            if (file != nullptr and not context.isForeign (file))
+            {
+                applyToSkippedRanges (libclang, context.translationUnit, file, [&context, &ranges, file] (SourceRange, unsigned start, unsigned end)
+                {
+                    ranges.add (context.getOrCreatePathKey (file), ling::HalfWords::pack (static_cast<int> (start), static_cast<int> (end)));
+                });
+            }
         });
 
         return ranges;
@@ -12796,15 +12875,8 @@ private:
 
             return text != nullptr ? std::string_view (text, size) : std::string_view {};
         } };
-        ling::WordLists skippedRanges;
-        ling::WordSet headerFiles;
         ling::WordSet activeNames;
         ling::WordSet skippedNames;
-
-        applyToSkippedRanges (libclang, translationUnit, [&libclang, &skippedRanges] (SourceFile file, SourceRange, unsigned start, unsigned end)
-        {
-            skippedRanges.add (getPathKey (libclang, file), ling::HalfWords::pack (static_cast<int> (start), static_cast<int> (end)));
-        });
 
         for (int index { 0 }; index < files.size(); ++index)
         {
@@ -12813,34 +12885,34 @@ private:
 
             if (const auto contents { file != nullptr ? getContents (file) : std::string_view {} }; not contents.empty())
             {
-                const auto pathKey { getPathKey (libclang, file) };
                 const auto addActiveName { [&activeNames] (std::string_view word) { activeNames.add (getNameWord (word)); } };
                 std::size_t activeStart { 0 };
 
-                headerFiles.add (pathKey);
-
-                for (int position { 0 }; position < skippedRanges.getSize (pathKey); ++position)
+                applyToSkippedRanges (libclang, translationUnit, file, [contents, &addActiveName, &activeStart] (SourceRange, unsigned start, unsigned end)
                 {
-                    const auto range { skippedRanges.at (pathKey, position) };
-                    const auto activeEnd { std::max (activeStart, static_cast<std::size_t> (ling::HalfWords::unpackFirst (range))) };
+                    const auto activeEnd { std::max (activeStart, static_cast<std::size_t> (start)) };
 
                     applyToCodeWords (contents.substr (activeStart, activeEnd - activeStart), addActiveName);
-                    activeStart = std::max (activeEnd, static_cast<std::size_t> (ling::HalfWords::unpackSecond (range)));
-                }
+                    activeStart = std::max (activeEnd, static_cast<std::size_t> (end));
+                });
 
                 applyToCodeWords (contents.substr (std::min (activeStart, contents.size())), addActiveName);
             }
         }
 
-        applyToSkippedRanges (libclang, translationUnit, [&libclang, translationUnit, &getContents, &headerFiles, &activeNames, &skippedNames] (SourceFile file, SourceRange range, unsigned, unsigned)
+        for (int index { 0 }; index < files.size(); ++index)
         {
-            if (headerFiles.contains (getPathKey (libclang, file)))
-            {
-                const auto contents { getContents (file) };
+            const bool isBaseFile { baseHeader != nullptr and baseHeader->files.contains (files.get (index)) };
+            auto* const file { isBaseFile ? nullptr : libclang.getFile (translationUnit, files.getPointer (index)) };
 
-                addSkippedNames (contents, getTokens (libclang, translationUnit, range, contents), activeNames, skippedNames);
+            if (const auto contents { file != nullptr ? getContents (file) : std::string_view {} }; not contents.empty())
+            {
+                applyToSkippedRanges (libclang, translationUnit, file, [&libclang, translationUnit, contents, &activeNames, &skippedNames] (SourceRange range, unsigned, unsigned)
+                {
+                    addSkippedNames (contents, getTokens (libclang, translationUnit, range, contents), activeNames, skippedNames);
+                });
             }
-        });
+        }
 
         if (baseHeader != nullptr)
         {
@@ -13097,7 +13169,6 @@ private:
 
         const int result { applyToTranslationUnit (session, commandLine, unsavedFiles, bufferCount, contextOptions, context, [&libclang, &context, &remaining, &commandLine] (TranslationUnit translationUnit)
         {
-            addMacroSymbols (libclang, context, translationUnit);
             addIncludes (libclang, context, translationUnit, commandLine);
             addCallPassings (libclang, context, translationUnit);
             addChosenSymbols (libclang, context);

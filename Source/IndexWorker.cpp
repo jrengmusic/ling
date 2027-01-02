@@ -3,13 +3,13 @@
 #include "Index.h"
 #include "LINGModel.h"
 
-static void appendPathsFrom (jam::HashSet<jam::String>& target, const jam::Properties& collection)
+static void addPaths (jam::HashSet<jam::String>& target, const jam::Strings& values)
 {
-    for (int index { 0 }; index < collection.getNumChildren(); ++index)
-        target.insert (jam::PropertyConvert::toString (collection.getChild (index).getProperty (Id::path)));
+    for (int index { 0 }; index < values.size(); ++index)
+        target.insert (values.at (index));
 }
 
-static void packStrings (jam::Array<char>& storage, const jam::Strings& values)
+static void addArguments (jam::Array<char>& storage, const jam::Strings& values)
 {
     for (int index { 0 }; index < values.size(); ++index)
         Processor::addArgument (storage, values.getView (index));
@@ -25,30 +25,60 @@ IndexWorker::WorkerJob::WorkerJob (IndexWorker& ownerToUse,
     , language { std::move (languageToUse) }
     , directory { jam::PropertyConvert::toString (request.getProperty (Id::directory)) }
 {
-    appendPathsFrom (ownedPaths, request.getChildWithName (jam::Identifier::toType (Id::dependencies)));
-    appendPathsFrom (foreignPaths, request.getChildWithName (jam::Identifier::toType (Id::prerequisites)));
+    addPaths (ownedPaths, jam::PropertyConvert::fromProperty<jam::Strings> (request.getProperty (Id::dependencies), {}));
+    addPaths (foreignPaths, jam::PropertyConvert::fromProperty<jam::Strings> (request.getProperty (Id::prerequisites), {}));
 
-    const auto rootCollection { request.getChildWithName (jam::Identifier::toType (Id::roots)) };
+    const auto rootPaths (jam::PropertyConvert::fromProperty<jam::Strings> (request.getProperty (Id::roots), {}));
 
-    for (int index { 0 }; index < rootCollection.getNumChildren(); ++index)
-        roots.add (jam::File { jam::PropertyConvert::toString (rootCollection.getChild (index).getProperty (Id::path)) });
+    for (int index { 0 }; index < rootPaths.size(); ++index)
+        roots.add (jam::File { rootPaths.at (index) });
 }
 
 jam::ThreadPoolJob::JobStatus IndexWorker::WorkerJob::runJob()
 {
-    reply.setProperty (Id::id, jam::PropertyConvert::toInt (request.getProperty (Id::id)));
-
-    try
+    if (request.hasType (jam::Identifier::toType (Id::language)))
     {
         if (language != nullptr)
-            runLanguageIndex (request.getChildWithName (jam::Identifier::toType (Id::buffers)),
-                              request.getChildWithName (jam::Identifier::toType (Id::language)));
-        else
-            reply.setProperty (Id::message, jam::String { text::Diagnostics::failUnitIndex });
+        {
+            jam::Array<char> argumentStorage {};
+            addArguments (argumentStorage, jam::PropertyConvert::fromProperty<jam::Strings> (request.getProperty (Id::arguments), {}));
+            const auto argumentPointers (Processor::getArgumentPointers (argumentStorage));
+
+            if (not argumentPointers.isEmpty())
+            {
+                jam::LanguageCallbacks callbacks {};
+                callbacks.context = this;
+                callbacks.addMessage = [] (void*, const char*) {};
+                callbacks.shouldExit = [] (void*) { return 1; };
+                jam::Utilities::ignoreUnused (language->index (argumentPointers.data(),
+                                                               argumentPointers.size(),
+                                                               directory.c_str(),
+                                                               nullptr,
+                                                               nullptr,
+                                                               0,
+                                                               nullptr,
+                                                               nullptr,
+                                                               0,
+                                                               callbacks));
+            }
+        }
     }
-    catch (const std::exception& error)
+    else
     {
-        reply.setProperty (Id::message, jam::String { error.what() });
+        reply.setProperty (Id::id, jam::PropertyConvert::toInt (request.getProperty (Id::id)));
+
+        try
+        {
+            if (language != nullptr)
+                runLanguageIndex (request.getChildWithName (jam::Identifier::toType (Id::buffers)),
+                                  request.getChildWithName (jam::Identifier::toType (Id::language)));
+            else
+                reply.setProperty (Id::message, jam::String { text::Diagnostics::failUnitIndex });
+        }
+        catch (const std::exception& error)
+        {
+            reply.setProperty (Id::message, jam::String { error.what() });
+        }
     }
 
     return jam::ThreadPoolJobs<WorkerJob>::setFinished (*this, owner);
@@ -62,14 +92,14 @@ void IndexWorker::WorkerJob::runLanguageIndex (const jam::Properties& buffers, c
     jam::Array<char> bufferPathStorage {};
     jam::Array<char> bufferTextStorage {};
 
-    packStrings (argumentStorage, jam::PropertyConvert::fromProperty<jam::Strings> (request.getProperty (Id::arguments), {}));
+    addArguments (argumentStorage, jam::PropertyConvert::fromProperty<jam::Strings> (request.getProperty (Id::arguments), {}));
 
     const auto config { request.getChildWithName (jam::Identifier::toType (Id::config)) };
 
     for (int index { 0 }; index < config.getNumChildren(); ++index)
     {
         const auto rowArguments { jam::PropertyConvert::fromProperty<jam::Strings> (config.getChild (index).getProperty (Id::arguments), {}) };
-        packStrings (configStorage, rowArguments);
+        addArguments (configStorage, rowArguments);
         configCounts.add (rowArguments.size());
     }
 
@@ -385,7 +415,7 @@ void IndexWorker::handleConnectionMade()
 
 void IndexWorker::handleMessageFromCoordinator (const jam::MemoryBlock& message)
 {
-    const auto tree { jam::Properties::readFromData (message.getData(), message.getSize()) };
+    const auto tree (jam::Properties::readFromData (message.getData(), message.getSize()));
 
     if (tree.hasType (jam::Identifier::toType (Id::cancel)))
     {
@@ -393,9 +423,16 @@ void IndexWorker::handleMessageFromCoordinator (const jam::MemoryBlock& message)
     }
     else if (tree.hasType (jam::Identifier::toType (Id::request)))
     {
-        const auto languageInfo { tree.getChildWithName (jam::Identifier::toType (Id::language)) };
+        const auto languageInfo (tree.getChildWithName (jam::Identifier::toType (Id::language)));
         auto language { getOrLoadLanguage (jam::PropertyConvert::toString (languageInfo.getProperty (Id::path))) };
         jobs.setJob (pool, workerJobRow, std::make_unique<WorkerJob> (*this, tree, std::move (language)));
+    }
+    else if (tree.hasType (jam::Identifier::toType (Id::language)))
+    {
+        auto language { getOrLoadLanguage (jam::PropertyConvert::toString (tree.getProperty (Id::path))) };
+
+        if (jobs.isEmpty())
+            jobs.setJob (pool, workerJobRow, std::make_unique<WorkerJob> (*this, tree, std::move (language)));
     }
 }
 
@@ -410,8 +447,15 @@ void IndexWorker::handleAsyncUpdate()
     for (const auto rowIndex : jobs.getFinishedRows())
     {
         auto& job { jobs.getJob (rowIndex) };
-        jam::Utilities::ignoreUnused (sendMessageToCoordinator (Client::getMessageData (job.reply)));
+        const bool hasReply { not jobs.hasNextJob (rowIndex) and job.reply.hasProperty (Id::id) };
+        const bool isSent { not hasReply or sendMessageToCoordinator (Client::getMessageData (job.reply)) };
         jobs.removeJob (pool, rowIndex);
+
+        if (not isSent)
+        {
+            handleConnectionLost();
+            break;
+        }
     }
 }
 

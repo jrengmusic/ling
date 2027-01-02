@@ -107,7 +107,7 @@ void LINGModel::setMessage (std::string_view text)
 int LINGModel::getDefaultThreads()
 {
     static constexpr int minimumThreads { 2 };
-    static constexpr int maximumThreads { 8 };
+    static constexpr int maximumThreads { 12 };
     static constexpr int reservedCpus { 2 };
 
     return jam::Utilities::clip (jam::SystemStats::getNumCpus() - reservedCpus, minimumThreads, maximumThreads);

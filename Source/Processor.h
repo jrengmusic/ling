@@ -83,12 +83,14 @@ public:
     ~Processor() override;
 
     /**
-     * @brief Returns the folder of the language libraries that the executable carries, and unpacks them on the first call.
+     * @brief Returns the cache folder of unpacked embedded language libraries, extracting archives on cold builds.
      *
-     * The system can load a library only from a file. The name of the folder is a hash of the libraries, so a build with
-     * other libraries gets a new folder. The function then deletes the older folders.
+     * Dynamic libraries load only from filesystem paths. Serializes first-time extraction under a process-wide
+     * `jam::CriticalSection`, decompresses all embedded `.zip` bundles in parallel into a `jam::TemporaryFile`
+     * staging directory, atomically renames the folder to `CAST_LANGUAGES_HASH`, and prunes superseded sibling
+     * directories. Safe to call concurrently from `Server::start()` worker threads and the message thread.
      *
-     * @return Folder with one child folder for each language.
+     * @return Cache directory containing one subdirectory per embedded language bundle.
      */
     static jam::File getOrCreateLanguages();
 
@@ -787,8 +789,56 @@ private:
      */
     void addIndexJobs();
     /**
-     * @brief Parses each file in the scope of a request again when its text changed on the disk.
+     * @brief Collects file extensions registered by loaded external-binary languages (`Id::binary` non-empty).
      *
+     * Used before unit discovery completes so `hasBinaryToolchain()` can distinguish semantic binary-language
+     * toolchains from pure in-process declarative manifests.
+     *
+     * @return Set of bare file extensions (without leading dot) owned by binary language plugins.
+     */
+    jam::HashSet<jam::String> getBinaryExtensions() const;
+    /**
+     * @brief Reports whether `toolchain` can discover compilation units backed by an out-of-process binary language.
+     *
+     * Returns `true` for directory manifests (`toolchain.getNumChildren() == 0`), compiler-command toolchain rows,
+     * and `Id::sourceGlob` rows whose file extension belongs to `getBinaryExtensions()`. Pure in-process manifests
+     * return `false` so no unused `IndexWorker` process spawns.
+     *
+     * @param toolchain  Validated `Id::toolchain` tree from `LINGModel`.
+     * @return `true` when `toolchain` requires `IndexWorker` processes.
+     */
+    bool hasBinaryToolchain (const jam::Properties& toolchain) const;
+    /**
+     * @brief Pre-warms `numWorkers` `IndexWorker` processes during `addUnitsJob()` when `toolchain` uses binary languages.
+     *
+     * Overlaps child process creation and language DLL loading with `UnitsJob` discovery on the worker pool.
+     * Use the `(numWorkers, files, unitRows)` overload instead once `Id::files` rows and compiler flags exist.
+     *
+     * @code{.cpp}
+     * if (not toolchain.hasProperty (Id::message))
+     *     prepareIndexWorkers (2, toolchain);
+     * @endcode
+     *
+     * @param numWorkers  Target initial worker count.
+     * @param toolchain   Validated `Id::toolchain` tree about to enter `UnitsJob`.
+     * @see IndexCoordinator::prepareWorkers
+     */
+    void prepareIndexWorkers (int numWorkers, const jam::Properties& toolchain);
+    /**
+     * @brief Pre-warms `numWorkers` `IndexWorker` processes with the language binary and driver path of queued `unitRows`.
+     *
+     * Called once syntactic parses finish and dependent units wait behind an active prerequisite build (such as a
+     * shared precompiled header). Includes the first compiler driver argument from `Id::arguments` so each warmed
+     * worker also initializes its thread-local compiler session (`libclang`) before the prerequisite completes.
+     *
+     * @param numWorkers  Target live worker count, bounded by `getIndexConcurrencyLimit()`.
+     * @param files       `Id::files` tree holding discovered unit rows.
+     * @param unitRows    Candidate cold or waiting unit row indices.
+     * @see IndexCoordinator::prepareWorkers
+     */
+    void prepareIndexWorkers (int numWorkers, const jam::Properties& files, const jam::Array<int>& unitRows);
+    /**
+     * @brief Parses each file in the scope of a request again when its text changed on the disk.
      * The file watcher reports a change only after its coalesce time. A client that writes a file and then asks about it
      * would get an answer from the old text. The scope of one file here also holds the files that its unit includes, because
      * their text decides its symbols. Call the function before `addIndexJobs()`, so the index job waits for the new text.
@@ -851,13 +901,15 @@ private:
      */
     void onIndexJobFinished (const jam::Properties& result);
     /**
-     * @brief Computes the maximum number of concurrent `IndexWorker` slots for `workerPool`.
+     * @brief Computes the maximum number of concurrent out-of-process `IndexWorker` slots for `workerPool`.
      *
-     * Reserves two thread-pool capacity units for interactive parse and document jobs and clamps concurrency to
-     * `[1, 6]` so multi-unit compiler runs remain bounded in memory.
+     * `IndexWorker` processes run outside `workerPool`, and `LINGModel::getDefaultThreads()` already leaves two
+     * logical CPUs free. Clamps `workerPool.getNumThreads()` to `[1, 12]` so multi-unit compiler runs saturate
+     * available cores while bounding concurrent front-end memory.
      *
-     * @param workerPool  Active worker thread pool.
-     * @return Maximum concurrent `IndexCoordinator` slots in `[1, 6]`.
+     * @param workerPool  Active workspace worker thread pool.
+     * @return Maximum concurrent `IndexCoordinator` slots in the closed range `[1, 12]`.
+     * @see LINGModel::getDefaultThreads
      */
     static int getIndexConcurrencyLimit (const jam::ThreadPool& workerPool) noexcept;
     /**
@@ -979,7 +1031,11 @@ private:
      * @param finishedRowIndex  Row index of a parse completing right now, or `Index::UnitOwners::noRow`.
      */
     void updateUnitOnEdit (const jam::Properties& unit, int unitIndex, int finishedRowIndex);
-    /** @brief Starts the search for the units again. A job that runs gets the exit signal. */
+    /**
+     * @brief Pre-warms initial `IndexWorker` slots for binary toolchains and dispatches a fresh `UnitsJob`.
+     *
+     * Replaces any running discovery job at row `0`, signalling the previous `UnitsJob` to exit.
+     */
     void addUnitsJob();
     /**
      * @brief Snapshots model roots, languages, and toolchain arguments into a new `UnitsJob`.

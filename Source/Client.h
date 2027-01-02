@@ -48,7 +48,6 @@
  * @see Server, Connection
  */
 class Client : public jam::InterprocessConnection,
-               private jam::FileWatcher::Listener,
                protected jam::Properties::Listener
 {
 public:
@@ -56,32 +55,32 @@ public:
      * @brief Registers a client row on the model for one manifest without opening a socket or a watch.
      *
      * Most runs connect to a warm daemon, so the constructor creates no folder and starts no watcher. It appends
-     * `state` to `Id::connections` on `newModel` and listens to `state`. Subclasses can queue request rows before
-     * `start()` runs.
+     * `state` to `Id::connections` on `newModel`, listens to `state`, and wires `daemon` failure diagnostics.
+     * Subclasses can queue request rows before `start()` runs.
      *
      * @param newModel              Model of the run. It receives daemon messages and must outlive the client.
      * @param newManifestFile       Manifest of the project. The daemon keeps one index per manifest and toolchain argument.
      * @param newToolchainArgument  Toolchain argument, such as `debug`. Pass empty text to select the default lane.
-     * @see start, startWatching
+     * @see start, reconnect
      */
     Client (LINGModel& newModel, const jam::File& newManifestFile, std::string_view newToolchainArgument);
 
     /**
-     * @brief Stops the property and file-watcher listeners, and removes `state` from the model.
+     * @brief Stops the property listener and removes `state` from the model before `daemon` detaches its port watcher.
      *
-     * Detaching both listeners first stops late file or tree callbacks from reaching a subclass during destruction.
+     * Detaching listeners first stops late tree or port-file callbacks from reaching a subclass during destruction.
      */
     ~Client() override;
 
     /**
-     * @brief Connects to a running daemon, or starts a detached daemon when none answers.
+     * @brief Refreshes the target `.port` path from the installed executable hash and connects or spawns `ling daemon`.
      *
-     * Calls `connectToDaemon()` first so warm runs open no OS directory watcher. On failure, calls `startWatching()`
-     * and tests `connectToDaemon()` again before spawning `ling daemon`. That second check catches a port file that
-     * another process wrote while the watch started. When process creation fails, writes
-     * `text::Diagnostics::failDaemonStart` to the overlay message and quits with `EXIT_FAILURE`.
+     * Updates `daemon.setPortFile()` with `LINGModel::getExecutableHash()` so long-lived relays follow binary upgrades,
+     * then delegates warm-first connect, cold-start directory watching, and detached spawn to `jam::DaemonClient::start()`.
+     * When process creation fails, `daemon.onDaemonStartFailed` writes `text::Diagnostics::failDaemonStart` and quits with
+     * `EXIT_FAILURE`.
      *
-     * @see reconnect, startWatching
+     * @see reconnect, jam::DaemonClient
      */
     void start();
 
@@ -98,40 +97,6 @@ public:
     static constexpr int connectTimeoutMs { 200 };
 
 private:
-    /**
-     * @brief Tries one connection to the port that the port file states.
-     *
-     * A stale port file is normal after a crash of the daemon, so a failure is an answer and not an error. The
-     * attempt stops after 200 ms. A connection that succeeds stops the watch of the port file.
-     *
-     * Each attempt takes the name of the port file from the executable on the disk. A client that kept the name from its
-     * own start would wait for ever after an install, because no daemon of its build comes back.
-     *
-     * @return `true` when the connection is open.
-     */
-    bool connectToDaemon();
-
-    /**
-     * @brief Creates the cache folder and arms `watcher` to listen for a new daemon port file.
-     *
-     * `start()` calls this function only after `connectToDaemon()` fails. Warm CLI and MCP runs therefore open no OS
-     * directory handle. Call this function before the second `connectToDaemon()` check that precedes `startDetached()`.
-     *
-     * @see start, connectToDaemon
-     */
-    void startWatching();
-
-    /**
-     * @brief Tries to connect when a daemon writes a port file.
-     *
-     * The folder of the port file is the cache folder, which holds other files too. The client ignores them. A port file
-     * of another build needs no test, because `connectToDaemon()` always reads the port file of the installed build.
-     *
-     * @param file   File that changed.
-     * @param event  Type of the change. Not used, because each change can hold a new port.
-     */
-    void fileChanged (const jam::File& file, jam::FileWatcher::Event event) override;
-
     /**
      * @brief Sends a new row of `requests` at once when the connection is open.
      *
@@ -156,7 +121,7 @@ protected:
      * @brief Reconnects to a daemon through `start()` after a lost connection.
      *
      * Call this function from a long-lived subclass override of `connectionLost()` after answering open requests.
-     * It delegates to `start()`, so a warm replacement daemon connects at once without arming `watcher`.
+     * It delegates to `start()`, refreshing the executable hash `.port` path and connecting without a watcher when warm.
      *
      * @see connectionLost, start
      */
@@ -265,8 +230,8 @@ private:
     /** @brief Toolchain argument that this client sends to the daemon. Empty when the command line gives none. */
     const jam::String toolchainArgument;
 
-    /** @brief Watches the cache folder for a new port file on cold starts; stays idle when a warm daemon answers. */
-    jam::FileWatcher watcher;
+    /** @brief Loopback daemon connector managing `.port` probing, cold-start directory watching, and detached spawn. */
+    jam::DaemonClient daemon;
 
     JAM_DECLARE_NON_COPYABLE (Client)
 };

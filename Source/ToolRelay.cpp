@@ -2,7 +2,7 @@
 
 jam::Strings ToolRelay::getRequestArguments (const jam::JsonDocument& document, const jam::Document::Element& arguments, const jam::Identifier& shape)
 {
-    jam::Strings requestArguments;
+    jam::Strings requestArguments {};
 
     if (shape == Id::position)
     {
@@ -27,6 +27,7 @@ ToolRelay::ToolRelay (LINGModel& newModel, const jam::File& newManifestFile, std
     , manifestFile { newManifestFile }
     , manifestName { newManifestName }
     , toolchainArgument { newToolchainArgument }
+    , workingDirectory { jam::File::getCurrentWorkingDirectory().getFullPathName() }
 {
     server.addTools ([this] (const jam::Identifier& name, const jam::String& requestId, const jam::JsonDocument& document, const jam::Document::Element& arguments)
     {
@@ -65,7 +66,7 @@ void ToolRelay::addRequest (std::string_view requestId, const jam::JsonDocument&
     request.setProperty (Id::id, jam::String { requestId });
     request.setProperty (Id::positionEncoding, jam::String { lsp::PositionEncodingType::UTF16 });
     request.setProperty (Id::mcp, true);
-    request.setProperty (Id::directory, jam::File::getCurrentWorkingDirectory().getFullPathName());
+    request.setProperty (Id::directory, workingDirectory);
     request.setProperty (Id::arguments, getRequestArguments (document, arguments, shape));
     getOrCreateClient (getManifestFile (request, shape)).addRequest (request);
 }

@@ -77,17 +77,16 @@ public:
     /**
      * @brief Returns the bounded worker-thread count for a `ling` thread pool on this machine.
      *
-     * Leaves 2 CPUs free so the editor and build stay responsive during indexing, and clamps the count to `[2, 8]`.
-     * At least 2 workers prevent one long unit from blocking parse jobs. The upper bound of 8 limits 8 MiB worker
-     * stacks and thread-local compiler sessions on many-core hosts.
+     * Leaves 2 logical CPUs free so the editor and build stay responsive during indexing.
+     * Clamps the worker count to the closed range `[2, 12]`.
+     * At least 2 workers prevent one long parse from blocking short queries.
+     * The upper bound of 12 caps 8 MiB worker stacks and concurrent `IndexWorker` processes on SMT hosts.
      *
-     * @return Worker count in the closed range `[2, 8]`.
-     * @see Processor::getPoolOptions
+     * @return Worker count in the closed range `[2, 12]`.
+     * @see Processor::getPoolOptions, Processor::getIndexConcurrencyLimit
      */
     static int getDefaultThreads();
 
-    /** @brief Time in milliseconds that a watcher of the port file or the executable waits to join events. */
-    static constexpr int coalesceMs { 300 };
     /** @brief Time in milliseconds that the watcher of the project waits to join events. It is longer, because a build or a git command changes many files. */
     static constexpr int defaultCoalesceMs { 1000 };
 

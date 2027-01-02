@@ -51,7 +51,7 @@ public:
     ~IndexCoordinator() override;
 
     /**
-     * @brief Reports whether an idle ready worker exists or a new worker slot can launch below `maxWorkers`.
+     * @brief Reports whether a ready slot, a connecting warmup slot, or free capacity below `maxWorkers` is available.
      * @return `true` when `startJob()` can accept another unit immediately.
      */
     bool canStartJob() const noexcept;
@@ -70,16 +70,40 @@ public:
     bool hasActiveJob (int rowIndex) const noexcept;
 
     /**
-     * @brief Assigns `request` for `rowIndex` to an idle ready worker or spawns a new `IndexWorker` process.
+     * @brief Assigns `request` for `rowIndex` to an idle ready slot, an idle connecting slot, or a new worker process.
      *
-     * Stops the idle reclamation timer, assigns a monotonic `Id::id` to `request`, and sends or
-     * queues the binary `jam::Properties` frame.
+     * Stops the idle reclamation timer and stamps a monotonic `Id::id` onto `request`. Reuses an idle
+     * `Slot::Phase::ready` worker first, claims an idle `Slot::Phase::connecting` warmup slot second (replacing
+     * `Slot::pendingWarmup` with `Slot::pendingPayload`), and spawns a new `IndexWorker` below `maxWorkers` last.
      *
      * @param rowIndex Zero-based compilation unit row index tracked in `Slot::activeJob`.
      * @param request `Id::request` `jam::Properties` payload built by `Processor::buildIndexRequest()`.
-     * @return `true` when dispatched to a ready worker or queued on a newly launched worker.
+     * @return `true` when dispatched to a ready worker or queued on a connecting worker.
+     * @see prepareWorkers
      */
     bool startJob (int rowIndex, const jam::Properties& request);
+
+    /**
+     * @brief Pre-spawns idle `IndexWorker` processes up to `numWorkers` and queues language library warmup.
+     *
+     * Process creation and dynamic library loading (`language` and `libclang`) dominate cold-start latency when
+     * dependent units wait behind unit discovery or a shared precompiled header. Call `prepareWorkers()` on the
+     * message thread to overlap worker startup with discovery or prerequisite compilation. Each newly spawned slot
+     * stores `languageRequest` in `Slot::pendingWarmup` and sends it on pipe handshake unless `startJob()` claims
+     * the slot for a real unit first. When no active job runs, `workerIdleTimeoutMs` stays armed so unused warm
+     * workers still exit on schedule.
+     *
+     * @code{.cpp}
+     * jam::Properties languageRequest { jam::Identifier::toType (Id::language) };
+     * languageRequest.setProperty (Id::path, binaryPath);
+     * indexCoordinator.prepareWorkers (2, languageRequest);
+     * @endcode
+     *
+     * @param numWorkers       Target count of live worker slots, clamped to `[0, maxWorkers]`.
+     * @param languageRequest  `Id::language` tree carrying `Id::path` and optional `Id::directory` / `Id::arguments`.
+     * @see startJob, Processor::prepareIndexWorkers
+     */
+    void prepareWorkers (int numWorkers, const jam::Properties& languageRequest);
 
     /**
      * @brief Cancels any active or connecting worker job matching `rowIndex`.
@@ -141,6 +165,8 @@ private:
         jam::Properties activeJob;
         /** @brief Serialized `Id::request` frame held while `phase == Phase::connecting`. */
         std::optional<jam::MemoryBlock> pendingPayload;
+        /** @brief Serialized `Id::language` warmup frame sent on handshake when no `pendingPayload` claimed the slot. */
+        std::optional<jam::MemoryBlock> pendingWarmup;
 
     private:
         /** @brief Owning coordinator notified on worker frames and pipe closure. */
@@ -155,6 +181,15 @@ private:
 
     /** @brief Finds the first non-retired `Slot` in `Phase::ready` with no `activeJob`, or `nullptr` if none is free. @return Idle ready slot pointer or `nullptr`. */
     Slot* findIdleReadySlot() const noexcept;
+
+    /** @brief Finds the first non-retired `Slot` in `Phase::connecting` with no `activeJob`, or `nullptr` if none exists. @return Idle connecting slot pointer or `nullptr`. */
+    Slot* findIdleConnectingSlot() const noexcept;
+
+    /** @brief Counts non-retired worker slots across both `Phase::connecting` and `Phase::ready`. @return Live worker slot count. */
+    int getNumLiveSlots() const noexcept;
+
+    /** @brief Allocates a `Slot`, launches a `ling --indexWorker:<uid>` child process, and appends it to `slots`. @return Borrowed pointer to the stored `Slot`, or `nullptr` if process launch failed. */
+    Slot* launchSlot();
 
     /**
      * @brief Builds the compact `Id::row` tracking tree stored in `Slot::activeJob` while a job runs.

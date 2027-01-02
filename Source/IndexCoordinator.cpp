@@ -30,31 +30,29 @@ IndexCoordinator::~IndexCoordinator()
 
 bool IndexCoordinator::canStartJob() const noexcept
 {
-    int liveSlots { 0 };
-
-    for (const auto& slot : slots)
-    {
-        if (not retiredSlotIds.contains (slot->slotId))
-        {
-            if (slot->phase == Slot::Phase::ready and not slot->activeJob.isValid())
-                return true;
-
-            ++liveSlots;
-        }
-    }
-
-    return liveSlots < maxWorkers;
+    return findIdleReadySlot() != nullptr or findIdleConnectingSlot() != nullptr or getNumLiveSlots() < maxWorkers;
 }
 
 int IndexCoordinator::getNumActiveJobs() const noexcept
 {
-    int count { 0 };
+    int numActiveJobs { 0 };
 
     for (const auto& slot : slots)
         if (not retiredSlotIds.contains (slot->slotId) and slot->activeJob.isValid())
-            ++count;
+            ++numActiveJobs;
 
-    return count;
+    return numActiveJobs;
+}
+
+int IndexCoordinator::getNumLiveSlots() const noexcept
+{
+    int numLiveSlots { 0 };
+
+    for (const auto& slot : slots)
+        if (not retiredSlotIds.contains (slot->slotId))
+            ++numLiveSlots;
+
+    return numLiveSlots;
 }
 
 bool IndexCoordinator::hasActiveJob (int rowIndex) const noexcept
@@ -70,6 +68,15 @@ IndexCoordinator::Slot* IndexCoordinator::findIdleReadySlot() const noexcept
 {
     for (const auto& slot : slots)
         if (not retiredSlotIds.contains (slot->slotId) and slot->phase == Slot::Phase::ready and not slot->activeJob.isValid())
+            return slot.get();
+
+    return nullptr;
+}
+
+IndexCoordinator::Slot* IndexCoordinator::findIdleConnectingSlot() const noexcept
+{
+    for (const auto& slot : slots)
+        if (not retiredSlotIds.contains (slot->slotId) and slot->phase == Slot::Phase::connecting and not slot->activeJob.isValid())
             return slot.get();
 
     return nullptr;
@@ -102,17 +109,33 @@ jam::Properties IndexCoordinator::makeFailureResult (const jam::Properties& job)
     return result;
 }
 
+IndexCoordinator::Slot* IndexCoordinator::launchSlot()
+{
+    auto candidate { std::make_unique<Slot> (*this, ++nextSlotId) };
+    const auto executable { jam::File::getSpecialLocation (jam::File::SpecialLocationType::currentExecutableFile) };
+
+    if (candidate->launchWorkerProcess (executable, Id::indexWorker.toString()))
+    {
+        auto* launched { candidate.get() };
+        slots.add (std::move (candidate));
+        return launched;
+    }
+
+    return nullptr;
+}
+
 bool IndexCoordinator::startJob (int rowIndex, const jam::Properties& request)
 {
     stopTimer();
 
-    auto payloadTree { request };
+    auto payloadTree (request);
     const auto jobId { ++nextJobId };
     payloadTree.setProperty (Id::id, jobId);
     auto payload { Client::getMessageData (payloadTree) };
 
     if (auto* targetSlot { findIdleReadySlot() }; targetSlot != nullptr)
     {
+        targetSlot->pendingWarmup.reset();
         targetSlot->activeJob = makeJobMetadata (jobId, rowIndex, payloadTree);
 
         if (not targetSlot->sendMessageToWorker (payload))
@@ -125,21 +148,50 @@ bool IndexCoordinator::startJob (int rowIndex, const jam::Properties& request)
         return true;
     }
 
-    if (getNumActiveJobs() < maxWorkers)
+    if (auto* connectingSlot { findIdleConnectingSlot() }; connectingSlot != nullptr)
     {
-        auto candidate { std::make_unique<Slot> (*this, ++nextSlotId) };
-        const auto executable { jam::File::getSpecialLocation (jam::File::SpecialLocationType::currentExecutableFile) };
+        connectingSlot->pendingWarmup.reset();
+        connectingSlot->activeJob = makeJobMetadata (jobId, rowIndex, payloadTree);
+        connectingSlot->pendingPayload = std::move (payload);
+        return true;
+    }
 
-        if (candidate->launchWorkerProcess (executable, Id::indexWorker.toString()))
+    if (getNumLiveSlots() < maxWorkers)
+    {
+        if (auto* launched { launchSlot() }; launched != nullptr)
         {
-            candidate->activeJob = makeJobMetadata (jobId, rowIndex, payloadTree);
-            candidate->pendingPayload = std::move (payload);
-            slots.add (std::move (candidate));
+            launched->activeJob = makeJobMetadata (jobId, rowIndex, payloadTree);
+            launched->pendingPayload = std::move (payload);
             return true;
         }
     }
 
     return false;
+}
+
+void IndexCoordinator::prepareWorkers (int numWorkers, const jam::Properties& languageRequest)
+{
+    const int targetWorkers { jam::Utilities::clip (numWorkers, 0, maxWorkers) };
+
+    if (getNumLiveSlots() < targetWorkers)
+    {
+        stopTimer();
+
+        const auto warmupPayload { Client::getMessageData (languageRequest) };
+
+        while (getNumLiveSlots() < targetWorkers)
+        {
+            auto* launched { launchSlot() };
+
+            if (launched == nullptr)
+                break;
+
+            launched->pendingWarmup.emplace (warmupPayload.getData(), warmupPayload.getSize());
+        }
+
+        if (getNumActiveJobs() == 0 and getNumLiveSlots() > 0)
+            startTimer (workerIdleTimeoutMs);
+    }
 }
 
 void IndexCoordinator::cancelRow (int rowIndex)
@@ -174,6 +226,7 @@ void IndexCoordinator::cancelSlots (std::optional<int> rowFilter)
             {
                 slot->activeJob = {};
                 slot->pendingPayload.reset();
+                slot->pendingWarmup.reset();
                 retireSlot (*slot);
             }
             else
@@ -191,6 +244,7 @@ void IndexCoordinator::finishSlotJob (Slot& slot, jam::Properties result, bool s
 {
     slot.activeJob = {};
     slot.pendingPayload.reset();
+    slot.pendingWarmup.reset();
 
     if (shouldRetire)
         retireSlot (slot);
@@ -236,11 +290,20 @@ void IndexCoordinator::handleSlotHandshake (Slot& slot)
 
     if (slot.pendingPayload.has_value())
     {
-        auto payload { std::move (*slot.pendingPayload) };
+        slot.pendingWarmup.reset();
+        auto payload (std::move (*slot.pendingPayload));
         slot.pendingPayload.reset();
 
         if (not slot.sendMessageToWorker (payload) and slot.activeJob.isValid())
             finishSlotJob (slot, makeFailureResult (slot.activeJob), true);
+    }
+    else if (slot.pendingWarmup.has_value())
+    {
+        auto warmup (std::move (*slot.pendingWarmup));
+        slot.pendingWarmup.reset();
+
+        if (not slot.sendMessageToWorker (warmup))
+            retireSlot (slot);
     }
 }
 

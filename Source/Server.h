@@ -13,54 +13,58 @@
 
 /**
  * @class Server
- * @brief Keeps the indexes in one process, so that every editor, agent and command shares them.
+ * @brief Keeps the indexes in one process, so that every editor, agent, and command shares them.
  *
  * Without a daemon, each run of ling would build its own index, and three open editors would hold three copies. The daemon
  * holds one index for each project, and a client is only a connection to it.
  *
  * It is one process for each build of ling. The port file has the hash of the build in its name, so a client finds the
- * daemon of the installed build and never an old one. `Client` starts the daemon when it finds none.
+ * daemon of the installed build and never an old one. `Client` starts the daemon through `jam::DaemonClient` when it
+ * finds none.
  *
- * The daemon ends itself cleanly so a user never manages background processes by hand:
- * - Idle drain: when every workspace times out and no socket remains open, `timerCallback()` unlinks the `.port` file
- *   first, waits `drainTimeoutMs` (`50 ms`) for racing clients that already read the port, and either restores the
- *   `.port` file if a client connected or closes the socket and quits.
- * - Build upgrade or explicit stop: changing the executable on disk or sending an `Id::stop` message invokes
+ * `jam::DaemonServer` owns single-instance lock polling, switching the process working folder to
+ * `jam::File::getTempDirectory()`, port-file publication, two-phase idle drain, and executable-replacement shutdown:
+ * - Idle drain: once every `Workspace` expires and no active or pending socket remains, `daemon` unlinks the `.port`
+ *   file, waits its drain window for racing clients, and either restores the `.port` file or closes the socket and quits.
+ * - Build upgrade or explicit stop: replacing the executable on disk or receiving an `Id::stop` message invokes
  *   `stopAndQuit()` immediately.
  *
  * Socket accepts arrive on the listener thread, queue into `pendingConnections` under `pendingLock`, and transfer to
  * `connections` on the message thread via `jam::AsyncUpdater`. The server binds strictly to loopback (`127.0.0.1`).
  *
  * @code{.cpp}
- * lock = std::make_unique<jam::InterProcessLock> (LINGModel::getDaemonName (LINGModel::getBuildHash()));
- *
- * if (lock->enter (0)) // another process with this lock is already the daemon
+ * if (auto daemonLock { jam::DaemonServer::enterLock (LINGModel::getDaemonName (LINGModel::getBuildHash()),
+ *                                                     Server::getPortFile (LINGModel::getBuildHash())) };
+ *     daemonLock != nullptr)
  * {
  *     server = std::make_unique<Server>();
- *     server->start();
+ *     server->start (std::move (daemonLock));
  * }
  * @endcode
  *
- * @see Client, Connection, Processor
+ * @see Client, Connection, Processor, jam::DaemonServer
  */
 class Server : public jam::InterprocessConnectionServer,
-               private jam::Timer,
-               private jam::AsyncUpdater,
-               private jam::FileWatcher::Listener
+               private jam::AsyncUpdater
 {
 public:
-    /** @brief Creates the worker pool, and watches the executable. It does not listen before `start()`. */
+    /** @brief Creates the shared worker pool and configures `daemon` with build-scoped lock and port-file options. */
     Server();
-    /** @brief Stops the watcher and the socket. */
+    /** @brief Stops the listener socket and cancels pending connection transfers before `daemon` tears down. */
     ~Server() override;
 
     /**
-     * @brief Opens the socket, then writes its port to the port file.
+     * @brief Starts the loopback daemon lifecycle and schedules background language archive extraction.
      *
-     * The system selects a free port, because a fixed one could be in use. The file comes last: a client connects when it
-     * sees the file, so the socket must already listen. The timer then starts, so a daemon with no client ends.
+     * Delegates lock adoption, working-directory isolation, ephemeral socket binding, `.port` publication,
+     * executable watching, and startup idle timing to `jam::DaemonServer::start()`. Once the listener is open,
+     * dispatches `Processor::getOrCreateLanguages()` onto `pool` so embedded language libraries unpack off the
+     * message thread while the first client connects.
+     *
+     * @param acquiredLock  Pre-acquired lock from `jam::DaemonServer::enterLock()`, or `nullptr` to acquire on start.
+     * @see Processor::getOrCreateLanguages, jam::DaemonServer::start
      */
-    void start();
+    void start (std::unique_ptr<jam::InterProcessLock> acquiredLock = nullptr);
     /**
      * @brief Returns the file that tells a client where the daemon of one build listens.
      *
@@ -175,25 +179,10 @@ private:
     /**
      * @brief Transfers accepted sockets from `pendingConnections` to `connections` on the message thread.
      *
-     * Re-publishes the `.port` file if an earlier drain unlinked it and restarts `startupTimeoutMs` while `workspaces`
-     * remains empty.
+     * Triggers `daemon.triggerAsyncUpdate()` afterward so `jam::DaemonServer` re-publishes the `.port` file or cancels
+     * an active idle drain.
      */
     void handleAsyncUpdate() override;
-    /**
-     * @brief Executes two-phase idle shutdown so clients racing with `.port` deletion never hit a closed port.
-     *
-     * On the first idle tick while the `.port` file exists, unlinks the `.port` file and arms `drainTimeoutMs`.
-     * On the second tick, closes the socket and quits if still idle, or re-opens and restores `.port` if a client
-     * arrived during the drain window.
-     */
-    void timerCallback() override;
-    /**
-     * @brief Stops the daemon when its own executable file changes on disk.
-     *
-     * @param file   Modified file inside the executable's parent folder.
-     * @param event  Filesystem event kind.
-     */
-    void fileChanged (const jam::File& file, jam::FileWatcher::Event event) override;
     /**
      * @brief Attaches a client connection to its matching workspace, creating the workspace on first demand.
      *
@@ -230,11 +219,7 @@ private:
     bool hasPendingConnections() const;
     /** @brief Drains `pendingConnections` into `connections` on the message thread under `pendingLock`. */
     void addPendingConnections();
-    /** @brief Writes `getBoundPort()` atomically into `getPortFile (LINGModel::getBuildHash())`. */
-    void writePortFile();
-    /** @brief Deletes `getPortFile (LINGModel::getBuildHash())` when present on disk. */
-    void deletePortFile();
-    /** @brief Unlinks the `.port` file, closes the listener socket, stops timers, and quits the daemon loop. */
+    /** @brief Delegates immediate port-file cleanup, socket shutdown, and process exit to `daemon.stopAndQuit()`. */
     void stopAndQuit();
 
     /** @brief Dispatch map formatting LSP `WorkDoneProgress` JSON fields (`begin`, `report`, `end`). */
@@ -262,18 +247,11 @@ private:
      */
     static jam::MemoryBlock getNoPortNotification();
 
-    /** @brief Ephemeral port selector (`0`) asking the OS to bind an available loopback TCP port. */
-    static constexpr int anyPort { 0 };
-    /** @brief Grace period in milliseconds that a newly started or workspace-less daemon waits for a client handshake. */
-    static constexpr int startupTimeoutMs { 5000 };
-    /** @brief Drain window in milliseconds between unlinking `.port` and closing the listener socket on idle exit. */
-    static constexpr int drainTimeoutMs { 50 };
-
     jam::ThreadPool pool { Processor::getPoolOptions (LINGModel::getDefaultThreads()) };///< Shared worker pool serving parse and document jobs across all workspaces.
     jam::HashMap<jam::String, std::unique_ptr<Workspace>> workspaces;///< Active project workspaces keyed by `LINGModel::getProjectName()`.
     jam::Owner<Connection> connections;///< Message-thread-owned list of active client socket connections.
     mutable jam::CriticalSection pendingLock;///< Synchronizes `pendingConnections` between the socket accept thread and message thread.
     jam::Owner<Connection> pendingConnections;///< Newly accepted connections awaiting `addPendingConnections()` on the message thread.
-    jam::FileWatcher watcher;///< Watches the daemon executable's folder to trigger `stopAndQuit()` on upgrades.
+    jam::DaemonServer daemon;///< Single-instance lifecycle host managing lock, `.port` file, executable watch, and idle drain.
     JAM_DECLARE_NON_COPYABLE (Server)
 };

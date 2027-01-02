@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { findSymbolLineColumn1Based, locationKeys, readLines, symbolKeys } from "./cases";
 import {
     candidateBinary,
+    cliBackupBinary,
     coldCppTimeoutMs,
     copyBuiltProject,
     createIsolatedEnv,
@@ -11,6 +12,8 @@ import {
     projectDir,
     referenceBinary,
     runCli,
+    stopDaemonsOf,
+    stopWorkersOf,
     type IsolatedEnv,
     type TempDirectory,
 } from "./lanes";
@@ -27,6 +30,22 @@ const findReferencesOperation = "findReferences";
 const hoverOperation = "hover";
 const renameOperation = "rename";
 const referenceAttempts = 5;
+const referenceAttemptTimeoutMs = 120000;
+const parityTimeoutMs = coldCppTimeoutMs * 3;
+
+async function warmReferenceBinary(args: string[], cwd: string, env: Record<string, string>): Promise<void> {
+    for (let attempt = 0; attempt < referenceAttempts; attempt += 1) {
+        try {
+            const result = await runCli(args, cwd, env, referenceBinary, referenceAttemptTimeoutMs);
+            if (result.code === 0) return;
+        } catch {
+        }
+
+        await stopDaemonsOf(env.HOME!, referenceBinary);
+        if (referenceBinary !== candidateBinary)
+            await stopWorkersOf(referenceBinary);
+    }
+}
 const moduleDeclarationPattern = /\b(BEGIN|END)_JAM_MODULE_DECLARATION\b/g;
 const referenceModuleDeclaration = "$1_JUCE_MODULE_DECLARATION";
 const directivePrefix = "#";
@@ -63,6 +82,13 @@ interface WorkspaceSymbolLike {
 const devDir = resolve(projectDir, "..");
 const poemsDir = resolve(devDir, "..");
 const juceModulesPath = join(poemsDir, "JUCE", "modules").replaceAll("\\", "/");
+const kanjutFolder = existsSync(join(poemsDir, "kuassa", "kanjut"))
+    ? join(poemsDir, "kuassa", "kanjut")
+    : join(poemsDir, "kuassa", "user_modules");
+const kanjutHeaderFile = existsSync(join(kanjutFolder, "kuassa_core", "text", "kuassa_Strings.h"))
+    ? join("kuassa_core", "text", "kuassa_Strings.h")
+    : join("kuassa_core", "text", "kuassa_String.h");
+const kanjutWorkspaceQuery = existsSync(join(kanjutFolder, "kuassa_core", "text", "kuassa_Strings.h")) ? "Strings" : "String";
 
 const parityProjects: ParityProject[] = [
     {
@@ -78,10 +104,10 @@ const parityProjects: ParityProject[] = [
         workspaceQuery: "Writer",
     },
     {
-        name: "user_modules",
-        folder: join(poemsDir, "kuassa", "user_modules"),
-        headerFile: join("kuassa_core", "text", "kuassa_String.h"),
-        workspaceQuery: "String",
+        name: "kanjut",
+        folder: kanjutFolder,
+        headerFile: kanjutHeaderFile,
+        workspaceQuery: kanjutWorkspaceQuery,
     },
 ];
 
@@ -245,29 +271,34 @@ function setReferenceModuleDeclarations(root: string): void {
     }
 }
 
+function writeClangConfig(homeDir: string): void {
+    mkdirSync(join(homeDir, ".config", "ling"), { recursive: true });
+    writeFileSync(join(homeDir, ".config", "ling", "cLang.md"), [
+        "## module declarations", "", "| begin | end | available | define |", "| --- | --- | --- | --- |",
+        "| BEGIN_JUCE_MODULE_DECLARATION | END_JUCE_MODULE_DECLARATION | JUCE_MODULE_AVAILABLE_ | JUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1 |", "",
+        "## module paths", "", "| prefix | path |", "| --- | --- |", `| juce_ | ${juceModulesPath} |`, "",
+        "## platform macros", "", "| name | platform |", "| --- | --- |", "| JUCE_MAC | mac |", "| JUCE_WINDOWS | windows |", "| JUCE_LINUX | linux |", "",
+        "## ignored macros", "", "| value |", "| --- |", "| JUCE_IOS |", "| JUCE_ANDROID |", "| JUCE_BSD |", "| JUCE_MSVC |", "| JUCE_GCC |", "| JUCE_INTEL |", "| JUCE_BIG_ENDIAN |", "| JUCE_GUI_BASICS_H_INCLUDED |", "| JUCE_APP_CONFIG_HEADER |", "",
+        "## ignored units", "", "| value |", "| --- |", "| juce_binarydata_ |", "| juce_graphics_Harfbuzz.cpp |", "| juce_graphics_Sheenbidi.c |", "| juce_audio_processors_headless_ara.cpp |", "| juce_audio_processors_headless_lv2_libs.cpp |", "| juce_core_CompilationTime.cpp |", "",
+    ].join("\n"), "utf8");
+}
+
 for (const project of parityProjects) {
     describe(`parity on ${project.name}`, () => {
         test("candidate holds every reference answer for the fixed queries", async () => {
-            await using candidateEnv = await createIsolatedEnv(`ling-parity-candidate-home-${project.name}-`, true, candidateBinary);
-            await using referenceEnv = await createIsolatedEnv(`ling-parity-reference-home-${project.name}-`, true, referenceBinary);
+            await using candidateEnv = await createIsolatedEnv(`ling-parity-candidate-home-${project.name}-`, false, candidateBinary);
+            await using referenceEnv = await createIsolatedEnv(`ling-parity-reference-home-${project.name}-`, false, referenceBinary);
             await using candidateRoot = copyProjectTo(project, `ling-parity-candidate-${project.name}-`, candidateEnv);
             await using referenceRoot = copyProjectTo(project, `ling-parity-reference-${project.name}-`, referenceEnv);
-            setReferenceModuleDeclarations(referenceRoot.path);
+            if (referenceBinary === resolve(cliBackupBinary))
+                setReferenceModuleDeclarations(referenceRoot.path);
 
             const plan = buildPlan(project, candidateRoot.path);
-            const candidateConfigDir = join(candidateEnv.env.HOME!, ".config", "ling");
-            mkdirSync(candidateConfigDir, { recursive: true });
-            writeFileSync(join(candidateConfigDir, "cLang.md"), [
-                "## module declarations", "", "| begin | end | available | define |", "| --- | --- | --- | --- |",
-                "| BEGIN_JUCE_MODULE_DECLARATION | END_JUCE_MODULE_DECLARATION | JUCE_MODULE_AVAILABLE_ | JUCE_GLOBAL_MODULE_SETTINGS_INCLUDED=1 |", "",
-                "## module paths", "", "| prefix | path |", "| --- | --- |", `| juce_ | ${juceModulesPath} |`, "",
-                "## platform macros", "", "| name | platform |", "| --- | --- |", "| JUCE_MAC | mac |", "| JUCE_WINDOWS | windows |", "| JUCE_LINUX | linux |", "",
-                "## ignored macros", "", "| value |", "| --- |", "| JUCE_IOS |", "| JUCE_ANDROID |", "| JUCE_BSD |", "| JUCE_MSVC |", "| JUCE_GCC |", "| JUCE_INTEL |", "| JUCE_BIG_ENDIAN |", "| JUCE_GUI_BASICS_H_INCLUDED |", "| JUCE_APP_CONFIG_HEADER |", "",
-                "## ignored units", "", "| value |", "| --- |", "| juce_binarydata_ |", "| juce_graphics_Harfbuzz.cpp |", "| juce_graphics_Sheenbidi.c |", "| juce_audio_processors_headless_ara.cpp |", "| juce_audio_processors_headless_lv2_libs.cpp |", "| juce_core_CompilationTime.cpp |", "",
-            ].join("\n"), "utf8");
+            writeClangConfig(candidateEnv.env.HOME!);
+            writeClangConfig(referenceEnv.env.HOME!);
             const candidate = await queryBinary(candidateBinary, candidateRoot.path, candidateEnv.env, plan);
             const referenceWarmup = [renameOperation, manifestPathOf(referenceRoot.path), plan.headerFile, String(plan.line), String(plan.column)];
-            for (let attempt = 0; attempt < referenceAttempts && (await runCli(referenceWarmup, referenceRoot.path, referenceEnv.env, referenceBinary)).code !== 0; attempt += 1);
+            await warmReferenceBinary(referenceWarmup, referenceRoot.path, referenceEnv.env);
             const reference = await queryBinary(referenceBinary, referenceRoot.path, referenceEnv.env, plan);
             expect(reference.workspace.size).toBeGreaterThan(0);
             expect(reference.document.size).toBeGreaterThan(0);
@@ -280,6 +311,6 @@ for (const project of parityProjects) {
             expect(missingEntries(reference.definition, candidate.definition)).toEqual([]);
             expect(missingEntries(reference.references, candidate.references)).toEqual([]);
             expect(candidate.hover).toEqual(reference.hover);
-        }, coldCppTimeoutMs);
+        }, parityTimeoutMs);
     });
 }

@@ -107,37 +107,32 @@ void Server::Workspace::timerCallback()
 }
 
 Server::Server()
+    : daemon { *this,
+               jam::DaemonServer::Options {}
+                   .withLockName (LINGModel::getDaemonName (LINGModel::getBuildHash()))
+                   .withPortFile (getPortFile (LINGModel::getBuildHash())) }
 {
-    watcher.addFolder (jam::File::getSpecialLocation (jam::File::SpecialLocationType::currentExecutableFile).getParentDirectory());
-    watcher.coalesceEvents (LINGModel::coalesceMs);
-    watcher.addListener (this);
+    daemon.isBusy = [this]
+    {
+        return not workspaces.empty() or not connections.isEmpty() or hasPendingConnections();
+    };
 }
 
 Server::~Server()
 {
-    watcher.removeListener (this);
     stop();
     cancelPendingUpdate();
-    stopTimer();
 }
 
-void Server::writePortFile()
+void Server::start (std::unique_ptr<jam::InterProcessLock> acquiredLock)
 {
-    const auto portFile { getPortFile (LINGModel::getBuildHash()) };
-
-    [[maybe_unused]] const auto isCreated { portFile.getParentDirectory().createDirectory() };
-    EXPECT (isCreated.wasOk());
-    [[maybe_unused]] const auto isWritten { portFile.replaceWithText (jam::String { getBoundPort() }) };
-    EXPECT (isWritten.wasOk());
-}
-
-void Server::start()
-{
-    [[maybe_unused]] const auto isListening { beginWaitingForSocket (anyPort, jam::IPAddress::local().toString()) };
-    EXPECT (isListening);
-
-    writePortFile();
-    startTimer (startupTimeoutMs);
+    [[maybe_unused]] const bool isStarted { daemon.start (std::move (acquiredLock)) };
+    EXPECT (isStarted);
+    pool.addJob ([]
+    {
+        [[maybe_unused]] const bool isUnpacked { Processor::getOrCreateLanguages().isDirectory() };
+        EXPECT (isUnpacked);
+    });
 }
 
 jam::File Server::getPortFile (uint64_t buildHash)
@@ -169,6 +164,7 @@ jam::InterprocessConnection* Server::createConnectionObject()
     }
 
     triggerAsyncUpdate();
+    daemon.triggerAsyncUpdate();
     return object;
 }
 
@@ -186,19 +182,11 @@ void Server::addPendingConnections()
 void Server::handleAsyncUpdate()
 {
     addPendingConnections();
-    stopTimer();
-
-    if (not connections.isEmpty() and not getPortFile (LINGModel::getBuildHash()).existsAsFile())
-        writePortFile();
-
-    if (workspaces.empty())
-        startTimer (startupTimeoutMs);
+    daemon.triggerAsyncUpdate();
 }
 
 void Server::attachConnection (Connection& connection, jam::Properties& connectionState, const jam::File& manifestFile, std::string_view toolchainArgument)
 {
-    stopTimer();
-
     const auto key { LINGModel::getProjectName (manifestFile, toolchainArgument) };
     const auto [entry, isAdded] { workspaces.try_emplace (key) };
     auto& [workspaceKey, workspace] { *entry };
@@ -207,35 +195,29 @@ void Server::attachConnection (Connection& connection, jam::Properties& connecti
         workspace = std::make_unique<Workspace> (*this, key, manifestFile, toolchainArgument);
 
     workspace->addConnection (connection, connectionState);
+    daemon.triggerAsyncUpdate();
 }
 
 void Server::detachConnection (jam::Properties& connectionState)
 {
     addPendingConnections();
+
     for (const auto& [workspaceKey, workspace] : workspaces)
     {
         if (workspace->hasConnection (connectionState))
         {
             workspace->removeConnection (connectionState);
-            return;
+            break;
         }
     }
 
-    if (workspaces.empty() and connections.size() == 1 and not hasPendingConnections())
-        startTimer (0);
+    daemon.triggerAsyncUpdate();
 }
 
 void Server::removeWorkspace (const jam::String& key)
 {
     workspaces.erase (key);
-
-    if (workspaces.empty())
-    {
-        if (connections.isEmpty() and not hasPendingConnections())
-            startTimer (0);
-        else
-            startTimer (startupTimeoutMs);
-    }
+    daemon.triggerAsyncUpdate();
 }
 
 void Server::broadcast (const jam::Properties& workspaceConnections, const jam::MemoryBlock& message)
@@ -251,63 +233,9 @@ bool Server::hasPendingConnections() const
     return not pendingConnections.isEmpty();
 }
 
-void Server::deletePortFile()
-{
-    const auto portFile { getPortFile (LINGModel::getBuildHash()) };
-
-    if (portFile.existsAsFile())
-    {
-        [[maybe_unused]] const auto isDeleted { portFile.deleteFile() };
-        EXPECT (isDeleted);
-    }
-}
-
 void Server::stopAndQuit()
 {
-    deletePortFile();
-    stop();
-    stopTimer();
-    jam::ApplicationBase::quit();
-}
-
-void Server::timerCallback()
-{
-    if (workspaces.empty() and connections.isEmpty() and not hasPendingConnections())
-    {
-        if (getPortFile (LINGModel::getBuildHash()).existsAsFile())
-        {
-            deletePortFile();
-            startTimer (drainTimeoutMs);
-        }
-        else
-        {
-            stop();
-
-            if (not workspaces.empty() or not connections.isEmpty() or hasPendingConnections())
-            {
-                stopTimer();
-                start();
-            }
-            else
-            {
-                stopTimer();
-                jam::ApplicationBase::quit();
-            }
-        }
-    }
-    else
-    {
-        stopTimer();
-
-        if (not getPortFile (LINGModel::getBuildHash()).existsAsFile())
-            writePortFile();
-    }
-}
-
-void Server::fileChanged (const jam::File& file, jam::FileWatcher::Event)
-{
-    if (file == jam::File::getSpecialLocation (jam::File::SpecialLocationType::currentExecutableFile))
-        stopAndQuit();
+    daemon.stopAndQuit();
 }
 
 jam::MemoryBlock Server::getNoPortNotification()
@@ -332,7 +260,6 @@ const Server::ProgressMap& Server::getProgressValues()
             jam::JsonWriter::appendKey (value, lsp::Member::percentage);
             jam::String::appendDecimal (value, totalJobs > 0 ? doneJobs * percentageScale / totalJobs : 0);
         });
-
         map.add (lsp::WorkDoneProgressKind::Report, [] (const std::string_view&, jam::MemoryBlock& value, int doneJobs, int totalJobs)
         {
             jam::JsonWriter::appendKey (value, lsp::Member::percentage);
@@ -340,7 +267,6 @@ const Server::ProgressMap& Server::getProgressValues()
             jam::JsonWriter::appendKey (value, lsp::Member::message);
             jam::JsonWriter::appendString (value, jam::String { doneJobs } + text::Progress::progressSeparator + jam::String { totalJobs });
         });
-
         map.add (lsp::WorkDoneProgressKind::End, [] (const std::string_view&, jam::MemoryBlock&, int, int) {});
 
         return map;

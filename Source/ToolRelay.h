@@ -52,8 +52,9 @@ private:
     /**
      * @brief Builds an `Id::request` row for a tool call and appends it to the target manifest's `ToolClient`.
      *
-     * Sets `Id::positionEncoding` to `lsp::PositionEncodingType::UTF16` and stores the current
-     * working directory in `Id::directory` so the daemon resolves relative file paths against it.
+     * Sets `Id::positionEncoding` to `lsp::PositionEncodingType::UTF16` and stores `workingDirectory` in
+     * `Id::directory` so the daemon resolves relative file paths against the launch directory after the relay
+     * switches its OS working folder to `jam::File::getTempDirectory()`.
      *
      * @param requestId  The JSON-RPC request identifier from the MCP call.
      * @param document   The parsed JSON document holding the tool arguments.
@@ -108,6 +109,9 @@ private:
 
     /** @brief Toolchain argument forwarded to every created `ToolClient`. */
     const jam::String toolchainArgument;
+
+    /** @brief Launch working directory captured at construction before switching OS `cwd` to `jam::File::getTempDirectory()`. */
+    const jam::String workingDirectory;
 
     /** @brief MCP server exposing the tools from `files::lingTools` over standard input and output. */
     jam::ModelContextServer server { BinaryData::getString (files::lingTools), ProjectInfo::projectName, ProjectInfo::versionString };
